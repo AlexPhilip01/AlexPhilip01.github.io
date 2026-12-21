@@ -188,7 +188,36 @@
     .reveal{opacity:1!important;transform:none!important;transition:none!important}
     .fig-flow,.fig-pulse{animation:none!important}
   }
+
+  .article ul{list-style:none}
+  /* ── NemesIIS figures ── */
+  .nm .fig-s,.nm .fig-accent{font-size:11px;letter-spacing:0}
+  .nm-code{fill:rgba(255,255,255,.16)}
+  .nm-bad{fill:#ff8178}
+  .nm-dot{fill:#ff8178}
+  .nm-ok{fill:#91c5a2} .nm-red{fill:#ff9c94}
+  .nm-gate{stroke:#91c5a2;stroke-width:4;stroke-linecap:round}
+  .nm-a1{animation:nmA1 7s linear infinite}
+  .nm-a2{animation:nmA2 7s linear infinite}
+  .nm-a3{animation:nmA3 7s linear infinite}
+  .nm-inject{transform-box:fill-box;transform-origin:left;animation:nmInject 7s linear infinite}
+  .nm-run{animation:nmRun 7s linear infinite}
+  @keyframes nmA1{0%{transform:translateX(0);opacity:0}2%{opacity:1}13%{transform:translateX(38px);opacity:1}15%,100%{transform:translateX(38px);opacity:0}}
+  @keyframes nmA2{0%,36%{transform:translateX(0);opacity:0}38%{opacity:1}49%{transform:translateX(38px);opacity:1}51%,100%{transform:translateX(38px);opacity:0}}
+  @keyframes nmA3{0%,60%{transform:translateX(0);opacity:0}62%{opacity:1}73%{transform:translateX(38px);opacity:1}75%,100%{transform:translateX(38px);opacity:0}}
+  @keyframes nmInject{0%,16%{transform:scaleX(0)}28%,96%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+  @keyframes nmRun{0%,74%{stroke-width:1.5;fill:rgba(226,75,74,.07)}80%,94%{stroke-width:3;fill:rgba(226,75,74,.24)}100%{stroke-width:1.5;fill:rgba(226,75,74,.07)}}
+  .nm-l1{animation:nmHalf 3.2s ease-in infinite}
+  .nm-l2{animation:nmFull 3.2s linear infinite .5s}
+  .nm-l3{animation:nmHalf 3.2s ease-in infinite 1s}
+  @keyframes nmHalf{0%{transform:translateX(0);opacity:0}8%{opacity:1}62%{transform:translateX(196px);opacity:1}72%,100%{transform:translateX(196px);opacity:0}}
+  @keyframes nmFull{0%{transform:translateX(0);opacity:0}8%,88%{opacity:1}96%,100%{transform:translateX(300px);opacity:0}}
+  @media (prefers-reduced-motion:reduce){
+    .nm *{animation:none!important}
+    .nm-dot{display:none}
+  }
 </style>
+</head>
 <body>
 
 <div class="topbar">
@@ -269,6 +298,38 @@
       <h2 class="section-heading"><span class="h-num">03</span> CVE-2026-142748: NemesIIS</h2>
       <div class="warn"><strong>Critical &middot; CVSS 9.8 &middot; Remote Code Execution.</strong> A critical remote code execution vulnerability affecting ASP.NET applications running on the .NET Framework.</div>
       <p>The vulnerability is associated with the ASP.NET <strong>dynamic compilation process</strong>. Under certain conditions, specially crafted characters in an HTTP request path can interfere with the source code generated during ASP.NET compilation. This can allow attacker-controlled code to be introduced into the compilation process and potentially executed by the server.</p>
+
+      <figure class="fig nm">
+        <div class="fig-scroll"><svg viewBox="0 0 640 176" role="img" aria-label="Diagram: a crafted web request reaches ASP.NET, characters from its path end up in the source code ASP.NET generates, the compiler builds that code, and the server runs it.">
+          <rect x="4" y="20" width="120" height="118" rx="9" class="fig-box"/>
+          <text x="64" y="44" text-anchor="middle" class="fig-t">Web request</text>
+          <text x="64" y="76" text-anchor="middle" class="fig-s">Crafted path</text>
+          <text x="64" y="94" text-anchor="middle" class="fig-s">No login needed</text>
+          <path d="M127 79 h38 m-6 -5 l6 5 l-6 5" class="fig-line"/>
+          <rect x="168" y="20" width="136" height="118" rx="9" class="fig-box"/>
+          <text x="236" y="44" text-anchor="middle" class="fig-t">ASP.NET writes code</text>
+          <rect x="188" y="58" width="78" height="5" rx="2.5" class="nm-code"/>
+          <rect x="188" y="70" width="96" height="5" rx="2.5" class="nm-code"/>
+          <rect x="188" y="82" width="88" height="5" rx="2.5" class="nm-bad nm-inject"/>
+          <rect x="188" y="94" width="62" height="5" rx="2.5" class="nm-code"/>
+          <text x="236" y="124" text-anchor="middle" class="fig-s">Path leaks into it</text>
+          <path d="M307 79 h38 m-6 -5 l6 5 l-6 5" class="fig-line"/>
+          <rect x="348" y="20" width="120" height="118" rx="9" class="fig-box"/>
+          <text x="408" y="44" text-anchor="middle" class="fig-t">Compiler</text>
+          <text x="408" y="76" text-anchor="middle" class="fig-s">Builds the code</text>
+          <text x="408" y="94" text-anchor="middle" class="fig-s">it was given</text>
+          <path d="M471 79 h38 m-6 -5 l6 5 l-6 5" class="fig-line"/>
+          <rect x="512" y="20" width="124" height="118" rx="9" class="fig-box-hot nm-run"/>
+          <text x="574" y="44" text-anchor="middle" class="fig-t">Server runs it</text>
+          <text x="574" y="76" text-anchor="middle" class="fig-s">With app pool</text>
+          <text x="574" y="94" text-anchor="middle" class="fig-s">permissions</text>
+          <circle cx="127" cy="79" r="4.5" class="nm-dot nm-a1"/>
+          <circle cx="307" cy="79" r="4.5" class="nm-dot nm-a2"/>
+          <circle cx="471" cy="79" r="4.5" class="nm-dot nm-a3"/>
+          <text x="320" y="165" text-anchor="middle" class="fig-accent">The red line is the attacker&#8217;s. The server can&#8217;t tell it apart from its own code.</text>
+        </svg></div>
+        <figcaption>Fig 1 &mdash; NemesIIS in four steps, simplified. The attacker&rsquo;s input becomes part of the code that gets compiled.</figcaption>
+      </figure>
       <p>One particularly concerning aspect is that exploitation does not require prior authentication. A remote attacker may be able to trigger the vulnerability through a specially crafted HTTP request.</p>
 
       <div class="sub-heading">Potential security implications</div>
@@ -286,6 +347,31 @@
       <div class="sub-heading">Why is NemesIIS particularly concerning?</div>
       <p>The vulnerability does not necessarily require a specially developed application or an unusual server configuration. <strong>A default IIS installation with ASP.NET enabled can be vulnerable.</strong></p>
       <p>Another significant concern involves <strong>ASP.NET machine keys</strong>. These cryptographic keys are used to protect application components such as authentication cookies and ViewState. If attackers obtain these keys, they may be able to forge authentication-related data and potentially maintain access <em>even after the original vulnerability has been patched</em>.</p>
+
+      <figure class="fig nm">
+        <div class="fig-scroll"><svg viewBox="0 0 640 214" role="img" aria-label="Diagram: after patching, a crafted request is blocked, but a login cookie forged with a stolen machine key can still be accepted. Once the machine keys are rotated, the forged cookie is rejected.">
+          <rect x="4" y="16" width="146" height="182" rx="9" class="fig-box"/>
+          <text x="77" y="88" text-anchor="middle" class="fig-t">Attacker</text>
+          <text x="77" y="108" text-anchor="middle" class="fig-s">copied the machine</text>
+          <text x="77" y="124" text-anchor="middle" class="fig-s">key before the patch</text>
+          <rect x="488" y="80" width="148" height="52" rx="9" class="fig-box-hot"/>
+          <text x="170" y="28" class="fig-s">Crafted request, after patching</text>
+          <path d="M170 46 H370" class="fig-line" stroke-dasharray="4 5"/>
+          <path d="M378 36 v20" class="nm-gate"/>
+          <text x="392" y="50" class="fig-t nm-ok">Blocked by the patch</text>
+          <circle cx="172" cy="46" r="4.5" class="nm-dot nm-l1"/>
+          <text x="170" y="88" class="fig-s">Forged login cookie, after patching</text>
+          <path d="M170 106 H486" class="fig-line" stroke-dasharray="4 5"/>
+          <text x="498" y="110" class="fig-t nm-red">May be accepted</text>
+          <circle cx="172" cy="106" r="4.5" class="nm-dot nm-l2"/>
+          <text x="170" y="154" class="fig-s">Forged cookie, after rotating keys</text>
+          <path d="M170 172 H370" class="fig-line" stroke-dasharray="4 5"/>
+          <path d="M378 162 v20" class="nm-gate"/>
+          <text x="392" y="176" class="fig-t nm-ok">Rejected: the key is dead</text>
+          <circle cx="172" cy="172" r="4.5" class="nm-dot nm-l3"/>
+        </svg></div>
+        <figcaption>Fig 2 &mdash; Why patching alone may not be enough. The patch closes the first route; only new machine keys close the second.</figcaption>
+      </figure>
       <div class="callout"><strong>This is the point most easily missed:</strong> patching alone may not be sufficient when a server has already been compromised. The update closes the door; it does not revoke the keys someone may already have copied.</div>
     </div>
 

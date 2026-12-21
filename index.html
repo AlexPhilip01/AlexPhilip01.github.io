@@ -1123,6 +1123,11 @@
       <span>What&rsquo;s new on this site</span>
     </div>
     <ul class="upd-list">
+      <li><a href="#soc-replay">
+        <time datetime="2026-12-22">22 Dec 2026</time>
+        <span class="upd-tag">Feature</span>
+        <span class="upd-text"><strong>Attack replay</strong><span>Watch a simulated brute-force attack get detected and blocked in the SOC Lab.</span></span>
+      </a></li>
       <li><a href="nemesiis.html">
         <time datetime="2026-12-12">12 Dec 2026</time>
         <span class="upd-tag">Blog</span>
@@ -1138,15 +1143,15 @@
         <span class="upd-tag">Blog</span>
         <span class="upd-text"><strong>PHP2Shell</strong><span>Two PHP flaws that run before your code does, with animated diagrams.</span></span>
       </a></li>
+    </ul>
+    <details class="upd-more">
+      <summary>Earlier upgrades</summary>
+      <ul class="upd-list">
       <li><a href="#soc-lab">
         <time datetime="2026-10-21">21 Oct 2026</time>
         <span class="upd-tag">Feature</span>
         <span class="upd-text"><strong>SOC Lab and case studies</strong><span>An interactive alert console with demo data, plus project case studies.</span></span>
       </a></li>
-    </ul>
-    <details class="upd-more">
-      <summary>Earlier upgrades</summary>
-      <ul class="upd-list">
       <li><a href="#hero">
         <time datetime="2026-10-21">21 Oct 2026</time>
         <span class="upd-tag">Feature</span>
@@ -1458,6 +1463,34 @@
     </div>
 
     <div class="soc-disclaimer"><strong>DEMO DATA</strong><span>All alerts, addresses and metrics below are synthetic examples for portfolio demonstration. This dashboard is not connected to a live SIEM or any real systems.</span></div>
+
+    <div class="soc-replay" id="soc-replay" data-stage="idle">
+      <div class="soc-replay-head">
+        <div>
+          <h3>Attack replay</h3>
+          <p>Watch a simulated SSH brute-force attack get spotted, checked and blocked in about 12 seconds.</p>
+        </div>
+        <button class="soc-replay-btn" id="soc-replay-btn" type="button">Play replay</button>
+      </div>
+      <div class="soc-replay-lane" aria-hidden="true">
+        <div class="soc-replay-node soc-replay-node--src"><span>Attacker</span><b>203.0.113.41</b></div>
+        <div class="soc-replay-wire"><i></i><i></i><i></i><i></i><em>Blocked</em></div>
+        <div class="soc-replay-node"><span>Target</span><b>lab-srv-ssh-01</b></div>
+      </div>
+      <ol class="soc-replay-steps">
+        <li data-step="attack">Attack</li><li data-step="detect">Detect</li><li data-step="check">Investigate</li><li data-step="block">Block</li>
+      </ol>
+      <div class="soc-replay-body">
+        <div class="soc-replay-log" id="soc-replay-log" aria-hidden="true"></div>
+        <div class="soc-replay-count">
+          <strong id="soc-replay-num">0</strong>
+          <span>failed logins</span>
+          <div class="soc-replay-bar"><i id="soc-replay-fill"></i></div>
+          <small>Alert threshold: 40</small>
+        </div>
+      </div>
+      <p class="soc-replay-status" id="soc-replay-status" role="status">Press play to start.</p>
+    </div>
 
     <div class="soc-metrics" aria-label="Simulated security metrics">
       <div class="soc-metric">

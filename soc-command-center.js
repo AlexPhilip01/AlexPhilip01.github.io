@@ -134,5 +134,56 @@
     renderList();renderDetail();
   });
 
+  /* Attack replay: plays SIM-012 through detection, triage and containment. */
+  const replay=document.getElementById('soc-replay');
+  if(replay){
+    const button=document.getElementById('soc-replay-btn');
+    const log=document.getElementById('soc-replay-log');
+    const num=document.getElementById('soc-replay-num');
+    const fill=document.getElementById('soc-replay-fill');
+    const status=document.getElementById('soc-replay-status');
+    const steps=[...replay.querySelectorAll('[data-step]')];
+    const TOTAL=42;
+    let timers=[],frame=0;
+
+    const count=n=>{num.textContent=n;fill.style.transform=`scaleX(${n/TOTAL})`;};
+    const line=(text,kind)=>{const row=document.createElement('div');row.textContent=text;if(kind)row.className='is-'+kind;log.append(row);while(log.children.length>7)log.firstChild.remove();};
+    const stage=name=>{
+      replay.dataset.stage=name;
+      const at=name==='done'?steps.length-1:steps.findIndex(step=>step.dataset.step===name);
+      steps.forEach((step,i)=>step.classList.toggle('is-on',i<=at));
+    };
+    const incident=state=>{statuses.set('SIM-012',state);renderList();if(selectedId==='SIM-012')renderDetail();};
+
+    // [milliseconds, action]
+    const script=[
+      [0,()=>{stage('attack');status.textContent='One address is guessing SSH passwords on a lab server.';}],
+      [150,()=>line('00:48:02 sshd: Failed password for root','bad')],
+      [800,()=>line('00:48:31 sshd: Failed password for admin','bad')],
+      [1450,()=>line('00:49:20 sshd: Failed password for backup','bad')],
+      [2100,()=>line('00:50:44 sshd: Failed password for deploy','bad')],
+      [2750,()=>line('00:52:09 sshd: Failed password for oracle','bad')],
+      [3400,()=>line('00:53:37 sshd: Failed password for root','bad')],
+      [4200,()=>{stage('detect');line('00:54:00 RULE: 42 failures, 1 source, 6 minutes','alert');status.textContent='The detection rule fires: too many failures from a single source.';}],
+      [5100,()=>{line('00:54:01 ALERT: SIM-012 raised as CRITICAL','alert');selectedId='SIM-012';incident('New');}],
+      [6600,()=>{stage('check');incident('Investigating');line('00:54:20 CHECK: any successful login?','alert');status.textContent='Before acting, the analyst checks whether any guess worked.';}],
+      [8100,()=>line('00:54:26 CHECK: none found','good')],
+      [9400,()=>{stage('block');line('00:54:40 BLOCK: 203.0.113.41 denied at firewall','good');incident('Contained');status.textContent='No break-in found, so the address is blocked at the firewall.';}],
+      [11600,()=>{stage('done');line('00:54:41 SIM-012 contained','good');status.textContent='Attack contained. Open SIM-012 below to see the evidence.';button.textContent='Play again';}]
+    ];
+    const stop=()=>{timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(frame);};
+    button.addEventListener('click',()=>{
+      stop();log.textContent='';count(0);incident('New');
+      if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+        script.forEach(([,run])=>run());count(TOTAL);return;
+      }
+      button.textContent='Restart';
+      timers=script.map(([ms,run])=>setTimeout(run,ms));
+      const began=performance.now();
+      const tick=now=>{const p=Math.min(1,Math.max(0,(now-began)/4200));count(Math.round(p*TOTAL));if(p<1)frame=requestAnimationFrame(tick);};
+      frame=requestAnimationFrame(tick);
+    });
+  }
+
   updateMetrics();renderList();renderDetail();
 })();
