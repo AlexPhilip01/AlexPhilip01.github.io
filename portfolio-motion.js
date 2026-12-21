@@ -1,5 +1,15 @@
-/* Career path that fills on scroll, and the PhishGuard example scan. */
+/* "New" badge, career path that fills on scroll, and the PhishGuard example scan. */
 (() => {
+  // Latest upgrades: mark the top entry as new for its first 30 days.
+  const newest = document.querySelector('#updates .upd-list li');
+  const date = newest && newest.querySelector('time');
+  if (date && Date.now() - new Date(date.dateTime) < 30 * 864e5) {
+    const badge = document.createElement('span');
+    badge.className = 'upd-new';
+    badge.textContent = 'New';
+    newest.querySelector('.upd-text strong').append(' ', badge);
+  }
+
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   // Career path: the gold line follows the reader down and never rewinds.

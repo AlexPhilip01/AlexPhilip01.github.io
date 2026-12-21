@@ -638,3 +638,9 @@ img { max-width: 100%; }
 @media (max-width:600px) {
   .path-on .edu-row::after { left:9px; }
 }
+
+/* ── Latest upgrades: badge on the newest entry ── */
+.upd-text .upd-new { display:inline-flex;align-items:center;gap:.4rem;margin-left:.45rem;color:var(--accent2);font-size:.78rem;font-weight:500; }
+.upd-new::before { content:"";width:7px;height:7px;border-radius:50%;background:var(--accent2);animation:updPulse 2.2s ease-out infinite; }
+@keyframes updPulse { 0% { box-shadow:0 0 0 0 rgba(233,207,122,.6) } 70%,100% { box-shadow:0 0 0 9px rgba(233,207,122,0) } }
+@media (prefers-reduced-motion:reduce) { .upd-new::before { animation:none; } }
