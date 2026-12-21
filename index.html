@@ -873,10 +873,6 @@
     .about-sidebar { gap: 0.75rem; }
     .stat-card { padding: 0.9rem 1rem; }
 
-    .edu-row { grid-template-columns: 80px 1fr; }
-    .edu-year { font-size: 0.65rem; padding-right: 1rem; }
-    .edu-body { padding-left: 1.2rem; }
-
     .skills-grid { grid-template-columns: 1fr 1fr; }
     .skill-chip { font-size: 0.78rem; padding: 0.6rem 0.75rem; }
 
@@ -1123,6 +1119,11 @@
       <span>What&rsquo;s new on this site</span>
     </div>
     <ul class="upd-list">
+      <li><a href="#experience">
+        <time datetime="2026-12-22">22 Dec 2026</time>
+        <span class="upd-tag">Feature</span>
+        <span class="upd-text"><strong>New animations</strong><span>A career path that lights up as you scroll, and a phishing scan on the PhishGuard card.</span></span>
+      </a></li>
       <li><a href="#soc-replay">
         <time datetime="2026-12-22">22 Dec 2026</time>
         <span class="upd-tag">Feature</span>
@@ -1138,15 +1139,15 @@
         <span class="upd-tag">3D drive</span>
         <span class="upd-text"><strong>CP the florist</strong><span>A new flower shop on the high street in the 3D drive.</span></span>
       </a></li>
+    </ul>
+    <details class="upd-more">
+      <summary>Earlier upgrades</summary>
+      <ul class="upd-list">
       <li><a href="php2shell.html">
         <time datetime="2026-10-23">23 Oct 2026</time>
         <span class="upd-tag">Blog</span>
         <span class="upd-text"><strong>PHP2Shell</strong><span>Two PHP flaws that run before your code does, with animated diagrams.</span></span>
       </a></li>
-    </ul>
-    <details class="upd-more">
-      <summary>Earlier upgrades</summary>
-      <ul class="upd-list">
       <li><a href="#soc-lab">
         <time datetime="2026-10-21">21 Oct 2026</time>
         <span class="upd-tag">Feature</span>
@@ -1666,6 +1667,13 @@
     <a href="https://alexphilip01.github.io/PhishGuard/" target="_blank" class="project-card">
       <div class="project-preview-img">
         <img loading="lazy" decoding="async" src="phishing-preview-sm.webp" alt="PhishGuard Email Threat Analyzer Output">
+        <div class="phish-scan" aria-hidden="true">
+          <div class="phish-top"><span>Example email</span><span class="phish-state"><i>Scanning</i><b>High risk</b></span></div>
+          <div class="phish-row"><em>From</em><span>help@parce1.example</span><b>Fake</b></div>
+          <div class="phish-row"><em>Subject</em><span>URGENT: pay today</span><b>Pressure</b></div>
+          <div class="phish-row"><em>Link</em><span>http://203.0.113.9</span><b>Unsafe</b></div>
+          <div class="phish-beam"></div>
+        </div>
         <div class="project-preview-overlay">
           <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
           Live Output
@@ -2380,6 +2388,7 @@ document.addEventListener('click', () => {
 </script>
 <a class="ap-drive" href="drive.html" aria-label="Open the 3D drive-through portfolio"><span class="ap-drive-dot"></span><span><span class="ap-drive-long">Take the </span>3D drive</span></a>
 <a class="ap-drive ap-drive--rhul" href="rhul.html" style="bottom:calc(env(safe-area-inset-bottom, 0px) + 66px)" aria-label="Open the Royal Holloway campus drive"><span class="ap-drive-dot" style="background:#eb641e;box-shadow:0 0 8px #eb641e"></span>RHUL campus drive</a>
+<script src="portfolio-motion.js" defer></script>
 <script src="cinematic-transitions.js" defer></script>
 </body>
 </html>

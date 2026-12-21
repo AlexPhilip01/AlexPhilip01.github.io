@@ -593,3 +593,48 @@ img { max-width: 100%; }
   .soc-replay-wire i { animation:none !important; }
   .soc-replay-wire em,.soc-replay-steps li { transition:none; }
 }
+
+/* ── Career path: portfolio-motion.js adds .path-on; without it the plain timeline shows ── */
+.path-on .edu-row { --path:0; }
+.path-on .edu-row::after {
+  content:"";position:absolute;left:178px;top:0;bottom:-1px;width:3px;border-radius:2px;
+  background:var(--accent);
+  transform:scaleY(var(--path));transform-origin:top;
+}
+.path-on .edu-body::before { z-index:1;background:var(--bg);box-shadow:0 0 0 1px rgba(212,168,58,.4);transition:background .3s,box-shadow .3s; }
+.path-on .is-lit .edu-body::before { background:var(--accent2);box-shadow:0 0 0 1px var(--accent2),0 0 14px 3px rgba(233,207,122,.55); }
+.path-on .edu-year,.path-on .edu-degree { transition:color .4s; }
+.path-on .edu-row:not(.is-lit) .edu-degree { color:var(--text2); }
+.path-on .is-lit .edu-year { color:var(--accent2); }
+
+/* ── PhishGuard example scan ── */
+.phish-scan {
+  position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;gap:.4rem;padding:.7rem .8rem;
+  background:#12110f;color:#ddd6c4;font:.72rem/1.35 var(--sans);opacity:0;pointer-events:none;overflow:hidden;
+}
+.phish-top { display:flex;justify-content:space-between;margin-bottom:.1rem;color:#a49d90; }
+.phish-state { position:relative;min-width:4.2rem;text-align:right; }
+.phish-state i { font-style:normal;color:var(--accent2); }
+.phish-state b { position:absolute;right:0;top:0;opacity:0;color:#ff9c94;font-weight:600; }
+.phish-row { display:grid;grid-template-columns:2.9rem minmax(0,1fr) auto;gap:.35rem;align-items:center;flex:1;padding:0 .45rem;border-radius:5px;background:rgba(255,255,255,.04); }
+.phish-row em { color:#8a8273;font-style:normal; }
+.phish-row span { white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.phish-row b { padding:.12rem .4rem;border-radius:4px;background:#ff8178;color:#1a0b0a;font-weight:600;white-space:nowrap;opacity:0; }
+.phish-beam { position:absolute;left:0;right:0;top:0;height:34px;border-bottom:2px solid var(--accent2);background:linear-gradient(transparent,rgba(233,207,122,.2));transform:translateY(-40px); }
+.phish-scan.is-scanning { animation:phishShow 5.6s linear both; }
+.is-scanning .phish-beam { animation:phishBeam 2.2s .5s cubic-bezier(.45,.05,.55,.95) both; }
+.is-scanning .phish-row { animation:phishRow .25s both; }
+.is-scanning .phish-row b { animation:phishTag .25s cubic-bezier(.2,.8,.2,1) both; }
+.is-scanning .phish-row:nth-child(2),.is-scanning .phish-row:nth-child(2) b { animation-delay:1.45s; }
+.is-scanning .phish-row:nth-child(3),.is-scanning .phish-row:nth-child(3) b { animation-delay:1.85s; }
+.is-scanning .phish-row:nth-child(4),.is-scanning .phish-row:nth-child(4) b { animation-delay:2.3s; }
+.is-scanning .phish-state i { animation:phishOut .2s 2.8s both; }
+.is-scanning .phish-state b { animation:phishTag .25s 2.9s both; }
+@keyframes phishShow { 0% { opacity:0 } 5%,93% { opacity:1 } 100% { opacity:0 } }
+@keyframes phishBeam { from { transform:translateY(-40px) } to { transform:translateY(170px) } }
+@keyframes phishRow { to { background:rgba(255,129,120,.13) } }
+@keyframes phishTag { from { opacity:0;transform:translateX(8px) } to { opacity:1;transform:none } }
+@keyframes phishOut { to { opacity:0 } }
+@media (max-width:600px) {
+  .path-on .edu-row::after { left:9px; }
+}
