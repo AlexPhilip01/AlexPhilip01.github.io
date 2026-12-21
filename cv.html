@@ -42,6 +42,7 @@ body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(
 .cv-title{font-family:var(--mono);font-size:0.8rem;color:var(--accent2);letter-spacing:0.1em;text-transform:uppercase;margin-top:0.6rem}
 .cv-contacts{display:flex;flex-direction:column;align-items:flex-end;gap:0.4rem}
 .cv-contact-item{display:flex;align-items:center;gap:0.5rem;font-family:var(--mono);font-size:0.72rem;color:var(--text2);text-decoration:none;letter-spacing:0.03em;transition:color 0.2s}
+.cv-loc{pointer-events:none}@media(min-width:721px){.cv-loc{white-space:nowrap}.cv-title{max-width:26rem}}
 .cv-contact-item:hover{color:var(--accent)}
 .cv-contact-item svg{flex-shrink:0;opacity:0.6}
 .cv-main{grid-column:1}
@@ -140,9 +141,13 @@ body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(
   <div class="cv-header">
     <div>
       <h1 class="cv-name">Alex Amitraj<br><em>Philip</em></h1>
-      <div class="cv-title">Cybersecurity Professional</div>
+      <div class="cv-title">Cybersecurity Operations &middot; Network &amp; Perimeter Security &middot; Incident Response</div>
     </div>
     <div class="cv-contacts">
+      <span class="cv-contact-item cv-loc">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        Puducherry, India (open to relocation to Chennai)
+      </span>
       <a href="mailto:alex.philip99@hotmail.com" class="cv-contact-item">
         <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
         alex.philip99@hotmail.com
@@ -166,23 +171,34 @@ body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(
 
     <div class="cv-section">
       <div class="cv-section-label">Professional Summary</div>
-      <p class="cv-summary">Cybersecurity professional with an <strong>MSc in Information Security from Royal Holloway, University of London</strong> (NCSC/GCHQ-accredited). Experienced in threat detection, SOC operations, incident response, and digital forensics. Completed a six-month internship at the <strong>Cyber Crime Department, Government of Puducherry</strong>, investigating phishing, financial fraud, and identity theft using Autopsy and FTK. Certified in <strong>CompTIA Security+</strong> and <strong>CompTIA CySA+</strong>. Passionate about building automated security tools and contributing to resilient, well-defended systems.</p>
+      <p class="cv-summary">Cybersecurity operations professional with hands-on experience in network security, incident management, vulnerability management, and security monitoring. Currently <strong>Adjunct Professor (Cybersecurity) at Shiv Nadar University, Chennai</strong>, building hands-on security labs and delivering awareness training alongside academic duties. <strong>MSc in Information Security from Royal Holloway, University of London</strong> (NCSC/GCHQ-accredited) with <strong>CompTIA Security+</strong> and <strong>CySA+</strong> certifications. Experienced in troubleshooting security incidents, root cause analysis and documentation, firewall rule configuration, and ITIL-aligned incident response workflows. Builds Python and Bash automation for SOC and network security tasks, and trains continuously on Blue Team Labs Online and TryHackMe. Comfortable working in SLA-driven environments and available for flexible 24/7 shift schedules.</p>
     </div>
 
     <div class="cv-section">
       <div class="cv-section-label">Professional Experience</div>
       <div class="exp-item">
         <div class="exp-header">
+          <div class="exp-role">Adjunct Professor (Cybersecurity)</div>
+          <span class="exp-date">Jun 2026 – Present</span>
+        </div>
+        <div class="exp-company">Shiv Nadar University (SNU), Chennai</div>
+        <ul class="exp-bullets">
+          <li>Design and deliver hands-on cybersecurity labs for students, building practical training environments for network defence, security tooling, and applied security concepts.</li>
+          <li>Deliver security awareness programmes and contribute to institutional cybersecurity policy development, aligning controls with security best practices.</li>
+        </ul>
+      </div>
+      <div class="exp-item">
+        <div class="exp-header">
           <div class="exp-role">Cyber Crime Intern</div>
           <span class="exp-date">Jul 2024 – Jan 2025</span>
         </div>
-        <div class="exp-company">Cyber Crime Department &middot; Government of Puducherry UT, India</div>
+        <div class="exp-company">Cyber Crime Department &middot; Government of Puducherry</div>
         <ul class="exp-bullets">
-          <li>Investigated cybercrime cases including phishing, financial fraud, and identity theft; performed digital forensics using <strong style="color:var(--text)">Autopsy</strong> and <strong style="color:var(--text)">FTK</strong>.</li>
-          <li>Supported <strong style="color:var(--text)">ISO/IEC 27001</strong>-aligned policy development, incident response planning, and threat mitigation in collaboration with law enforcement.</li>
-          <li>Delivered cybersecurity awareness and technical training to <strong style="color:var(--text)">200+ police officers</strong>, covering cyber hygiene, digital literacy, and crime prevention.</li>
-          <li>Assisted in drafting Computer Security Policy and contributed to network security architecture improvements.</li>
-          <li>Solved complex cybercrime cases and delivered capacity-building technical training sessions to the Police Cyber Team.</li>
+          <li>Handled and triaged security incidents (phishing, financial fraud, identity theft), applying structured investigation techniques to document root cause, impact, and remediation in written case reports.</li>
+          <li>Supported ITIL-style incident response workflows and <strong style="color:var(--text)">ISO/IEC 27001</strong>-aligned policy development, coordinating threat mitigation with law enforcement stakeholders.</li>
+          <li>Assisted in reviewing network security architecture, including firewall placement and perimeter controls, and recommended hardening improvements aligned with security best practices.</li>
+          <li>Performed digital forensic analysis using <strong style="color:var(--text)">Autopsy</strong> and <strong style="color:var(--text)">FTK</strong>, maintaining evidence-handling integrity and clear documentation throughout investigations.</li>
+          <li>Delivered cybersecurity awareness training to <strong style="color:var(--text)">200+ police officers</strong> and co-organised the Cyberxplore Workshop (<strong style="color:var(--text)">650 participants</strong>), communicating with technical and non-technical audiences.</li>
         </ul>
       </div>
     </div>
@@ -194,49 +210,59 @@ body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(
         <div class="edu-school">Royal Holloway, University of London</div>
         <div class="edu-date-badge">2022 – 2024</div><br>
         <span class="edu-accred">NCSC / GCHQ Accredited</span>
-        <div class="edu-modules">Cryptography &middot; Network Security &middot; Cyber Security &middot; Cyber Forensics &middot; Software Security &middot; Penetration Testing &middot; Security Management &middot; Incident Response</div>
+        <div class="edu-modules">Network Security &middot; Incident Response &middot; Penetration Testing &middot; Cyber Forensics &middot; Cryptography &middot; Software Security &middot; Security Management</div>
       </div>
       <div class="edu-item">
-        <div class="edu-degree">B.E Electrical &amp; Electronics Engineering</div>
+        <div class="edu-degree">B.E. Electrical &amp; Electronics Engineering</div>
         <div class="edu-school">Sri Krishna Institutions, Coimbatore</div>
         <div class="edu-date-badge">2017 – 2021</div>
-        <div class="edu-modules">Data Structures &middot; Linux &amp; C++ Programming &middot; Control Systems &middot; Smart Grid Technology &middot; Digital Signal Processing &middot; Power System Analysis &middot; Microprocessors &amp; Microcontrollers</div>
+        <div class="edu-modules">Data Structures &middot; Linux &amp; C++ Programming &middot; Digital Signal Processing &middot; Microprocessors &amp; Microcontrollers</div>
       </div>
     </div>
 
     <div class="cv-section">
-      <div class="cv-section-label">Academic Projects</div>
-      <div class="proj-item">
-        <div class="proj-header">
-          <span class="proj-name">Phishing Email Analyzer</span>
-          <span class="proj-tech">Python</span>
-          <a href="https://github.com/AlexPhilip01/phishing-email-analyzer" target="_blank" class="proj-link">GitHub &#x2197;</a>
-        </div>
-        <div class="proj-desc">Parses .eml email headers to detect phishing indicators &mdash; extracting sender IPs, analysing metadata, and flagging suspicious keywords. Demonstrates practical email forensics and phishing investigation techniques.</div>
-      </div>
+      <div class="cv-section-label">Key Projects</div>
       <div class="proj-item">
         <div class="proj-header">
           <span class="proj-name">SOC Log Analyzer</span>
           <span class="proj-tech">Python</span>
-          <a href="https://github.com/AlexPhilip01/soc-log-analyzer" target="_blank" class="proj-link">GitHub &#x2197;</a>
+          <a href="https://soc-log-analyzer-ejpx.onrender.com" target="_blank" rel="noopener" class="proj-link">Live &#x2197;</a>
+          <a href="https://github.com/AlexPhilip01/soc-log-analyzer" target="_blank" rel="noopener" class="proj-link" style="margin-left:0">GitHub &#x2197;</a>
         </div>
-        <div class="proj-desc">Detects suspicious authentication activity from system logs &mdash; flags repeated SSH failures and brute-force patterns, generating SOC-style alerts with suspicious IP details.</div>
+        <div class="proj-desc">Parses authentication logs to detect suspicious activity and brute-force attacks. Deployed as a live web application.</div>
       </div>
       <div class="proj-item">
         <div class="proj-header">
           <span class="proj-name">Threat Intelligence IP Checker</span>
           <span class="proj-tech">Python</span>
-          <a href="https://github.com/AlexPhilip01/threat-intelligence-ip-checker" target="_blank" class="proj-link">GitHub &#x2197;</a>
+          <a href="https://github.com/AlexPhilip01/threat-intelligence-ip-checker" target="_blank" rel="noopener" class="proj-link">GitHub &#x2197;</a>
         </div>
-        <div class="proj-desc">Extracts IPs from network logs and evaluates reputation via AbuseIPDB API &mdash; automated risk classification combining log analysis with external threat intelligence for IOC enrichment.</div>
+        <div class="proj-desc">Extracts IPs from logs and evaluates reputation via the AbuseIPDB API to flag malicious hosts in real time, supporting perimeter threat detection.</div>
       </div>
       <div class="proj-item">
         <div class="proj-header">
-          <span class="proj-name">Financial Fraud Detection System</span>
-          <span class="proj-tech">Python</span>
-          <span class="proj-tech">Machine Learning</span>
+          <span class="proj-name">WiFi Analyser</span>
+          <span class="proj-tech">Python</span><span class="proj-tech">Flask</span><span class="proj-tech">Scapy</span>
+          <a href="https://wifi-analyser-zd2t.onrender.com/" target="_blank" rel="noopener" class="proj-link">Live &#x2197;</a>
         </div>
-        <div class="proj-desc">Hybrid ML system using Neural Networks, Random Forest, and XGBoost to detect fraudulent financial transactions. Combines multiple classifiers for improved accuracy and reduced false positives.</div>
+        <div class="proj-desc">Network intelligence dashboard with ARP device discovery, TCP port scanning, and automatic vulnerability flagging.</div>
+      </div>
+      <div class="proj-item">
+        <div class="proj-header">
+          <span class="proj-name">Phishing Email Analyzer</span>
+          <span class="proj-tech">Python</span>
+          <a href="https://alexphilip01.github.io/PhishGuard/" target="_blank" rel="noopener" class="proj-link">Live &#x2197;</a>
+          <a href="https://github.com/AlexPhilip01/phishing-email-analyzer" target="_blank" rel="noopener" class="proj-link" style="margin-left:0">GitHub &#x2197;</a>
+        </div>
+        <div class="proj-desc">Parses .eml headers to detect phishing indicators and extract sender IPs. Deployed as a live web application.</div>
+      </div>
+      <div class="proj-item">
+        <div class="proj-header">
+          <span class="proj-name">Intelligent Financial Fraud Detection</span>
+          <span class="proj-tech">MSc Thesis</span><span class="proj-tech">Machine Learning</span>
+          <a href="fraud-detection-thesis.html" class="proj-link">Read &#x2197;</a>
+        </div>
+        <div class="proj-desc">Hybrid ML model (Neural Networks, Random Forest, XGBoost) for real-time fraud detection.</div>
       </div>
     </div>
 
@@ -248,74 +274,106 @@ body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(
       <div class="side-label">Certifications</div>
       <a href="securityplus.html" class="cert-item">
         <img src="security.png" alt="Security+" class="cert-badge-img">
-        <div><div class="cert-name">CompTIA Security+</div><div class="cert-meta">CE &middot; May 2024 &middot; Exp Jun 2027</div></div>
+        <div><div class="cert-name">CompTIA Security+</div><div class="cert-meta">CE &middot; May 2024 &middot; Valid to Jun 2027</div></div>
       </a>
       <a href="cysa.html" class="cert-item">
         <img src="cysa.png" alt="CySA+" class="cert-badge-img">
-        <div><div class="cert-name">CompTIA CySA+</div><div class="cert-meta">CE &middot; Jun 2024 &middot; Exp Jun 2027</div></div>
+        <div><div class="cert-name">CompTIA CySA+</div><div class="cert-meta">CE &middot; Jun 2024 &middot; Valid to Jun 2027</div></div>
       </a>
+      <div class="vol-item"><div class="vol-name">Cybersecurity Essentials</div><div class="vol-role">Cisco Networking Academy</div></div>
+      <div class="vol-item"><div class="vol-name">Introduction to Internet of Things</div><div class="vol-role">NPTEL</div></div>
     </div>
 
     <div class="side-section">
       <div class="side-label">Technical Skills</div>
       <div class="skills-group">
-        <div class="skills-group-name">SOC &amp; Incident Response</div>
+        <div class="skills-group-name">Network &amp; Perimeter</div>
         <div class="skills-chips">
-          <span class="skill-chip hi">Log Analysis</span>
-          <span class="skill-chip hi">Alert Triage</span>
-          <span class="skill-chip hi">Incident Response</span>
-          <span class="skill-chip hi">Threat Detection</span>
-          <span class="skill-chip">Threat Hunting</span>
-        </div>
-      </div>
-      <div class="skills-group">
-        <div class="skills-group-name">Forensics &amp; Security</div>
-        <div class="skills-chips">
-          <span class="skill-chip hi">Digital Forensics</span>
-          <span class="skill-chip">Autopsy &middot; FTK</span>
-          <span class="skill-chip hi">Malware Analysis</span>
-          <span class="skill-chip">SAST / DAST</span>
-          <span class="skill-chip">Pen Testing</span>
-          <span class="skill-chip">Cryptography</span>
-        </div>
-      </div>
-      <div class="skills-group">
-        <div class="skills-group-name">Networking &amp; Systems</div>
-        <div class="skills-chips">
+          <span class="skill-chip hi">Firewall Rules &amp; Policy</span>
+          <span class="skill-chip hi">Network Segmentation</span>
           <span class="skill-chip">TCP/IP &middot; DNS &middot; DHCP</span>
-          <span class="skill-chip">Windows Admin</span>
-          <span class="skill-chip">Linux Admin</span>
-          <span class="skill-chip">Active Directory</span>
+          <span class="skill-chip">Routing &amp; Switching Basics</span>
+          <span class="skill-chip">VPN Concepts</span>
+          <span class="skill-chip">Proxy &middot; SSE/SASE (foundational)</span>
         </div>
       </div>
       <div class="skills-group">
-        <div class="skills-group-name">Languages &amp; Scripting</div>
+        <div class="skills-group-name">Incident &amp; Service Mgmt</div>
+        <div class="skills-chips">
+          <span class="skill-chip hi">Incident Triage</span>
+          <span class="skill-chip hi">Root Cause Analysis</span>
+          <span class="skill-chip">Escalation Handling</span>
+          <span class="skill-chip">ITIL</span>
+          <span class="skill-chip">SLA-driven Operations</span>
+        </div>
+      </div>
+      <div class="skills-group">
+        <div class="skills-group-name">Vulnerability Mgmt</div>
+        <div class="skills-chips">
+          <span class="skill-chip hi">Vulnerability Assessment</span>
+          <span class="skill-chip">Pen Testing</span>
+          <span class="skill-chip">SAST / DAST</span>
+          <span class="skill-chip">Nmap</span>
+        </div>
+      </div>
+      <div class="skills-group">
+        <div class="skills-group-name">SIEM &amp; Monitoring</div>
+        <div class="skills-chips">
+          <span class="skill-chip hi">Splunk</span>
+          <span class="skill-chip">TheHive</span>
+          <span class="skill-chip">OSQuery</span>
+          <span class="skill-chip">Log Analysis</span>
+          <span class="skill-chip">Alert Triage</span>
+        </div>
+      </div>
+      <div class="skills-group">
+        <div class="skills-group-name">Network Analysis &amp; Forensics</div>
+        <div class="skills-chips">
+          <span class="skill-chip hi">Wireshark</span>
+          <span class="skill-chip">Zeek</span>
+          <span class="skill-chip">Scapy</span>
+          <span class="skill-chip">Autopsy &middot; FTK</span>
+        </div>
+      </div>
+      <div class="skills-group">
+        <div class="skills-group-name">Scripting &amp; Systems</div>
         <div class="skills-chips">
           <span class="skill-chip hi">Python</span>
-          <span class="skill-chip hi">Bash</span>
+          <span class="skill-chip">Bash</span>
           <span class="skill-chip">PowerShell</span>
-          <span class="skill-chip">C++</span>
-          <span class="skill-chip">HTML</span>
+          <span class="skill-chip">Windows &amp; Linux Admin</span>
+          <span class="skill-chip">Active Directory Basics</span>
+          <span class="skill-chip">Sysinternals</span>
+        </div>
+      </div>
+      <div class="skills-group">
+        <div class="skills-group-name">Frameworks &amp; Threat Intel</div>
+        <div class="skills-chips">
+          <span class="skill-chip hi">ISO/IEC 27001</span>
+          <span class="skill-chip">Risk Management</span>
+          <span class="skill-chip">Secure Coding</span>
+          <span class="skill-chip">OSINT</span>
+          <span class="skill-chip">AbuseIPDB</span>
         </div>
       </div>
     </div>
 
     <div class="side-section">
-      <div class="side-label">Volunteer Experience</div>
+      <div class="side-label">Community</div>
       <div class="vol-item">
         <div class="vol-name">Lions Club of Pondicherry</div>
-        <div class="vol-role">President 2021&ndash;22 &middot; Active Member 2016&ndash;Present</div>
+        <div class="vol-role">President &middot; 2021&ndash;2022</div>
       </div>
       <div class="vol-item">
         <div class="vol-name">Starfort Cybersecurity Awareness</div>
-        <div class="vol-role">Volunteer &amp; Organizer &middot; 2024</div>
+        <div class="vol-role">Volunteer &amp; Organiser &middot; 2024&ndash;2025</div>
       </div>
     </div>
 
     <div class="side-section">
       <div class="side-label">Languages</div>
       <div class="lang-item"><span class="lang-name">English</span><span class="lang-level">Fluent</span></div>
-      <div class="lang-item"><span class="lang-name">French</span><span class="lang-level">A2</span></div>
+      <div class="lang-item"><span class="lang-name">French</span><span class="lang-level">A2 Proficiency</span></div>
     </div>
 
     <div class="side-section">
