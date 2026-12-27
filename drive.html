@@ -491,6 +491,7 @@
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="drive-graphics.js"></script>
 <script>
 (async function () {
   'use strict';
@@ -3566,6 +3567,7 @@
     if (next !== curPR) { curPR = next; renderer.setPixelRatio(curPR); renderer.setSize(innerWidth, innerHeight, false); }
   }
 
+  let gfx = null; const atmos = {}; // the rendering pipeline lives in drive-graphics.js
   // ================= ATMOSPHERE: rainy London dusk, haze, glowing lights and a wet road =================
   (function () {
     const lowEnd = isPhone || matchMedia('(pointer: coarse)').matches;
@@ -3645,6 +3647,7 @@
       wetSwap.forEach(([o, dry, w]) => { o.material = wet ? w : dry; });
       fx.visible = wet; glows.forEach(b => { b.visible = wet; });
       vig.style.opacity = wet ? '1' : '0.55';
+      Object.assign(atmos, { wet, vig, roads: wetSwap }); if (gfx) gfx.weather(wet);
       const btn = document.getElementById('wxBtn'); if (btn) { btn.setAttribute('aria-pressed', String(wet)); document.getElementById('wxLabel').textContent = wet ? 'Rain' : 'Clear'; document.getElementById('wxIcon').textContent = wet ? '☂' : '☀'; btn.title = wet ? 'Switch to clear weather' : 'Switch to the rainy evening'; }
       try { localStorage.setItem('drive-weather', wet ? 'rain' : 'clear'); } catch (e) {}
     }
@@ -3791,6 +3794,9 @@
     };
   })();
 
+  if (window.DriveGraphics) gfx = DriveGraphics.create({ renderer, scene, camera, sky, sunDisc, sunGlow, sunLight, sunDir, ground, rider, bulbs, frames, LEN, ROAD_W, RIV, RIVER_HALF, RIVER_LEN, FOG, phone: isPhone, traffic: trafficRef,
+    vig: atmos.vig, roads: atmos.roads, wet: () => atmos.wet, crowns: crowns.concat(cCrowns.map(c => Object.assign({ pink: true }, c))) });
+
   // ---------- Loop ----------
   const odoM = document.getElementById('odoM'), odoBar = document.getElementById('odoBar');
   document.getElementById('odoTotal').textContent = Math.round((U1 - U0) * LEN).toLocaleString('en');
@@ -3870,7 +3876,7 @@
   const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3();
 
   function frame(now) {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const dt = clamp((now - last) / 1000, 0, 0.05); last = now;
     adaptResolution(now);
     drivePedals(dt);
     const target = laps + scrollProgress();
@@ -3962,7 +3968,7 @@
     updatePanels(lapProg);
 
     updateCrowd();
-    renderer.render(scene, camera);
+    if (gfx) gfx.render(now); else renderer.render(scene, camera);
     if (!window.__shieldDriveReady) {
       window.__shieldDriveReady = true;
       document.dispatchEvent(new Event('shield-drive-ready'));
