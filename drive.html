@@ -3658,6 +3658,139 @@
   })();
 
 
+  // ================= PROCEDURAL INSTANCING =================
+  // Runs once, after everything is built. Any two meshes that differ only by size, position or colour are drawn
+  // together: each shape is reduced to a unit version, and every copy becomes one matrix and one colour.
+  //  - scenery that never moves goes into per-area batches, so whole areas off screen are skipped
+  //  - people, traffic, animals and drones go into live batches, refilled each frame with only what is in view
+  // New shops and props need no extra work. If something in the scenery moves but is not driven by `spinners`,
+  // set userData.live = true on the part that moves.
+  const updateCrowd = (function instanceScene() {
+    const CELL = 90, V = THREE.Vector3, M4 = THREE.Matrix4;
+    signBoards.forEach(s => { s.board.userData.live = true; });
+
+    // 1. find what moves in the scenery: run the animations for a moment and see which parts change
+    const roots = scene.children.slice(0, STATIC_COUNT), later = new Set(scene.children.slice(STATIC_COUNT));
+    const parts = []; roots.forEach(r => r.traverse(o => parts.push(o)));
+    const pose = o => [...o.position.toArray(), ...o.quaternion.toArray(), ...o.scale.toArray(), +o.visible];
+    const before = parts.map(pose), t0 = performance.now(), live = new Set(later);
+    const geos = new Map(); scene.traverse(o => { if (o.isMesh) geos.set(o.geometry, o.geometry.attributes.position.version); });
+    for (let i = 1; i <= 24; i++) {
+      spinners.forEach(s => s(0.05, t0 + i * 50));
+      parts.forEach((o, k) => { if (!live.has(o) && (o.userData.live || pose(o).some((v, j) => Math.abs(v - before[k][j]) > 1e-7))) live.add(o); });
+    }
+    const rippling = new Set(); geos.forEach((v, g) => { if (g.attributes.position.version !== v) rippling.add(g); }); // flags and leads change shape, so they stay as they are
+    [sky, sunDisc, sunGlow].forEach(o => live.add(o)); // these follow the camera
+    const liveTop = o => { let top = null; for (let p = o; p && p !== scene; p = p.parent) if (live.has(p)) top = p; return top; };
+
+    // 2. reduce a geometry to its unit shape; identical shapes share one copy whatever their size
+    const shapes = new Map(), known = new Map(), size = new V(), centre = new V();
+    function unit(geo, lit, mapped) {
+      const id = geo.uuid + lit + mapped; if (known.has(id)) return known.get(id);
+      const P = geo.attributes.position, N = geo.attributes.normal, T = geo.attributes.uv, n = P.count;
+      geo.computeBoundingBox(); geo.boundingBox.getSize(size); geo.boundingBox.getCenter(centre);
+      const s = [size.x, size.y, size.z].map(v => v > 1e-6 ? v : 1), c = [centre.x, centre.y, centre.z];
+      const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3);
+      let a = 17, b = 31; const mix = v => { const q = Math.round(v * 2000); a = Math.imul(a ^ q, 16777619); b = Math.imul(b + q, 2654435761) ^ (b >>> 13); };
+      for (let i = 0; i < n; i++) {
+        for (let k = 0; k < 3; k++) mix(pos[i * 3 + k] = (P.array[i * 3 + k] - c[k]) / s[k]);
+        if (N) { const v = [0, 1, 2].map(k => N.array[i * 3 + k] * s[k]), l = Math.hypot(...v) || 1; for (let k = 0; k < 3; k++) { nor[i * 3 + k] = v[k] / l; if (lit) mix(v[k] / l); } }
+        if (mapped && T) { mix(T.array[i * 2]); mix(T.array[i * 2 + 1]); }
+      }
+      if (geo.index) for (let i = 0; i < geo.index.count; i++) mix(geo.index.array[i]);
+      const key = [a, b, n, geo.index ? geo.index.count : 0, lit, mapped].join();
+      if (!shapes.has(key)) {
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+        if (T) g.setAttribute('uv', T); if (geo.index) g.setIndex(geo.index);
+        shapes.set(key, g);
+      }
+      const out = { key, geo: shapes.get(key), fit: new M4().makeScale(...s).setPosition(...c) };
+      known.set(id, out); return out;
+    }
+
+    // 3. plain painted materials differ only by colour, so they share one white material and tint each copy
+    const paints = new Map(), white = new THREE.Color('#ffffff');
+    function paint(m) {
+      if (!m.isMeshPhongMaterial || m.shininess !== 6 || m.map || m.emissiveMap || m.transparent || m.emissive.getHex() || m.specular.getHex() !== 0x1a1a1a) return { key: m.uuid, mat: m, tint: white };
+      const key = 'paint' + m.flatShading + m.side;
+      if (!paints.has(key)) { const w = m.clone(); w.color.set('#ffffff'); paints.set(key, w); }
+      return { key, mat: paints.get(key), tint: m.color };
+    }
+
+    // 4. sort every mesh that can be shared into a batch
+    scene.updateMatrixWorld(true);
+    const fixed = new Map(), moving = new Map(), x = new V(), y = new V(), z = new V();
+    const put = (map, key, it) => { if (!map.has(key)) map.set(key, []); map.get(key).push(it); };
+    const still = [];
+    scene.traverse(o => {
+      if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || Array.isArray(o.material) || o.userData.bill) return;
+      const g = o.geometry, m = o.material, top = liveTop(o);
+      if (!top) still.push(o);
+      if (o.renderOrder || !o.frustumCulled || m.transparent || m.vertexColors || rippling.has(g) || !g.parameters || g.type === 'BufferGeometry' || g.morphAttributes.position) return;
+      if (g.attributes.position.isInterleavedBufferAttribute || g.drawRange.count !== Infinity) return;
+      const u = unit(g, !(m.flatShading || m.isMeshBasicMaterial), !!(m.map || m.emissiveMap || m.alphaMap)), p = paint(m);
+      const it = { o, u, tint: p.tint, mat: p.mat, top }, key = [u.key, p.key, o.castShadow, o.receiveShadow].join('|');
+      if (top) { put(moving, key, it); return; }
+      it.world = new M4().multiplyMatrices(o.matrixWorld, u.fit);
+      it.world.extractBasis(x, y, z);
+      const skew = (p1, p2) => Math.abs(p1.dot(p2)) > 1e-4 * p1.length() * p2.length();
+      if (it.world.determinant() < 0 || skew(x, y) || skew(y, z) || skew(x, z)) return; // mirrored or sheared: leave as it was
+      put(fixed, [key, Math.floor(o.matrixWorld.elements[12] / CELL), Math.floor(o.matrixWorld.elements[14] / CELL)].join('|'), it);
+    });
+
+    // 5. scenery batches
+    const gone = new Set(), box = new THREE.Box3(), one = new THREE.Box3(), rel = new M4(), sphere = new THREE.Sphere();
+    const batch = (list, geo) => { const a = list[0], im = new THREE.InstancedMesh(geo, a.mat, list.length); im.castShadow = a.o.castShadow; im.receiveShadow = a.o.receiveShadow; im.matrixAutoUpdate = false; return im; };
+    fixed.forEach(list => {
+      if (list.length < 2) return;
+      const shape = list[0].u.geo; if (!shape.boundingBox) shape.computeBoundingBox();
+      const g = new THREE.BufferGeometry(); g.index = shape.index; Object.assign(g.attributes, shape.attributes); // same GPU data, own bounds
+      box.makeEmpty(); list.forEach(it => box.union(one.copy(shape.boundingBox).applyMatrix4(it.world)));
+      const im = batch(list, g); box.getCenter(im.position); im.updateMatrix();
+      list.forEach((it, i) => { rel.copy(it.world); rel.elements[12] -= im.position.x; rel.elements[13] -= im.position.y; rel.elements[14] -= im.position.z; im.setMatrixAt(i, rel); im.setColorAt(i, it.tint); gone.add(it.o); });
+      box.getBoundingSphere(sphere); g.boundingSphere = new THREE.Sphere(new V(), sphere.radius);
+      im.frustumCulled = true; scene.add(im);
+    });
+    // take the originals out, and any groups left empty
+    (function prune(o) { o.children.slice().forEach(prune); if (o !== scene && o.parent && !o.children.length && (gone.has(o) || (o.type === 'Group' && !liveTop(o)))) o.parent.remove(o); })(scene);
+    gone.forEach(o => { if (o.parent) o.layers.mask = 0; }); // still carries other parts: keep it, just don't draw it
+    still.forEach(o => { if (!gone.has(o)) { o.updateMatrix(); o.matrixAutoUpdate = false; } });
+
+    // 6. live batches
+    const crowds = [], movers = new Map();
+    moving.forEach(list => {
+      if (list.length < 2) return;
+      const im = batch(list, list[0].u.geo); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.setColorAt(0, list[0].tint); im.instanceColor.setUsage(THREE.DynamicDrawUsage);
+      list.forEach(it => {
+        it.o.layers.mask = 0;
+        if (!movers.has(it.top)) { box.setFromObject(it.top).getBoundingSphere(sphere); movers.set(it.top, { o: it.top, r: sphere.radius + sphere.center.distanceTo(new V().setFromMatrixPosition(it.top.matrixWorld)) + 1.5, on: false }); }
+        it.mover = movers.get(it.top);
+      });
+      scene.add(im); crowds.push({ im, list });
+    });
+    const frustum = new THREE.Frustum(), pv = new M4(), at = new THREE.Sphere(), mat = new M4();
+    scene.autoUpdate = false; // positions are worked out here, once, instead of inside render()
+    return function () {
+      scene.updateMatrixWorld(); camera.updateMatrixWorld();
+      frustum.setFromProjectionMatrix(pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+      movers.forEach(m => {
+        at.center.setFromMatrixPosition(m.o.matrixWorld); at.radius = m.r;
+        m.on = frustum.intersectsSphere(at) || (renderer.shadowMap.enabled && at.center.distanceTo(camera.position) < 140 + m.r);
+      });
+      crowds.forEach(({ im, list }) => {
+        let n = 0;
+        for (const it of list) {
+          if (!it.mover.on) continue;
+          let shown = true; for (let p = it.o; p; p = p.parent) if (!p.visible) { shown = false; break; }
+          if (!shown) continue;
+          im.setMatrixAt(n, mat.multiplyMatrices(it.o.matrixWorld, it.u.fit)); it.tint.toArray(im.instanceColor.array, n * 3); n++;
+        }
+        im.count = n; im.visible = n > 0;
+        if (n) { im.instanceMatrix.updateRange.count = n * 16; im.instanceMatrix.needsUpdate = true; im.instanceColor.updateRange.count = n * 3; im.instanceColor.needsUpdate = true; }
+      });
+    };
+  })();
+
   // ---------- Loop ----------
   const odoM = document.getElementById('odoM'), odoBar = document.getElementById('odoBar');
   document.getElementById('odoTotal').textContent = Math.round((U1 - U0) * LEN).toLocaleString('en');
@@ -3828,6 +3961,7 @@
     odoBar.style.width = (lapProg * 100).toFixed(1) + '%';
     updatePanels(lapProg);
 
+    updateCrowd();
     renderer.render(scene, camera);
     if (!window.__shieldDriveReady) {
       window.__shieldDriveReady = true;
