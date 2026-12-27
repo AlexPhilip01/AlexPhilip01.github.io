@@ -1901,19 +1901,19 @@
   })();
 
   // ---------- Name boards for the big landmarks: black and gold, angled towards approaching drivers ----------
-  function nameBoard(prog, side, along, title, sub, back = 0, early = 0) { // moves only the board: metres away from the road, and metres before its spot
-    const { f, pos } = placeAt(prog, side, ROAD_W + 2.4, along);
+  function nameBoard(prog, side, along, title, sub, spot) { // spot = [metres along the road, metres from its centre]: stands the board there, following the bend
+    const { pos } = placeAt(prog, side, ROAD_W + 2.4, along), at = spot ? placeAt(prog + spot[0] / LEN, side, spot[1]) : { f: frameAt(prog), pos }, f = at.f;
     const toRoad = f.n.clone().multiplyScalar(-side), nrm = toRoad.multiplyScalar(Math.cos(0.6)).addScaledVector(f.t, -Math.sin(0.6));
-    const g = new THREE.Group(); g.position.copy(pos).addScaledVector(f.n, side * back).addScaledVector(f.t, -early); g.rotation.y = Math.atan2(nrm.x, nrm.z); scene.add(g);
+    const g = new THREE.Group(); g.position.copy(at.pos); g.rotation.y = Math.atan2(nrm.x, nrm.z); scene.add(g);
     const tex = canvasTex(768, 176, (x, w, h) => { x.fillStyle = '#121215'; x.fillRect(0, 0, w, h); x.strokeStyle = '#d4a83a'; x.lineWidth = 8; x.strokeRect(10, 10, w - 20, h - 20); x.fillStyle = '#e9c45a'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '700 64px Cinzel, Georgia, serif'; x.fillText(title, w / 2, sub ? 72 : h / 2); if (sub) { x.fillStyle = '#cfc8b8'; x.font = '600 26px Arial, Helvetica, sans-serif'; x.fillText(sub, w / 2, 132); } });
     const face = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 1.75), new THREE.MeshBasicMaterial({ map: tex })); face.position.set(0, 3.7, 0.08); g.add(face);
     mk(new THREE.BoxGeometry(7.9, 2.05, 0.12), '#121215', 0, 3.7, 0, g);
     [-3.6, 3.6].forEach(x => { mk(new THREE.BoxGeometry(0.22, 4.7, 0.22), '#1a1a1e', x, 2.35, -0.1, g); mk(new THREE.SphereGeometry(0.2, 10, 8), GOLD, x, 4.85, -0.1, g); });
     occupied.push({ x: pos.x, z: pos.z, r: 4 });
   }
-  nameBoard(uOf(0.27), -1, -24, 'BUCKINGHAM PALACE', 'THE KING’S LONDON RESIDENCE');
+  nameBoard(uOf(0.27), -1, -24, 'BUCKINGHAM PALACE', 'THE KING’S LONDON RESIDENCE', [-46, 14.6]);
   nameBoard(uOf(0.53), -1, -30, 'ST PAUL’S CATHEDRAL', 'SIR CHRISTOPHER WREN · 1710');
-  nameBoard(RIVER_U, -1, -36, 'LONDON EYE', 'ON THE RIVERBANK', 5.5, 6);
+  nameBoard(RIVER_U, -1, -36, 'LONDON EYE', 'ON THE RIVERBANK', [-41, 11.6]);
   nameBoard(RIVER_U, 1, -36, 'TOWER BRIDGE', 'OVER THE THAMES · 1894');
 
   // ---------- Boats on the river, all flying SHIELD flags ----------
