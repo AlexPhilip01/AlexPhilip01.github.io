@@ -311,6 +311,48 @@
     };
     return mat;
   }
+  // detailed models bring their own maps: paint with flakes and clearcoat, skin, cloth, road dirt
+  const SURF_MODEL = `
+    diffuseColor.rgb = toLin(diffuseColor.rgb); vec3 wN = normalize(vWN); sfN = vec3(0.); sfAO = 1.; sfPud = 0.; sfR = roughness; sfM = metalness; sfA = vec4(0.);
+    #ifdef USE_ROUGHNESSMAP
+      vec3 orm = texture2D(roughnessMap, vUv).rgb; sfR = clamp(orm.g * roughness, .05, 1.); sfM = orm.b * metalness; sfAO = mix(1., orm.r, .8);
+    #endif
+    float gz = smoothstep(26., 6., distance(vWP, cameraPosition));
+    #ifdef M_PERSON
+      vec3 pc = diffuseColor.rgb; float gloss = texture2D(normalMap, vUv).b; skin = smoothstep(.12, .45, (pc.r - pc.b) / max(pc.r, .02)) * step(pc.b, pc.g * 1.05) * (vUv.x > .667 ? 1. : smoothstep(.12, .25, pc.r));
+      sfR = mix(.94, mix(.75, .3, gloss), mix(.45, 1., skin)); vec2 wv = vUv * vec2(1500., 1000.); sfN += (vec3(h21(floor(wv)), h21(floor(wv) + 7.), h21(floor(wv) + 3.)) - .5) * .16 * (1. - skin) * gz; diffuseColor.rgb *= 1. - .22 * uWet * (1. - skin);
+    #else
+      float up = smoothstep(.3, .9, wN.y); sfR = mix(sfR, min(sfR, .16), uWet * up * .8);
+    #endif
+    #ifdef M_PAINT
+      vec3 fl = floor(vLp * 900.); float fk = step(.8, h21(fl.xz + fl.y * 3.7)); sfN += (vec3(h21(fl.xy), h21(fl.yz + 3.), h21(fl.zx + 9.)) - .5) * .2 * fk * gz * smoothstep(9., 4., distance(vWP, cameraPosition));
+    #endif
+    #ifdef M_DIRT
+      { float low = smoothstep(.85, .12, vLp.y) , n = vn(vLp.zy * 5.) * .6 + vn(vLp.zy * 19. + vLp.x * 7.) * .4, dr = low * smoothstep(.25, .8, n) * .42; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.085, .07, .055), dr); sfM *= 1. - dr; sfR = mix(sfR, .85, dr);
+        float sc = smoothstep(.985, 1., vn(vec2(vLp.z * 3. + vLp.y * 2., vLp.y * 130. + vLp.z * 11.))) * gz; sfR = mix(sfR, .6, sc * .5); }  // fine hairline scratches
+    #endif
+  `;
+  const LIT_MODEL = `
+    #ifdef M_PERSON
+      { float nv = clamp(dot(normal, normalize(vViewPosition)), 0., 1.);
+        #if NUM_DIR_LIGHTS > 0
+          float nl = dot(normal, directionalLights[0].direction); reflectedLight.directDiffuse += skin * diffuseColor.rgb * vec3(1., .32, .2) * directionalLights[0].color * smoothstep(-.45, .1, nl) * smoothstep(.55, .05, nl) * .07;  // light bleeding through skin at the shadow edge
+        #endif
+        reflectedLight.indirectDiffuse += (1. - skin) * diffuseColor.rgb * uFogC * pow(1. - nv, 3.) * 1.2; }   // soft fuzz on cloth
+    #endif
+  `;
+  function patchModel(mat, x, u) {
+    patch(mat, 'model' + x.key, x.defs, Object.assign({}, u, x.uniforms), { pars: 'varying vec3 vLp;' + (x.pars || ''), normal: x.normal, begin: x.begin }); mat.userData.surf = null; const f = mat.onBeforeCompile;
+    mat.onBeforeCompile = s => {
+      f(s); s.vertexShader = s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvLp = transformed;'); let p = s.fragmentShader; p = p.replace(SURF, SURF_MODEL).replace('#include <common>\n', '#include <common>\nvarying vec3 vLp; float skin = 0.;\n');
+      p = p.replace('normal = normalize(normal + (viewMatrix * vec4(sfN, 0.)).xyz);', `
+        #ifdef USE_NORMALMAP
+          vec3 mapN; mapN.xy = texture2D(normalMap, vUv).xy * 2. - 1.; mapN.xy *= normalScale; mapN.z = sqrt(max(.02, 1. - dot(mapN.xy, mapN.xy))); normal = perturbNormal2Arb(-vViewPosition, normal, mapN, faceDirection);
+        #endif
+        normal = normalize(normal + (viewMatrix * vec4(sfN, 0.)).xyz);`).replace(MIRROR, MIRROR + LIT_MODEL); s.fragmentShader = p;
+    };
+    return mat;
+  }
   // unlit things: signs, screens, lamps, glows
   function patchGlow(mat, key, gain, u) {
     mat.fog = false; mat.customProgramCacheKey = () => 'gfxglow' + (key === 'rain') + (key === 'sign');
@@ -523,12 +565,15 @@
       uEye: val(new V3()), uCar: val(new V3()), uVPc: val(new T.Matrix4()), uSun: val(sunDir.clone()), uSunC: val(new T.Color()) };
     const gain = { sign: val(1), lamp: val(5), rain: val(0.17), bill: val(0.5) };
     let built = null, active = false, wet = false, rt = null, frameNo = 0, hemi = null, env = {}, skyBase = sky.material;
+    // things made outside this file (vehicles, people) join here: `hi` is the material to use while the pipeline is on
+    const guests = [];
+    function adopt(o, hi, kind, extra) { if (kind === 'model') patchModel(hi, extra, u); else patchGlow(hi, kind, gain[kind], u); const s = [o, null, hi, 0, null]; o.userData.own = true; guests.push(s); if (built) built.swaps.push(s); if (active) { s[1] = o.material; o.material = hi; } }
     const css = renderer.domElement.style, cssBase = css.filter; const stats = { calls: 0, tris: 0 };
 
     // --- first use: read the city, bake surfaces, prepare every material
     function build() {
       scene.updateMatrixWorld(true);
-      const swaps = [], hidden = [], culls = [], glow = new Map(), solid = new Map(), one = new V3(), M4 = new T.Matrix4(), IM = new T.Matrix4(), col = new T.Color(), bs = new T.Sphere();
+      const swaps = guests.slice(), hidden = [], culls = [], glow = new Map(), solid = new Map(), one = new V3(), M4 = new T.Matrix4(), IM = new T.Matrix4(), col = new T.Color(), bs = new T.Sphere();
       const LUM = new Set(['fff4d0', 'ffe2a6', 'ffe7b0', 'ff2a4a', 'f4fbff', 'ffffff', '1e5bff', '5fb0ff', '1a2a55', '0b1a44', '2f6bff', 'ffb02e', '7a4a10', 'f0c94f', '5a4614', '4a0d14', 'ff9d1c', 'dfe6f4']);
       const nRib = frames.length * 2, ribbons = []; let water = null;
       const lens = m => { const e = m.elements; return [Math.hypot(e[0], e[1], e[2]), Math.hypot(e[4], e[5], e[6]), Math.hypot(e[8], e[9], e[10])]; };
@@ -549,7 +594,7 @@
       const unlit = (m, g) => { const id = m.uuid + g; if (glow.has(id)) return glow.get(id); const s = new T.MeshBasicMaterial().copy(m); s.color = m.color; s.userData = { from: m }; patchGlow(s, g, gain[g], u); glow.set(id, s); return s; };
       const all = []; scene.traverse(o => { if (o.isMesh) all.push(o); if (o.isHemisphereLight) hemi = o; });
       all.forEach(o => {
-        if (o === sky) return; const g = o.geometry, ms = [].concat(o.material), m0 = ms[0], still = !o.matrixAutoUpdate, dyn = o.isInstancedMesh && o.instanceMatrix.usage === T.DynamicDrawUsage;
+        if (o === sky || o.userData.own) return; const g = o.geometry, ms = [].concat(o.material), m0 = ms[0], still = !o.matrixAutoUpdate, dyn = o.isInstancedMesh && o.instanceMatrix.usage === T.DynamicDrawUsage;
         if (o === sunDisc || o === sunGlow || ms.some(m => m.emissive && m.emissive.getHexString() === 'bfaebd')) { hidden.push(o); return; }           // my sky draws its own sun and clouds
         if (m0.blending === T.AdditiveBlending && (!o.userData.bill || (o.parent && o.parent.userData.keepSmooth))) { hidden.push(o); return; }              // painted-on reflections and halos: the real ones replace them
         if (o.isInstancedMesh && m0.color.getHexString() === '1c1d26') { hidden.push(o); return; }
@@ -738,7 +783,7 @@
       const b = document.createElement('button'); b.className = 'btn'; b.id = 'gfxBtn'; b.type = 'button'; b.title = 'Graphics settings'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'gfxPanel'); b.setAttribute('aria-label', 'Graphics settings'); b.innerHTML = '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 4h8M13 4h2M1 12h2M7 12h8"/><circle cx="11" cy="4" r="2"/><circle cx="5" cy="12" r="2"/></svg> <span id="gfxLabel">Graphics</span>'; before.parentNode.insertBefore(b, before);
       const P = document.createElement('section'); P.id = 'gfxPanel'; P.hidden = true; P.setAttribute('aria-label', 'Graphics settings'); document.body.appendChild(P);
       const NAME = { low: 'Low', medium: 'Medium', high: 'High', ultra: 'Ultra', cinematic: 'Cinematic' };
-      P.innerHTML = `<div class="hd"><h2>Graphics</h2><button type="button" data-close>Close</button></div><div class="q">${ORDER.map(k => `<button type="button" data-q="${k}">${NAME[k]}</button>`).join('')}<button type="button" data-q="auto">Auto</button></div><p class="note" aria-live="polite"></p><div class="fx">` + CONTROLS.map(([h, list]) => `<details><summary>${h}</summary>` + (h === 'Colour' ? `<label>Look<select data-look>${Object.keys(LOOKS).map(k => `<option value="${k}">${LOOKS[k]}</option>`).join('')}</select></label>` : '') + list.map(c => c.length === 3 ? `<label class="sw">${c[1]}<input type="checkbox" data-k="${c[0]}"></label>` : `<label>${c[1]}<input type="range" data-k="${c[0]}" min="${c[2]}" max="${c[3]}" step="${c[4]}"><output></output></label>`).join('') + '</details>').join('') + '<button type="button" data-reset style="width:100%;margin-top:8px">Reset sliders</button></div>';
+      P.innerHTML = `<div class="hd"><h2>Graphics</h2><button type="button" data-close>Close</button></div><div class="q">${ORDER.map(k => `<button type="button" data-q="${k}">${NAME[k]}</button>`).join('')}<button type="button" data-q="auto">Auto</button></div><p class="note" aria-live="polite"></p><div class="fx">` + CONTROLS.map(([h, list]) => `<details><summary>${h}</summary>` + (h === 'Colour' ? `<label>Look<select data-look>${Object.keys(LOOKS).map(k => `<option value="${k}">${LOOKS[k]}</option>`).join('')}</select></label>` : '') + list.map(c => c.length === 3 ? `<label class="sw">${c[1]}<input type="checkbox" data-k="${c[0]}"></label>` : `<label>${c[1]}<input type="range" data-k="${c[0]}" min="${c[2]}" max="${c[3]}" step="${c[4]}"><output></output></label>`).join('') + '</details>').join('') + '<button type="button" data-reset style="width:100%;margin-top:8px">Reset sliders</button></div><p class="note" style="font-size:11px;margin-bottom:0">Your car is based on Car Concept, © 2024 Darmstadt Graphics Group (CC BY 4.0). People: Microsoft Rocketbox (MIT). <a href="models/CREDITS.md" target="_blank" rel="noopener" style="color:#e9cf7a">All model credits</a></p>';
       const note = P.querySelector('.note'), show = o => { P.hidden = !o; b.setAttribute('aria-expanded', String(o)); };
       ui = () => { P.querySelectorAll('[data-q]').forEach(e => { const on = e.dataset.q === (picked ? tier : 'auto'); e.setAttribute('aria-pressed', String(on)); e.disabled = !ok && e.dataset.q !== 'low'; }); note.textContent = !ok ? 'This device can only run the Low setting.' : tier === 'low' ? (picked ? '' : 'Auto chose Low for this device. ') + 'Low is the original look, with the effects switched off.' : picked ? 'If the drive feels slow, choose a lower level or Auto.' : 'Auto is using ' + NAME[tier] + ' and lowers it if the drive slows down.'; P.querySelector('.fx').style.display = tier === 'low' ? 'none' : ''; P.querySelector('[data-look]').value = look;
         P.querySelectorAll('[data-k]').forEach(e => { const v = S[e.dataset.k]; if (e.type === 'checkbox') e.checked = v; else { e.value = v; e.nextElementSibling.textContent = (+v).toFixed(2); } }); };
@@ -751,7 +796,7 @@
     function setQuality(q) { if (q === 'auto') { picked = false; tier = auto; } else if (ORDER.includes(q)) { picked = true; tier = ok ? q : 'low'; } save(); apply(); if (ui) ui(); }
 
     wet = !!api.wet(); try { apply(); } catch (e) { console.error('Graphics pipeline off:', e); tier = 'low'; if (active) restore(); }
-    return { render, weather, setQuality, set(k, v) { S[k] = v; refresh(); }, setLook(l) { look = l; refresh(); }, get tier() { return tier; }, stats, info: () => ({ tier, wet, plants: built ? built.plants.count() : 0, foot: built && built.foot, lamps: u.uLampN.value, reflecting: u.uReflK.value > 0, culled: built ? built.culls.filter(c => c.off).length + '/' + built.culls.length : '', size: rt && [rt.w, rt.h], programs: renderer.info.programs.length, textures: renderer.info.memory.textures }) };
+    return { adopt, render, weather, setQuality, set(k, v) { S[k] = v; refresh(); }, setLook(l) { look = l; refresh(); }, get tier() { return tier; }, stats, info: () => ({ tier, wet, plants: built ? built.plants.count() : 0, foot: built && built.foot, lamps: u.uLampN.value, reflecting: u.uReflK.value > 0, culled: built ? built.culls.filter(c => c.off).length + '/' + built.culls.length : '', size: rt && [rt.w, rt.h], programs: renderer.info.programs.length, textures: renderer.info.memory.textures }) };
   }
   window.DriveGraphics = { create, TIERS };
 })();

@@ -492,6 +492,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="drive-graphics.js"></script>
+<script src="drive-models.js"></script>
 <script>
 (async function () {
   'use strict';
@@ -851,7 +852,7 @@
   }
   // King's Guard figure, shared by the palace and the marching column
   function guardsman() {
-    const s = new THREE.Group();
+    const s = new THREE.Group(); s.userData.person = 'guard'; s.userData.live = true;
     const legs = [-0.12, 0.12].map(x => { const pv = new THREE.Group(); pv.position.set(x, 0.95, 0); s.add(pv); mk(new THREE.BoxGeometry(0.17, 0.92, 0.2), '#15151a', 0, -0.47, 0, pv); return pv; });
     mk(new THREE.BoxGeometry(0.5, 0.72, 0.32), RED, 0, 1.32, 0, s);
     mk(new THREE.BoxGeometry(0.52, 0.08, 0.34), '#f4f1ea', 0, 1.0, 0, s);
@@ -860,7 +861,7 @@
     mk(new THREE.SphereGeometry(0.13, 10, 8), '#d9a77f', 0, 1.82, 0.02, s);
     mk(new THREE.CylinderGeometry(0.19, 0.23, 0.62, 12), '#0d0d10', 0, 2.17, 0, s);
     const rifle = mk(new THREE.BoxGeometry(0.05, 1.1, 0.06), '#3b2a20', 0, 0.55, 0.12, arms[0]); mk(new THREE.BoxGeometry(0.03, 0.3, 0.03), '#c9ced6', 0, 0.7, 0, rifle);
-    s.userData = { legs, arms };
+    s.userData = { legs, arms, person: 'guard', live: true };
     return s;
   }
 
@@ -1169,7 +1170,7 @@
     const bf = new THREE.Mesh(new THREE.PlaneGeometry(44, 14), new THREE.MeshLambertMaterial({ map: bandT, emissive: '#ffffff', emissiveMap: bandT, emissiveIntensity: 0.25 })); bf.position.set(5.02, 7.5, 0); bf.rotation.y = Math.PI / 2; blk.add(bf);
     mk(new THREE.BoxGeometry(10.6, 0.6, 44.6), '#cfcac0', 0, 15.3, 0, blk);
     // a yellow auto-rickshaw parked on the plaza, as outside the real gate
-    const auto = new THREE.Group(); auto.position.set(-2.2, 0, 7.5); auto.rotation.y = 0.4; g.add(auto);
+    const auto = new THREE.Group(); auto.userData.vehicle = 'rickshaw'; auto.userData.live = true; auto.position.set(-2.2, 0, 7.5); auto.rotation.y = 0.4; g.add(auto);
     mk(new THREE.BoxGeometry(1.3, 0.7, 2.4), '#f2c200', 0, 0.75, 0, auto);
     mk(new THREE.BoxGeometry(1.32, 0.12, 2.0), '#1b1b1d', 0, 1.95, -0.15, auto);
     mk(new THREE.BoxGeometry(1.2, 0.85, 0.08), '#2e3a44', 0, 1.5, 0.95, auto);
@@ -1201,11 +1202,11 @@
     mk(new THREE.BoxGeometry(0.2, 0.08, 0.02), '#cfe6f5', 0, 1.7, 0.14, f); // visor
     if (pose === 'hose') { arms.forEach(a => a.rotation.x = -1.2); const h = mk(new THREE.CylinderGeometry(0.06, 0.06, 1.2, 8), '#c7c2b2', 0, 1.15, 0.7, f); h.rotation.x = Math.PI / 2; mk(new THREE.CylinderGeometry(0.05, 0.08, 0.25, 8), '#9aa0a6', 0, 1.15, 1.35, f, { rx: Math.PI / 2 }); }
     if (pose === 'wave') arms[1].rotation.z = -2.6;
-    f.userData = { legs, arms }; return f;
+    f.userData = { legs, arms, person: 'fire', live: true }; return f;
   }
   // ---------- Fire engine: red, white band, chevrons on the back, ladder on the roof, crew in the cab (generic, no brigade logo) ----------
   function fireEngine() {
-    const g = new THREE.Group(); g.userData.keepSmooth = true;
+    const g = new THREE.Group(); g.userData.keepSmooth = true; g.userData.vehicle = 'fire'; g.userData.live = true;
     const RED = new THREE.MeshPhongMaterial({ color: '#c8161d', shininess: 60, specular: '#ffd0d0' });
     const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
     add(new THREE.BoxGeometry(2.4, 2.4, 5.6), RED, 0, 1.75, -1.2);                       // body with lockers
@@ -1232,7 +1233,7 @@
     return g;
   }
   function ambulance() {
-    const g = new THREE.Group(); g.userData.keepSmooth = true;
+    const g = new THREE.Group(); g.userData.keepSmooth = true; g.userData.vehicle = 'ambulance'; g.userData.live = true;
     const chk = canvasTex(256, 64, (x, w, h) => { for (let i = 0; i < 16; i++) for (let j = 0; j < 2; j++) { x.fillStyle = (i + j) % 2 ? '#f6e900' : '#1b8a3a'; x.fillRect(i * 16, j * 32, 16, 32); } });
     const body = new THREE.MeshLambertMaterial({ color: '#f7f7f2' });
     const box = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.3, 4.2), body); box.position.set(0, 1.55, -0.6); g.add(box);
@@ -1276,7 +1277,7 @@
       mk(new THREE.BoxGeometry(0.3, 0.45, 0.2), top, 0, 0.78, 0, k);
       mk(new THREE.BoxGeometry(0.22, 0.22, 0.22), pick(['#f1c9a5', '#d9a77f', '#a8714c', '#7a4b2e', '#e8b893']), 0, 1.12, 0, k);
       mk(new THREE.BoxGeometry(0.24, 0.08, 0.24), pick(['#2a1d14', '#141414', '#6b4a2b', '#c9a46a']), 0, 1.25, 0, k);
-      k.userData.legs = legs; return k;
+      k.userData.legs = legs; k.userData.person = seated ? 'kidsit' : 'kid'; k.userData.live = true; return k;
     }
 
     // ===== Kingsgate Zoo (right-hand side, where the road keeps it in view) =====
@@ -1545,7 +1546,7 @@
       const warn = canvasTex(128, 128, (x) => { x.fillStyle = '#fff'; x.beginPath(); x.moveTo(64, 6); x.lineTo(122, 116); x.lineTo(6, 116); x.closePath(); x.fill(); x.strokeStyle = '#c8102e'; x.lineWidth = 12; x.stroke(); x.fillStyle = '#111'; x.fillRect(44, 60, 14, 34); x.fillRect(70, 66, 12, 28); x.beginPath(); x.arc(51, 50, 8, 0, Math.PI * 2); x.arc(76, 58, 7, 0, Math.PI * 2); x.fill(); });
       [-18, 18].forEach(z => { mk(new THREE.BoxGeometry(0.08, 2.6, 0.08), '#7d828c', 0.9, 1.3, z, g); const w = facing(g, warn, 0.9, 0.9, 0.95, 2.4, z); w.rotation.y = Math.PI / 2 + (z > 0 ? 0.4 : -0.4); });
       // crossing patrol with her lollipop sign
-      const lp = kid(g, 0.9, 0, 4, false); lp.scale.setScalar(1.45); lp.children[2].material = M('#f2c200');
+      const lp = kid(g, 0.9, 0, 4, false); lp.userData.hivis = true; lp.scale.setScalar(1.45); lp.children[2].material = M('#f2c200');
       mk(new THREE.BoxGeometry(0.05, 1.8, 0.05), '#ddd', 1.25, 0.9, 4.3, g);
       const lol = canvasTex(128, 128, (x) => { x.fillStyle = '#fff'; x.beginPath(); x.arc(64, 64, 62, 0, Math.PI * 2); x.fill(); x.strokeStyle = '#c8102e'; x.lineWidth = 10; x.stroke(); x.fillStyle = '#111'; x.font = '800 30px Arial'; x.textAlign = 'center'; x.fillText('STOP', 64, 60); x.font = '700 18px Arial'; x.fillText('CHILDREN', 64, 86); });
       facing(g, lol, 0.75, 0.75, 1.27, 2.05, 4.3);
@@ -2606,7 +2607,7 @@
   })();
 
   const STATIC_COUNT = scene.children.length; // everything up to here stays put: drones use it to see obstacles
-  const trafficRef = { list: [] };
+  const trafficRef = { list: [] }, actors = {}; // what drive-models.js needs to know about
   // ---------- Traffic: red double-deckers and black cabs (oncoming lane) ----------
   (function () {
     function wheelSet(parent, xs, zs, r) {
@@ -2682,7 +2683,7 @@
       [-0.8, 0.8].forEach(x => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.16, 0.05), BasicM('#ff2a4a')); l.position.set(x, 0.75, -5.02); g.add(l); });
       wheelSet(g, [-1.15, 1.15], [3.2, -3.3], 0.55);
       g.scale.setScalar(1.2); // a little bigger than the cars, like the real thing
-      g.userData.isBus = true;
+      g.userData.isBus = true; g.userData.vehicle = 'bus';
       return g;
     }
     // SHIELD-liveried SUVs and sedans
@@ -2709,7 +2710,7 @@
     }
     // boxy luxury off-roader: upright glasshouse, flat bonnet, flared arches, roof rails and side steps
     function suv(col) {
-      const g = new THREE.Group(), trim = '#1c1c21', chrome = '#c9ced6';
+      const g = Object.assign(new THREE.Group(), { userData: { vehicle: 'suv', col } }), trim = '#1c1c21', chrome = '#c9ced6';
       mk(new THREE.BoxGeometry(2.0, 1.0, 4.75), col, 0, 0.98, 0, g);                 // body
       mk(new THREE.BoxGeometry(2.02, 0.22, 4.8), trim, 0, 0.5, 0, g);                 // lower cladding
       mk(new THREE.BoxGeometry(2.06, 0.26, 4.86), trim, 0, 0.56, 2.32, g).scale.set(1, 1, 0.04); // front bumper bar
@@ -2737,7 +2738,7 @@
     }
     // long-wheelbase executive saloon: long bonnet, flowing roofline, chrome window line and grille
     function sedan(col) {
-      const g = new THREE.Group(), chrome = '#d3d7de';
+      const g = Object.assign(new THREE.Group(), { userData: { vehicle: 'sedan', col } }), chrome = '#d3d7de';
       const prof = new THREE.Shape(); // side profile (z along the car, y up), extruded across its width
       [[-2.6, 0.32], [2.62, 0.32], [2.66, 0.62], [2.5, 0.86], [1.25, 0.95], [-2.2, 0.95], [-2.6, 0.82]].forEach(([z, y], i) => i ? prof.lineTo(z, y) : prof.moveTo(z, y));
       prof.closePath();
@@ -2766,7 +2767,7 @@
       return g;
     }
     function cab() {
-      const g = new THREE.Group();
+      const g = new THREE.Group(); g.userData.vehicle = 'cab';
       mk(new THREE.BoxGeometry(1.8, 0.85, 4.4), '#16161a', 0, 0.72, 0, g);
       { const gl = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.78, 2.5), glassM); gl.position.set(0, 1.52, -0.25); gl.renderOrder = 2; g.add(gl); }
       seated(g, -0.42, 0.92, 0.35); [-0.4, 0.4].forEach(x => { if (rand() < 0.6) seated(g, x, 0.92, -0.85); });
@@ -2777,6 +2778,7 @@
       wheelSet(g, [-0.82, 0.82], [1.35, -1.35], 0.38);
       return g;
     }
+    trafficRef.mats = { ad: sideAdMat, badge: emblemMat };
     const fleet = [];
     [[0.03, () => suv('#111114'), 12], [0.08, bus, 9.5], [0.15, () => bus('SL8  UXBRIDGE', true), 11], [0.22, cab, 13], [0.27, () => sedan('#f2f2f0'), 13], [0.31, () => suv('#e9e9ea'), 12], [0.37, bus, 9], [0.415, ambulance, 13.5], [0.45, () => sedan('#111114'), 13], [0.52, cab, 12], [0.6, () => bus('SL8  UXBRIDGE', true), 11], [0.66, bus, 10], [0.72, () => suv('#4a4e57'), 12], [0.76, fireEngine, 12.5], [0.8, cab, 13], [0.86, () => sedan('#7d1b22'), 13], [0.93, bus, 9]].forEach(([u, make, speed]) => {
       const v = make(); scene.add(v); const emerg = !!v.userData.siren; if (emerg) v.userData.calm = true;
@@ -2889,7 +2891,7 @@
         mk(new THREE.SphereGeometry(0.135, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), pick(['#2a1d14', '#141414', '#6b4a2b', '#c9a46a', '#8a8a8a']), 0, 1.74, 0, s);
       }
       if (rand() < 0.3) mk(new THREE.BoxGeometry(0.1, 0.3, 0.34), pick(['#3a2a1e', '#111', '#7a5a3a']), 0.3, 0.95, 0, s); // bag
-      s.userData = { legs, arms };
+      s.userData = { legs, arms, person: 'walker', umb: r >= 0.2 && r < 0.45 };
       noShadow(s);
       return s;
     }
@@ -2910,7 +2912,7 @@
       mk(new THREE.SphereGeometry(0.15, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), pick(['#ffffff', '#111114', '#c8102e', '#2e7d4f']), 0, 1.58, 0.28, c);
       [-1, 1].forEach(sx => beam(P(sx * 0.2, 1.42, 0.22), P(sx * 0.22, 1.03, 0.42), 0.09, jacket, c));
       const legs = [-1, 1].map(sx => { const pv = new THREE.Group(); pv.position.set(sx * 0.12, 0.92, -0.14); c.add(pv); mk(new THREE.BoxGeometry(0.13, 0.62, 0.14), '#1d1f26', 0, -0.3, 0.06, pv); return pv; });
-      c.userData = { legs };
+      c.userData = { legs, person: 'cyclist' };
       noShadow(c);
       return c;
     }
@@ -2930,6 +2932,7 @@
       const oncoming = k % 2 === 1;
       bikes.push({ c, u: rand(), lane: oncoming ? 5.8 : -5.6, dir: oncoming ? -1 : 1, speed: 3.4 + rand() * 1.6, ph: rand() * 6 });
     }
+    Object.assign(actors, { peds, bikes });
     // King's Guard column marching along the palace pavement, led by a flag bearer
     const palaceU = uOf(0.27);
     const column = [];
@@ -2959,9 +2962,9 @@
     }
     const handPt = new THREE.Vector3(), collarPt = new THREE.Vector3();
     function placeOnRoad(obj, u, lateral, facing) {
-      const f = fastFrame(u);
-      obj.position.set(f.p.x + f.n.x * lateral, 0, f.p.z + f.n.z * lateral);
-      obj.rotation.y = Math.atan2(f.t.x, f.t.z) + (facing < 0 ? Math.PI : 0);
+      const at = clamp(u, 0, 1) * SEG, i = Math.min(SEG - 1, Math.floor(at)), k = at - i, a = frames[i], b = frames[i + 1], mix = (v, w) => v + (w - v) * k; // between two frames, so nobody moves in steps
+      obj.position.set(mix(a.p.x, b.p.x) + mix(a.n.x, b.n.x) * lateral, 0, mix(a.p.z, b.p.z) + mix(a.n.z, b.n.z) * lateral);
+      obj.rotation.y = Math.atan2(mix(a.t.x, b.t.x), mix(a.t.z, b.t.z)) + (facing < 0 ? Math.PI : 0);
     }
     function step(dt, now) {
       peds.forEach(p => {
@@ -3861,6 +3864,7 @@
     else if (pedal.acc <= 0) { if (laps > 0) { laps -= 1; pedal.acc = max - 2; } else { pedal.acc = 0; pedal.v = Math.max(0, pedal.v); } }
     window.scrollTo(0, pedal.acc);
   }
+  const models = window.DriveModels ? DriveModels.create({ scene, camera, renderer, rider, traffic: trafficRef, actors, gfx, phone: isPhone, spinners, pedal: () => pedal }) : null;
   let prog = scrollProgress(), last = performance.now(), first = true, speed = 0, leanCur = 0;
   let lastSpeedBand = -1;
 
@@ -3967,7 +3971,9 @@
     odoBar.style.width = (lapProg * 100).toFixed(1) + '%';
     updatePanels(lapProg);
 
+    if (models) models.before(now);
     updateCrowd();
+    if (models) models.after(now);
     if (gfx) gfx.render(now); else renderer.render(scene, camera);
     if (!window.__shieldDriveReady) {
       window.__shieldDriveReady = true;
