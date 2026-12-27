@@ -5,7 +5,7 @@
  *  - people     rigged GLB characters. Each character's motion is baked into a texture and played back in the vertex shader,
  *               so a whole street of people costs a handful of draw calls. Clips blend, and stride length follows ground speed.
  * Models load after the drive has started; until then (or if one fails) the original figures stay in place.
- * Credits and licences: models/CREDITS.md
+ * Credits and licences: models/credits.html
  */
 (function () {
   'use strict';
