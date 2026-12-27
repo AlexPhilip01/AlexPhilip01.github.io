@@ -344,7 +344,7 @@
   function patchModel(mat, x, u) {
     patch(mat, 'model' + x.key, x.defs, Object.assign({}, u, x.uniforms), { pars: 'varying vec3 vLp;' + (x.pars || ''), normal: x.normal, begin: x.begin }); mat.userData.surf = null; const f = mat.onBeforeCompile;
     mat.onBeforeCompile = s => {
-      f(s); s.vertexShader = s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvLp = transformed;'); let p = s.fragmentShader; p = p.replace(SURF, SURF_MODEL).replace('#include <common>\n', '#include <common>\nvarying vec3 vLp; float skin = 0.;\n');
+      f(s); s.vertexShader = s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvLp = transformed;'); let p = s.fragmentShader; p = p.replace(SURF, SURF_MODEL + (x.surf || '')).replace('#include <common>\n', '#include <common>\nvarying vec3 vLp; float skin = 0.;\n' + (x.fragPars || ''));
       p = p.replace('normal = normalize(normal + (viewMatrix * vec4(sfN, 0.)).xyz);', `
         #ifdef USE_NORMALMAP
           vec3 mapN; mapN.xy = texture2D(normalMap, vUv).xy * 2. - 1.; mapN.xy *= normalScale; mapN.z = sqrt(max(.02, 1. - dot(mapN.xy, mapN.xy))); normal = perturbNormal2Arb(-vViewPosition, normal, mapN, faceDirection);
@@ -386,12 +386,12 @@
   // ------------------------------------------------------------------ procedural instancing: plants, stones, litter
   function planted(api, u) {
     const { scene } = api, group = new T.Group(); group.matrixAutoUpdate = false; scene.add(group);
-    const VP = `uniform sampler2D tMask; uniform vec4 uMaskR; uniform float uTime, uR; uniform vec3 uEye; uniform vec3 uCar; uniform mat4 uVPc; varying vec4 vPl; ${HASH}
+    const VP = `uniform vec4 uRiv; uniform vec2 uRivS; uniform sampler2D tMask; uniform vec4 uMaskR; uniform float uTime, uR; uniform vec3 uEye; uniform vec3 uCar; uniform mat4 uVPc; varying vec4 vPl; ${HASH}
       float coveredV(vec2 p, vec4 m){ return m.r > .8 ? 1. : smoothstep(.3, .6, m.r) * smoothstep(.44, .52, fbm(p * .045)); }
       bool offscreen(vec3 p, float r){ vec4 c = uVPc * vec4(p, 1.); return c.w < -r || abs(c.x) > c.w * 1.06 + r * 2. || abs(c.y) > c.w * 1.06 + r * 2.; }`;
     const place = `
       vec2 home = aCell.xy * uR * 2., pp = home + uR * 2. * floor((uEye.xz - home) / (uR * 2.) + .5); float r1 = h21(floor(pp * 8.)), r2 = h21(floor(pp * 8.) + 5.3), dist = distance(pp, uEye.xz);
-      vec4 mk = textureLod(tMask, (pp - uMaskR.xy) * uMaskR.zw, 0.); float gy = mk.r > .8 ? mk.g * 2. : -.08;`;
+      vec4 mk = textureLod(tMask, (pp - uMaskR.xy) * uMaskR.zw, 0.); { vec2 rq = pp - uRiv.xy; if (abs(dot(rq, uRiv.zw)) < uRivS.x && abs(dot(rq, vec2(uRiv.w, -uRiv.z))) < uRivS.y) mk = vec4(0.); } float gy = mk.r > .8 ? mk.g * 2. : -.08;`;
     const std = (key, extra, side, o) => { const m = new T.MeshStandardMaterial({ color: '#ffffff', side: side || T.FrontSide, flatShading: !!(o && o.flat), alphaTest: o && o.map ? 0.45 : 0, map: o && o.map || null }); m.userData.surf = new T.Vector4(0, o && o.rough || 0.8, 0, 0); return m; };
     // uniform objects are shared, so each layer only needs its own radius
     const add = (geo, mat, key, ex, R) => { const uu = Object.assign({}, u, { uR: R, uCar: u.uCar }); patch(mat, key, { S_PLANT: '' }, uu, ex); const m = new T.Mesh(geo, mat); m.frustumCulled = false; m.matrixAutoUpdate = false; m.receiveShadow = true; m.userData.R = R; m.layers.set(2); m.visible = false; group.add(m); return m; };
@@ -561,7 +561,7 @@
 
     const V3 = T.Vector3, val = v => ({ value: v }), arr4 = () => Array.from({ length: MAXL }, () => new T.Vector4());
     const u = { tSA: val(null), tSB: val(null), uTile: val(TILE), uTime: val(0), uWet: val(0), uDetail: val(1), uEmit: val(1), uWin: val(1), uMirror: val(0), uFogD: val(0.003), uFogC: val(new T.Color()), uReflK: val(0), uRipple: val(0), uPom: val(0),
-      tMask: val(null), uMaskR: val(new T.Vector4()), tRefl: val(null), uReflM: val(new T.Matrix4()), uReflLod: val(5), uLampP: val(arr4()), uLampC: val(arr4()), uLampN: val(0), uHeadP: val(new T.Vector4()), uHeadD: val(new V3()), uHeadC: val(new T.Color(1, 0.9, 0.72)),
+      tMask: val(null), uMaskR: val(new T.Vector4()), uRiv: val(new T.Vector4(RIV.p.x, RIV.p.z, RIV.t.x, RIV.t.z)), uRivS: val(new T.Vector2(RIVER_HALF + 1.6, RIVER_LEN / 2)), tRefl: val(null), uReflM: val(new T.Matrix4()), uReflLod: val(5), uLampP: val(arr4()), uLampC: val(arr4()), uLampN: val(0), uHeadP: val(new T.Vector4()), uHeadD: val(new V3()), uHeadC: val(new T.Color(1, 0.9, 0.72)),
       uEye: val(new V3()), uCar: val(new V3()), uVPc: val(new T.Matrix4()), uSun: val(sunDir.clone()), uSunC: val(new T.Color()) };
     const gain = { sign: val(1), lamp: val(5), rain: val(0.17), bill: val(0.5) };
     let built = null, active = false, wet = false, rt = null, frameNo = 0, hemi = null, env = {}, skyBase = sky.material;
