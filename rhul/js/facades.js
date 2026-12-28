@@ -28,7 +28,7 @@ export const ARCH2 = {
   runnymede: { bay: 3.6, sh: 2.8, parapet: 0, roofMat: 'slate', gable: true, label: 'Buff-brick hall with thin darker bands, white windows and a dark pitched roof' },
   court: { bay: 3.4, sh: 2.7, parapet: 0, roofMat: 'brown', gable: true, label: 'Low buff-brick hall with a brown pitched roof' },
   ge: { bay: 3.3, sh: 2.75, parapet: 0, mansard: true, label: 'Townhouse hall under a slate mansard with dormers; red brick, buff brick or render by block' },
-  hall_clad: { bay: 9, sh: 2.8, parapet: 0, roof: { pitch: 0.1, inset: 5, over: 1.3, mat: 'brown' }, label: 'Five-storey hall: coloured cladding panels between pale render, under a wide overhanging roof' },
+  hall_clad: { bay: 9, sh: 2.8, parapet: 0, roof: { pitch: 0.1, inset: 5, over: 1.3, mat: 'brown' }, label: 'Hall of residence: coloured cladding panels between pale render, under a wide overhanging roof' },
   compc: { bay: 5.2, sh: 3.4, parapet: 0.35, full: 2, label: 'Two-storey brown-brick building with white windows and grey panels' },
   red_villa: { bay: 3.6, sh: 3.3, parapet: 0, roofMat: 'tile', roof: { pitch: 0.6, inset: 3.5, over: 0.5, mat: 'tile' }, label: 'Red-brick building with red tiled roofs' },
   villa: { bay: 3.6, sh: 3.4, parapet: 0.2, roofMat: 'tile', label: 'Victorian house' },

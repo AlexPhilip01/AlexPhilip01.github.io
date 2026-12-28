@@ -236,10 +236,10 @@ async function main() {
         `<p class="func">${esc(e.func)}</p>` + e.text.map(t => `<p>${esc(t)}</p>`).join('') + (e.sig ? `<p class="sig">${esc(e.sig)}</p>` : '') + (e.ref.building && itemFor(e.ref.building) && itemFor(e.ref.building).b ? `<p class="sig">${esc(evidenceNote(itemFor(e.ref.building).b.data))}</p>` : '') + sourcesHTML(e.sources);
     } else {
       const b = item.b, A = ARCH[b.arch] || {}, area = Math.round(Math.abs(ringArea(item.rings[0])));
-      const named = b.data.name;
-      html = `<p class="eyebrow"><span class="conf ${named ? 'conf-map' : 'conf-unnamed'}">${named ? esc(CONF_LABEL.map) : 'Name not yet identified'}</span></p><h2>${named ? esc(named) : 'Building ' + esc(item.key)}</h2>` +
+      const named = b.data.name, src = (b.data.evidence || {}).name || '';
+      html = `<p class="eyebrow"><span class="conf ${named ? 'conf-map' : 'conf-unnamed'}">${named ? (/^OpenStreetMap/.test(src) ? 'Named on OpenStreetMap' : esc(CONF_LABEL.map)) : 'Name not yet identified'}</span></p><h2>${named ? esc(named) : 'Building ' + esc(item.key)}</h2>` +
         `<p class="func">${esc(A.label || 'Campus building')}</p><p>Footprint about ${area.toLocaleString()} m² (${outlineNote(b.data)}); modelled as ${b.storeys} storey${b.storeys > 1 ? 's' : ''}, about ${Math.round(item.height)} m tall.</p>` +
-        `<p class="sig">${named ? 'Name from the June 2026 campus map.' : 'The campus map shows this building but does not name it.'} ${esc(evidenceNote(b.data))}</p>` + (named ? sourcesHTML(['rh_map26']) : '');
+        `<p class="sig">${named ? (/OpenStreetMap|2025/.test(src) ? 'Name from the ' + src.replace(/^OpenStreetMap/, 'OpenStreetMap label') + '.' : 'Name from the June 2026 campus map.') : 'The campus map shows this building but does not name it.'} ${esc(evidenceNote(b.data))}</p>` + (named ? sourcesHTML(['rh_map26']) : '');
     }
     html += `<div class="card-actions"><button class="btn small" data-act="focus">Focus camera</button><button class="btn small" data-act="drive">Drive there</button><button class="btn small ghost" data-act="close" aria-label="Close panel">Close</button></div>`;
     cardBody.innerHTML = html; card.classList.add('on'); card.dataset.key = key;

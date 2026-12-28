@@ -182,7 +182,7 @@ EVIDENCE = {
     'B28': ('photographs', C26 + '; ' + AA + 'Jane Holloway Hall', None), 'B14': ('photographs', AA + "Wetton's Terrace; Wetton's Annexe", 'number of gables'),
     'butler': ('photographs', AA + 'Butler', 'north side and north wing not photographed: left as plain render'), 'tuke': ('photographs', AA + 'Tuke', 'east side not photographed: left as plain render'),
     'williamson': ('photographs', AA + 'Williamson', 'north and east sides not photographed: left as plain render'),
-    'john-bowyer': ('photographs', AA + 'John Bowyer Building', 'window spacing'), 'omnidrome': ('photographs', 'photographs of car park 4 in ' + AA + "Munro Fox Laboratory; architect's view (Royal Holloway news)", 'height as published (10 m), not surveyed: built after the 2023 survey'),
+    'john-bowyer': ('photographs', AA + 'John Bowyer Building', 'window spacing'), 'omnidrome': ('photographs', 'photographs of car park 4 in ' + AA + "Munro Fox Laboratory; architect's view (Royal Holloway news)", 'the height, which is the published 10 m and not surveyed, because the building is newer than the 2023 survey'),
     'munro-fox': ('photographs', AA + 'Munro Fox Lecture Room', 'outer sides'), 'munro-fox-lab': ('photographs', AA + 'Munro Fox Laboratory; Munro Fox Seminar Room', 'window spacing'),
     'derbyshire': ('photographs', AA + 'Electron Microscopy Unit; August 2025 campus map', 'only the northern block (Electron Microscopy Unit) is photographed; which block is which is read off the map'),
     'B35': ('photographs', AA + 'Woodlands', 'the cottage beside it is an estimate'), 'theatre': ('photographs', AA + 'Caryl Churchill Theatre; Katharine Worth Building', 'wings behind Sutherland House'),
@@ -208,7 +208,7 @@ UNIT = {'harvest-1': 'A', 'harvest-2': 'B', 'harvest-3': 'C', 'george-eliot-15':
         'george-eliot-14': 'P', 'george-eliot-11': 'Q', 'george-eliot-3': 'R', 'george-eliot-5': 'S', 'george-eliot-8': 'T', 'george-eliot-4': 'U', 'george-eliot-1': 'V'}
 _g = {'A': 'A to C', 'B': 'A to C', 'C': 'A to C', 'F': 'E and F'}
 for _k, _u in UNIT.items():
-    EVIDENCE[_k] = ('aerial', 'architect\'s description (Stride Treglown); block letter from OpenStreetMap', 'finish of this block not confirmed: shown in a neutral colour') if _u in 'AHQRS' else ('photographs', AA + 'George Eliot Houses ' + _g.get(_u, 'G to M' if _u < 'N' else 'N to V'), 'which end is red and which is buff brick' if _u in 'GV' else None)
+    EVIDENCE[_k] = ('aerial', 'architect\'s description (Stride Treglown); block letter from OpenStreetMap', 'the finish of this block, so it is shown in a neutral colour') if _u in 'AHQRS' else ('photographs', AA + 'George Eliot Houses ' + _g.get(_u, 'G to M' if _u < 'N' else 'N to V'), 'which end is red and which is buff brick' if _u in 'GV' else None)
 NAMES = {'hub-south': 'Medicine building', 'service-3': 'Geochronology', 'derbyshire': 'Derbyshire Building and Electron Microscopy Unit', 'B35': 'Woodlands', 'B35-2': 'Woodlands Cottage', 'theatre': 'Caryl Churchill Theatre and Katharine Worth Building (Sutherland House)',
          'B41': 'Penrose Court', 'B41-7': 'Highfield Court', 'B47': 'Highfield Court', 'B56': 'Highfield Court', 'george-eliot-main': 'George Eliot Centre and Block E', 'harvest-1': 'George Eliot halls', 'harvest-2': 'George Eliot halls', 'harvest-3': 'George Eliot halls', 'B14': "Wetton's Annexe", 'B14-2': "Wetton's Terrace"}
 NAME_SOURCE = {k: 'OpenStreetMap (28 December 2026)' for k in ('service-3', 'B35-2', 'B41', 'B41-7', 'B47', 'B56', 'harvest-1', 'harvest-2', 'harvest-3')}

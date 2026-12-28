@@ -362,7 +362,7 @@ export function buildBuildings(data, founders, terrain) {
     for (const [m, s] of soups) for (let i = (marks.get(m) || 0) + 1; i < s.p.length; i += 3) s.p[i] += y0;
     for (let i = nl; i < lanterns.length; i++) lanterns[i].y += y0; for (let i = nd; i < dormers.length; i++) dormers[i].y += y0; for (let i = np; i < pilotis.length; i++) pilotis[i].y += y0; for (let i = nf; i < fins.length; i++) fins[i].y += y0;
     const height = b.parts || RS ? roofTop : Math.max(roofTop, top);
-    list.push({ id: b.id, ring, holes, height, y0, ground: [gLo, gHi], base: lift, arch, storeys, label: A.label, data: b, centre: b.c });
+    list.push({ id: b.id, ring, holes, height, y0, ground: [gLo, gHi], base: lift, arch, storeys: A.full || storeys, label: A.label, data: b, centre: b.c });
   }
   // one merged, invisible mesh casts the shadow of every building: one draw call in the shadow pass instead of one per material
   { const solid = [...soups].filter(([m, s]) => !s.empty && !m.transparent), P = new Float32Array(solid.reduce((n, [, s]) => n + s.p.length, 0)); let o = 0; for (const [, s] of solid) { P.set(s.p, o); o += s.p.length; }
