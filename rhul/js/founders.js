@@ -10,7 +10,8 @@
 //   south-east range; two matching gatehouse blocks with round turrets, each carrying a square tower with a stone crown
 //   (clocks on the north-west one, louvres on the south-east one); the low range between the courts with its glazed
 //   cloister, pedimented windows and octagonal lantern tower; pedimented centrepieces on the wings' court fronts.
-// ESTIMATED: exact window sizes and spacing, chimney positions, storey heights within the measured total, small ornament.
+// COUNTED: windows per floor on the long fronts (three, a splayed bay, three each side of a doorway; two, three, two in a pavilion).
+// ESTIMATED: exact window sizes and spacing, the windows of the court fronts, chimney positions, storey heights within the measured total, small ornament.
 import { T, Soup, instanced, mulberry32, lathe } from './util.js';
 import * as MT from './materials.js';
 
@@ -100,7 +101,8 @@ function dormerParts({ w = 1.3, h = 2.0, pediment = 'tri' }) {
     const ph = 0.9; for (let i = 0; i < 5; i++) { const t = (i + 0.5) / 5; st.box(0, h / 2 + 0.4 + t * ph * 0.9, 0, (W + 0.2) * (1 - t), ph / 5, 0.5); }
   } else {
     for (let i = 0; i < 6; i++) { const a = Math.PI * (i + 0.5) / 6; st.box(Math.cos(a) * W / 2.4, h / 2 + 0.45 + Math.sin(a) * W / 2.6, 0, 0.35, 0.35, 0.5); }
-    st.box(0, h / 2 + 0.6, 0, W * 0.75, 0.6, 0.45);
+    st.box(0, h / 2 + 0.6, 0, W * 0.75, 0.6, 0.45); st.box(0, h / 2 + 1.35, 0, 0.16, 0.3, 0.16); st.box(0, h / 2 + 1.6, 0, 0.3, 0.3, 0.3); st.box(0, 0, 0.12, 0.12, h, 0.12); // ball finial; the mullion between the two lights
+    for (const e of [-1, 1]) { st.box(e * (W / 2 + 0.02), h / 2 + 0.6, 0, 0.3, 0.4, 0.3); st.box(e * (W / 2 + 0.02), h / 2 + 0.95, 0, 0.16, 0.3, 0.16); } // urns
   }
   // cheeks and roof running back into the main slope
   st.box(-W / 2 + 0.1, -0.1, -D / 2, 0.2, h, D); st.box(W / 2 - 0.1, -0.1, -D / 2, 0.2, h, D);
@@ -178,7 +180,7 @@ export function buildFounders(data, terrain) {
   g.position.set(F.centre[0], y0, F.centre[1]); g.rotation.y = ry;
 
   const M = {
-    brick: MT.std('f:brick', { tex: MT.brick('founders', { base: MT.PALETTE.foundersBrick, mortar: MT.PALETTE.mortar, tile: S.brickTile }), rough: 0.9 }),
+    brick: MT.std('f:brick', { tex: MT.brick('founders', { base: '#a34a31', mortar: MT.PALETTE.mortar, tile: S.brickTile }), rough: 0.9 }),
     stone: MT.std('f:stone', { tex: MT.stone('founders', { base: MT.PALETTE.foundersStone, tile: S.stoneTile }), rough: 0.78 }),
     roof: MT.std('f:roof', { tex: MT.roofTiles('founders', { base: MT.PALETTE.foundersRoof, tile: 1.0 }), rough: 0.88, envI: 0.2 }),
     lead: MT.std('f:lead', { tex: MT.leadRoof('founders', { base: MT.PALETTE.lead }), rough: 0.6, metal: 0.25, envI: 0.45 }),
@@ -197,7 +199,7 @@ export function buildFounders(data, terrain) {
     main: new Kit('sash', windowParts({ w: 1.25, h: 2.25 })), ground: new Kit('ground', windowParts({ w: 1.25, h: 2.1, sill: true })), top: new Kit('top', windowParts({ w: 1.15, h: 1.7, key: false })),
     arch: new Kit('arched', windowParts({ w: 1.1, h: 1.9, arched: true })), tall: new Kit('arched-big', windowParts({ w: 2.0, h: 3.5, arched: true })), ped: new Kit('sash3', windowParts({ w: 1.7, h: 3.2, key: false })),
     bull: new Kit('bullseye', circleWindowParts(0.62)), small: new Kit('bullseye2', circleWindowParts(0.3)),
-    dormer: new Kit('lucarne', dormerParts({ w: 1.05, h: 1.35 })), chim: new Kit('chimney', chimneyParts(1)), big: new Kit('chimney-tall', chimneyParts(1, true)),
+    dormer: new Kit('lucarne', dormerParts({ w: 1.3, h: 1.35, pediment: 'segmental' })), chim: new Kit('chimney', chimneyParts(1)), big: new Kit('chimney-tall', chimneyParts(1, true)),
     pil: new Kit('pilaster', { stone: (() => { const s = new Soup(); s.box(0, 0.5, 0.07, 0.42, 1, 0.14, 0, 1); return s.geometry(); })() }),
     bal: new Kit('baluster', { stone: balusterGeo() }), ball: new Kit('urn', { stone: urnGeo() }), fin: new Kit('finial', { stone: finialGeo(2.2) }),
     col: new Kit('column', { stone: lathe([[0, 0], [0.34, 0], [0.34, 0.25], [0.24, 0.35], [0.2, 0.42], [0.18, 3.5], [0.27, 3.65], [0.34, 3.85], [0.34, 4.0], [0, 4.0]], 10) })
@@ -238,9 +240,9 @@ export function buildFounders(data, terrain) {
   // four rows of sash windows along a wall, pilaster strips between, leaving out the zones in `skip`
   const ROWS = [['ground', fl[0] + 2.2], ['main', fl[1] + 2.05], ['main', fl[2] + 2.05], ['main', fl[3] + 1.95]];
   const rowsAt = (x, z, rot, rows = ROWS) => { for (const [k, y] of rows) K[k].add(x, y, z, rot); };
-  function windowsAlong(x0, z0, x1, z1, nx, nz, spacing, skip = []) {
-    const len = Math.hypot(x1 - x0, z1 - z0), tx = (x1 - x0) / len, tz = (z1 - z0) / len, rot = faceRy(nx, nz), n = Math.max(1, Math.round(len / spacing)), st = len / n, no = s => skip.some(([a, b]) => s > a && s < b);
-    for (let i = 0; i < n; i++) { const s = (i + 0.5) * st; if (!no(s)) rowsAt(x0 + tx * s + nx * 0.02, z0 + tz * s + nz * 0.02, rot); const p = i * st; if (i && !no(p) && !no(p - 0.4) && !no(p + 0.4)) K.pil.add(x0 + tx * p + nx * 0.02, fl[1] + 0.4, z0 + tz * p + nz * 0.02, rot, { sy: fl[3] + 3.6 - fl[1] }); }
+  // the same rows at given distances either side of a centre line, with pilaster strips midway between neighbours
+  function windowsAt(x, zc, nx, offs) {
+    const rot = faceRy(nx, 0); for (const e of [-1, 1]) offs.forEach((o, i) => { rowsAt(x + nx * 0.02, zc + e * o, rot); const q = offs[i + 1]; if (q && q - o < 3.2) K.pil.add(x + nx * 0.02, fl[1] + 0.4, zc + e * (o + q) / 2, rot, { sy: fl[3] + 3.6 - fl[1] }); });
   }
   // a canted (three-sided) bay running the full height, with round windows over its sashes
   function canted(x, z, nx, nz) {
@@ -278,16 +280,15 @@ export function buildFounders(data, terrain) {
     for (const [a, b] of cs) {
       const px = a > 0 ? x1 - 0.75 : x0 + 0.75, pz = b > 0 ? z1 - 0.75 : z0 + 0.75, dir = faceRy(a, b), open = [];
       for (const d of [-Math.PI / 4, Math.PI / 4]) { const n = [Math.round(Math.sin(dir + d)), Math.round(Math.cos(dir + d))]; if (faces.some(f => f[0] === n[0] && f[1] === n[1])) open.push(dir + d); }
-      if (open.length === 2) open.push(dir); if (open.length) turret(px, pz, open);
+      if (open.length === 2) open.push(dir); else if (open.length) open.splice(0, 1, open[0] - 0.42, open[0] + 0.42); if (open.length) turret(px, pz, open);
     }
     for (const [nx, nz] of faces) {
-      const half = nx ? sz / 2 : sx / 2, fx = cx + nx * sx / 2, fz = cz + nz * sz / 2, tx = -nz, tz = nx, rot = faceRy(nx, nz), d = 0.9, bw = 5.2;
-      // projecting flat bay with two windows, single windows either side
+      const half = nx ? sz / 2 : sx / 2, fx = cx + nx * sx / 2, fz = cz + nz * sz / 2, tx = -nz, tz = nx, rot = faceRy(nx, nz), d = 0.9, bw = 6.4;
+      // projecting flat bay with three windows; with two in each turret that gives the seven of the list entry
       const bx = nx ? d : bw, bz = nx ? bw : d, gx = fx + nx * d / 2, gz = fz + nz * d / 2;
       brick.box(gx, (D.pavEaves - FOOT) / 2, gz, bx, D.pavEaves + FOOT, bz, 0, bt);
       for (const y of [...fl.slice(1), D.wing - 0.3, D.pavEaves - 0.3]) stone.box(gx, y, gz, bx + 0.26, 0.34, bz + 0.26, 0, stt);
-      for (const o of [-1.25, 1.25]) { rowsAt(fx + nx * (d + 0.02) + tx * o, fz + nz * (d + 0.02) + tz * o, rot); K.top.add(fx + nx * (d + 0.02) + tx * o, D.wing + 2.0, fz + nz * (d + 0.02) + tz * o, rot, { sy: 0.85 }); }
-      const side = (bw / 2 + half - 0.75 - tR) / 2 + 0.05; for (const o of [-side, side]) for (const [k, y] of [['arch', fl[0] + 1.8], ['main', fl[1] + 2.05], ['arch', fl[2] + 1.8], ['main', fl[3] + 1.95]]) K[k].add(fx + nx * 0.02 + tx * o, y, fz + nz * 0.02 + tz * o, rot, { sx: 0.8, sy: 0.9, sz: 1 });
+      for (const o of [-1.95, 0, 1.95]) { rowsAt(fx + nx * (d + 0.02) + tx * o, fz + nz * (d + 0.02) + tz * o, rot); K.top.add(fx + nx * (d + 0.02) + tx * o, D.wing + 2.0, fz + nz * (d + 0.02) + tz * o, rot, { sy: 0.85 }); }
       const e = half - 0.75 - tR; balustrade(fx + nx * 0.35 - tx * e, fz + nz * 0.35 - tz * e, fx + nx * 0.35 - tx * bw / 2, fz + nz * 0.35 - tz * bw / 2, D.wing + 0.1); balustrade(fx + nx * 0.35 + tx * bw / 2, fz + nz * 0.35 + tz * bw / 2, fx + nx * 0.35 + tx * e, fz + nz * 0.35 + tz * e, D.wing + 0.1);
       balustrade(fx + nx * (d + 0.3) - tx * bw / 2, fz + nz * (d + 0.3) - tz * bw / 2, fx + nx * (d + 0.3) + tx * bw / 2, fz + nz * (d + 0.3) + tz * bw / 2, D.wing + 0.1);
       // the gable: a brick and stone aedicule with an arched niche each side of a tall window
@@ -304,27 +305,29 @@ export function buildFounders(data, terrain) {
   // ================= massing
   const Pv = 16.2, o1 = 0.55, wo = HW - 0.4, eo = HL - 0.8, ei = qz1 + 3.35, mc = -0.4, mh = 5.7; // main wall lines of wings, end ranges and middle range
                                             // pavilion size; how far its walls stand out from the main walls
+  const OUT = [4.9, 7.5, 10.05, 17.5, 20.1, 22.7], COURT = [6.3, 8.85, 16.7, 19.25, 21.8]; // window positions either side of the doorway (outer front) and the centrepiece (court front)
   const zP = HL + o1 - Pv, xP = HW + o1 - Pv, zC = Pv / 2;              // inner edges of the corner pavilions; half length of the middle ones
   for (const sx of [1, -1]) {
     const x0 = sx > 0 ? qx : -wo, x1 = sx > 0 ? wo : -qx;
     for (const sz of [1, -1]) { // wing between a corner and a middle pavilion
       const a = sz > 0 ? zC : -zP, b = sz > 0 ? zP : -zC, zc = (a + b) / 2; block(x0, x1, a, b, D.wing); pitched(x0 + 1.1, x1 - 1.1, a, b, D.wing + 0.1, D.wingRidge, false);
       const X0 = sx * wo, len = b - a;
-      windowsAlong(X0, a + 0.8, X0, b - 0.8, sx, 0, 2.5, [[len / 2 - 0.8 - 3.6, len / 2 - 0.8 + 3.6], [len / 2 - 0.8 - 14.7, len / 2 - 0.8 - 9.3], [len / 2 - 0.8 + 9.3, len / 2 - 0.8 + 14.7]]);
-      canted(X0, zc - 12, sx, 0); canted(X0, zc + 12, sx, 0);
-      balustrade(X0 + sx * 0.35, a, X0 + sx * 0.35, zc - 14.4, D.wing + 0.1); balustrade(X0 + sx * 0.35, zc - 9.6, X0 + sx * 0.35, zc + 9.6, D.wing + 0.1); balustrade(X0 + sx * 0.35, zc + 14.4, X0 + sx * 0.35, b, D.wing + 0.1);
+      // counted on the south-west front (Wikimedia Commons) and in the list entry: from the doorway bay outwards three windows, a
+      // full-height splayed bay, three windows, then the pavilion's turret
+      windowsAt(X0, zc, sx, OUT); canted(X0, zc - 13.8, sx, 0); canted(X0, zc + 13.8, sx, 0);
+      balustrade(X0 + sx * 0.35, a, X0 + sx * 0.35, zc - 16.2, D.wing + 0.1); balustrade(X0 + sx * 0.35, zc - 11.4, X0 + sx * 0.35, zc + 11.4, D.wing + 0.1); balustrade(X0 + sx * 0.35, zc + 16.2, X0 + sx * 0.35, b, D.wing + 0.1);
       // the columned doorway bay: quoins, paired columns on three floors, a triple chimney above
       { const w = 6.4, d = 0.7; brick.box(X0 + sx * d / 2, (D.wing - FOOT) / 2, zc, d, D.wing + FOOT, w, 0, bt); for (const y of [...fl.slice(1), D.wing - 0.3]) stone.box(X0 + sx * d / 2, y, zc, d + 0.5, 0.36, w + 0.5, 0, stt);
         for (let k = 0; k * 0.9 < D.wing - 1; k++) for (const e of [-1, 1]) stone.box(X0 + sx * d, 0.6 + k * 0.9, zc + e * (w / 2 - 0.3), 0.14, 0.5, k % 2 ? 0.55 : 0.85, 0, stt);
         for (const [y, k] of [[fl[1] + 0.2, 'main'], [fl[2] + 0.2, 'main'], [fl[3] + 0.2, 'main']]) { for (const e of [-1.75, 1.75]) K.col.add(X0 + sx * (d + 0.35), y, zc + e, 0, { sx: 0.8, sy: (D.wing * 0.25 - 0.55) / 4, sz: 0.8 }); K[k].add(X0 + sx * (d + 0.02), y + 1.85, zc, faceRy(sx, 0)); }
         { const g0 = Math.max(lvl(X0 + sx * 3, zc), -2.2) + 0.45; dark.box(X0 + sx * (d + 0.03), g0 + 1.3, zc, 0.06, 2.6, 1.5); stone.box(X0 + sx * (d + 0.3), g0 + 2.85, zc, 0.8, 0.4, 3.2, 0, stt); for (const e of [-1.2, 1.2]) K.col.add(X0 + sx * (d + 0.45), g0, zc + e, 0, { sx: 0.8, sy: 0.67, sz: 0.8 }); for (let k = 0; k < 4; k++) stone.box(X0 + sx * (d + 0.9 + k * 0.32), g0 - 0.12 - k * 0.15, zc, 0.34, 0.2, 3.4, 0, stt); } }
       // dormers behind the balustrade and chimneys on both slopes
-      const ns = Math.floor(len / 3.4); for (let i = 0; i < ns; i++) { const z = a + (i + 0.5) * len / ns; for (const e of [1, -1]) if (e < 0 || Math.abs(z - zc) > 3.2) K.dormer.add(e > 0 ? X0 - sx * 1.55 : sx * qx + sx * 1.55, D.wing + 1.25, z, faceRy(e * sx, 0)); }
+      for (const e of [-1, 1]) { for (const o of [...OUT, 13.8]) K.dormer.add(X0 - sx * 1.55, D.wing + 1.25, zc + e * o, faceRy(sx, 0)); for (const o of [...COURT, 12.7]) K.dormer.add(sx * qx + sx * 1.55, D.wing + 1.25, sz * QC + e * o, faceRy(-sx, 0)); }
       // stacks where the survey shows them: eight pairs to each half wing
       for (const q of [-23.3, -16.2, -9.3, -2.5, 2.5, 9.6, 16.7, 23.5]) for (const x of [49.0, 41.5]) K.chim.add(sx * x, D.chimney - chimH - 1.6, sz * QC + q, 0);
       // court front: centrepiece with triple arched windows on three floors under a segmental pediment, canted bays either side
       const xq = sx * qx, zq = sz * QC, n = -sx, w = 9.2, d = 0.8, lq = Q - 1;
-      windowsAlong(xq, zq - lq / 2 + 2.6, xq, zq + lq / 2 - 2.6, n, 0, 2.55, [[lq / 2 - 2.6 - w / 2 - 0.6, lq / 2 - 2.6 + w / 2 + 0.6], [lq / 2 - 2.6 - 15.4, lq / 2 - 2.6 - 10], [lq / 2 - 2.6 + 10, lq / 2 - 2.6 + 15.4]]);
+      windowsAt(xq, zq, n, COURT);
       canted(xq, zq - 12.7, n, 0); canted(xq, zq + 12.7, n, 0);
       brick.box(xq + n * d / 2, (D.wing - FOOT) / 2, zq, d, D.wing + FOOT, w, 0, bt); for (const y of [...fl.slice(1), D.wing - 0.35]) stone.box(xq + n * d / 2, y, zq, d + 0.4, 0.4, w + 0.4, 0, stt);
       for (const f of [1, 2, 3]) for (const o of [-1.55, 0, 1.55]) K.arch.add(xq + n * (d + 0.02), fl[f] + 1.7, zq + o, faceRy(n, 0)); for (const o of [-1.55, 0, 1.55]) K.small.add(xq + n * (d + 0.02), D.wing - 0.95, zq + o, faceRy(n, 0)); for (const f of [1, 2, 3]) for (const e of [-3.3, 3.3]) K.small.add(xq + n * (d + 0.02), fl[f] + 1.9, zq + e, faceRy(n, 0));
