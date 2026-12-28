@@ -1,0 +1,119 @@
+{
+ "source": "Environment Agency LIDAR Composite DTM 2022, 1 m (tiles SU97se, TQ07sw)",
+ "licence": "Contains Environment Agency information © Environment Agency and database right 2022, Open Government Licence v3.0",
+ "crs": "EPSG:27700",
+ "vertical_datum": "Ordnance Datum Newlyn; scene y equals this elevation with no offset",
+ "encoding": "unsigned 16-bit little-endian, centimetres; rows north to south, columns west to east",
+ "near": {
+  "x0": -700.0,
+  "z0": -700.0,
+  "step": 3.0,
+  "w": 501,
+  "h": 381,
+  "min_m": 15.21,
+  "max_m": 67.18,
+  "mean_m": 42.31
+ },
+ "far": {
+  "x0": -2000.0,
+  "z0": -2500.0,
+  "step": 25.0,
+  "w": 161,
+  "h": 121,
+  "min_m": 12.97,
+  "max_m": 86.63
+ },
+ "fallback": "Outside the far grid (more than 1.9 km north, 2 km east or west, 0.5 km south of the campus) the nearest surveyed edge height is repeated. No campus feature lies there.",
+ "adjustments": {
+  "bridge: campus road over the stream, south of the Medicine building": {
+   "deck_m": 31.56,
+   "surveyed_share": 0.75,
+   "ground_below_m": 26.98
+  },
+  "roads": {
+   "area_m2": 51567,
+   "change_median_m": 0.037,
+   "change_p95_m": 0.27,
+   "change_max_m": 3.06
+  },
+  "north quad": {
+   "level_m": 55.69,
+   "surveyed_range_m": [
+    54.85,
+    56.68
+   ]
+  },
+  "south quad": {
+   "level_m": 53.42,
+   "surveyed_range_m": [
+    53.26,
+    53.74
+   ]
+  },
+  "tennis courts": {
+   "level_m": 58.54,
+   "surveyed_range_m": [
+    58.45,
+    58.63
+   ]
+  },
+  "pond Founder's Pond": {
+   "water_level_m": 42.46
+  },
+  "pond Canada Copse Pond": {
+   "water_level_m": 41.12
+  },
+  "pond Pond at Woodlands": {
+   "water_level_m": 57.99
+  },
+  "pond Pond by Ripley Springs": {
+   "water_level_m": 38.8
+  }
+ },
+ "resampling_change_m": {
+  "median": 0.006,
+  "p95": 0.05
+ },
+ "control_points": [
+  {
+   "name": "Founder's listing point",
+   "easting": 499748,
+   "northing": 170506,
+   "surveyed_m": 54.47,
+   "prepared_earlier_m": 54.43,
+   "grid_m": 54.47
+  },
+  {
+   "name": "Queen Victoria statue, North Quad",
+   "easting": 499725,
+   "northing": 170529,
+   "surveyed_m": 55.74,
+   "prepared_earlier_m": 55.7,
+   "grid_m": 55.69
+  },
+  {
+   "name": "Holloway statues, South Quad",
+   "easting": 499772,
+   "northing": 170480,
+   "surveyed_m": 53.67,
+   "prepared_earlier_m": 53.69,
+   "grid_m": 53.42
+  },
+  {
+   "name": "Main gate and lodge",
+   "easting": 499644,
+   "northing": 170594,
+   "surveyed_m": 58.77,
+   "prepared_earlier_m": 58.78,
+   "grid_m": 58.77
+  },
+  {
+   "name": "1893 swimming pool",
+   "easting": 499864,
+   "northing": 170373,
+   "surveyed_m": 38.96,
+   "prepared_earlier_m": 38.97,
+   "grid_m": 38.96
+  }
+ ]
+}
