@@ -16,18 +16,23 @@ export function buildDetail(lc, terrain, founders, env, blocked) {
     const k = i + ',' + j; if (cache.has(k)) return cache.get(k); const out = []; if (cache.size > 900) cache.clear();
     for (let a = 0; a < TILE; a += 0.62) for (let b = 0; b < TILE; b += 0.62) {
       const x0 = i * TILE + a, z0 = j * TILE + b, h = hash2(x0 * 1.7, z0 * 2.3), x = x0 + (h - 0.5) * 0.6, z = z0 + (hash2(z0, x0) - 0.5) * 0.6, c = lc.at(x, z), g = hash2(x0 * 0.13, z0 * 0.17);
-      if (c === CLS.ROAD || c === CLS.PAVING || c === CLS.PATH || blocked(x, z)) continue; let near = false; for (const [u, v] of [[0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7]]) { const q = lc.at(x + u, z + v); if (q === CLS.PATH || q === CLS.PAVING || q === CLS.ROAD) near = true; }
-      if (near && c !== CLS.LAWN) continue;
+      if (c === CLS.ROAD || c === CLS.PAVING || c === CLS.PATH || (c === CLS.WOOD ? h >= 0.42 : c === CLS.OUTSIDE ? h >= 0.5 : h >= 0.8)) continue; let near = false; for (const [u, v] of [[0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7]]) { const q = lc.at(x + u, z + v); if (q === CLS.PATH || q === CLS.PAVING || q === CLS.ROAD) near = true; }
+      if ((c === CLS.LAWN) !== near || blocked(x, z)) continue;
       if (c === CLS.WOOD) { if (h < 0.24) out.push([1, x, z, 0.35 + g * 0.45, h * 26, 0.55 + hash2(x, z) * 0.5]); else if (h < 0.42) out.push([0, x, z, 0.22 + g * 0.2, h * 20, 0.5 + g * 0.3]); }
       else if (c === CLS.OUTSIDE) { if (h < 0.5) out.push([0, x, z, 0.1 + g * 0.12, h * 40, 0.8 + h * 0.5]); } else if (near && h < 0.8) out.push([0, x, z, 0.08 + h * 0.05, h * 20, 0.95 + h * 0.4]); // mown lawns: only the uncut edge
-    } cache.set(k, out); return out;
+    } for (const p of out) p.push(terrain.surface(p[1], p[2]) - 0.02); cache.set(k, out); return out;
   }
-  let lx = 1e9, lz = 1e9, on = true;
-  function update(p) {
-    const up = p.y - terrain.sample(p.x, p.z); group.visible = on && up < 14; if (!group.visible || Math.hypot(p.x - lx, p.z - lz) < 2.5) return; lx = p.x; lz = p.z; G.count = F.count = 0; const R = 30, n = Math.ceil(R / TILE), ci = Math.floor(p.x / TILE), cj = Math.floor(p.z / TILE);
-    for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) for (const [k, x, z, h, ry, v] of tile(ci + i, cj + j)) {
+  // new tiles are worked out a few at a time, at most about a millisecond per frame, so that driving never stutters
+  let lx = 1e9, lz = 1e9, on = true, todo = false;
+  function update(p, all = false) {
+    const up = p.y - terrain.sample(p.x, p.z); group.visible = on && up < 14; if (!group.visible || (!todo && Math.hypot(p.x - lx, p.z - lz) < 2.5)) return; const R = 30, n = Math.ceil(R / TILE), ci = Math.floor(p.x / TILE), cj = Math.floor(p.z / TILE), t0 = performance.now(); let made = 0;
+    const missing = []; for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) if (!cache.has((ci + i) + ',' + (cj + j))) missing.push([i, j]);
+    if (missing.length) { missing.sort((a, b) => a[0] * a[0] + a[1] * a[1] - b[0] * b[0] - b[1] * b[1]); for (const [i, j] of missing) { if (made && !all && performance.now() - t0 > 1) break; tile(ci + i, cj + j); made++; } }
+    todo = made < missing.length; if (todo && made && !all && Math.hypot(p.x - lx, p.z - lz) < 2.5) return; // finish the tiles first, then place them once
+    lx = p.x; lz = p.z; G.count = F.count = 0;
+    for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) for (const [k, x, z, h, ry, v, y] of cache.get((ci + i) + ',' + (cj + j)) || []) {
       const d = Math.hypot(x - p.x, z - p.z), lim = h < 0.16 ? 20 : R; if (d > lim) continue; const im = k ? F : G; if (im.count >= im.instanceMatrix.count) continue; const s = h * Math.min(1, (lim - d) / 5); // grow in at the edge, so nothing pops
-      o.position.set(x, terrain.surface(x, z) - 0.02, z); o.rotation.set(0, ry, 0); o.scale.set(k ? h * 1.7 : Math.max(0.3, h * 1.4), s, k ? h * 1.7 : Math.max(0.3, h * 1.4)); o.updateMatrix(); im.setMatrixAt(im.count, o.matrix); im.setColorAt(im.count++, k ? col.setRGB(0.11 * v, 0.23 * v, 0.07 * v) : col.setRGB(0.12 * v, 0.175 * v, 0.055 * v));
+      o.position.set(x, y, z); o.rotation.set(0, ry, 0); o.scale.set(k ? h * 1.7 : Math.max(0.3, h * 1.4), s, k ? h * 1.7 : Math.max(0.3, h * 1.4)); o.updateMatrix(); im.setMatrixAt(im.count, o.matrix); im.setColorAt(im.count++, k ? col.setRGB(0.11 * v, 0.23 * v, 0.07 * v) : col.setRGB(0.12 * v, 0.175 * v, 0.055 * v));
     }
     for (const im of [G, F]) { im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true; im.visible = im.count > 0; }
   }
