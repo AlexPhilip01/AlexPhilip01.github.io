@@ -117,7 +117,7 @@ export function buildEntrance(data, lc, terrain) {
   const nb = document.createElement('canvas'); nb.width = 512; nb.height = 128; const nx = nb.getContext('2d');
   nx.fillStyle = '#16181c'; nx.fillRect(0, 0, 512, 128); nx.fillStyle = '#f2f2ee'; nx.textAlign = 'center'; nx.font = '700 40px Georgia, serif'; nx.fillText('ROYAL HOLLOWAY', 256, 56); nx.font = '600 24px Georgia, serif'; nx.fillText('UNIVERSITY OF LONDON', 256, 98);
   const nt = new T.CanvasTexture(nb); nt.encoding = T.sRGBEncoding;
-  const sign = new T.Mesh(new T.PlaneGeometry(2.2, 0.55), new T.MeshStandardMaterial({ map: nt, roughness: 0.6 })); sign.position.set(-7.2, 1.25, -1.35); sign.rotation.y = Math.PI; g.add(sign);
+  const sign = new T.Mesh(new T.PlaneGeometry(2.2, 0.55), new T.MeshStandardMaterial({ map: nt, roughness: 0.6 })); sign.position.set(-7.0, 1.0, -1.53); sign.rotation.y = Math.PI - Math.atan2(2.2, 6.1); // flat against the balustrade, facing the road g.add(sign);
   // Alex's plaque, as in the original project
   const pl = document.createElement('canvas'); pl.width = 512; pl.height = 200; const px = pl.getContext('2d');
   px.fillStyle = '#e2dccb'; px.fillRect(0, 0, 512, 200); px.strokeStyle = '#8a7a5a'; px.lineWidth = 8; px.strokeRect(10, 10, 492, 180);

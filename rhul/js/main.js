@@ -408,6 +408,10 @@ async function main() {
   }
   addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); if (map.open) map.resizeBig(); });
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  progress('Preparing the view…', 0.95); await nextFrame();
+  { // build every shader and upload the textures now, so that new areas do not stutter when first seen
+    renderer.compile(scene, camera); const seen = new Set(); scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'normalMap', 'roughnessMap']) if (m[k] && m[k].image && !seen.has(m[k])) { seen.add(m[k]); renderer.initTexture(m[k]); } });
+  }
   progress('Ready', 1);
   $('loading').classList.add('done'); setTimeout(() => { $('loading').hidden = true; }, 600);
   requestAnimationFrame(frame);
