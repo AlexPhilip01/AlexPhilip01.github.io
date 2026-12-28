@@ -200,7 +200,8 @@ Phase 3C code and data. **Emulated** means headless Chrome with software renderi
 | Desktop, 1366 × 768 | W key drives (20.6 m in 4 s); map, help, Escape and tour keys work; nothing off screen |
 | Phone layout, 390 × 844, touch emulated | Touch pedal drives (20.6 m); menu and tour work; nothing off screen. Two long map labels were cut at the edge in Phase 3; not rechecked |
 
-**Real device:** the hosted preview of commit `@@SHA@@` in desktop Chrome on an Apple M4 Pro. @@FPS@@ The whole tour and every *Drive there* were run only in emulation.
+**Real device:** the hosted preview of commit `90da341` in desktop Chrome on an Apple M4 Pro. It loaded with no console errors and ran at 113–120
+frames per second parked, driving and at the start of the tour. The whole tour and every *Drive there* were run only in emulation.
 **No phone, tablet or slower computer has been tested.**
 
 Problem found and fixed during Phase 3C: the Spine Road overlapped Geochronology once that building was in its surveyed place.

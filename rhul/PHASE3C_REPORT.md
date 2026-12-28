@@ -111,7 +111,7 @@ Not consulted because the sites block automated access: the RIBA collection, the
 | Desktop and phone layouts (emulated) | Keys, touch pedals, map, help and tour work; nothing off screen; no console errors |
 | Frame cost (emulated) | Desktop about 450 draw calls and 1.35 million triangles; phone layout 304–377 and 0.84 million. Phase 3B: 426–433 and 302–374 |
 | Data build repeated | Byte-identical |
-| Hosted preview, desktop Chrome on an Apple M4 Pro | @@FPS@@ |
+| Hosted preview, desktop Chrome on an Apple M4 Pro | Ran at 113–120 frames per second parked, looking at the Boilerhouse, driving and at the start of the tour. No console errors. Commit `90da341`; only report text changed after it |
 
 **Known fault:** at the Shilling stop a tree crown is in the way for 18% of the time. It was 22% in Phase 3B, whose report wrongly said all stops were clear.
 
