@@ -42,6 +42,11 @@ async function main() {
     [data, img, terrain, env] = await Promise.all([fetch(BASE + 'data/campus.json').then(r => { if (!r.ok) throw new Error('campus.json ' + r.status); return r.json(); }), loadImage(BASE + 'data/landcover.png'), Terrain.load(BASE), fetch(BASE + 'data/environment.json').then(r => { if (!r.ok) throw new Error('environment.json ' + r.status); return r.json(); })]);
   } catch (e) { fail('The campus data could not be loaded (' + e.message + '). Please reload the page.'); return; }
 
+  // Phase 4B (environment.json): access register entries replace or join the ones in campus.json, and mapped footpaths join the path network
+  data.access = (data.access || []).filter(a => !env.access.some(b => b.id === a.id)).concat(env.access);
+  { const N = data.paths.nodes, node = ([x, z]) => { let k = N.findIndex(n => Math.hypot(n[0] - x, n[1] - z) < 4); if (k < 0) { k = N.length; N.push([x, z]); } return k; };
+    for (const w of env.paths) { const p = w.p.map(q => q.slice()), L = p.reduce((s, q, i) => i ? s + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0, 0); data.paths.edges.push([node(p[0]), node(p[p.length - 1]), L, 1.8, p]); } }
+
   // ---------------------------------------------------------------- renderer and scene
   const canvas = $('scene');
   let renderer;
@@ -66,7 +71,7 @@ async function main() {
   progress('Laying out the grounds…', 0.12); await nextFrame();
   const lc = makeLandcover(data, img);
   const ground = buildGround(data, lc, terrain, env); scene.add(ground.group);
-  scene.add(buildKerbs(data, terrain)); scene.add(buildMarkings(data, terrain)); scene.add(buildPonds(data));
+  scene.add(buildKerbs(data, terrain, env)); scene.add(buildMarkings(data, terrain, env)); scene.add(buildPonds(data));
   progress("Building Founder's Building…", 0.25); await nextFrame();
   const founders = buildFounders(data, terrain); founders.features.foundersSquare = founders.toScene(data.founders.dims.W / 2 + 24, 0); scene.add(founders.group);
   progress('Building the campus…', 0.45); await nextFrame();
@@ -114,7 +119,6 @@ async function main() {
   for (const [x, z, s] of campusTrees(data, env, lc, founders, isPhone)) grid.fillCircle(x, z, 0.3 * s, true);
   for (const [x, z] of data.furniture.lamps) if (offRoad(x, z) && !pointInPoly(x, z, founders.outline)) grid.fillCircle(x, z, 0.18, true);
   for (const [x, z] of data.furniture.bollards) if (offRoad(x, z) && !pointInPoly(x, z, founders.outline)) grid.fillCircle(x, z, 0.14, true);
-  for (const run of data.furniture.a30wall) for (let k = 0; k < run.length - 1; k++) grid.fillSegment(run[k][0], run[k][1], run[k + 1][0], run[k + 1][1], 0.5);
   surroundings.block(grid);
   scene.updateMatrixWorld(true);
   const box = new T.Box3();

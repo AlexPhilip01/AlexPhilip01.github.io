@@ -2,7 +2,7 @@
 import { T, Soup, instanced, lathe, pointInRing } from './util.js';
 import * as MT from './materials.js';
 import { CLS } from './ground.js';
-import { settle, wallRun } from './terrain.js';
+import { settle } from './terrain.js';
 
 // ------------------------------------------------------------------ furniture
 export function buildFurniture(data, lc, founders, terrain) {
@@ -46,16 +46,6 @@ export function buildFurniture(data, lc, founders, terrain) {
     const top = new T.Mesh(new T.ConeGeometry(3.0, 1.2, 4), canopyM); top.position.y = 3.0; top.rotation.y = Math.PI / 4; top.castShadow = true; q.add(top);
     const ed = new T.Mesh(new T.BoxGeometry(4.2, 0.3, 4.2), canopyM); ed.position.y = 2.4; q.add(ed);
   });
-  // brick boundary wall with stone coping along Egham Hill (original project)
-  const wl = [], cp = [];
-  for (const run of F.a30wall) for (let k = 0; k < run.length - 1; k++) {
-    const [ax, az] = run[k], [bx, bz] = run[k + 1], L = Math.hypot(bx - ax, bz - az); if (L < 0.2) continue;
-    wl.push(...wallRun(terrain, ax, az, bx, bz, { w: 0.5, h: 1.9, foot: 0.6 })); cp.push(...wallRun(terrain, ax, az, bx, bz, { w: 0.66, h: 0.12, foot: 0, y: 1.9 }));
-  }
-  const brickM = MT.std('wall:brick', { tex: MT.brick('boundary', { base: '#a24f38', tile: 0.9, size: 256 }), rough: 0.9 });
-  const stoneM = MT.std('wall:coping', { tex: MT.stone('coping2', { base: '#ddd5c4' }), rough: 0.7 });
-  const fixed = im => { im.userData.settled = true; return im; };
-  g.add(fixed(instanced(new T.BoxGeometry(1, 1, 1), brickM, wl))); g.add(fixed(instanced(new T.BoxGeometry(1, 1, 1), stoneM, cp)));
   // benches on Founder's Square (official: paved areas and benches; positions estimated)
   if (founders) {
     const p = founders.features.foundersSquareFront, c = founders.features.lanternTower;

@@ -1,6 +1,6 @@
 // Ground: the terrain mesh (terrain.js) with one material whose shader blends tiled surface textures by the campus land-cover map
 // (traced from the campus map; see tools/build_data.py), plus kerbs along every road edge and the road markings.
-import { T, Soup, instanced, mulberry32, offsetRing, ringBounds, pointInRing } from './util.js';
+import { T, Soup, distToSegment, instanced, mulberry32, offsetRing, ringBounds, pointInRing } from './util.js';
 import { settle } from './terrain.js';
 import * as MT from './materials.js';
 
@@ -119,7 +119,9 @@ vec3 tex(sampler2D t, vec2 uv) { return sRGBToLinear(texture2D(t, uv)).rgb; }
 }
 
 // kerbs along road edges: the road lies to the left of every polyline, the kerb to its right
-export function buildKerbs(data, terrain) {
+export function buildKerbs(data, terrain, env) {
+  // no kerb across the mouth of a service road added from OpenStreetMap
+  const mouth = (x, z) => env.service_roads.some(r => r.p.some((q, i) => i && distToSegment(x, z, ...r.p[i - 1], ...q) < r.w / 2 + 0.3));
   const s = new Soup(), H = 0.12, Wd = 0.26;
   for (const line of data.road_edges) {
     for (let i = 0; i < line.length - 1; i++) {
@@ -128,7 +130,7 @@ export function buildKerbs(data, terrain) {
       // vertical face toward the road, the top, and the back, in short pieces that follow the ground
       const n = Math.max(1, Math.ceil(L / 1.5));
       for (let k = 0; k < n; k++) {
-        const a = [x0 + (x1 - x0) * k / n, z0 + (z1 - z0) * k / n], b = [x0 + (x1 - x0) * (k + 1) / n, z0 + (z1 - z0) * (k + 1) / n], ya = terrain.surface(...a), yb = terrain.surface(...b), l = L / n;
+        const a = [x0 + (x1 - x0) * k / n, z0 + (z1 - z0) * k / n], b = [x0 + (x1 - x0) * (k + 1) / n, z0 + (z1 - z0) * (k + 1) / n], ya = terrain.surface(...a), yb = terrain.surface(...b), l = L / n; if (mouth((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) continue;
         s.quad([a[0], ya - 0.1, a[1]], [b[0], yb - 0.1, b[1]], [b[0], yb + H, b[1]], [a[0], ya + H, a[1]], [0, 0], [l, 0], [l, H], [0, H]);
         s.quad([a[0], ya + H, a[1]], [b[0], yb + H, b[1]], [b[0] + rx * Wd, yb + H, b[1] + rz * Wd], [a[0] + rx * Wd, ya + H, a[1] + rz * Wd], [0, 0], [l, 0], [l, Wd], [0, Wd]);
         s.quad([b[0] + rx * Wd, yb - 0.1, b[1] + rz * Wd], [a[0] + rx * Wd, ya - 0.1, a[1] + rz * Wd], [a[0] + rx * Wd, ya + H, a[1] + rz * Wd], [b[0] + rx * Wd, yb + H, b[1] + rz * Wd], [0, 0], [l, 0], [l, H], [0, H]);
@@ -153,15 +155,15 @@ export function buildPonds(data) {
   return g;
 }
 
-// road markings placed in the original project from the campus video (centre dashes, double yellow lines, zebra crossings)
-export function buildMarkings(data, terrain) {
+// road markings placed in the original project from the campus video (centre dashes, double yellow lines); crossings, give-way lines and humps are mapped
+export function buildMarkings(data, terrain, env) {
   const g = new T.Group(); g.name = 'road markings';
   const F = data.furniture;
   const white = MT.std('paint:white', { color: '#d2d1ca', rough: 0.7 }), yellow = MT.std('paint:yellow', { color: '#e0b92a', rough: 0.6 });
   for (const m of [white, yellow]) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4; }
   const lay = (p, d) => ({ ...p, ...terrain.tilt(p.x, p.z, p.ry, d), y: terrain.surface(p.x, p.z) + 0.03 });
   const flat = new T.BoxGeometry(1, 0.02, 1);
-  const dashes = F.dashes.map(([x, z, a]) => lay({ x, z, ry: a, sx: 0.12, sz: 2.4 }, 1.1));
+  const dashes = F.dashes.filter(([x, z]) => !env.crossings.some(c => Math.hypot(c[0] - x, c[1] - z) < 3.6)).map(([x, z, a]) => lay({ x, z, ry: a, sx: 0.12, sz: 2.4 }, 1.1));
   const dm = instanced(flat, white, dashes, { shadow: false }); g.add(dm);
   const yl = [];
   for (const l of F.yellow) for (let k = 0; k + 3 < l.length; k += 2) {
@@ -170,13 +172,26 @@ export function buildMarkings(data, terrain) {
     for (const o of [-0.15, 0.15]) for (let n = Math.max(1, Math.ceil(L / 2)), q = 0; q < n; q++) { const t = (q + 0.5) / n; yl.push(lay({ x: ax + (bx - ax) * t + nx * o, z: az + (bz - az) * t + nz * o, sx: 0.1, sz: L / n + 0.05, ry }, 0.9)); }
   }
   g.add(instanced(flat, yellow, yl, { shadow: false }));
-  const stripes = [], posts = [], signs = [];
-  for (const [x, z, a] of F.zebras) {
-    const nx = Math.cos(a), nz = -Math.sin(a);
-    for (let k = -3; k <= 3; k++) stripes.push(lay({ x: x + nx * k * 1.0, z: z + nz * k * 1.0, sx: 0.5, sz: 2.6, ry: a }, 1.1));
-    for (const sd of [-1, 1]) { const px = x + nx * sd * 5.1 - Math.sin(a) * sd * 2, pz = z + nz * sd * 5.1 - Math.cos(a) * sd * 2; posts.push({ x: px, y: 1.3, z: pz }); signs.push({ x: px, y: 2.35, z: pz, ry: a + (sd > 0 ? Math.PI : 0) }); }
+  // crossings at their mapped positions (tools/build_environment.py): [x, z, road direction, road width, kind, raised table]
+  //   zebra: mapped as zebra; marked: mapped as marked, drawn as a zebra because that is the only marking recorded on campus
+  //   courtesy: tactile paving and, where mapped, a raised table, without stripes; signals: studded crossing on the public road
+  const stripes = [], studs = [], posts = [], signs = [], tact = [], tables = [], black = [];
+  for (const [x, z, a, w, kind, table] of env.crossings) {
+    const nx = Math.cos(a), nz = -Math.sin(a), at = (u, v) => ({ x: x + nx * u + Math.sin(a) * v, z: z + nz * u + Math.cos(a) * v, ry: a });
+    if (kind === 'zebra' || kind === 'marked') { const n = Math.max(2, Math.floor((w - 0.6) / 1.2)); for (let k = 0; k < n; k++) stripes.push(lay({ ...at((k - (n - 1) / 2) * 1.2, 0), sx: 0.6, sz: 2.6 }, 1.1)); }
+    if (kind === 'signals') for (let k = 0; k * 0.5 < w; k++) for (const v of [-1.4, 1.4]) studs.push(lay({ ...at(-w / 2 + 0.25 + k * 0.5, v), sx: 0.12, sz: 0.12 }, 0.6));
+    if (table) for (const v of [-2.6, 2.6]) for (let k = 0; k < 3; k++) tables.push(lay({ ...at((k - 1) * w / 3.4, v), sx: 0.5, sz: 0.9 }, 0.8));
+    for (const sd of [-1, 1]) tact.push(lay({ ...at(sd * (w / 2 + 0.75), 0), sx: 0.8, sz: 2.4, up: 0.09 }, 0.8));
+    if (table && kind !== 'signals') for (const sd of [-1, 1]) { const q = at(sd * (w / 2 + 0.9), sd * 5); posts.push({ x: q.x, y: 1.3, z: q.z }); signs.push({ x: q.x, y: 2.35, z: q.z, ry: a + (sd > 0 ? Math.PI : 0) }); }
   }
-  g.add(instanced(flat, white, stripes, { shadow: false }));
+  for (const t of tact) t.y += t.up;
+  g.add(instanced(flat, white, stripes, { shadow: false })); g.add(instanced(flat, white, studs, { shadow: false })); g.add(instanced(flat, white, tables, { shadow: false }));
+  g.add(instanced(flat, MT.std('tactile', { tex: MT.painted('tactile', 128, ({ a, h, r, w }) => { a.fillStyle = '#b79a72'; a.fillRect(0, 0, w, w); h.fillStyle = '#404040'; h.fillRect(0, 0, w, w); r.fillStyle = '#d8d8d8'; r.fillRect(0, 0, w, w); for (let i = 0; i < 6; i++) for (let j = 0; j < 12; j++) { const X = (i + 0.5) * w / 6, Y = (j + 0.5) * w / 12; a.fillStyle = '#c6aa82'; a.beginPath(); a.ellipse(X, Y, w / 20, w / 40, 0, 0, 7); a.fill(); h.fillStyle = '#d0d0d0'; h.beginPath(); h.ellipse(X, Y, w / 20, w / 40, 0, 0, 7); h.fill(); } }), rough: 0.85 }), tact, { shadow: false }));
+  // give-way lines on the left half of the road, facing the junction, at mapped points
+  const gw = []; for (const [x, z, a, w] of env.give_way) { const nx = Math.cos(a), nz = -Math.sin(a), half = w / 2, n = Math.max(2, Math.round(half / 0.9)); for (const v of [0, 0.35]) for (let k = 0; k < n; k++) { const u = (k + 0.5) * half / n; gw.push(lay({ x: x + nx * u + Math.sin(a) * v, z: z + nz * u + Math.cos(a) * v, ry: a, sx: half / n * 0.66, sz: 0.2 }, 0.8)); } } g.add(instanced(flat, white, gw, { shadow: false }));
+  // speed humps at mapped points: a low dark ramp with white arrowheads (appearance only; the car is not lifted)
+  const arrows = []; for (const [x, z, a, w] of env.humps) { black.push(lay({ x, z, ry: a, sx: w - 0.6, sz: 1.5 }, 1)); for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) { const u = sd * w / 4, v = -sd * (0.55 - k * 0.3); arrows.push(lay({ x: x + Math.cos(a) * u + Math.sin(a) * v, z: z - Math.sin(a) * u + Math.cos(a) * v, ry: a, sx: 0.9 - k * 0.3, sz: 0.16 }, 0.8)); } }
+  for (const o of arrows) o.y += 0.025; g.add(instanced(flat, MT.std('hump', { color: '#35353a', rough: 0.9 }), black.map(o => ({ ...o, y: o.y + 0.01 })), { shadow: false })); g.add(instanced(flat, white, arrows, { shadow: false }));
   g.add(settle(instanced(new T.CylinderGeometry(0.045, 0.045, 2.6, 6), MT.std('post:grey', { color: '#8d9399', rough: 0.5, metal: 0.6 }), posts), terrain));
   const st = document.createElement('canvas'); st.width = 64; st.height = 80; const x = st.getContext('2d');
   x.fillStyle = '#f4c419'; x.fillRect(0, 0, 64, 80); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(32, 6); x.lineTo(60, 54); x.lineTo(4, 54); x.closePath(); x.fill(); x.strokeStyle = '#d0202a'; x.lineWidth = 5; x.stroke();

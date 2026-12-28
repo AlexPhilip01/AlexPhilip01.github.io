@@ -2,7 +2,7 @@
 // OpenStreetMap (environment.json). Species: three Cedars of Lebanon are mapped, three copper beeches are seen in the September 2025 aerial
 // photograph; every other species is chosen by setting and is illustrative.
 // Three levels of detail: far = one simple crown per tree; middle = a lobed crown on a forked trunk; near = the same crown with leaf sprays.
-import { T, instanced, mulberry32, hash2, mergeGeometries, pointInRing } from './util.js';
+import { T, distToSegment, instanced, mulberry32, hash2, mergeGeometries, pointInRing } from './util.js';
 import * as MT from './materials.js';
 import { CLS } from './ground.js';
 
@@ -84,7 +84,7 @@ export function treeOk(lc, founders, x, z) {
 // every tree that can stand on campus: [x, z, size, species or undefined]
 export function campusTrees(data, env, lc, founders, phone) {
   const copper = [[28.2, -61.5], [35.6, 37.8], [-108.5, 102.5]]; // dark purple crowns in the September 2025 aerial photograph
-  const T4 = env.tennis, clear = (x, z) => !pointInRing(x, z, T4) && !env.beds.some(b => pointInRing(x, z, b.p)) && !(env.pitches.artificial || []).some(p => pointInRing(x, z, p));
+  const T4 = env.tennis, clear = (x, z) => !pointInRing(x, z, T4) && !env.beds.some(b => pointInRing(x, z, b.p)) && !env.paths.some(w => w.p.some((q, i) => i && distToSegment(x, z, ...w.p[i - 1], ...q) < 1.9)) && !(env.pitches.artificial || []).some(p => pointInRing(x, z, p));
   const list = []; data.trees.forEach(([x, z, s], i) => { if (phone && i % 2) return; if (treeOk(lc, founders, x, z) && clear(x, z)) list.push([x, z, s, copper.some(q => Math.hypot(q[0] - x, q[1] - z) < 0.3) ? 'copper' : undefined]); });
   for (const [x, z, h, sp] of env.campus_trees) { const c = lc.at(x, z); if (c === CLS.ROAD || (founders && pointInRing(x, z, founders.outline))) continue; list.push([x, z, h / 9.9, sp === 'cedar' ? 'cedar' : undefined]); }
   for (const [x, z] of env.specimens.cypress) list.push([x, z, 0.62, 'cypress']);
