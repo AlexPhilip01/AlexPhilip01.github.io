@@ -197,10 +197,11 @@ export function buildMassing({ dormers, S, b, y0, gLo, plinthM, roofFlat, coping
 export function features(group, data, terrain, dormers) {
   const brickUV = (g, u, v) => { const t = g.attributes.uv; for (let i = 0; i < t.count; i++) t.setXY(i, t.getX(i) * u, t.getY(i) * v); return g; };
   const box = new T.BoxGeometry(1, 1, 1), red = MT.std('bay:chimney', { tex: MT.brick('chimneybrick', { base: '#84402f', tile: 1.1 }), rough: 0.9 }), pale = MT.std('coping', { color: '#d5d0c6', rough: 0.7 }), white = MT.std('white', { color: '#eeede8', rough: 0.8 });
+  const small = new T.Group(); small.name = 'chimneys'; group.add(small);
   const out = [], byId = id => data.buildings.find(b => b.id === id);
   for (const c of (byId('boilerhouse') || {}).chimneys || []) {
-    const y = terrain.sample(c.x, c.z), sh = brickUV(new T.CylinderGeometry(0.95, 1.35, c.h - 1.6, 8), 6, c.h), m = new T.Mesh(sh, red); m.position.set(c.x, y + (c.h - 1.6) / 2, c.z); m.castShadow = true; group.add(m); out.push({ x: c.x, z: c.z, r: 1.4 });
-    for (const [r, h, yy, mt] of [[1.7, 3, 1.5, red], [1.25, 0.5, c.h - 1.4, pale], [1.1, 0.8, c.h - 0.8, red], [1.3, 0.4, c.h - 0.2, pale]]) { const q = new T.Mesh(new T.CylinderGeometry(r, r, h, 8), mt); q.position.set(c.x, y + yy, c.z); q.castShadow = true; group.add(q); }
+    const y = terrain.sample(c.x, c.z), sh = brickUV(new T.CylinderGeometry(0.95, 1.35, c.h - 1.6, 8), 6, c.h), m = new T.Mesh(sh, red); m.position.set(c.x, y + (c.h - 1.6) / 2, c.z); m.castShadow = true; small.add(m); out.push({ x: c.x, z: c.z, r: 1.4 });
+    for (const [r, h, yy, mt] of [[1.7, 3, 1.5, red], [1.25, 0.5, c.h - 1.4, pale], [1.1, 0.8, c.h - 0.8, red], [1.3, 0.4, c.h - 0.2, pale]]) { const q = new T.Mesh(new T.CylinderGeometry(r, r, h, 8), mt); q.position.set(c.x, y + yy, c.z); q.castShadow = true; small.add(q); }
   }
   const cv = (byId('union') || {}).canopy;
   if (cv) { // the tensile canopy outside the Students' Union: four low points on masts and a raised centre

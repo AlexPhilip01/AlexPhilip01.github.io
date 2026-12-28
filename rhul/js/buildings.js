@@ -168,10 +168,23 @@ const PLAIN = {
   kiosk: '#c9c4b8', brick_small: '#9e4b38', brick_flat: '#a2513a', brick_banded: '#ece9e1', shilling: '#c9ccd0', brick_timber: '#5a4434',
   panel_block: '#2a2f36', buff_hall: '#cfa877', clad_hall: '#e2e2de', gowar: '#a3a39c', victorian_pool: '#9e4b38', library: '#c9b999', mccrea: '#50322c', wolfson: '#50322c', bedford: '#5b3a32', moore: '#5d656d', davison: '#3b3f44', windsor: '#7c4a34', horton: '#8d402e', shingle_hall: '#d9d7d0', low_shed: '#7b8077', ...PLAIN2
 };
+// Plain surfaces (parapets, gables, chimneys) differ only in colour. Each keeps its own material as a label while the geometry is
+// collected; mergePlain() then draws them as two meshes, flat and brick, with the colour stored per vertex.
+const NEUTRAL = '#c9c0bb';
 function plainMaterial(arch) {
-  const col = PLAIN[arch];
-  if (/brick|buff|victorian|reid|runnymede|court|villa$|^su$|^arts|wilson|red_|wett_terrace/.test(arch) && arch !== 'brick_banded') return MT.std('plain:' + arch, { tex: MT.brick('plain:' + col, { base: col, tile: 1.2, size: 256, burnt: 0.04 }), rough: 0.9 });
-  return MT.std('plain:' + arch, { color: col, rough: 0.8 });
+  const col = PLAIN[arch], isBrick = /brick|buff|victorian|reid|runnymede|court|villa$|^su$|^arts|wilson|red_|wett_terrace/.test(arch) && arch !== 'brick_banded', m = MT.std('plain:' + (isBrick ? 'b' : 'f') + col, { color: col, rough: isBrick ? 0.9 : 0.8 });
+  m.userData.plain = { brick: isBrick, col }; return m;
+}
+function mergePlain(soups, group) {
+  const lin = c => new T.Color(c).convertSRGBToLinear(), n = lin(NEUTRAL);
+  for (const brick of [false, true]) {
+    const part = [...soups].filter(([m, s]) => m.userData.plain && m.userData.plain.brick === brick && !s.empty); if (!part.length) continue;
+    const gs = part.map(([, s]) => s.geometry()), N = gs.reduce((a, g) => a + g.attributes.position.count, 0), geo = new T.BufferGeometry();
+    for (const [k, w] of [['position', 3], ['normal', 3], ['uv', 2]]) { const a = new Float32Array(N * w); let o = 0; for (const g of gs) { a.set(g.attributes[k].array.subarray(0, g.attributes.position.count * w), o); o += g.attributes.position.count * w; } geo.setAttribute(k, new T.BufferAttribute(a, w)); }
+    const c = new Float32Array(N * 3); let o = 0; part.forEach(([m], i) => { const q = brick ? lin(m.userData.plain.col) : m.color, t = brick ? [q.r / n.r, q.g / n.g, q.b / n.b] : [q.r, q.g, q.b]; for (let k = 0; k < gs[i].attributes.position.count; k++) c.set(t, o + k * 3); o += gs[i].attributes.position.count * 3; }); geo.setAttribute('color', new T.BufferAttribute(c, 3));
+    const mat = brick ? MT.std('plainmerged:brick', { tex: MT.brick('plain:neutral', { base: NEUTRAL, tile: 1.2, size: 256, burnt: 0.04 }), rough: 0.9 }) : MT.std('plainmerged:flat', { color: '#ffffff', rough: 0.8 }); mat.vertexColors = true; mat.needsUpdate = true;
+    const mesh = new T.Mesh(geo, mat); mesh.receiveShadow = true; mesh.name = 'buildings:plain'; group.add(mesh);
+  }
 }
 
 // buildings made of parts with different roof levels (Davison, Sports Centre): outlines and tops from the surface model
@@ -352,7 +365,11 @@ export function buildBuildings(data, founders, terrain) {
     const height = b.parts || RS ? roofTop : Math.max(roofTop, top);
     list.push({ id: b.id, ring, holes, height, y0, ground: [gLo, gHi], base: lift, arch, storeys, label: A.label, data: b, centre: b.c });
   }
-  for (const [m, s] of soups) { if (s.empty) continue; const mesh = new T.Mesh(s.geometry(), m); mesh.castShadow = true; mesh.receiveShadow = true; mesh.name = 'buildings:' + (m.name || ''); group.add(mesh); }
+  // one merged, invisible mesh casts the shadow of every building: one draw call in the shadow pass instead of one per material
+  { const solid = [...soups].filter(([m, s]) => !s.empty && !m.transparent), P = new Float32Array(solid.reduce((n, [, s]) => n + s.p.length, 0)); let o = 0; for (const [, s] of solid) { P.set(s.p, o); o += s.p.length; }
+    const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.BufferAttribute(P, 3)); const sm = new T.Mesh(sg, new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); sm.castShadow = true; sm.name = 'buildings:shadow'; group.add(sm); }
+  mergePlain(soups, group);
+  for (const [m, s] of soups) { if (s.empty || m.userData.plain) continue; const mesh = new T.Mesh(s.geometry(), m); mesh.castShadow = false; mesh.receiveShadow = true; mesh.name = 'buildings:' + (m.name || ''); group.add(mesh); }
   if (fins.length) group.add(instanced(new T.BoxGeometry(0.06, 1, 0.42), MT.std('fins', { color: '#ffffff', rough: 0.5 }), fins, { color: true }));
   if (pilotis.length) group.add(instanced(new T.BoxGeometry(0.7, 1, 0.7), MT.std('pilotis', { tex: MT.concrete('pilotis', { base: '#9a9a93' }), rough: 0.9 }), pilotis));
   if (lanterns.length) {

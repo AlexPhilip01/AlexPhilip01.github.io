@@ -150,7 +150,7 @@ async function main() {
     grid.fillPolygon([[[box.min.x, box.min.z], [box.max.x, box.min.z], [box.max.x, box.max.z], [box.min.x, box.max.z]]], { height: Math.max(0, box.max.y) });
   });
   // bake small static props into one mesh per material (fewer draw calls)
-  flatten(entrance.group); flatten(extras); flatten(furniture);
+  flatten(entrance.group); flatten(extras); flatten(furniture); flatten(blds.group.getObjectByName('chimneys'));
 
   // ---------------------------------------------------------------- car, traffic, people
   const car = buildCar(); flatten(car.body, { keep: o => car.wheels.some(w => w.hub === o) }); scene.add(car.root);
