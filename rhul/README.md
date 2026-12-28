@@ -79,6 +79,7 @@ On touch screens the page shows on-screen pedals and steering. The toolbar folds
 | `tools/build_terrain.py` | Terrain pipeline ([`PHASE3_TERRAIN_DATA.md`](PHASE3_TERRAIN_DATA.md)). |
 | `tools/build_environment.py`, `js/environment.js`, `js/trees.js`, `js/sky.js` | Phase 4 grounds, surroundings, trees and light ([`PHASE4_REPORT.md`](PHASE4_REPORT.md)). |
 | `js/render.js`, `js/detail.js`, `tools/source/osm2026b.json` | Phase 4B rendering pipeline, ground cover, and mapped walls, paths, crossings and access ([`PHASE4B_REPORT.md`](PHASE4B_REPORT.md)). |
+| `tools/source/osm2026c.json`, `js/devicetest.js` | Phase 4C one-way system, gates, signs and signals, and the self-test for real devices: add `?test` to the address ([`PHASE4C_REPORT.md`](PHASE4C_REPORT.md), [`PHASE4C_EVIDENCE.md`](PHASE4C_EVIDENCE.md)). |
 | `tools/source/` | The original project's traced map data, the 2026 map tracing, survey control points and the laser-survey crops. |
 
 ## 4. Coordinate system and geographic anchoring
