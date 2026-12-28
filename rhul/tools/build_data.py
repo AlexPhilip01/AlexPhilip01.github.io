@@ -463,6 +463,22 @@ for b in buildings_out:
     cx, cz = ring_centroid(b['o']); L, W = obb(b['o']); lon, lat = to_wgs.transform(cx + E0, N0 - cz)
     b.update(c=[round(cx, 2), round(cz, 2)], obb=[round(L, 1), round(W, 1)], area=round(abs(ring_area(b['o'])) - sum(abs(ring_area(h)) for h in b['h']), 1), lat=round(lat, 6), lon=round(lon, 6)); b['moved_m'] = round(math.hypot(cx - b['moved_from'][0], cz - b['moved_from'][1]), 1); del b['moved_from']
 
+# buildings outlined again on the surveyed roofs (tools/building_parts.py); separate blocks become separate records
+import building_parts as BP
+from shapely.ops import unary_union
+_ccw = lambda r: r if ring_area(r) > 0 else r[::-1]
+_ring = lambda g: _ccw([[round(x, 2), round(z, 2)] for x, z in list(g.exterior.coords)[:-1]])
+def reoutline(b, ring, holes, basis):
+    b['o'], b['h'] = _ccw(ring), holes; b['align'] = dict(matched_to=basis, overlap=None); b['outline'] = 'survey'; cx, cz = ring_centroid(b['o']); L, W = obb(b['o']); lon, lat = to_wgs.transform(cx + E0, N0 - cz)
+    b.update(c=[round(cx, 2), round(cz, 2)], obb=[round(L, 1), round(W, 1)], area=round(abs(ring_area(b['o'])) - sum(abs(ring_area(h)) for h in holes), 1), lat=round(lat, 6), lon=round(lon, 6), round=False)
+for b in list(buildings_out):
+    if b['id'] in BP.OUTLINES: reoutline(b, BP.OUTLINES[b['id']][1], [], BP.OUTLINES[b['id']][0])
+    if b['id'] not in BP.PARTS: continue
+    basis, ps = BP.PARTS[b['id']]; u = unary_union([Polygon(p['o']).buffer(0.9, join_style=2) for p in ps]).buffer(-0.9, join_style=2); blocks = sorted(getattr(u, 'geoms', [u]), key=lambda g: next(i for i, p in enumerate(ps) if g.buffer(0.5).contains(Polygon(p['o']).centroid))); base = dict(b)
+    for k, g in enumerate(blocks):
+        r = b if k == 0 else dict(base, id='%s-%d' % (base['id'], k + 1)); reoutline(r, _ring(g.simplify(0.15)), [_ccw([[round(x, 2), round(z, 2)] for x, z in list(q.coords)[:-1]])[::-1] for q in g.interiors if Polygon(q).area > 4], basis)
+        r['parts'] = [dict(p, o=_ccw([list(q) for q in p['o']])) for p in ps if g.buffer(0.5).contains(Polygon(p['o']).centroid)]; r['block'] = base['id']
+        if k: buildings_out.append(r)
 # facades known from photographs (sources in PHASE3_REPORT.md) and roof heights from the surface model
 PHOTO = dict(mccrea='mccrea', queens='mccrea', wolfson='wolfson', bedford='bedford', moore='moore', davison='davison', windsor='windsor', horton='horton', shilling='shilling', B64='shingle_hall', B66='shingle_hall')
 DSM, DTM = BT.load('dsm_1m.png'), BT.load('dtm_1m.png'); ZX, ZZ = BT.CROP['e0'] - E0, N0 - BT.CROP['n1']
@@ -481,11 +497,34 @@ def roof_reading(b):
 for b in buildings_out:
     if b.get('name') == 'Gardeners Lodge': b['arch'] = 'brick_small'   # the roof survey shows a small pitched roof
     if b['id'] in PHOTO: b['arch'] = PHOTO[b['id']]; b.pop('pilotis', None)
+    if b['id'] in BP.STYLE: b['arch'] = BP.STYLE[b['id']]
+    if b.get('block'): b['arch'] = b['parts'][0]['style']
+    b.update(BP.EXTRA.get(b['id'], {}))
     if b['arch'] == 'founders': continue
     r = roof_reading(b)
     if r:
-        b['roof'] = r; per = dict(clad_hall=3.0, buff_hall=2.9, shingle_hall=2.8, kiosk=3.0).get(b['arch'], 3.7)
+        b['roof'] = r; per = dict(clad_hall=3.0, buff_hall=2.9, shingle_hall=2.8, kiosk=3.0, hall_clad=2.8, ge=2.75, reid=2.8, runnymede=2.8, court=2.7).get(b['arch'], 3.7)
         b['storeys'] = max(1, round((r['eaves'] - r['ground'] - (0.6 if r['flat'] else 0)) / per))
+# heights of the parts read off the surface model: flat roofs by their middle value; pitched roofs by ridge and eaves (the slope
+# carried out to the wall face); the hung roof of the Boilerhouse pavilion by its four corners
+def read_part(p):
+    m = np.zeros(DSM.shape, np.uint8); cv2.fillPoly(m, [np.round((np.array(p['o']) - [ZX + .5, ZZ + .5]) * 16).astype(np.int32)], 1, shift=4); d = ndimage.distance_transform_edt(m); n = DSM - DTM; W = min(obb(p['o'])); ok = (d > min(1.2, W / 4)) & np.isfinite(DSM) & (n > 1.5)
+    if ok.sum() < 4: return False
+    if p['roof'] == 'flat': p['top'] = round(float(np.median(DSM[ok])), 2)
+    elif p['roof'] == 'saddle':
+        c = np.mean(p['o'], 0); p['corners'] = []
+        for q in p['o']: q = np.array(q) + (c - q) / np.hypot(*(c - q)) * 2.2; j, i = int(q[0] - ZX), int(q[1] - ZZ); p['corners'].append(round(float(np.nanmedian(DSM[i - 1:i + 2, j - 1:j + 2])), 2))
+        p['top'] = round(float(np.mean(p['corners'])), 2)
+    else:
+        rg = float(np.percentile(DSM[ok], 95)); e = ok & (d < 2.6); ed = float(np.median(d[e])); ev = float(np.percentile(DSM[e], 40)); pitch = min(0.8 if W < 6 else 1.3, max(0.12, (rg - ev) / max(1.0, W / 2 - ed))); p['ridge'] = round(rg, 2); p['top'] = round(max(float(np.median(DTM[m > 0])) + 2.2, ev - pitch * (ed - .5)), 2)
+    return True
+for b in buildings_out:
+    if not b.get('block'): continue
+    for p in b['parts']:
+        if not read_part(p): print('no roof reading for', b['id'], p['name'])
+    for p in b['parts']:
+        if 'like' in p: p['top'] = next(q['top'] for q in b['parts'] if q['name'] == p['like'])
+        assert 'top' in p, (b['id'], p['name'])
 # the Davison Building and the Sports Centre have parts of clearly different height: outlined on the surface model
 def part(b, name, ring): return dict(name=name, o=ring if ring_area(ring) > 0 else ring[::-1])
 for b in buildings_out:
@@ -500,7 +539,7 @@ for b in buildings_out:
         u = foot.buffer(0.4).buffer(-0.4).simplify(0.4); b['o'] = rr(u) if ring_area(rr(u)) > 0 else rr(u)[::-1]; print('davison', b['floor'], [(q['name'], q['top']) for q in b['parts']])
     if b['id'] == 'sports':
         px = lambda *q: [[round(337 + x / 7, 2), round(141 + (z - 700) / 7, 2)] for x, z in q]
-        b['parts'] = [dict(part(b, 'hall', px((68, 790), (212, 792), (203, 1030), (60, 1028))), top=26.2, ridge=28.1), dict(part(b, 'low wing', px((212, 796), (286, 800), (290, 880), (283, 940), (262, 974), (205, 975))), top=round(float(np.nanmedian(DSM[int(141 + 180 / 7 - ZZ), int(337 + 235 / 7 - ZX):int(337 + 265 / 7 - ZX)])), 2))]; print('sports', [(q['name'], q['top']) for q in b['parts']])
+        b['parts'] = [dict(part(b, 'hall', px((68, 790), (212, 792), (203, 1030), (60, 1028))), style='sports_hall', top=26.2, ridge=28.1), dict(part(b, 'low wing', px((212, 796), (286, 800), (290, 880), (283, 940), (262, 974), (205, 975))), style='sports_wing', top=round(float(np.nanmedian(DSM[int(141 + 180 / 7 - ZZ), int(337 + 235 / 7 - ZX):int(337 + 265 / 7 - ZX)])), 2))]; print('sports', [(q['name'], q['top']) for q in b['parts']])
         u = Polygon(b['parts'][0]['o']).union(Polygon(b['parts'][1]['o']).buffer(0.3, join_style=2)); b['o'] = [[round(x, 2), round(z, 2)] for x, z in list(u.exterior.coords)[:-1]]; b['o'] = b['o'] if ring_area(b['o']) > 0 else b['o'][::-1]
 print('roof heights read for %d of %d buildings; moved: median %.1f m, max %.1f m' % (sum('roof' in b for b in buildings_out), len(buildings_out), np.median([b['moved_m'] for b in buildings_out]), max(b['moved_m'] for b in buildings_out)))
 
@@ -508,10 +547,10 @@ print('roof heights read for %d of %d buildings; moved: median %.1f m, max %.1f 
 for b in buildings_out:
     new = b['outline'] == 'map2026'
     a = b.get('align', {}).get('matched_to')
-    b['evidence'] = dict(position='surveyed: Historic England statue grid references, OpenStreetMap and laser survey' if b['id'] == 'B25' else ('campus-map outline fitted to ' + a if a else 'campus-map outline, moved with its surroundings (no individual survey match)'),
+    b['evidence'] = dict(position='surveyed: Historic England statue grid references, OpenStreetMap and laser survey' if b['id'] == 'B25' else ('outline from: ' + a if b['outline'] == 'survey' else 'campus-map outline fitted to ' + a if a else 'campus-map outline, moved with its surroundings (no individual survey match)'),
                          name={'verified': 'verified: Historic England', 'verified-position': 'verified: Historic England', 'map': 'June 2026 campus map'}.get(b.get('conf'), 'not named on the map'),
                          height='surveyed: National LIDAR Programme DSM 2023' if 'roof' in b or b['id'] == 'B25' else 'estimated',
-                         storeys='derived from the surveyed height' if 'roof' in b else 'estimated', facade='photographs' if b['id'] in PHOTO or b['id'] == 'B25' else 'estimated')
+                         storeys='derived from the surveyed height' if 'roof' in b else 'estimated', facade='photographs' if b['id'] in PHOTO or b['id'] == 'B25' or b.get('block', b['id']) in BP.PHOTOGRAPHED else 'aerial' if b.get('block', b['id']) in BP.AERIAL else 'estimated')
 
 # ---------------------------------------------------------------- 4. Founder's Building frame
 # centre: midway between the two statues (equals the listing point to within 2 m);

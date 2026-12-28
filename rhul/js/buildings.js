@@ -3,6 +3,7 @@
 // original project's observations from a drive round the campus; storey counts and heights are estimates.
 import { T, Soup, instanced, mulberry32, obb, offsetRing, ringArea, pointInRing, ringCentroid } from './util.js';
 import * as MT from './materials.js';
+import { ARCH2, FULL512, PLAIN2, painters, wallPlan, boxRoof, buildMassing, features } from './facades.js';
 
 // Seated on the terrain: each building has a level floor (y0). Below it a plain plinth runs down to the lowest ground
 // along the outline, so nothing floats; on the uphill side the ground rises against the wall, as it does on the real site.
@@ -32,7 +33,8 @@ export const ARCH = {
   windsor: { bay: 11, sh: 4.0, parapet: 0, full: 2, roof: { pitch: 0.16, inset: 6, over: 1.3, mat: 'metal' }, label: 'Orange render and full-height glazing under a folded metal roof' },
   horton: { bay: 4.4, sh: 4.0, parapet: 0, full: 2, roof: { pitch: 0.62, inset: 5, over: 0.4, mat: 'tile' }, label: 'Red-brick neo-Georgian building with white sash windows' },
   shingle_hall: { bay: 4.4, sh: 2.9, parapet: 0, full: 4, roof: { pitch: 0.14, inset: 4.5, over: 1.1, mat: 'metal' }, label: 'Curved hall: white ground floor, timber shingles above' },
-  low_shed: { bay: 5.0, sh: 4.0, parapet: 0.3, label: 'Low single-storey structure' }
+  low_shed: { bay: 5.0, sh: 4.0, parapet: 0.3, label: 'Low single-storey structure' },
+  ...ARCH2
 };
 
 const gray = v => `rgb(${v | 0},${v | 0},${v | 0})`;
@@ -158,16 +160,17 @@ function cladPanel(a, h, r, col) {
 }
 function MTgrain(a, rnd) { for (let i = 0; i < 3000; i++) { a.fillStyle = `rgba(${rnd() < 0.5 ? '0,0,0' : '255,255,255'},${0.05 * rnd()})`; a.fillRect(rnd() * 256, rnd() * 256, 1.5, 1.5); } }
 
+Object.assign(BAYS, painters({ brickArea, pane, cladPanel }));
 function bayMaterial(name) {
-  return MT.std('bay:' + name, { tex: MT.painted('bay:' + name, (ARCH[name] && ARCH[name].full) || name === 'shilling' ? 512 : 256, BAYS[name], { normal: 2.2 }), rough: 0.85, metal: 0.05, envI: 0.9 });
+  return MT.std('bay:' + name, { tex: MT.painted('bay:' + name, (ARCH[name] && ARCH[name].full) || name === 'shilling' || FULL512.has(name) ? 512 : 256, BAYS[name], { normal: 2.2 }), rough: 0.85, metal: 0.05, envI: 0.9 });
 }
 const PLAIN = {
   kiosk: '#c9c4b8', brick_small: '#9e4b38', brick_flat: '#a2513a', brick_banded: '#ece9e1', shilling: '#c9ccd0', brick_timber: '#5a4434',
-  panel_block: '#2a2f36', buff_hall: '#cfa877', clad_hall: '#e2e2de', gowar: '#a3a39c', victorian_pool: '#9e4b38', library: '#c9b999', mccrea: '#50322c', wolfson: '#50322c', bedford: '#5b3a32', moore: '#5d656d', davison: '#3b3f44', windsor: '#7c4a34', horton: '#8d402e', shingle_hall: '#d9d7d0', low_shed: '#7b8077'
+  panel_block: '#2a2f36', buff_hall: '#cfa877', clad_hall: '#e2e2de', gowar: '#a3a39c', victorian_pool: '#9e4b38', library: '#c9b999', mccrea: '#50322c', wolfson: '#50322c', bedford: '#5b3a32', moore: '#5d656d', davison: '#3b3f44', windsor: '#7c4a34', horton: '#8d402e', shingle_hall: '#d9d7d0', low_shed: '#7b8077', ...PLAIN2
 };
 function plainMaterial(arch) {
   const col = PLAIN[arch];
-  if (/brick|buff|pool/.test(arch) && arch !== 'brick_banded') return MT.std('plain:' + arch, { tex: MT.brick('plain:' + col, { base: col, tile: 1.2, size: 256, burnt: 0.04 }), rough: 0.9 });
+  if (/brick|buff|victorian|reid|runnymede|court|villa$|^su$|^arts|wilson|red_|wett_terrace/.test(arch) && arch !== 'brick_banded') return MT.std('plain:' + arch, { tex: MT.brick('plain:' + col, { base: col, tile: 1.2, size: 256, burnt: 0.04 }), rough: 0.9 });
   return MT.std('plain:' + arch, { color: col, rough: 0.8 });
 }
 
@@ -189,7 +192,7 @@ function buildParts({ S, b, y0, gLo, plinthM, roofFlat, coping, glassBal, wallM,
     for (let i = 0; i <= n; i++) { const t = 0.5 + i * w; S(mull).quad(Q(t - 0.2, g0 + 0.2, 0.1), Q(t - 0.2, hb - 0.2, 0.95), Q(t + 0.2, hb - 0.2, 0.95), Q(t + 0.2, g0 + 0.2, 0.1), [0, 0], [0, 1], [1, 1], [1, 0]); } for (const [y, o] of [[g0 + 0.5, 0.1], [y1 + (y2 - y1) * 0.4, 0.42], [hb - 0.45, 0.85]]) S(mull).box(...Q(e.L / 2, y, o), e.L - 0.8, 0.35, 0.18, Math.atan2(-uz, ux), 1);
     top = hb + 0.05;
   } else for (const p of b.parts) {
-    const h = p.top - y0, n = Math.max(1, Math.round(h / 4)); edges(p.o, (a, c, L) => S(wallM).wall(...a, ...c, 0, h, 0, Math.max(1, Math.round(L / 3.6)) / L, n / h)); foot(p.o); top = Math.max(top, h + 0.3);
+    const h = p.top - y0, PA = ARCH[p.style]; edges(p.o, (a, c, L) => S(bayMaterial(p.style)).wall(...a, ...c, 0, h, 0, Math.max(1, Math.round(L / PA.bay)) / L, 1 / h)); foot(p.o); top = Math.max(top, h + 0.3);
     if (!p.ridge) { edges(p.o, (a, c) => S(plainM).wall(...a, ...c, h, h + 0.3, 0, 1, 1)); lid(p.o, h + 0.3); continue; }
     // shallow curved roof over the hall
     const o = obb(p.o), rise = p.ridge - p.top, px = -o.dz, pz = o.dx, W = o.W / 2 + 0.3, L = o.L / 2 + 0.3, m = S(MT.std('roof:metal')), at = (u, t) => { const q = -1 + 2 * t; return [o.cx + o.dx * u + px * q * W, h + rise * (1 - q * q), o.cz + o.dz * u + pz * q * W]; };
@@ -232,11 +235,11 @@ export function buildBuildings(data, founders, terrain) {
   const glassRoof = MT.glass('rooflight', { color: '#5f7d8c', rough: 0.05 });
   const terraceDeck = MT.std('deck', { tex: MT.timber('deck', { base: '#8d6d4f', tile: 2 }), rough: 0.85 });
   const glassBal = MT.std('glass:balustrade', { color: '#9fb8c4', rough: 0.05, metal: 0.1, transparent: true, opacity: 0.35, envI: 1.4 });
-  const roofMats = { brown: MT.std('roof:brown', { tex: MT.roofTiles('brownroof', { base: '#5f4a3c', tile: 1.4 }), rough: 0.85, envI: 0.2 }), slate: roofSlate, tile: roofTile, metal: MT.std('roof:metal', { tex: MT.leadRoof('metalroof', { base: '#6d7072' }), rough: 0.5, metal: 0.4, envI: 0.6 }) };
+  const roofMats = { brown: MT.std('roof:brown', { tex: MT.roofTiles('brownroof', { base: '#5f4a3c', tile: 1.4 }), rough: 0.85, envI: 0.2 }), slate: roofSlate, tile: roofTile, green: MT.std('roof:green', { color: '#5d6b45', rough: 1, envI: 0.2 }), pale: MT.std('roof:pale', { tex: MT.leadRoof('paleroof', { base: '#b4b7b6' }), rough: 0.5, metal: 0.35, envI: 0.6 }), copper: MT.std('roof:copper', { tex: MT.leadRoof('copperroof', { base: '#7a5a48' }), rough: 0.5, metal: 0.4, envI: 0.6 }), metal: MT.std('roof:metal', { tex: MT.leadRoof('metalroof', { base: '#6d7072' }), rough: 0.5, metal: 0.4, envI: 0.6 }) };
   const plinthM = MT.std('plinth', { tex: MT.concrete('plinth', { base: '#8b8880', tile: 3 }), rough: 0.95, envI: 0.2 });
   const bronze = MT.std('bronze', { color: '#3f2a22', rough: 0.5, metal: 0.4, envI: 0.5 }), bigGlass = MT.glass('biggl', { color: '#31424a' });
   const fins = [];
-  const lanterns = [], pilotis = [];
+  const lanterns = [], pilotis = [], dormers = [];
   const list = [];
   const rnd = mulberry32(7);
   let cladK = 0, buffK = 0;
@@ -247,28 +250,34 @@ export function buildBuildings(data, founders, terrain) {
     if (inFounders(b.c[0], b.c[1])) continue; // small items traced inside Founder's courtyards (statue bases)
     let arch = b.arch, A = ARCH[arch];
     if (!A) { console.warn('unknown archetype', arch); arch = 'brick_flat'; A = ARCH[arch]; }
-    const storeys = arch === 'library' ? 4 : arch === 'low_shed' ? 1 : (b.storeys || 2);
+    let storeys = arch === 'library' ? 4 : arch === 'low_shed' ? 1 : (b.storeys || 2);
     const [gLo, gHi] = terrain.range(b.o), y0 = b.floor || gLo + 0.35 * (gHi - gLo);
     // storey height is stretched so that the walls end at the surveyed eaves (kept within a believable range)
-    const pitchedRoof = !!A.roof || arch === 'buff_hall' || arch === 'victorian_pool' || arch === 'brick_small', nSt = A.full || storeys, sh = b.roof && b.roof.eaves ? Math.min(5.6, Math.max(2.5, ((b.roof.pitch || pitchedRoof ? b.roof.eaves : Math.max(b.roof.eaves, b.roof.median)) - y0 - A.parapet) / nSt)) : A.sh;
-    const marks = new Map([...soups].map(([m, s]) => [m, s.p.length])), nl = lanterns.length, np = pilotis.length, nf = fins.length;
-    let partsTop = 0; const lift = b.pilotis || 0, wallTop = lift + nSt * sh, top = wallTop + A.parapet;
-    const ring = b.o, holes = b.h || [];
-    const box = obb(ring), rectFill = Math.abs(ringArea(ring)) / (box.L * box.W);
+    const pitchedRoof = !!A.roof || !!A.gable || arch === 'buff_hall' || arch === 'victorian_pool' || arch === 'brick_small', nSt = A.full || storeys; let sh = b.roof && b.roof.eaves ? Math.min(5.6, Math.max(2.5, ((b.roof.pitch || pitchedRoof ? b.roof.eaves : Math.max(b.roof.eaves, b.roof.median)) - y0 - A.parapet) / nSt)) : A.sh;
+    const marks = new Map([...soups].map(([m, s]) => [m, s.p.length])), nl = lanterns.length, np = pilotis.length, nf = fins.length, nd = dormers.length;
+    let partsTop = 0; const ring = b.o, holes = b.h || [], box = obb(ring), rectFill = Math.abs(ringArea(ring)) / (box.L * box.W);
+    // simple pitched and mansard roofs of the newer styles: the surveyed slope is carried out to the wall face to find the eaves
+    const own = !b.parts && (A.gable || A.mansard || A.steep) && b.roof && rectFill > 0.8 ? (() => { const g = (b.roof.top - b.roof.eaves) / Math.max(1, box.W / 2 - 2.2), rg = b.roof.top - y0; return A.mansard ? { eave: rg - 3.1, ridge: rg } : { eave: Math.max(2.4, rg - Math.max(A.steep || 0.22, g) * box.W / 2), ridge: rg }; })() : null;
+    if (own && !A.full) storeys = Math.max(1, Math.round(own.eave / A.sh));
+    const lift = b.pilotis || 0, wallTop = own ? own.eave : lift + nSt * sh, top = wallTop + A.parapet; if (own && !A.full) sh = wallTop / storeys;
     let bayKey = arch;
     if (arch === 'clad_hall') bayKey = ['clad_beige', 'clad_terra', 'clad_grey'][cladK++ % 3];
     if (arch === 'buff_hall') bayKey = (buffK++ % 3) ? 'buff_bay' : 'buff_hall';
-    const wallM = bayMaterial(bayKey), plainM = plainMaterial(arch);
+    const wallM = bayMaterial(BAYS[bayKey] ? bayKey : 'red_plain'), plainM = plainMaterial(arch);
     const pitched = (arch === 'buff_hall' && rectFill > 0.86 && box.W < 24 && !(b.roof && b.roof.flat)) || arch === 'victorian_pool' || arch === 'brick_small';
     const rings = [ring, ...holes]; // outer ring is counter-clockwise, holes clockwise: walls face away from the solid
     // walls: whole bays per edge, one row of the bay texture per storey
-    if (b.parts) partsTop = buildParts({ S, b, y0, gLo, plinthM, roofFlat, coping, glassBal, wallM, plainM, bayMaterial, terraceDeck });
+    if (b.block) partsTop = buildMassing({ dormers, S, b, y0, gLo, plinthM, roofFlat, coping, bay: bayMaterial, plain: plainMaterial, roofMats, glassRoof, bronze });
+    else if (b.parts) partsTop = buildParts({ S, b, y0, gLo, plinthM, roofFlat, coping, glassBal, wallM, plainM, bayMaterial, terraceDeck });
     for (const rg of b.parts ? [] : rings) {
       for (let i = 0; i < rg.length; i++) {
         const [x0, z0] = rg[i], [x1, z1] = rg[(i + 1) % rg.length], L = Math.hypot(x1 - x0, z1 - z0);
         if (L < 0.05) continue;
         const n = Math.max(1, Math.round(L / A.bay));
-        if (arch === 'library') {
+        const wp = wallPlan(arch, b, L, i, (z1 - z0) / L, -(x1 - x0) / L), vs = A.full ? 1 / wallTop : 1 / sh;
+        if (wp && wp.runs) { let t = 0; for (const [k, w] of wp.runs) { const q = t + w, X = s => x0 + (x1 - x0) * s / L, Z = s => z0 + (z1 - z0) * s / L; S(bayMaterial(k)).wall(X(t), Z(t), X(q), Z(q), 0, wallTop, 0, Math.max(1, Math.round(w / (k === 'hall_strip' ? 3 : 4.2))) / w, vs); t = q; } }
+        else if (wp) S(bayMaterial(wp.key)).wall(x0, z0, x1, z1, 0, wallTop, 0, (wp.n || n) / L, vs);
+        else if (arch === 'library') {
           S(bayMaterial('library_ground')).wall(x0, z0, x1, z1, 0, sh, 0, n / L, 1 / sh);
           S(wallM).wall(x0, z0, x1, z1, sh, wallTop, 0, n / L, 1 / sh, -1);
         } else if (A.full) S(wallM).wall(x0, z0, x1, z1, 0, wallTop, 0, n / L, 1 / wallTop);
@@ -284,8 +293,9 @@ export function buildBuildings(data, founders, terrain) {
     }
     let roofTop = b.parts ? partsTop : top;
     // a slope read off the surface model on a building with no drawn roof of its own
-    const RS = A.roof || (!pitched && b.roof && b.roof.pitch && b.roof.top - b.roof.eaves > 0.8 && b.roof.top - b.roof.eaves < 5 ? { pitch: Math.min(0.8, Math.max(0.12, b.roof.pitch)), inset: Math.min(9, (b.roof.top - b.roof.eaves) / Math.min(0.8, Math.max(0.12, b.roof.pitch))), over: 0.35, mat: 'metal' } : null);
+    const RS = own ? null : A.roof || (!pitched && b.roof && b.roof.pitch && b.roof.top - b.roof.eaves > 0.8 && b.roof.top - b.roof.eaves < 5 ? { pitch: Math.min(0.8, Math.max(0.12, b.roof.pitch)), inset: Math.min(9, (b.roof.top - b.roof.eaves) / Math.min(0.8, Math.max(0.12, b.roof.pitch))), over: 0.35, mat: A.roofMat || 'metal' } : null);
     if (b.parts) void 0;
+    else if (own) { const q = boxRoof({ S, mat: roofMats[A.roofMat || 'slate'], gableMat: plainM, soffit: bronze }, ring, own.eave, own.ridge, { gable: !!A.gable, over: arch === 'pool' ? 0.8 : 0.45, mansard: A.mansard ? 2.4 : null }); if (q.dorm) dormers.push(...q.dorm); if (rectFill < 0.98) S(roofFlat).cap(ring, own.eave - 0.03, holes, false, 1 / 4); roofTop = own.ridge; if (arch === 'pool') { roofTop += 1.4; const o = box; S(bronze).box(o.cx, own.ridge + 0.35, o.cz, 2.6, 1.3, 1.6, Math.atan2(-o.dz, o.dx), 1); } }
     else if (RS) roofTop = skirtRoof(S, roofMats, bronze, bigGlass, plainM, RS, ring, holes, wallTop, box, b);
     else
     if (pitched) {
@@ -338,7 +348,7 @@ export function buildBuildings(data, founders, terrain) {
     }
     // drawn with its floor at y = 0: lift everything this building added to its floor elevation
     for (const [m, s] of soups) for (let i = (marks.get(m) || 0) + 1; i < s.p.length; i += 3) s.p[i] += y0;
-    for (let i = nl; i < lanterns.length; i++) lanterns[i].y += y0; for (let i = np; i < pilotis.length; i++) pilotis[i].y += y0; for (let i = nf; i < fins.length; i++) fins[i].y += y0;
+    for (let i = nl; i < lanterns.length; i++) lanterns[i].y += y0; for (let i = nd; i < dormers.length; i++) dormers[i].y += y0; for (let i = np; i < pilotis.length; i++) pilotis[i].y += y0; for (let i = nf; i < fins.length; i++) fins[i].y += y0;
     const height = b.parts || RS ? roofTop : Math.max(roofTop, top);
     list.push({ id: b.id, ring, holes, height, y0, ground: [gLo, gHi], base: lift, arch, storeys, label: A.label, data: b, centre: b.c });
   }
@@ -351,6 +361,7 @@ export function buildBuildings(data, founders, terrain) {
     const pyr = new T.ConeGeometry(3.05, 2.4, 4, 1); pyr.rotateY(Math.PI / 4);
     group.add(instanced(pyr, glassRoof, lanterns.map(l => ({ ...l, y: l.y + 2.1 }))));
   }
-  void rnd; void ringCentroid;
-  return { group, list };
+  void ringCentroid;
+  const blockers = features(group, data, terrain, dormers);
+  return { group, list, blockers };
 }

@@ -110,7 +110,7 @@ async function main() {
   // ---------------------------------------------------------------- map items (shared by the map, picking, search and the info panel)
   const entryByRef = {}; ENTRIES.forEach(e => { if (e.ref.building) entryByRef[e.ref.building] = e; });
   const items = [];
-  const catOf = b => entryByRef[b.id] ? entryByRef[b.id].category : /hall|gowar/.test(b.arch) ? 'residential' : ['academic', 'residential', 'social'].includes(b.data.map_class) ? b.data.map_class : 'unknown';
+  const catOf = b => entryByRef[b.id] ? entryByRef[b.id].category : /hall|gowar|reid|runnymede|court|^ge$|wett_/.test(b.arch) ? 'residential' : ['academic', 'residential', 'social'].includes(b.data.map_class) ? b.data.map_class : 'unknown';
   items.push({ key: 'B25', kind: 'founders', rings: [founders.outline, ...founders.quads.map(q => q.slice().reverse())], category: 'historic', entry: ENTRIES.find(e => e.id === 'founders'), height: 30, y0: founders.y0, centre: founders.features.lanternTower, label: "Founder's Building" });
   const labelled = new Set(); // halls made of several blocks get one label
   for (const b of blds.list) {
@@ -131,6 +131,7 @@ async function main() {
     if (it.base > 0.5) { grid.fillPolygon(it.rings, { solid: 0, height: it.y0 + it.height, owner: idx }); return; } // raised on columns: drive underneath
     grid.fillPolygon(it.rings, { height: it.y0 + it.height, owner: idx });
   });
+  for (const c of blds.blockers) grid.fillCircle(c.x, c.z, c.r, true);
   for (const p of data.ponds || []) grid.fillPolygon([p.o], { height: 0 });
   // columns under raised buildings, tree trunks, lamp posts, bollards and walls
   for (const g2 of [blds.group]) g2.traverse(o => { if (o.isInstancedMesh && /pilotis/.test(o.material.name || '') ) void 0; });
@@ -218,8 +219,8 @@ async function main() {
   function sourcesHTML(list) { return '<p class="sources">Sources: ' + list.map(k => SRC[k]).filter(Boolean).map(s => `<a href="${s.url}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join(' · ') + '</p>'; }
   // what the model of this building rests on, from its evidence record
   function evidenceNote(d) {
-    const v = d.evidence || {}, h = /^surveyed/.test(v.height || ''), f = v.facade === 'photographs';
-    return (h ? 'Height from the 2023 national laser survey' : 'Height is an estimate') + (f ? '; façade modelled from public photographs, simplified.' : '; the façade is a generic estimate.');
+    const v = d.evidence || {}, h = /^surveyed/.test(v.height || ''), f = v.facade;
+    return (h ? 'Height from the 2023 national laser survey' : 'Height is an estimate') + (f === 'photographs' ? '; façade modelled from public photographs, simplified.' : f === 'aerial' ? '; colour and roof form from an aerial photograph or published description, windows and details estimated.' : '; the façade is a generic estimate.');
   }
   function showEntry(e, { auto = false, item = null } = {}) {
     if (!e && !item) { hideCard(); return; }
@@ -232,7 +233,7 @@ async function main() {
       const b = item.b, A = ARCH[b.arch] || {}, area = Math.round(Math.abs(ringArea(item.rings[0])));
       const named = b.data.name;
       html = `<p class="eyebrow"><span class="conf ${named ? 'conf-map' : 'conf-unnamed'}">${named ? esc(CONF_LABEL.map) : 'Name not yet identified'}</span></p><h2>${named ? esc(named) : 'Building ' + esc(item.key)}</h2>` +
-        `<p class="func">${esc(A.label || 'Campus building')}</p><p>Footprint about ${area.toLocaleString()} m² (campus map outline, fitted to survey data); modelled as ${b.storeys} storey${b.storeys > 1 ? 's' : ''}, about ${Math.round(item.height)} m tall.</p>` +
+        `<p class="func">${esc(A.label || 'Campus building')}</p><p>Footprint about ${area.toLocaleString()} m² (${b.data.outline === 'survey' ? 'outline read from the laser survey' : 'campus map outline, fitted to survey data'}); modelled as ${b.storeys} storey${b.storeys > 1 ? 's' : ''}, about ${Math.round(item.height)} m tall.</p>` +
         `<p class="sig">${named ? 'Name from the June 2026 campus map.' : 'The campus map shows this building but does not name it.'} ${esc(evidenceNote(b.data))}</p>` + (named ? sourcesHTML(['rh_map26']) : '');
     }
     html += `<div class="card-actions"><button class="btn small" data-act="focus">Focus camera</button><button class="btn small" data-act="drive">Drive there</button><button class="btn small ghost" data-act="close" aria-label="Close panel">Close</button></div>`;
