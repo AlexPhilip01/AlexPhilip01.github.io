@@ -6,7 +6,7 @@
 //   near  the whole campus with a margin; every object, road and vehicle stands on this one
 //   far   the surroundings, for the view only
 // Outside both grids the nearest edge height is repeated (a stated fallback, never used for campus features).
-import { T, clamp } from './util.js';
+import { dataFile, T, clamp } from './util.js';
 
 class HeightGrid {
   constructor(meta, buf) {
@@ -30,7 +30,7 @@ class HeightGrid {
 export class Terrain {
   constructor(meta, near, far) { this.meta = meta; this.near = new HeightGrid(meta.near, near); this.far = new HeightGrid(meta.far, far); }
   static async load(base) {
-    const get = async (f, kind) => { const r = await fetch(base + 'data/' + f); if (!r.ok) throw new Error(f + ' ' + r.status); return r[kind](); };
+    const get = async (f, kind) => { return (await dataFile(base, f))[kind](); };
     const [meta, near, far] = await Promise.all([get('terrain.json', 'json'), get('terrain_near.bin', 'arrayBuffer'), get('terrain_far.bin', 'arrayBuffer')]);
     return new Terrain(meta, near, far);
   }

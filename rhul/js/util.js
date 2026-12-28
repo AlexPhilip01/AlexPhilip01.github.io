@@ -6,6 +6,15 @@ export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const smoothstep = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 export const wrapAngle = a => Math.atan2(Math.sin(a), Math.cos(a));
+// one of the files in rhul/data: uses the download already started in rhul.html when there is one, and tries again if it fails
+export async function dataFile(base, name) {
+  const early = (window.rhulEarly || {})[name]; let err; if (early) delete window.rhulEarly[name];
+  for (let k = 0; k < 4; k++) {
+    try { const r = await (k === 0 && early ? early : fetch(base + 'data/' + name, k > 1 ? { cache: 'reload' } : undefined)); if (r.ok) return r; err = new Error(name + ' ' + r.status); if (r.status === 404) break; } catch (e) { err = new Error(name + ': ' + e.message); }
+    if (k) await new Promise(res => setTimeout(res, 400 * k));
+  }
+  throw err;
+}
 export const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
 
 export function mulberry32(a) {

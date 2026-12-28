@@ -1,5 +1,5 @@
 // RHUL Campus Drive: entry point. Builds the scene from rhul/data/campus.json and runs the app loop.
-import { T, clamp, distToSegment, nextFrame, ringCentroid, pointInPoly, ringArea, flatten } from './util.js';
+import { dataFile, T, clamp, distToSegment, nextFrame, ringCentroid, pointInPoly, ringArea, flatten } from './util.js';
 import * as MT from './materials.js';
 import { makeLandcover, buildGround, buildKerbs, buildMarkings, buildPonds, CLS } from './ground.js';
 import { buildFounders } from './founders.js';
@@ -31,7 +31,7 @@ function progress(label, f) { performance.mark('rhul:' + label); const el = $('l
 // services) redirect images to another origin; fetching the bytes and decoding them from a local blob URL keeps the
 // image same-origin wherever it is served from.
 async function loadImage(src) {
-  const r = await fetch(src); if (!r.ok) throw new Error('Could not load ' + src + ' (' + r.status + ')');
+  const r = await dataFile(BASE, src);
   const url = URL.createObjectURL(await r.blob());
   return new Promise((res, rej) => { const i = new Image(); i.onload = () => { URL.revokeObjectURL(url); res(i); }; i.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Could not decode ' + src)); }; i.src = url; });
 }
@@ -41,7 +41,7 @@ async function main() {
   progress('Loading campus data…', 0.03);
   let data, img, terrain, env;
   try {
-    [data, img, terrain, env] = await Promise.all([fetch(BASE + 'data/campus.json').then(r => { if (!r.ok) throw new Error('campus.json ' + r.status); return r.json(); }), loadImage(BASE + 'data/landcover.png'), Terrain.load(BASE), fetch(BASE + 'data/environment.json').then(r => { if (!r.ok) throw new Error('environment.json ' + r.status); return r.json(); })]);
+    [data, img, terrain, env] = await Promise.all([dataFile(BASE, 'campus.json').then(r => r.json()), loadImage('landcover.png'), Terrain.load(BASE), dataFile(BASE, 'environment.json').then(r => r.json())]);
   } catch (e) { fail('The campus data could not be loaded (' + e.message + '). Please reload the page.'); return; }
 
   // Phase 4B (environment.json): access register entries replace or join the ones in campus.json, and mapped footpaths join the path network

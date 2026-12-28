@@ -40,12 +40,10 @@
 <link rel="modulepreload" href="rhul/js/trees.js">
 <link rel="modulepreload" href="rhul/js/util.js">
 <link rel="modulepreload" href="rhul/js/vehicle.js">
-<link rel="preload" as="fetch" crossorigin href="rhul/data/campus.json">
-<link rel="preload" as="fetch" crossorigin href="rhul/data/environment.json">
-<link rel="preload" as="fetch" crossorigin href="rhul/data/landcover.png">
-<link rel="preload" as="fetch" crossorigin href="rhul/data/terrain.json">
-<link rel="preload" as="fetch" crossorigin href="rhul/data/terrain_near.bin">
-<link rel="preload" as="fetch" crossorigin href="rhul/data/terrain_far.bin">
+<script>
+// Start the data downloads at once. Not <link rel="preload">: some preview hosts redirect these files to another address, and a redirected preload may not be usable by the page.
+window.rhulEarly = {}; ['campus.json', 'environment.json', 'landcover.png', 'terrain.json', 'terrain_near.bin', 'terrain_far.bin'].forEach(function (f) { var p = window.rhulEarly[f] = fetch('rhul/data/' + f); p.catch(function () {}); });
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Manrope:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap">
 <style>
