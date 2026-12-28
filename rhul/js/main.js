@@ -1,11 +1,12 @@
 // RHUL Campus Drive: entry point. Builds the scene from rhul/data/campus.json and runs the app loop.
-import { T, clamp, nextFrame, ringCentroid, pointInPoly, ringArea, flatten } from './util.js';
+import { T, clamp, distToSegment, nextFrame, ringCentroid, pointInPoly, ringArea, flatten } from './util.js';
 import * as MT from './materials.js';
 import { makeLandcover, buildGround, buildKerbs, buildMarkings, buildPonds, CLS } from './ground.js';
 import { buildFounders } from './founders.js';
 import { buildBuildings, ARCH } from './buildings.js';
 import { buildTrees, buildFurniture, buildEntrance, buildExtras, treeOk } from './landscape.js';
 import { Grid } from './collision.js';
+import { Terrain } from './terrain.js';
 import { buildCar, Driver } from './vehicle.js';
 import { CameraRig, MODES, MODE_LABEL } from './cameras.js';
 import { buildTraffic, buildWalkers } from './traffic.js';
@@ -33,9 +34,9 @@ function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<':
 
 async function main() {
   progress('Loading campus data…', 0.03);
-  let data, img;
+  let data, img, terrain;
   try {
-    [data, img] = await Promise.all([fetch(BASE + 'data/campus.json').then(r => { if (!r.ok) throw new Error('campus.json ' + r.status); return r.json(); }), loadImage(BASE + 'data/landcover.png')]);
+    [data, img, terrain] = await Promise.all([fetch(BASE + 'data/campus.json').then(r => { if (!r.ok) throw new Error('campus.json ' + r.status); return r.json(); }), loadImage(BASE + 'data/landcover.png'), Terrain.load(BASE)]);
   } catch (e) { fail('The campus data could not be loaded (' + e.message + '). Please reload the page.'); return; }
 
   // ---------------------------------------------------------------- renderer and scene
@@ -93,28 +94,28 @@ async function main() {
   // ---------------------------------------------------------------- campus
   progress('Laying out the grounds…', 0.12); await nextFrame();
   const lc = makeLandcover(data, img);
-  const ground = buildGround(data, lc, renderer); scene.add(ground.group);
-  scene.add(buildKerbs(data)); scene.add(buildMarkings(data)); scene.add(buildPonds(data));
+  const ground = buildGround(data, lc, terrain); scene.add(ground.group);
+  scene.add(buildKerbs(data, terrain)); scene.add(buildMarkings(data, terrain)); scene.add(buildPonds(data));
   progress("Building Founder's Building…", 0.25); await nextFrame();
-  const founders = buildFounders(data); founders.features.foundersSquare = founders.toScene(data.founders.dims.W / 2 + 24, 0); scene.add(founders.group);
+  const founders = buildFounders(data, terrain); founders.features.foundersSquare = founders.toScene(data.founders.dims.W / 2 + 24, 0); scene.add(founders.group);
   progress('Building the campus…', 0.45); await nextFrame();
-  const blds = buildBuildings(data, founders); scene.add(blds.group);
+  const blds = buildBuildings(data, founders, terrain); scene.add(blds.group);
   progress('Planting trees…', 0.6); await nextFrame();
-  const trees = buildTrees(data, lc, founders, { phone: isPhone }); scene.add(trees.group);
+  const trees = buildTrees(data, lc, founders, terrain, { phone: isPhone }); scene.add(trees.group);
   progress('Street furniture…', 0.72); await nextFrame();
-  const furniture = buildFurniture(data, lc, founders); scene.add(furniture);
-  const entrance = buildEntrance(data, lc); scene.add(entrance.group);
-  const extras = buildExtras(data); scene.add(extras);
+  const furniture = buildFurniture(data, lc, founders, terrain); scene.add(furniture);
+  const entrance = buildEntrance(data, lc, terrain); scene.add(entrance.group);
+  const extras = buildExtras(data, terrain); scene.add(extras);
 
   // ---------------------------------------------------------------- map items (shared by the map, picking, search and the info panel)
   const entryByRef = {}; ENTRIES.forEach(e => { if (e.ref.building) entryByRef[e.ref.building] = e; });
   const items = [];
   const catOf = b => entryByRef[b.id] ? entryByRef[b.id].category : /hall|gowar/.test(b.arch) ? 'residential' : ['academic', 'residential', 'social'].includes(b.data.map_class) ? b.data.map_class : 'unknown';
-  items.push({ key: 'B25', kind: 'founders', rings: [founders.outline, ...founders.quads.map(q => q.slice().reverse())], category: 'historic', entry: ENTRIES.find(e => e.id === 'founders'), height: 30, centre: founders.features.lanternTower, label: "Founder's Building" });
+  items.push({ key: 'B25', kind: 'founders', rings: [founders.outline, ...founders.quads.map(q => q.slice().reverse())], category: 'historic', entry: ENTRIES.find(e => e.id === 'founders'), height: 30, y0: founders.y0, centre: founders.features.lanternTower, label: "Founder's Building" });
   const labelled = new Set(); // halls made of several blocks get one label
   for (const b of blds.list) {
     const e = entryByRef[b.id];
-    items.push({ key: b.id, kind: 'building', rings: [b.ring, ...b.holes], category: catOf(b), entry: e || null, height: b.height, base: b.base, centre: b.centre, b, label: e ? (e.conf === 'candidate' ? e.name + '?' : e.name.replace(/ \(.*\)$/, '').replace(' halls', '')) : b.data.name && !labelled.has(b.data.name) ? (labelled.add(b.data.name), b.data.name) : null });
+    items.push({ key: b.id, kind: 'building', rings: [b.ring, ...b.holes], category: catOf(b), entry: e || null, height: b.height, y0: b.y0, base: b.base, centre: b.centre, b, label: e ? (e.conf === 'candidate' ? e.name + '?' : e.name.replace(/ \(.*\)$/, '').replace(' halls', '')) : b.data.name && !labelled.has(b.data.name) ? (labelled.add(b.data.name), b.data.name) : null });
   }
   for (const it of items) { const c = it.centre || ringCentroid(it.rings[0]); it.lx = c[0]; it.lz = c[1]; }
   const placeXZ = id => { const p = data.places.find(q => q.id === id); if (p) return [p.x, p.z]; if (id === 'gate') return [entrance.gate.x, entrance.gate.z]; if (id === 'tennis') return data.extras.tennis.slice(0, 2); return null; };
@@ -124,11 +125,11 @@ async function main() {
   // ---------------------------------------------------------------- collision grid
   progress('Working out where you can drive…', 0.8); await nextFrame();
   const xs = data.outline.map(p => p[0]), zs = data.outline.map(p => p[1]);
-  const grid = new Grid(Math.min(...xs) - 250, Math.min(...zs) - 250, Math.max(...xs) + 250, Math.max(...zs) + 250, 0.5);
+  const grid = new Grid(Math.min(...xs) - 250, Math.min(...zs) - 250, Math.max(...xs) + 250, Math.max(...zs) + 250, 0.5, terrain);
   items.forEach((it, idx) => {
-    if (it.kind === 'founders') { for (const r of founders.blockers) grid.fillPolygon([r], { height: 26, owner: idx }); return; }
-    if (it.base > 0.5) { grid.fillPolygon(it.rings, { solid: 0, height: it.height, owner: idx }); return; } // raised on columns: drive underneath
-    grid.fillPolygon(it.rings, { height: it.height, owner: idx });
+    if (it.kind === 'founders') { for (const r of founders.blockers) grid.fillPolygon([r], { height: founders.y0 + founders.H + 6, owner: idx }); return; }
+    if (it.base > 0.5) { grid.fillPolygon(it.rings, { solid: 0, height: it.y0 + it.height, owner: idx }); return; } // raised on columns: drive underneath
+    grid.fillPolygon(it.rings, { height: it.y0 + it.height, owner: idx });
   });
   for (const p of data.ponds || []) grid.fillPolygon([p.o], { height: 0 });
   // columns under raised buildings, tree trunks, lamp posts, bollards and walls
@@ -144,7 +145,7 @@ async function main() {
   for (const g2 of [entrance.group, extras]) g2.traverse(o => {
     if (!o.isMesh || o.isInstancedMesh) return; if (o.material && o.material.transparent) return;
     for (let q = o; q; q = q.parent) if (q.userData.noCollide) return; // gates stand open against the piers
-    box.setFromObject(o); if (box.max.y < 0.9 || box.min.y > 1.0) return; if (box.max.x - box.min.x > 20 || box.max.z - box.min.z > 20) return;
+    box.setFromObject(o); const gy = terrain.sample((box.min.x + box.max.x) / 2, (box.min.z + box.max.z) / 2); if (box.max.y - gy < 0.9 || box.min.y - gy > 1.0) return; if (box.max.x - box.min.x > 20 || box.max.z - box.min.z > 20) return;
     grid.fillPolygon([[[box.min.x, box.min.z], [box.max.x, box.min.z], [box.max.x, box.max.z], [box.min.x, box.max.z]]], { height: Math.max(0, box.max.y) });
   });
   // bake small static props into one mesh per material (fewer draw calls)
@@ -153,14 +154,20 @@ async function main() {
   // ---------------------------------------------------------------- car, traffic, people
   const car = buildCar(); flatten(car.body, { keep: o => car.wheels.some(w => w.hub === o) }); scene.add(car.root);
   const router = new Router(data.roads, data.access);
-  const driver = new Driver({ grid, lc, a30: data.routes.A30, roadEdges: data.roads.edges });
+  // pedestrian-only zones (campus.json, access register) are closed to the car in every mode, and so are the two quads
+  const walkOnly = (data.access || []).filter(a => a.status === 'pedestrian' && a.pts.length > 1);
+  const noEntry = (x, z) => {
+    for (const a of walkOnly) for (let i = 0; i < a.pts.length - 1; i++) if (distToSegment(x, z, a.pts[i][0], a.pts[i][1], a.pts[i + 1][0], a.pts[i + 1][1]) < a.w / 2) return lc.at(x, z) !== CLS.ROAD;
+    return founders.quads.some(q => pointInPoly(x, z, q));
+  };
+  const driver = new Driver({ grid, lc, a30: data.routes.A30, roadEdges: data.roads.edges, terrain, noEntry });
   driver.place(entrance.start.x, entrance.start.z, entrance.start.h);
-  const traffic = buildTraffic(data, scene);
-  const walkers = buildWalkers(data, scene, isPhone ? 14 : 34);
+  const traffic = buildTraffic(data, scene, terrain);
+  const walkers = buildWalkers(data, scene, terrain, isPhone ? 14 : 34);
 
   // ---------------------------------------------------------------- cameras, map, tour
-  const rig = new CameraRig(camera, canvas, grid);
-  rig.pos.set(driver.x - 260, 220, driver.z + 160); rig.target.set(founders.features.lanternTower[0], 0, founders.features.lanternTower[1]);
+  const rig = new CameraRig(camera, canvas, grid, terrain);
+  rig.pos.set(driver.x - 260, 270, driver.z + 160); rig.target.set(founders.features.lanternTower[0], founders.y0, founders.features.lanternTower[1]);
   camera.position.copy(rig.pos); camera.lookAt(rig.target);
   rig.setMode('chase', { force: true }); rig.blend = reduceMotion ? 1 : 0;
   const map = new CampusMap({ mini: $('minimap'), big: $('bigmap'), bigWrap: $('mapPanel'), data, lc, items, onSelect: (it, o) => selectItem(it, o), getCar: () => driver, getRoute: () => tour.route, getTraffic: () => traffic.vehicles.map(v => v.mesh.position) });
@@ -179,7 +186,7 @@ async function main() {
     stop('south-quad', F.southQuad, null, { r: 48, h: 46, ty: 4, spin: 0.1 }, 10, { stay: true }),
     stop('founders-square', F.foundersSquare, F.foundersSquare, { r: 70, h: 30, ty: 8, spin: 0.06 }, 12, { item: itemFor('davison') }),
     stop('academic', placeXZ('academic'), placeXZ('academic'), { r: 90, h: 50, ty: 8 }, 11),
-    stop('north', placeXZ('north'), placeXZ('north'), { r: 80, h: 45, ty: 6 }, 10),
+    stop('north', placeXZ('north'), itemFor('tolansky').centre, { r: 80, h: 45, ty: 6 }, 10),
     stop('union', itemFor('union').centre, itemFor('union').centre, { r: 70, h: 35, ty: 6 }, 11, { item: itemFor('union') }),
     stop('shilling', itemFor('shilling').centre, itemFor('shilling').centre, { r: 65, h: 32, ty: 8 }, 10, { item: itemFor('shilling') }),
     stop('hub', itemFor('hub').centre, itemFor('hub').centre, { r: 90, h: 45, ty: 8 }, 10, { item: itemFor('hub') }),
@@ -201,27 +208,32 @@ async function main() {
     selected = it || null; beacon.visible = !!it; map.selected = it || null;
     if (!it) return;
     const pos = [];
-    for (const r of it.rings) for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length]; for (const y of [0.15, it.height]) pos.push(a[0], y, a[1], b[0], y, b[1]); pos.push(a[0], 0.15, a[1], a[0], it.height, a[1]); }
+    for (const r of it.rings) for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length]; for (const y of [it.y0 + 0.15, it.y0 + it.height]) pos.push(a[0], y, a[1], b[0], y, b[1]); pos.push(a[0], it.y0 + 0.15, a[1], a[0], it.y0 + it.height, a[1]); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
     const lines = new T.LineSegments(g, hlMat); lines.renderOrder = 5; hl.add(lines);
-    beacon.position.set(it.centre[0], it.height + 6, it.centre[1]);
+    beacon.position.set(it.centre[0], it.y0 + it.height + 6, it.centre[1]);
   }
   const card = $('card'), cardBody = $('cardBody');
   let shownKey = null, dismissed = null;
   function sourcesHTML(list) { return '<p class="sources">Sources: ' + list.map(k => SRC[k]).filter(Boolean).map(s => `<a href="${s.url}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join(' · ') + '</p>'; }
+  // what the model of this building rests on, from its evidence record
+  function evidenceNote(d) {
+    const v = d.evidence || {}, h = /^surveyed/.test(v.height || ''), f = v.facade === 'photographs';
+    return (h ? 'Height from the 2023 national laser survey' : 'Height is an estimate') + (f ? '; façade modelled from public photographs, simplified.' : '; the façade is a generic estimate.');
+  }
   function showEntry(e, { auto = false, item = null } = {}) {
     if (!e && !item) { hideCard(); return; }
     const key = e ? e.id : item.key; if (auto && dismissed === key) return; shownKey = key;
     let html;
     if (e) {
       html = `<p class="eyebrow"><span class="conf conf-${e.conf}">${esc(CONF_LABEL[e.conf])}</span></p><h2>${esc(e.name)}</h2>` +
-        `<p class="func">${esc(e.func)}</p>` + e.text.map(t => `<p>${esc(t)}</p>`).join('') + (e.sig ? `<p class="sig">${esc(e.sig)}</p>` : '') + sourcesHTML(e.sources);
+        `<p class="func">${esc(e.func)}</p>` + e.text.map(t => `<p>${esc(t)}</p>`).join('') + (e.sig ? `<p class="sig">${esc(e.sig)}</p>` : '') + (e.ref.building && itemFor(e.ref.building) && itemFor(e.ref.building).b ? `<p class="sig">${esc(evidenceNote(itemFor(e.ref.building).b.data))}</p>` : '') + sourcesHTML(e.sources);
     } else {
       const b = item.b, A = ARCH[b.arch] || {}, area = Math.round(Math.abs(ringArea(item.rings[0])));
       const named = b.data.name;
       html = `<p class="eyebrow"><span class="conf ${named ? 'conf-map' : 'conf-unnamed'}">${named ? esc(CONF_LABEL.map) : 'Name not yet identified'}</span></p><h2>${named ? esc(named) : 'Building ' + esc(item.key)}</h2>` +
-        `<p class="func">${esc(A.label || 'Campus building')}</p><p>Footprint about ${area.toLocaleString()} m² (from the campus map trace); modelled as ${b.storeys} storey${b.storeys > 1 ? 's' : ''}, about ${Math.round(item.height)} m tall (estimated).</p>` +
-        `<p class="sig">${named ? 'Name and position from the June 2026 campus map.' : 'Its position comes from the campus map, which does not name it.'} The façade, storeys and height are estimates.</p>` + (named ? sourcesHTML(['rh_map26']) : '');
+        `<p class="func">${esc(A.label || 'Campus building')}</p><p>Footprint about ${area.toLocaleString()} m² (campus map outline, fitted to survey data); modelled as ${b.storeys} storey${b.storeys > 1 ? 's' : ''}, about ${Math.round(item.height)} m tall.</p>` +
+        `<p class="sig">${named ? 'Name from the June 2026 campus map.' : 'The campus map shows this building but does not name it.'} ${esc(evidenceNote(b.data))}</p>` + (named ? sourcesHTML(['rh_map26']) : '');
     }
     html += `<div class="card-actions"><button class="btn small" data-act="focus">Focus camera</button><button class="btn small" data-act="drive">Drive there</button><button class="btn small ghost" data-act="close" aria-label="Close panel">Close</button></div>`;
     cardBody.innerHTML = html; card.classList.add('on'); card.dataset.key = key;
@@ -251,7 +263,7 @@ async function main() {
     const r = canvas.getBoundingClientRect(), ndc = new T.Vector2((tap.x - r.left) / r.width * 2 - 1, -((tap.y - r.top) / r.height * 2 - 1));
     const ray = new T.Raycaster(); ray.setFromCamera(ndc, camera);
     const o = ray.ray.origin, d = ray.ray.direction;
-    for (let s = 1; s < 900; s += 0.6) { const x = o.x + d.x * s, y = o.y + d.y * s, z = o.z + d.z * s; if (y < 0) break; const own = grid.ownerAt(x, z); if (own >= 0 && y <= items[own].height + 0.5) { selectItem(items[own]); return; } }
+    for (let s = 1; s < 900; s += 0.6) { const x = o.x + d.x * s, y = o.y + d.y * s, z = o.z + d.z * s; const own = grid.ownerAt(x, z); if (own < 0 && y < terrain.sample(x, z)) break; if (own >= 0 && y <= items[own].y0 + items[own].height + 0.5) { selectItem(items[own]); return; } }
   }
 
   // ---------------------------------------------------------------- input
@@ -314,6 +326,8 @@ async function main() {
     if (st.reason === 'finished') toast('That was the tour. The car is yours.');
     if (!on) { setCamButton(); }
   }
+  // tell the driver why the car stops at a pedestrian zone
+  let lastZone = 0; const zoneNote = () => { if (driver.atNoEntry) { driver.atNoEntry = false; if (performance.now() - lastZone > 8000 && !tour.active && !tour.autopilot) toast('Pedestrians only beyond this point.'); lastZone = performance.now(); } };
   $('mapBtn').addEventListener('click', () => { map.setOpen(!map.open); started(); });
   $('mapClose').addEventListener('click', () => map.setOpen(false));
   $('mapFit').addEventListener('click', () => map.fitCampus());
@@ -384,20 +398,20 @@ async function main() {
     if (rig.mode === 'drone' && !auto) { rig.droneMove(dt, { ...keys, up: keys.up || touch.up, down: keys.down || touch.down, left: keys.left || touch.left, right: keys.right || touch.right }); driver.update(dt, { brake: 1 }); }
     else if (auto) driver.update(dt, auto);
     else driver.update(dt, { throttle: (keys.up || touch.up) ? 1 : 0, brake: (keys.down || touch.down) ? 1 : 0, steer: ((keys.left || touch.left) ? 1 : 0) - ((keys.right || touch.right) ? 1 : 0), handbrake: keys.space });
-    car.root.position.set(driver.x, 0, driver.z); car.root.rotation.y = driver.h;
+    car.root.position.set(driver.x, driver.y, driver.z); car.root.rotation.set(driver.pitch, driver.h, driver.roll, 'YXZ');
     car.body.rotation.z = clamp(-driver.steer * driver.v * 0.012, -0.05, 0.05);
     for (const w of car.wheels) { w.w.rotation.x = driver.wheelRot; if (w.front) w.hub.rotation.y = driver.steer; }
     if (!reduceMotion) { traffic.update(dt, driver); walkers.update(dt); skyMat.uniforms.time.value = time; }
     rig.update(dt, driver);
-    trees.update(camera.position);
-    if (selected) beacon.position.y = selected.height + 6 + Math.sin(now / 300) * 0.8, beacon.rotation.y += dt;
+    trees.update(camera.position); founders.update(camera.position);
+    if (selected) beacon.position.y = selected.y0 + selected.height + 6 + Math.sin(now / 300) * 0.8, beacon.rotation.y += dt;
     // shadows follow what the camera looks at; snap to texels to stop shimmering
-    const focus = rig.mode === 'chase' || rig.mode === 'driver' ? new T.Vector3(driver.x, 0, driver.z) : rig.target.clone().setY(0);
+    const focus = rig.mode === 'chase' || rig.mode === 'driver' ? new T.Vector3(driver.x, driver.y, driver.z) : rig.target.clone().setY(terrain.sample(rig.target.x, rig.target.z));
     const texel = (2 * SHR) / SH; focus.x = Math.round(focus.x / texel) * texel; focus.z = Math.round(focus.z / texel) * texel;
     fsun.copy(sunDir).multiplyScalar(300).add(focus); sun.position.copy(fsun); sun.target.position.copy(focus); sun.target.updateMatrixWorld();
     sky.position.copy(camera.position);
     if (now - proxCheck > 250) { proxCheck = now; proximity(); }
-    map.draw(); engineSound();
+    map.draw(); engineSound(); zoneNote();
     speedEl.textContent = Math.round(Math.abs(driver.v) * 2.237) + ' mph';
     if (tour.active || tour.autopilot) $('tourDist').textContent = tour.phase === 'drive' ? tour.remainingLabel() : 'Looking around';
     renderer.render(scene, camera);
@@ -416,12 +430,12 @@ async function main() {
   // render one frame from a given pose and return it as an image (used by the automated visual checks)
   function view(pos, target, { hideCar = false } = {}) {
     camera.position.set(...pos); camera.lookAt(new T.Vector3(...target));
-    const f = new T.Vector3(target[0], 0, target[2]), texel = (2 * SHR) / SH; f.x = Math.round(f.x / texel) * texel; f.z = Math.round(f.z / texel) * texel;
+    const f = new T.Vector3(target[0], terrain.sample(target[0], target[2]), target[2]), texel = (2 * SHR) / SH; f.x = Math.round(f.x / texel) * texel; f.z = Math.round(f.z / texel) * texel;
     sun.position.copy(sunDir).multiplyScalar(300).add(f); sun.target.position.copy(f); sun.target.updateMatrixWorld();
-    sky.position.copy(camera.position); trees.update(camera.position); car.root.visible = !hideCar;
+    sky.position.copy(camera.position); trees.update(camera.position); founders.update(camera.position); car.root.visible = !hideCar;
     renderer.render(scene, camera); const url = canvas.toDataURL('image/jpeg', 0.88); car.root.visible = true; return url;
   }
-  window.__rhul = { start: entrance.start, THREE: T, renderer, scene, camera, driver, rig, tour, map, items, grid, lc, data, founders, keys, select: k => selectItem(itemFor(k)), entries: ENTRIES, frameAvg: () => frameAvg, trees, view, sun };
+  window.__rhul = { start: entrance.start, THREE: T, renderer, scene, camera, driver, rig, tour, map, items, grid, lc, terrain, data, founders, keys, select: k => selectItem(itemFor(k)), entries: ENTRIES, frameAvg: () => frameAvg, trees, view, sun };
   void pointInPoly; void near;
 }
 function fail(msg) { const t = $('loadingText'); if (t) t.textContent = msg; const b = $('loadingBar'); if (b) b.style.background = '#c0392b'; }

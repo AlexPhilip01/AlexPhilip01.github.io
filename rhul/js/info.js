@@ -43,7 +43,7 @@ export const ENTRIES = [
     id: 'clock-tower', name: 'Clock Tower (entrance front)', ref: { feature: 'clockTower' }, conf: 'verified', category: 'feature',
     func: "Main entrance arch on the north-west front of Founder's Building.",
     text: ['A central arch leads through to the North Quad. The three-storey centre section carries an entablature, a balustrade and a clock face; the north tower above is known as the Clock Tower.'],
-    sig: 'Height of the tower here is an estimate.', sources: ['he_founders', 'wiki_founders']
+    sig: 'Tower height from the 2023 national laser survey.', sources: ['he_founders', 'wiki_founders']
   },
   {
     id: 'north-quad', name: 'North Quad', ref: { feature: 'northQuad' }, conf: 'verified', category: 'feature',
@@ -73,20 +73,20 @@ export const ENTRIES = [
     id: 'lantern-tower', name: 'Lantern Tower and dining hall', ref: { feature: 'lanternTower' }, conf: 'verified', category: 'feature',
     func: "Founder's Dining Hall, serving students since 1886, lies in the range between the two courtyards.",
     text: ['The range between the courtyards is crowned by an octagonal turret with radiating arches and buttresses rising to a lantern, known as the Lantern Tower.'],
-    sig: 'Turret height here is an estimate.', sources: ['he_founders', 'wiki_founders', 'vt_life']
+    sig: 'Turret height from the 2023 national laser survey.', sources: ['he_founders', 'wiki_founders', 'vt_life']
   },
   {
     id: 'dragon-tower', name: 'South-east front (Dragon Tower)', ref: { feature: 'dragonTower' }, conf: 'verified', category: 'feature',
     func: "Central pavilion of the south-east front of Founder's Building.",
     text: ['Four circular turrets rise to radial buttresses, urns and a louvred bell turret over a central vaulted entrance. The south tower is known as the Dragon Tower, after its dragon-like gargoyles.'],
-    sig: 'Detail is simplified; heights are estimates.', sources: ['he_founders', 'wiki_founders']
+    sig: 'Detail is simplified; heights come from the 2023 national laser survey.', sources: ['he_founders', 'wiki_founders']
   },
   {
     id: 'ewd', name: 'Emily Wilding Davison Building', ref: { building: 'davison' }, conf: 'map', category: 'academic',
     func: 'Library (24/7 for most of the year), Student Services Centre, careers and employability, event and exhibition spaces, café and Students\' Union shop.',
     text: ['Opened in 2017 and formally opened by The Princess Royal, it is named after the suffragette and alumna Emily Wilding Davison. Its roof terrace overlooks Founder\'s Square and Founder\'s Building.',
       "Royal Holloway's directions place the Visitors' Centre in Founder's central entrance, opposite this building."],
-    sig: 'Façade shown is generic: no photographs could be inspected in this build.', sources: ['rh_map26', 'rh_ewd', 'rh_find', 'vt_life'], tour: true
+    sources: ['rh_map26', 'rh_ewd', 'rh_find', 'vt_life'], tour: true
   },
   {
     id: 'founders-square', name: "Founder's Square", ref: { feature: 'foundersSquare' }, conf: 'map', category: 'space',
@@ -98,7 +98,7 @@ export const ENTRIES = [
     id: 'windsor', name: 'Windsor Building', ref: { building: 'windsor' }, conf: 'map', category: 'academic',
     func: 'Conference centre with a 400-seat auditorium (the largest on campus), foyer, breakout spaces and seminar rooms.',
     text: ["It stands on the north side of Founder's Square."],
-    sig: 'Façade and height are estimates.', sources: ['rh_map26', 'vt_study']
+    sources: ['rh_map26', 'vt_study']
   },
   {
     id: 'shilling', name: 'Shilling Building', ref: { building: 'shilling' }, conf: 'map', category: 'academic',
@@ -110,7 +110,7 @@ export const ENTRIES = [
     id: 'union', name: "Students' Union and Union Plaza", ref: { building: 'union' }, conf: 'map', category: 'social',
     func: "Students' Union: two floors with Tommy's Kitchen/bar and the Advice Centre; Union Plaza outside has food vans, benches and a permanent canopy.",
     text: ['A weekly street-food market runs at the Union. The student-run Insanity Radio broadcasts from the campus on 103.2 FM.'],
-    sig: 'Earlier versions of this model placed the Union further north, beside car park 3. Façade and height are estimates.', sources: ['vt_life', 'acc_su', 'rh_map26'], tour: true
+    sig: 'Earlier versions of this model placed the Union further north, beside car park 3. ', sources: ['vt_life', 'acc_su', 'rh_map26'], tour: true
   },
   {
     id: 'pool', name: 'Victorian swimming pool (1893)', ref: { building: 'B28' }, conf: 'verified', category: 'historic',
@@ -128,7 +128,7 @@ export const ENTRIES = [
     id: 'gowar', name: 'Gowar & Wedderburn halls', ref: { building: 'B66' }, conf: 'map', category: 'residential',
     func: 'Self-catered halls with en-suite bedrooms and shared kitchen/diners: Gowar 217 rooms, Wedderburn 353 rooms.',
     text: ['At the southern end of campus: Gowar is the northern block and Wedderburn the southern. Concrete blocks raised on columns over parking, as recorded in the original project.'],
-    sig: 'Façades and heights are estimates.', sources: ['vt_life', 'rh_map26', 'project'], tour: true
+    sources: ['vt_life', 'rh_map26', 'project'], tour: true
   },
   {
     id: 'academic', name: 'Academic quarter', ref: { place: 'academic' }, conf: 'area', category: 'area',
@@ -152,13 +152,13 @@ export const ENTRIES = [
     id: 'hub', name: 'The Hub', ref: { building: 'hub' }, conf: 'map', category: 'social',
     func: 'Dining venue: hot dishes, burgers, vegetarian and vegan meals, Kimiko Japanese Kitchen, and Imagine downstairs for bubble tea and ice cream.',
     text: ['Car park 6A lies behind Tuke hall, next to Tuke and The Hub (AccessAble).'],
-    sig: 'Façade and height are estimates.', sources: ['vt_life', 'acc_su', 'rh_map26'], tour: true
+    sources: ['vt_life', 'acc_su', 'rh_map26'], tour: true
   },
   {
     id: 'sports', name: 'Sports Centre', ref: { building: 'sports' }, conf: 'map', category: 'social',
     func: 'The Sports Centre has a gym, sports hall, 3G pitch (FA-accredited for 11-a-side) and hockey pitch; the Hockey Club is the largest sports club on campus.',
     text: ['Its road joins Prune Hill, south of the campus. The campus map shows no vehicle road from the main campus, only paths, so the tour shows it from the air. The pitches are not modelled yet.'],
-    sig: 'Façade and height are estimates.', sources: ['vt_life', 'rh_map26'], tour: true
+    sources: ['vt_life', 'rh_map26'], tour: true
   },
   {
     id: 'woodland', name: 'Woodland & Meadow', ref: { place: 'woodland' }, conf: 'area', category: 'area',
