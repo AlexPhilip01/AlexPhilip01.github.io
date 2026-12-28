@@ -20,7 +20,7 @@ Each road link in `campus.json` (`sources.road_links`) and each building (`evide
 ## Corrections
 
 * **Roads.** The previous data had 2.2 times the traced road area (194,431 cells against 88,652). Widths are back to `f45b8b8`.
-  Fifteen links were added or closed; all are on the 2026 map and listed with their sources.
+  Sixteen road links were added or closed (one of them hard standing only) and one path added; all are on the 2026 map and listed with their sources.
 * **Students' Union.** Was on B04, near car park 3. The map shows it on the old B30 footprint, south-east of the International Building.
 * **Shilling Building.** Was on B20, which is the John Bowyer Building. Shilling is the longer building south of it and had no correct footprint.
 * **Merged blocks split.** B07 is Boilerhouse, Moore, Moore Annexe, Williams and Computer Centre. B08 is McCrea, Horton, Arts,
