@@ -251,7 +251,7 @@ Phase 3C code and data. **Emulated** means headless Chrome with software renderi
 | Road cross-fall | Median 0.8%, 95th percentile 6.6%, steepest 17.3% |
 | Survey control points | Five checked; ground within 0.27 m, largest at the Holloway statues |
 | Cameras (chase, driver, drone, orbit) | None below ground or in a building |
-| Tour views against tree crowns | All 17 stops clear; 4% of driving time has a crown between camera and car (was 1%) |
+| Tour views against tree crowns | 16 of 17 stops clear. At the Shilling Building a crown is in the way for 22% of the stop; Phase 3B measures the same, although its report said all were clear. 4% of driving time has a crown between camera and car |
 | Map search | 60 of 60 names open the right panel |
 | Desktop, 1366 × 768 | W key drives (20.6 m in 4 s); map, help, Escape and tour keys work; nothing off screen |
 | Phone layout, 390 × 844, touch emulated | Touch pedal drives (20.6 m); menu and tour work; nothing off screen. Two long map labels were cut at the edge in Phase 3; not rechecked |
