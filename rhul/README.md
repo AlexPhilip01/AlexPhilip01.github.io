@@ -78,6 +78,7 @@ On touch screens the page shows on-screen pedals and steering. The toolbar folds
 | `tools/building_parts.py` | Surveyed outlines, building parts, and the evidence class of each façade. |
 | `tools/build_terrain.py` | Terrain pipeline ([`PHASE3_TERRAIN_DATA.md`](PHASE3_TERRAIN_DATA.md)). |
 | `tools/build_environment.py`, `js/environment.js`, `js/trees.js`, `js/sky.js` | Phase 4 grounds, surroundings, trees and light ([`PHASE4_REPORT.md`](PHASE4_REPORT.md)). |
+| `js/render.js`, `js/detail.js`, `tools/source/osm2026b.json` | Phase 4B rendering pipeline, ground cover, and mapped walls, paths, crossings and access ([`PHASE4B_REPORT.md`](PHASE4B_REPORT.md)). |
 | `tools/source/` | The original project's traced map data, the 2026 map tracing, survey control points and the laser-survey crops. |
 
 ## 4. Coordinate system and geographic anchoring
@@ -121,7 +122,7 @@ about 2.2 times the traced road area. The pipeline now starts from the first tra
 
 * **Roads.** Original widths restored. Gaps in the trace are closed only where the 2026 map shows a through road
   (the `roads` list in `map2026.json`, each with its source; their widths are estimates). The boundary wall on Egham Hill is closed
-  to cars except at the gates. The Sports Centre is reached by public road (Bakeham Lane and Prune Hill, from OpenStreetMap); no vehicle road joins it directly to the campus.
+  to cars except at the gates. The Sports Centre is reached by public road (Bakeham Lane and Prune Hill, from OpenStreetMap); no vehicle road joins it directly to the campus. Two footpaths do (Phase 4B).
 * **Buildings.** 83 outlines traced from the 2026 map replace the older merged or changed ones; 23 older outlines are kept.
   Six older "buildings" were map symbols and are removed (B22, B24, B34, B51, B53, B65).
 * **Fitting the 2026 map.** A cubic fit to the older footprints plus a smooth local correction, holding the quads and the 1893 pool at their

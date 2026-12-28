@@ -22,6 +22,7 @@ export const SRC = {
   rh_ewd: { label: 'Royal Holloway news: opening of the Emily Wilding Davison Building', url: 'https://www.royalholloway.ac.uk/about-us/news/hrh-the-princess-royal-opens-the-new-emily-wilding-davison-building-at-royal-holloway' },
   rh_shilling: { label: 'Royal Holloway: the Beatrice Shilling Building', url: 'https://venue.royalholloway.ac.uk/student-life/our-campus/explore-the-campus/campus-investment/the-beatrice-shilling-building' },
   rh_isg: { label: 'Royal Holloway: history of the Information Security Group (PDF)', url: 'https://www.royalholloway.ac.uk/media/2019/historyofisg.pdf' },
+  acc_sports: { label: "AccessAble: Founder's Square to the Sports Centre", url: 'https://www.accessable.co.uk/royal-holloway-university-of-london/access-guides/route-from-founders-square-to-sports-centre-via-accommodation-blocks-and-the-hub' },
   acc_su: { label: "AccessAble: Students' Union", url: 'https://www.accessable.co.uk/royal-holloway-university-of-london/access-guides/students-union' },
   acc_bedford: { label: 'AccessAble: Bedford Building', url: 'https://www.accessable.co.uk/royal-holloway-university-of-london/access-guides/bedford-building' },
   wiki_founders: { label: "Wikipedia: Founder's Building", url: 'https://en.wikipedia.org/wiki/Founder%27s_Building' },
@@ -157,8 +158,8 @@ export const ENTRIES = [
   {
     id: 'sports', name: 'Sports Centre', ref: { building: 'sports' }, conf: 'map', category: 'social',
     func: 'The Sports Centre has a gym, sports hall, 3G pitch (FA-accredited for 11-a-side) and hockey pitch; the Hockey Club is the largest sports club on campus.',
-    text: ['Its car park opens on to Prune Hill, south of the campus. No vehicle road runs there directly from the main campus, only paths, so "Drive there" goes round by Egham Hill, Bakeham Lane and Prune Hill, and the tour shows it from the air. The pitches are not modelled yet.'],
-    sources: ['vt_life', 'rh_map26'], tour: true
+    text: ['Its car park opens on to Prune Hill, south of the campus. On foot there are two ways down from campus: a step-free but steep path from Runnymede 1, and a shorter path with steps from Gowar. No vehicle road joins them, so "Drive there" goes round by Egham Hill, Bakeham Lane and Prune Hill, and the tour shows it from the air.'],
+    sources: ['vt_life', 'rh_map26', 'acc_sports'], tour: true
   },
   {
     id: 'woodland', name: 'Woodland & Meadow', ref: { place: 'woodland' }, conf: 'area', category: 'area',
