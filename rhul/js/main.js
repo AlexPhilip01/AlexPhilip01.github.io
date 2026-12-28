@@ -447,6 +447,7 @@ async function main() {
   }
   progress('Ready', 1);
   $('loading').classList.add('done'); setTimeout(() => { $('loading').hidden = true; }, 600);
+  const readyAt = performance.now();
   requestAnimationFrame(frame);
   if (coarse) document.body.classList.add('touch');
 
@@ -460,6 +461,7 @@ async function main() {
     look.render(camera); const url = canvas.toDataURL('image/jpeg', 0.88); car.root.visible = true; return url;
   }
   window.__rhul = { start: entrance.start, THREE: T, renderer, scene, camera, driver, rig, tour, map, items, grid, lc, terrain, data, founders, keys, select: k => selectItem(itemFor(k)), entries: ENTRIES, frameAvg: () => frameAvg, trees, view, sun, sky, setTime, look, setLook, detail, lights: MT };
+  if (/[?&]test\b/.test(location.search)) import('./devicetest.js').then(m => m.deviceTest(window.__rhul, setLook, readyAt)); // self-test for real devices
   void pointInPoly; void near;
 }
 function fail(msg) { const t = $('loadingText'); if (t) t.textContent = msg; const b = $('loadingBar'); if (b) b.style.background = '#c0392b'; }

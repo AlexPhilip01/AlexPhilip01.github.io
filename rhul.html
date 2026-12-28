@@ -150,6 +150,20 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'landcover.png', 'ter
     .legend { display: none; } .map-note { display: none; }
   }
   @media (max-width: 760px) and (pointer: coarse) { #card { bottom: calc(166px + env(safe-area-inset-bottom)); max-height: 32vh; } #tourBar { bottom: calc(166px + env(safe-area-inset-bottom)); } .pad.left { bottom: calc(14px + env(safe-area-inset-bottom)); } }
+  @media (pointer: coarse) { .btn { min-height: 44px; min-width: 44px; } .btn.small { min-height: 40px; min-width: 40px; } } /* large enough for a fingertip */
+  @media (max-width: 760px) and (pointer: coarse) { #minimap, #hint { top: calc(max(10px, env(safe-area-inset-top)) + 62px); } body.more-open .tools .opt { top: calc(max(10px, env(safe-area-inset-top)) + 54px); } }
+  @media (max-width: 370px) { .brand { display: none; } }
+  body.more-open .hud-top { z-index: 9; }
+  @media (min-width: 761px) and (max-width: 1060px) { #card { top: 136px; max-height: calc(100vh - 300px); } } /* the toolbar takes two or three rows here */
+  @media (min-width: 761px) and (max-height: 520px), (max-width: 760px) and (max-height: 420px) { /* a phone held sideways */
+    .hud-top { padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left)); }
+    .brand span, .speed, #hint { display: none; } .tools { flex-wrap: nowrap; } .btn.more { display: inline-block; } .tools .opt { display: none; }
+    body.more-open .tools .opt { display: flex; flex-direction: row; gap: 6px; position: absolute; right: 10px; top: 62px; z-index: 8; }
+    #minimap { width: 96px; height: 96px; top: 62px; right: max(10px, env(safe-area-inset-right)); bottom: auto; }
+    #card { left: max(10px, env(safe-area-inset-left)); top: 62px; bottom: auto; width: 300px; max-height: calc(100vh - 156px); padding: 10px 12px; transform: translateX(-125%); } #card.on { transform: none; }
+    .pad { bottom: calc(12px + env(safe-area-inset-bottom)); } .pad.left { left: max(14px, env(safe-area-inset-left)); bottom: calc(12px + env(safe-area-inset-bottom)); } .pad.right { right: max(14px, env(safe-area-inset-right)); flex-direction: row-reverse; }
+    #tourBar { top: auto; bottom: calc(8px + env(safe-area-inset-bottom)); }
+  }
   body.no-webgl #card { transform: none; }
 </style>
 </head>
