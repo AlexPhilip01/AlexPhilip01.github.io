@@ -4,14 +4,18 @@
 import { T, clamp } from './util.js';
 import { smoothPath, Follower } from './router.js';
 
+// chase views for the tour: metres behind, to the side, above
+const CHASE = [[15, 4, 8.5], [15, -4, 8.5], [12, 0, 5], [9, 0, 3]];
+
 export class Tour {
-  constructor({ router, driver, rig, onStop, onState }) {
+  constructor({ router, driver, rig, foliage = () => 0, onStop, onState }) {
+    this.foliage = foliage;
     this.router = router; this.driver = driver; this.rig = rig; this.onStop = onStop; this.onState = onState;
     this.stops = []; this.active = false; this.paused = false; this.k = 0; this.phase = 'idle'; this.t = 0; this.follow = null; this.route = null;
     this.autopilot = null; // single-destination drive ("Drive there")
   }
   setStops(stops) { this.stops = stops; }
-  start(from = 0) { this.active = true; this.paused = false; this.k = from; this.autopilot = null; this.rig.setMode('cinematic'); this.beginLeg(); this.emit(); }
+  start(from = 0) { this.framed = null; this.active = true; this.paused = false; this.k = from; this.autopilot = null; this.rig.setMode('cinematic'); this.beginLeg(); this.emit(); }
   stop(reason = 'stopped') { if (!this.active && !this.autopilot) return; this.active = false; this.autopilot = null; this.phase = 'idle'; this.route = null; if (this.rig.mode === 'cinematic') this.rig.setMode('chase'); this.emit(reason); }
   pause() { if (!this.active) return; this.paused = !this.paused; this.emit(); }
   skip() {
@@ -66,9 +70,16 @@ export class Tour {
     if (this.t > (s.dwell || 12)) this.next();
     return { brake: 1, handbrake: true };
   }
-  cineChase() {
+  // follow the car from behind; where tree crowns would hide it, come lower and closer
+  cineChase(dt) {
     const d = this.driver, c = this.rig.cine, fx = Math.sin(d.h), fz = Math.cos(d.h);
-    c.pos.set(d.x - fx * 15 + fz * 4, d.y + 8.5, d.z - fz * 15 - fx * 4); c.target.set(d.x + fx * 10, d.y + 1.5, d.z + fz * 10);
+    const set = o => { c.pos.set(d.x - fx * o[0] + fz * o[1], d.y + o[2], d.z - fz * o[0] - fx * o[1]); c.target.set(d.x + fx * 10, d.y + 1.5, d.z + fz * 10); };
+    this.shotT = (this.shotT || 0) - dt;
+    if (!(this.shotT > 0)) {
+      this.shotT = 0.6; let best = 1e9; const now = this.shot; this.shot = CHASE[0];
+      for (const o of CHASE) { set(o); const f = this.foliage(c.pos, c.target, 2) + (o === now ? -0.5 : 0) + CHASE.indexOf(o) * 0.2; if (f < best) { best = f; this.shot = o; } }
+    }
+    set(this.shot);
   }
   // last resort: if the car has not moved for 15 seconds (a turn that does not fit the road), set it on its route facing the right way
   unstick(dt) {
@@ -79,10 +90,17 @@ export class Tour {
   }
   cinePause() { /* keep the current camera */ }
   cineOrbit(s, t) {
-    const c = this.rig.cine, v = s.view || {}, r = v.r || 60, h = v.h || 25, ty = v.ty || 6;
-    const a0 = v.yaw ?? Math.atan2(this.driver.x - s.focus[0], this.driver.z - s.focus[1]);
-    const a = a0 + t * (v.spin ?? 0.12), g = this.rig.gy(s.focus[0], s.focus[1]);
-    c.pos.set(s.focus[0] + Math.sin(a) * r, g + h, s.focus[1] + Math.cos(a) * r); c.target.set(s.focus[0], g + ty, s.focus[1]);
+    const c = this.rig.cine, v = s.view || {}, ty = v.ty || 6, g = this.rig.gy(s.focus[0], s.focus[1]), spin = v.spin ?? 0.12;
+    const set = (a, r, h) => { c.pos.set(s.focus[0] + Math.sin(a) * r, g + h, s.focus[1] + Math.cos(a) * r); c.target.set(s.focus[0], g + ty, s.focus[1]); };
+    if (this.framed !== s) { // choose the start angle and height with the least foliage in the way over the whole move
+      this.framed = s; const r = v.r || 60, h = v.h || 25, a0 = v.yaw ?? Math.atan2(this.driver.x - s.focus[0], this.driver.z - s.focus[1]), T1 = s.dwell || 12; let best = 1e9;
+      for (const up of [1, 1.35, 1.8, 2.4]) for (let k = 0; k < 16; k++) {
+        const off = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 8; let f = Math.abs(off) * 0.5 + (up - 1) * 3;
+        for (let q = 0; q <= 4; q++) { set(a0 + off + spin * T1 * q / 4, r, h * up); f += this.foliage(c.pos, c.target); }
+        if (f < best) { best = f; this.frame = [a0 + off, r, h * up]; }
+      }
+    }
+    const [a, r, h] = this.frame; set(a + t * spin, r, h);
     void clamp; void T;
   }
 }

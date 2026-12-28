@@ -94,13 +94,14 @@ export function buildTrees(data, lc, founders, terrain, { phone = false } = {}) 
     const ch = chunks.get(key); const v = s * (0.92 + r() * 0.16); // height from the surface model; crowns widen more slowly than trees grow
     (ch[sp] = ch[sp] || []).push({ x, z, y: terrain.surface(x, z), s: v, w: (sp === 'cedar' ? 0.75 : 1) * (0.5 + 0.42 * Math.min(v, 1.9)), ry: r() * 6.28, col: species[sp].colors[(r() * species[sp].colors.length) | 0], v: 0.85 + r() * 0.3 });
   });
-  const lods = [];
+  const lods = [], GC = 20, crownGrid = new Map(); // crowns by 20 m cell, for the tour cameras
   for (const [key, ch] of chunks) {
     const hi = new T.Group(), lo = new T.Group(); hi.name = lo.name = 'trees:' + key;
     for (const [sp, list] of Object.entries(ch)) {
       const S = species[sp];
       const trunks = list.map(t => ({ x: t.x, y: t.y - 0.25, z: t.z, sx: 0.5 + t.w * 0.9, sy: S.trunkH * t.s + 1.2, sz: 0.5 + t.w * 0.9 }));
       const crowns = list.map(t => ({ x: t.x, y: t.y + S.crownY * t.s, z: t.z, sx: S.crownS[0] * t.w, sy: S.crownS[1] * t.s, sz: S.crownS[2] * t.w, ry: t.ry, color: new T.Color(t.col).multiplyScalar(t.v) }));
+      for (const c of crowns) { const g = Math.floor(c.x / GC) + ',' + Math.floor(c.z / GC); if (!crownGrid.has(g)) crownGrid.set(g, []); crownGrid.get(g).push(c); }
       const bark = S.bark ? MT.std('bark:' + sp, { color: S.bark, rough: 0.9 }) : barkM;
       hi.add(instanced(trunkGeo, bark, trunks, { shadow: true }));
       hi.add(instanced(S.crown, crownM, crowns, { shadow: true, color: true }));
@@ -115,7 +116,20 @@ export function buildTrees(data, lc, founders, terrain, { phone = false } = {}) 
   function update(camPos) {
     for (const L of lods) { const d = Math.hypot(L.centre.x - camPos.x, L.centre.z - camPos.z) - CH * 0.7; const far = d > (phone ? 170 : 240); L.hi.visible = !far; L.lo.visible = far; }
   }
-  return { group, update, skipped, count: [...chunks.values()].reduce((n, ch) => n + Object.values(ch).reduce((a, l) => a + l.length, 0), 0) };
+  // how much foliage stands between the camera p and the target q: near crowns count most; the last `stop` metres are ignored
+  function foliage(p, q, stop = 12) {
+    const dx = q.x - p.x, dy = q.y - p.y, dz = q.z - p.z, L = Math.hypot(dx, dy, dz) || 1, seen = new Set(); let sum = 0;
+    for (let d = 0; d <= Math.max(0, L - stop); d += 6) {
+      const x = p.x + dx * d / L, z = p.z + dz * d / L, gx = Math.floor(x / GC), gz = Math.floor(z / GC);
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const c of crownGrid.get((gx + i) + ',' + (gz + j)) || []) {
+        if (seen.has(c)) continue;
+        const pad = 1.15 + (d < 25 ? 0.35 : 0), y = p.y + dy * d / L, e = Math.hypot((x - c.x) / (c.sx * pad + 1), (y - c.y) / (c.sy * pad + 1), (z - c.z) / (c.sz * pad + 1));
+        if (e < 1) { seen.add(c); sum += d < 12 ? 6 : d < 30 ? 3 : 1; }
+      }
+    }
+    return sum;
+  }
+  return { group, update, foliage, skipped, count: [...chunks.values()].reduce((n, ch) => n + Object.values(ch).reduce((a, l) => a + l.length, 0), 0) };
 }
 
 // ------------------------------------------------------------------ furniture

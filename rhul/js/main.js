@@ -172,7 +172,7 @@ async function main() {
   rig.setMode('chase', { force: true }); rig.blend = reduceMotion ? 1 : 0;
   const map = new CampusMap({ mini: $('minimap'), big: $('bigmap'), bigWrap: $('mapPanel'), data, lc, items, onSelect: (it, o) => selectItem(it, o), getCar: () => driver, getRoute: () => tour.route, getTraffic: () => traffic.vehicles.map(v => v.mesh.position) });
   map.points = points;
-  const tour = new Tour({ router, driver, rig, onStop: s => { showEntry(s.entry, { auto: true }); highlight(s.item || null); }, onState: st => tourUI(st) });
+  const tour = new Tour({ router, driver, rig, foliage: trees.foliage, onStop: s => { showEntry(s.entry, { auto: true }); highlight(s.item || null); }, onState: st => tourUI(st) });
   const F = founders.features;
   const near = (p, d = 1) => p;
   const stop = (id, focus, approach, view, dwell = 12, opts = {}) => ({ entry: ENTRIES.find(e => e.id === id), focus, approach, view, dwell, ...opts, title: ENTRIES.find(e => e.id === id).name });
