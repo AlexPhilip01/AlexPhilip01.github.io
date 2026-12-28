@@ -1,4 +1,4 @@
-// Facades and massing added in Phase 3B, each drawn from the photographs or descriptions listed in PHASE3_REPORT.md.
+// Facades and massing added in Phases 3B and 3C. What each one rests on is recorded per building in EVIDENCE_REGISTER.md.
 // ARCH2: bay = width covered by one texture (m); sh = storey height; full = one texture covers the whole wall (that many storeys).
 // The painters get a 512 px canvas for `full` styles and 256 px for one bay by one storey; y runs downwards from the eaves.
 import { T, obb, offsetRing, instanced } from './util.js';
@@ -25,9 +25,9 @@ export const ARCH2 = {
   red_plain: { bay: 4, sh: 3.4, parapet: 0.3, label: 'Plain red brick' },
   wilson: { bay: 2.8, sh: 3.5, parapet: 0.6, label: 'Three-storey red-brick laboratory with white-framed windows' },
   reid: { bay: 7, sh: 2.8, parapet: 0, roofMat: 'slate', gable: true, label: 'Brown-brick hall with vertical strips of dark-framed windows under a pitched roof' },
-  runnymede: { bay: 3.6, sh: 2.8, parapet: 0, roofMat: 'slate', gable: true, label: 'Buff-brick hall under a dark pitched roof' },
+  runnymede: { bay: 3.6, sh: 2.8, parapet: 0, roofMat: 'slate', gable: true, label: 'Buff-brick hall with thin darker bands, white windows and a dark pitched roof' },
   court: { bay: 3.4, sh: 2.7, parapet: 0, roofMat: 'brown', gable: true, label: 'Low buff-brick hall with a brown pitched roof' },
-  ge: { bay: 3.3, sh: 2.75, parapet: 0, mansard: true, label: 'Townhouse hall in red brick, buff brick or render, with a slate mansard and dormers' },
+  ge: { bay: 3.3, sh: 2.75, parapet: 0, mansard: true, label: 'Townhouse hall under a slate mansard with dormers; red brick, buff brick or render by block' },
   hall_clad: { bay: 9, sh: 2.8, parapet: 0, roof: { pitch: 0.1, inset: 5, over: 1.3, mat: 'brown' }, label: 'Five-storey hall: coloured cladding panels between pale render, under a wide overhanging roof' },
   compc: { bay: 5.2, sh: 3.4, parapet: 0.35, full: 2, label: 'Two-storey brown-brick building with white windows and grey panels' },
   red_villa: { bay: 3.6, sh: 3.3, parapet: 0, roofMat: 'tile', roof: { pitch: 0.6, inset: 3.5, over: 0.5, mat: 'tile' }, label: 'Red-brick building with red tiled roofs' },
@@ -40,7 +40,22 @@ export const ARCH2 = {
   depot: { bay: 6, sh: 5, parapet: 0.2, full: 1, label: 'Plain clad building; outline and height surveyed, appearance estimated' },
   brick_low: { bay: 3.6, sh: 3.3, parapet: 0.3, label: 'Flat-roofed building; outline and height surveyed, appearance estimated' },
   compc_tower: { bay: 3, sh: 3.4, parapet: 0, full: 1, roofMat: 'glass', label: 'Entrance tower' },
-  theatre: { bay: 5, sh: 4.5, parapet: 0.4, full: 2, label: 'Theatre in dark brown textured brick with tall windows, joined to a Victorian house' }
+  theatre: { bay: 5, sh: 4.5, parapet: 0.4, full: 2, label: 'Theatre in a curved drum of dark purple-brown brick with tall narrow windows, joined to the white-painted Sutherland House' },
+  jbowyer: { bay: 3.6, sh: 2.9, parapet: 0.15, full: 2, label: 'Two-storey modular building: flat pale grey panels and dark window frames' },
+  munro: { bay: 3.6, sh: 3.2, parapet: 0.15, full: 1, label: 'Single-storey modular building: pale panels, dark base, white fascia and small windows' },
+  emu: { bay: 3.4, sh: 3, parapet: 0, full: 1, label: 'Single-storey red-brick building with a deep grey fascia and narrow windows' },
+  glass_link: { bay: 2.4, sh: 3, parapet: 0, full: 1, label: 'Glazed link' },
+  omni: { bay: 5, sh: 9.8, parapet: 0.2, full: 1, label: 'Laboratory hall of 2023: pale horizontal panels between grey columns, under a flat roof' },
+  woodlands: { bay: 3.4, sh: 3.4, parapet: 0, roofMat: 'tile', label: 'Ornate red-brick Victorian house with steep gables, tall chimneys and white sash windows' },
+  brick_cottage: { bay: 3.4, sh: 2.8, parapet: 0, roofMat: 'tile', label: 'Cottage; outline and height surveyed, appearance estimated' },
+  sutherland: { bay: 3.6, sh: 4.4, parapet: 0.35, label: 'White-painted house with sash windows' },
+  williams: { bay: 4.2, sh: 3.2, parapet: 0, full: 1, roofMat: 'metal', label: 'Single-storey red-brick building with white windows under a dark sheet roof' },
+  highfield: { bay: 4.2, sh: 2.8, parapet: 0, full: 3, roofMat: 'slate', gable: true, label: 'Three-storey hall in orange-brown brick with darker bands, white panels at the top storey and a shallow dark roof' },
+  penrose: { bay: 3.4, sh: 2.7, parapet: 0, roofMat: 'brown', gable: true, label: 'Low brown-brick houses under a large brown tiled roof' },
+  penrose3: { bay: 3.4, sh: 2.8, parapet: 0, full: 3, roofMat: 'brown', gable: true, label: 'Three-storey hall: brown-brick ground floor, buff brick above, brown tiled roof' },
+  greenhouse: { bay: 3, sh: 3.6, parapet: 0, full: 1, label: 'Greenhouses; outline and height surveyed, glazing pattern estimated' },
+  ge_centre: { bay: 3.4, sh: 2.8, parapet: 0, roofMat: 'slate', label: 'Two-storey red-brick building with pitched roofs, joined to the taller Block E' },
+  yard_wall: { bay: 4, sh: 1.6, parapet: 0, label: 'Low structure, about 1.3 to 1.9 m high in the 2023 survey; its use is not known' }
 };
 
 const g8 = v => `rgb(${v},${v},${v})`;
@@ -48,7 +63,8 @@ export function painters({ brickArea, pane, cladPanel }) {
   const fill = (a, c, x, y, w, h) => { a.fillStyle = c; a.fillRect(x, y, w, h); };
   const render = (a, rnd, c) => { fill(a, c, 0, 0, 512, 512); for (let i = 0; i < 2500; i++) fill(a, `rgba(${rnd() < 0.5 ? '0,0,0' : '255,255,255'},${0.05 * rnd()})`, rnd() * 512, rnd() * 512, 2, 2); };
   const RED = '#804235', BUFF = '#c9a470', DARK = '#23272c';
-  const ge = (base, flash) => ({ a, h, r, rnd }) => { base === 'render' ? render(a, rnd, '#d9d8d2') : brickArea(a, h, 0, 0, 256, 256, base, rnd, 7, 'rgba(240,225,200,0.3)'); pane(a, h, r, 40, 56, 72, 122, { frame: DARK, fw: 5, mull: 1 }); fill(a, flash, 160, 178, 62, 78); pane(a, h, r, 160, 46, 62, 132, { frame: DARK, fw: 5, mull: 1 }); };
+  const ge = (base, flat) => ({ a, h, r, rnd }) => { flat || base === 'render' ? render(a, rnd, flat ? base : '#d9d8d2') : brickArea(a, h, 0, 0, 256, 256, base, rnd, 7, 'rgba(240,225,200,0.3)'); const f = { frame: '#5d6368', fw: 5, mull: 1 }; pane(a, h, r, 40, 56, 72, 122, f); pane(a, h, r, 160, 46, 62, 132, f); };
+  const panels = (a, h, c, w, x0) => { fill(a, c, 0, 0, 512, 512); for (let x = x0; x < 512; x += w) { fill(a, 'rgba(0,0,0,0.22)', x, 0, 4, 512); fill(h, '#505050', x, 0, 4, 512); } };
   const clad = col => ({ a, h, r }) => { cladPanel(a, h, r, col); };
   return {
     intl: ({ a, h, r, rnd }) => {
@@ -92,12 +108,28 @@ export function painters({ brickArea, pane, cladPanel }) {
     red_plain: ({ a, h, rnd }) => brickArea(a, h, 0, 0, 256, 256, '#7f3e30', rnd),
     wilson: ({ a, h, r, rnd }) => { brickArea(a, h, 0, 0, 256, 256, '#863f31', rnd, 6, 'rgba(225,190,170,0.3)'); pane(a, h, r, 74, 72, 112, 112, { frame: '#f0efea', fw: 7, mull: 1, trans: 0.35 }); fill(a, '#c9bda9', 68, 184, 124, 7); },
     reid: ({ a, h, r, rnd }) => { brickArea(a, h, 0, 0, 256, 256, '#7d5342', rnd, 8, 'rgba(210,190,170,0.28)'); fill(a, '#33393f', 128, 0, 104, 256); pane(a, h, r, 128, 24, 104, 142, { frame: '#1d2125', fw: 4, mull: 2, trans: 0.18 }); fill(a, '#454c53', 134, 170, 92, 82); fill(h, '#505050', 128, 0, 104, 256); },
-    runnymede: ({ a, h, r, rnd }) => { brickArea(a, h, 0, 0, 256, 256, '#bd9d78', rnd, 7, 'rgba(255,245,220,0.35)'); pane(a, h, r, 76, 70, 104, 100, { frame: '#3b3f44', fw: 5, mull: 1 }); fill(a, '#a5855f', 70, 170, 116, 8); },
+    runnymede: ({ a, h, r, rnd }) => { brickArea(a, h, 0, 0, 256, 256, '#bd9d78', rnd, 7, 'rgba(255,245,220,0.35)'); for (const y of [60, 176]) fill(a, '#94724f', 0, y, 256, 7); pane(a, h, r, 76, 67, 104, 104, { frame: '#efeeea', fw: 7, mull: 1 }); },
     court: ({ a, h, r, rnd }) => { brickArea(a, h, 0, 0, 256, 256, '#a37e5f', rnd, 7, 'rgba(255,240,215,0.3)'); pane(a, h, r, 80, 72, 96, 96, { frame: '#ebe8e0', fw: 6, mull: 1 }); },
-    ge_red: ge('#823e31', '#3a7f7d'), ge_buff: ge('#c2a67e', '#a9503f'), ge_render: ge('render', '#86a05a'), ge_red2: ge('#823e31', '#c9a742'), ge_buff2: ge('#c2a67e', '#3a7f7d'),
-    clad_beige2: clad('#c4b496'), clad_terra2: clad('#7a4a3b'), clad_grey2: clad('#565960'),
-    hall_end: ({ a, h, r, rnd }) => { render(a, rnd, '#d6d7d4'); fill(a, '#9c8a68', 190, 60, 44, 196); for (let y = 60; y < 256; y += 24) fill(a, 'rgba(0,0,0,0.25)', 190, y, 44, 2); pane(a, h, r, 190, 20, 44, 40, { frame: DARK, fw: 4 }); },
+    ge_red: ge('#823e31'), ge_buff: ge('#c2a67e'), ge_render: ge('render'), ge_plain: ge('#a89d92', true),
+    clad_taupe: clad('#8a7d6b'), clad_beige2: clad('#9f8a69'), clad_terra2: clad('#6b3d32'), clad_grey2: clad('#48484d'),
+    hall_end: ({ a, rnd }) => render(a, rnd, '#d6d7d4'),
+    hall_plain: ({ a, h, r, rnd }) => { render(a, rnd, '#c9c9c4'); pane(a, h, r, 80, 70, 96, 110, { frame: '#3a3f46', fw: 6, mull: 1 }); },
     hall_strip: ({ a, h, r, rnd }) => { render(a, rnd, '#d6d7d4'); pane(a, h, r, 90, 0, 76, 256, { frame: '#3a3f46', fw: 6, trans: 0.3 }); },
+    jbowyer: ({ a, h, r }) => { panels(a, h, '#c3c6c6', 128, 0); fill(a, '#8f9496', 0, 0, 512, 10); fill(a, '#8f9496', 0, 252, 512, 4); fill(a, '#54595c', 0, 494, 512, 18); for (const y of [66, 322]) pane(a, h, r, 150, y, 212, 112, { frame: '#2d3135', fw: 8, mull: 1 }); },
+    munro: ({ a, h, r }) => { panels(a, h, '#d6d1c1', 171, 0); fill(a, '#ecebe6', 0, 0, 512, 62); fill(a, '#a9a598', 0, 62, 512, 5); fill(a, '#4c4a46', 0, 462, 512, 50); pane(a, h, r, 186, 150, 140, 150, { frame: '#eeeeea', fw: 11, mull: 1 }); },
+    emu: ({ a, h, r, rnd }) => { brickArea(a, h, 0, 0, 512, 512, '#85402f', rnd, 11, 'rgba(230,200,180,0.32)'); fill(a, '#666c71', 0, 0, 512, 118); fill(a, '#4b5054', 0, 112, 512, 8); fill(h, '#d0d0d0', 0, 0, 512, 118); pane(a, h, r, 206, 160, 100, 220, { frame: '#efeeea', fw: 12, trans: 0.3 }); },
+    glass_link: ({ a, h, r }) => { pane(a, h, r, 0, 0, 512, 512, { frame: '#efeeea', fw: 18, mull: 1, trans: 0.3, glass: '#33444c' }); },
+    omni: ({ a, h, r }) => { fill(a, '#d9dbda', 0, 0, 512, 512); for (let y = 0; y < 512; y += 51) { fill(a, 'rgba(0,0,0,0.2)', 0, y, 512, 3); fill(h, '#505050', 0, y, 512, 3); } fill(a, '#787d81', 0, 0, 34, 512); fill(h, '#e8e8e8', 0, 0, 34, 512); fill(a, '#787d81', 0, 0, 512, 12); fill(r, g8(130), 0, 0, 512, 512); },
+    woodlands: ({ a, h, r, rnd }) => { brickArea(a, h, 0, 0, 256, 256, '#7d3a2b', rnd, 7, 'rgba(230,195,170,0.3)'); fill(a, '#944a35', 70, 44, 116, 14); pane(a, h, r, 80, 58, 96, 132, { frame: '#f1efe9', fw: 8, mull: 1, trans: 0.45 }); fill(a, '#944a35', 0, 236, 256, 8); },
+    brick_cottage: ({ a, h, r, rnd }) => { brickArea(a, h, 0, 0, 256, 256, '#80503f', rnd, 7, 'rgba(225,200,175,0.3)'); pane(a, h, r, 82, 70, 92, 104, { frame: '#dcdad4', fw: 6, mull: 1 }); },
+    sutherland: ({ a, h, r, rnd }) => { render(a, rnd, '#e6e5df'); pane(a, h, r, 82, 54, 92, 134, { frame: '#f6f5f1', fw: 8, mull: 1, trans: 0.5 }); fill(a, '#c9c7bf', 74, 188, 108, 7); },
+    williams: ({ a, h, r, rnd }) => { brickArea(a, h, 0, 0, 512, 512, '#88402f', rnd, 11, 'rgba(230,200,180,0.32)'); fill(a, '#33383c', 0, 0, 512, 22); pane(a, h, r, 110, 120, 292, 230, { frame: '#f0efea', fw: 12, mull: 3, trans: 0.4 }); fill(a, '#c6b9a4', 100, 350, 312, 12); },
+    highfield: ({ a, h, r, rnd }) => { brickArea(a, h, 0, 0, 512, 512, '#a5633f', rnd, 6, 'rgba(240,215,190,0.32)'); fill(a, '#deded9', 0, 0, 512, 128); for (const y of [172, 340]) { fill(a, '#774230', 0, y - 8, 512, 9); fill(a, '#774230', 0, y + 112, 512, 9); } for (const y of [22, 188, 356]) for (const x of [70, 312]) pane(a, h, r, x, y, 130, 96, { frame: '#6f757a', fw: 7, mull: 1 }); },
+    penrose: ({ a, h, r, rnd }) => { brickArea(a, h, 0, 0, 256, 256, '#7f5642', rnd, 7, 'rgba(230,205,180,0.28)'); pane(a, h, r, 78, 72, 100, 96, { frame: '#2f2b29', fw: 6, mull: 1 }); },
+    penrose3: ({ a, h, r, rnd }) => { brickArea(a, h, 0, 0, 512, 341, '#bf9f74', rnd, 6, 'rgba(255,245,220,0.32)'); brickArea(a, h, 0, 341, 512, 171, '#7f5642', rnd, 6, 'rgba(230,205,180,0.28)'); for (const y of [44, 214, 386]) pane(a, h, r, 156, y, 200, 84, { frame: '#2f2b29', fw: 8, mull: 1 }); },
+    greenhouse: ({ a, h, r }) => { pane(a, h, r, 0, 0, 512, 512, { frame: '#d3d6d4', fw: 12, mull: 3, trans: 0.4, glass: '#6b8288' }); fill(a, '#8b8880', 0, 440, 512, 72); },
+    ge_centre: ({ a, h, r, rnd }) => { brickArea(a, h, 0, 0, 256, 256, '#823e31', rnd, 7, 'rgba(230,195,170,0.32)'); pane(a, h, r, 72, 66, 112, 112, { frame: '#6b7176', fw: 6, mull: 1 }); },
+    yard_wall: ({ a, rnd }) => render(a, rnd, '#8f8a80'),
     compc: ({ a, h, r, rnd }) => {
       brickArea(a, h, 0, 0, 512, 512, '#6c4436', rnd, 7, 'rgba(225,200,175,0.32)'); fill(a, '#dcdcd6', 0, 0, 512, 16); fill(a, '#7e8286', 150, 16, 200, 460); fill(h, '#606060', 150, 16, 200, 460);
       const f = { frame: '#f0f0ec', fw: 8, mull: 1, trans: 0.25 }; pane(a, h, r, 150, 60, 200, 150, f); pane(a, h, r, 150, 330, 200, 146, f);
@@ -116,32 +148,63 @@ export function painters({ brickArea, pane, cladPanel }) {
     depot: ({ a, h }) => { fill(a, '#9aa0a2', 0, 0, 512, 512); for (let x = 0; x < 512; x += 24) { fill(a, 'rgba(0,0,0,0.13)', x, 0, 5, 512); fill(h, '#c8c8c8', x + 6, 0, 12, 512); } fill(a, '#7c8386', 0, 0, 512, 22); },
     brick_low: ({ a, h, r, rnd }) => { brickArea(a, h, 0, 0, 256, 256, '#7c4d3f', rnd, 7, 'rgba(225,200,175,0.3)'); pane(a, h, r, 62, 70, 132, 100, { frame: '#dcdad4', fw: 6, mull: 1 }); },
     compc_tower: ({ a, h, r, rnd }) => { brickArea(a, h, 0, 0, 512, 512, '#6c4436', rnd, 7, 'rgba(225,200,175,0.32)'); pane(a, h, r, 190, 60, 130, 400, { frame: '#f0f0ec', fw: 8, trans: 0.4 }); },
-    theatre: ({ a, h, r, rnd }) => { brickArea(a, h, 0, 0, 512, 512, '#5d4136', rnd, 6, 'rgba(0,0,0,0.3)'); for (let y = 0; y < 512; y += 24) for (let x = ((y / 24) % 2) * 28; x < 512; x += 56) { fill(h, '#d8d8d8', x, y, 26, 6); fill(a, 'rgba(255,255,255,0.05)', x, y, 26, 6); } },
-    theatre_win: ({ a, h, r, rnd }) => { brickArea(a, h, 0, 0, 512, 512, '#5d4136', rnd, 6, 'rgba(0,0,0,0.3)'); pane(a, h, r, 130, 90, 250, 400, { frame: '#2a2d30', fw: 10, mull: 1, trans: 0.3 }); }
+    theatre: ({ a, h, r, rnd }) => { brickArea(a, h, 0, 0, 512, 512, '#523a3a', rnd, 6, 'rgba(0,0,0,0.3)'); for (let y = 0; y < 512; y += 24) for (let x = ((y / 24) % 2) * 28; x < 512; x += 56) { fill(h, '#d8d8d8', x, y, 26, 6); fill(a, 'rgba(255,255,255,0.05)', x, y, 26, 6); } },
+    theatre_win: ({ a, h, r, rnd }) => { brickArea(a, h, 0, 0, 512, 512, '#523a3a', rnd, 6, 'rgba(0,0,0,0.3)'); for (const x of [60, 310]) pane(a, h, r, x, 40, 110, 440, { frame: '#23262a', fw: 9, trans: 0.3 }); }
   };
 }
 export const PLAIN2 = {
   intl: '#5c483a', sports_hall: '#7f888e', sports_wing: '#3d444b', su: '#843d31', render_white: '#e2ddcf', render_blank: '#e2ddcf', render_low: '#6d6f78', render_grey: '#b9b9b3', boil_brick: '#844131', boil_glass: '#8a6a48', bourne: '#857f72', bourne_low: '#857f72',
   concrete_blank: '#857f72', annexe: '#edece7', arts: '#864131', arts_low: '#864131', tolansky: '#5a3a36', red_plain: '#7f3e30', wilson: '#863f31', reid: '#7d5342', runnymede: '#bd9d78', court: '#a37e5f', ge: '#823e31', hall_clad: '#d6d7d4', compc: '#dcdcd6',
-  villa_white: '#e6e2d8', depot: '#7c8386', brick_low: '#7c4d3f', compc_tower: '#6c4436', red_villa: '#803f31', villa: '#824738', packhorse: '#eeede8', pool: '#e8e6df', wett_terrace: '#904f3a', wett_annexe: '#4b3a34', theatre: '#5d4136'
+  villa_white: '#e6e2d8', depot: '#7c8386', brick_low: '#7c4d3f', compc_tower: '#6c4436', red_villa: '#803f31', villa: '#824738', packhorse: '#eeede8', pool: '#e8e6df', wett_terrace: '#904f3a', wett_annexe: '#4b3a34', theatre: '#523a3a', jbowyer: '#c3c6c6', munro: '#ecebe6', emu: '#666c71', glass_link: '#efeeea', omni: '#787d81', woodlands: '#7d3a2b', brick_cottage: '#80503f', sutherland: '#e6e5df', williams: '#88402f', highfield: '#a5633f', penrose: '#7f5642', penrose3: '#bf9f74', greenhouse: '#d3d6d4', ge_centre: '#823e31', yard_wall: '#8f8a80'
 };
 export const FULL512 = new Set(['theatre_win', ...Object.keys(ARCH2).filter(k => ARCH2[k].full)]);
-const GE = ['ge_red', 'ge_buff', 'ge_render', 'ge_red2', 'ge_buff2'], CL = ['clad_beige2', 'clad_terra2', 'clad_grey2'];
+// George Eliot blocks by letter: upper walls, ground floor, accent panels. Blocks missing here (A, H, Q, R, S) have no confirmed finish and
+// are drawn in one neutral colour rather than guessed.
+const GE = { B: ['red', 0, '#6e211d'], C: ['buff', 0, '#1f5a58'], E: ['red', 0, '#1f5a58'], F: ['buff', 0, '#6e211d', '#823e31'], G: ['red', 0, '#1c3d6b', 0, 'buff'], J: ['buff', 0, '#3d6430'], K: ['red', 0, '#1c3d6b'], L: ['render', 'red', '#8f3f5b'], M: ['render', 'red', '#46305c'],
+  N: ['render', 'buff', '#3d6430'], P: ['red', 0, '#a37d1c'], T: ['red', 0, '#1c3d6b'], U: ['render', 'buff', '#1f7187'], V: ['red', 0, '#8f3f5b', 0, 'buff', 0.5] };
+// cladding of the three halls on the sides that are photographed: from x (or -z) onwards, in the order seen
+const HALL = {
+  butler: { side: (nx, nz) => nz > 0.6, at: (x, z) => x, seq: [[0, 'hall_strip'], [211, 'clad_taupe'], [225, 'hall_end'], [227.5, 'clad_grey2'], [239.5, 'clad_terra2'], [251.5, 'hall_strip'], [255.5, 'clad_taupe'], [270.5, 'hall_strip'], [275.5, 'clad_beige2']], end: (nx, x) => nx < -0.6 && x < 215 && '#8a7d6b' },
+  tuke: { side: (nx, nz) => nz < -0.6, at: (x, z) => x, seq: [[0, 'clad_grey2'], [245, 'hall_end'], [247, 'clad_beige2'], [260, 'hall_strip'], [263, 'clad_terra2'], [278, 'hall_strip'], [282, 'clad_taupe']], end: (nx, x) => nx < -0.6 && x < 235 && '#48484d',
+    side2: (nx, nz) => nz > 0.6, seq2: [[0, 'hall_plain'], [240, 'clad_beige2'], [257, 'hall_strip'], [261, 'clad_terra2'], [276, 'hall_plain']], wing: (nx, x) => nx < -0.6 && x > 270 },
+  williamson: { side: (nx, nz) => nx < -0.6, at: (x, z) => -z, seq: [[0, 'hall_strip'], [61.5, 'clad_terra2'], [76, 'hall_end'], [78, 'clad_beige2']], end: (nx, x, nz) => nz > 0.6 && '#7f4234' }
+};
 
-// which texture an individual wall takes: { key, n bays, per storey } - lets one building mix materials along its walls
-export function wallPlan(arch, b, L, i, nx, nz) {
-  if (arch === 'ge') return { key: GE[(parseInt((b.id.match(/\d+$/) || [0])[0], 10) * 2) % GE.length] };
-  if (arch === 'hall_clad') { // rendered ends; long sides alternate between two cladding colours with a glazed strip between
-    if (L < 15) return { key: 'hall_end', n: 1 };
-    const c0 = b.id === 'williamson' ? 1 : b.id === 'butler' ? 0 : 2, out = [], k = Math.max(1, Math.round(L / 20)); for (let q = 0; q < k; q++) { out.push([CL[(c0 + q) % 3], (L - (k - 1) * 3) / k]); if (q < k - 1) out.push(['hall_strip', 3]); } return { runs: out };
+// which textures an individual wall takes. Returns null, or { runs: [{ k, w, n?, g? }], over: [{ t0, t1, y0, y1, c }] }: runs along the wall
+// from a to c (g = texture of the ground floor), and flat colour panels laid over them
+export function wallPlan(arch, b, L, nx, nz, a, c, h, sh, unit = b.unit) {
+  if (arch === 'ge') {
+    const g = GE[unit]; if (!g) return { runs: [{ k: 'ge_plain', w: L }] };
+    const [up, gr, acc, band, other, share] = g, over = [], n = Math.max(1, Math.round(L / 3.3)), w = L / n, tint = { red: '#823e31', buff: '#c2a67e' };
+    let runs = [{ k: 'ge_' + up, w: L, g: gr && 'ge_' + gr }]; if (other && L > 15) { const p = L * (share || 0.25), q = [{ k: 'ge_' + up, w: L - p }, { k: 'ge_' + other, w: p }]; runs = c[0] > a[0] ? q : q.reverse(); }
+    over.push({ t0: 0, t1: L, y0: sh - 0.14, y1: sh + 0.12, c: band || (up === 'red' ? tint.buff : tint.red) });
+    for (let i = 0; i < n; i += 2) for (let y = sh; y + sh < h + 0.3; y += sh) over.push({ t0: (i + 0.62) * w, t1: (i + 0.87) * w, y0: y + 0.14, y1: y + sh * 0.3, c: acc });
+    return { runs, over };
   }
-  if (arch === 'theatre') return { key: nz > 0.35 ? 'theatre_win' : 'theatre' };
-  if (arch === 'windsor' && nx * 0.7 - nz * 0.7 > 0.3) return { key: 'render_blank' }; // white render on the side facing the Arts Building
+  const H = arch === 'hall_clad' && HALL[b.id];
+  if (H) {
+    const end = H.end(nx, a[0], nz); if (end) return { runs: [{ k: 'hall_end', w: L, n: 1 }], over: [{ t0: L * 0.62, t1: L * 0.62 + 1.6, y0: 0.6, y1: h - 0.6, c: end }] };
+    if (H.wing && H.wing(nx, a[0])) return { runs: [{ k: 'clad_grey2', w: L }] };
+    const seq = H.side(nx, nz) ? H.seq : H.side2 && H.side2(nx, nz) ? H.seq2 : null; if (!seq) return { runs: [{ k: 'hall_plain', w: L }] };
+    const at = (x, z) => (H.at || (x => x))(x, z), p = at(...a), q = at(...c), lo = Math.min(p, q), hi = Math.max(p, q), runs = [];
+    seq.forEach(([s0, k], i) => { const x0 = Math.max(lo, s0), x1 = Math.min(hi, i + 1 < seq.length ? seq[i + 1][0] : 1e9); if (x1 - x0 > 0.3) runs.push({ k, w: (x1 - x0) / (hi - lo) * L, ...(/strip|end/.test(k) ? { n: 1 } : {}) }); });
+    return runs.length ? { runs: q > p ? runs : runs.reverse() } : { runs: [{ k: 'hall_plain', w: L }] };
+  }
+  if (arch === 'theatre') return { runs: [{ k: nz > 0.35 ? 'theatre_win' : 'theatre', w: L }] };
+  if (arch === 'windsor' && nx * 0.7 - nz * 0.7 > 0.3) return { runs: [{ k: 'render_blank', w: L }] }; // white render on the side facing the Arts Building
   return null;
+}
+export function drawPlan(S, bay, plan, a, c, L, h, vs, sh, bayW) {
+  const ux = (c[0] - a[0]) / L, uz = (c[1] - a[1]) / L, P = (t, o = 0) => [a[0] + ux * t + uz * o, a[1] + uz * t - ux * o], total = plan.runs.reduce((s, r) => s + r.w, 0); let t = 0;
+  for (const r of plan.runs) {
+    const w = r.w * L / total, q = t + w, ku = (r.n || Math.max(1, Math.round(w / (/^(clad|hall)/.test(r.k) ? 4.2 : bayW)))) / w;
+    if (r.g) S(bay(r.g)).wall(...P(t), ...P(q), 0, sh, 0, ku, vs); S(bay(r.k)).wall(...P(t), ...P(q), r.g ? sh : 0, h, 0, ku, vs); t = q;
+  }
+  for (const o of plan.over || []) { const m = MT.std('plain:f' + o.c, { color: o.c, rough: 0.8 }); m.userData.plain = { brick: false, col: o.c }; S(m).wall(...P(o.t0, 0.05), ...P(o.t1, 0.05), o.y0, o.y1, 0, 1, 1); }
 }
 
 // ------------------------------------------------------------------ roofs in the frame of a building's oriented box
-export function boxRoof({ S, mat, gableMat, soffit }, ring, eave, ridge, { gable = false, over = 0.45, mansard = null } = {}) {
+export function boxRoof({ S, mat, gableMat, soffit }, ring, eave, ridge, { gable = false, over = 0.45, mansard = null } = {}, dormers = null) {
   const o = obb(ring), L = o.L / 2, W = o.W / 2, P = (u, v, y) => [o.cx + o.dx * u - o.dz * v, y, o.cz + o.dz * u + o.dx * v], rs = S(mat), gs = S(gableMat);
   if (mansard) { // steep lower slope, shallow upper slope, slate-hung gable ends; dormers are returned for instancing
     const y1 = eave + mansard, in1 = 0.75, dorm = [];
@@ -151,7 +214,7 @@ export function boxRoof({ S, mat, gableMat, soffit }, ring, eave, ridge, { gable
       const n = Math.max(2, Math.round(2 * L / 3.3)); for (let k = 0; k < n; k++) { const u = -L + (k + 0.5) * 2 * L / n, p = P(u, s * (W - 0.32), eave + mansard * 0.5); dorm.push({ x: p[0], y: p[1], z: p[2], ry: Math.atan2(-o.dz * s, o.dx * s) }); }
     }
     for (const s of [1, -1]) { const pts = [P(s * L, -W, eave), P(s * L, -W + in1, y1), P(s * L, 0, ridge), P(s * L, W - in1, y1), P(s * L, W, eave)]; for (let k = 1; k < 4; k++) s > 0 ? rs.tri(pts[0], pts[k], pts[k + 1], [0, 0], [W, 2], [2 * W, 0]) : rs.tri(pts[k + 1], pts[k], pts[0], [0, 0], [W, 2], [2 * W, 0]); }
-    return { dorm };
+    if (dormers) dormers.push(...dorm); return { dorm };
   }
   const rise = ridge - eave, k = over * rise / W, y0 = eave - k, LL = L + over, WW = W + over, hip = gable ? 0 : Math.min(LL, WW) * 0.98, sl = Math.hypot(WW, ridge - y0), H = LL - hip;
   rs.quad(P(-LL, -WW, y0), P(-H, 0, ridge), P(H, 0, ridge), P(LL, -WW, y0), [0, 0], [hip, sl], [2 * LL - hip, sl], [2 * LL, 0]);
@@ -175,12 +238,12 @@ export function buildMassing({ dormers, S, b, y0, gLo, plinthM, roofFlat, coping
       r.forEach((a, i) => { const c = r[(i + 1) % 4], ya = C[i], yc = C[(i + 1) % 4], L = Math.hypot(c[0] - a[0], c[1] - a[1]), m = Math.max(2, Math.round(L / A.bay)), g = S(bay(p.style)); for (let k = 0; k < m; k++) { const t0 = k / m, t1 = (k + 1) / m, X = t => a[0] + (c[0] - a[0]) * t, Z = t => a[1] + (c[1] - a[1]) * t, Y = t => ya + (yc - ya) * t; g.quad([X(t0), 0, Z(t0)], [X(t0), Y(t0), Z(t0)], [X(t1), Y(t1), Z(t1)], [X(t1), 0, Z(t1)], [0, 0], [0, 1], [1, 1], [1, 0]); } });
       top = Math.max(top, ...C); continue;
     }
-    edges(r, (a, c, L, nx, nz) => { const w = wallPlan(p.style, b, L, 0, nx, nz); S(bay(w ? w.key : p.style)).wall(...a, ...c, 0, h, 0, Math.max(1, Math.round(L / A.bay)) / L, n / h); });
+    edges(r, (a, c, L, nx, nz) => { const w = wallPlan(p.style, b, L, nx, nz, a, c, h, h / n, p.unit); w ? drawPlan(S, bay, w, a, c, L, h, n / h, h / n, A.bay) : S(bay(p.style)).wall(...a, ...c, 0, h, 0, Math.max(1, Math.round(L / A.bay)) / L, n / h); });
     if (flat) {
       if (par > 0) edges(r, (a, c) => S(pm).wall(...a, ...c, h, h + par, 0, 1 / 1.2, 1 / 1.2));
       const inn = offsetRing(r, -0.3); S(p.green ? roofMats.green : roofFlat).cap(inn, h + par - (par > 0.1 ? 0.25 : 0.02), [], false, 1 / 4); S(coping).cap(r, h + par, [inn], false, 1); if (par > 0.1) edges(inn, (a, c) => S(pm).wall(...c, ...a, h + par - 0.26, h + par, 0, 1, 1)); top = Math.max(top, h + par);
     } else {
-      const rh = Math.max(h + 0.8, p.ridge - y0); S(roofFlat).cap(r, h - 0.03, [], false, 1 / 4); boxRoof({ S, mat: p.glass ? glassRoof : roofMats[A.roofMat || 'tile'], gableMat: pm, soffit: bronze }, r, h, rh, { gable: p.roof === 'gable' }); top = Math.max(top, rh);
+      const rh = Math.max(h + 0.8, p.ridge - y0); S(roofFlat).cap(r, h - 0.03, [], false, 1 / 4); boxRoof({ S, mat: p.glass ? glassRoof : roofMats[A.roofMat || (p.roof === 'mansard' ? 'slate' : 'tile')], gableMat: pm, soffit: bronze }, r, h, rh, { gable: p.roof === 'gable', mansard: p.roof === 'mansard' ? 2.4 : null }, dormers); top = Math.max(top, rh);
       if (p.lantern) { const o = obb(r), g = S(glassRoof), y = rh - 0.9, w = 2.2, P = (u, v, yy) => [o.cx + o.dx * u - o.dz * v, yy, o.cz + o.dz * u + o.dx * v], q = [[-w, -w], [w, -w], [w, w], [-w, w]]; S(coping).box(o.cx, y, o.cz, 2 * w + 0.3, 0.7, 2 * w + 0.3, Math.atan2(-o.dz, o.dx), 1); for (let i = 0; i < 4; i++) { const a = q[i], c = q[(i + 1) % 4]; g.tri(P(...c, y + 0.35), P(...a, y + 0.35), P(0, 0, y + 2.6), [0, 0], [1, 0], [0.5, 1]); g.tri(P(...a, y + 0.35), P(...c, y + 0.35), P(0, 0, y + 2.6), [0, 0], [1, 0], [0.5, 1]); } top = Math.max(top, rh + 1.7); }
       if (p.dormers) { const o = obb(r); for (const s of [1, -1]) for (let k = 0; k < p.dormers; k++) { const u = -o.L / 2 + (k + 0.5) * o.L / p.dormers, v = s * (o.W / 2 - 1.1); dormers.push({ x: o.cx + o.dx * u - o.dz * v, y: h + 1.1, z: o.cz + o.dz * u + o.dx * v, ry: Math.atan2(-o.dz * s, o.dx * s), sx: 0.85, sy: 0.85, sz: 1 }); } }
       if (p.stacks) { const o = obb(r); for (const u of [-o.L / 2 + 0.6, 0, o.L / 2 - 0.6]) S(pm).box(o.cx + o.dx * u, rh + 0.3, o.cz + o.dz * u, 0.8, 3, 1.5, Math.atan2(-o.dz, o.dx), 1); top = Math.max(top, rh + 1.8); }

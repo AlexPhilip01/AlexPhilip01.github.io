@@ -502,7 +502,12 @@ for b in buildings_out:
     if b['id'] in BP.STYLE: b['arch'] = BP.STYLE[b['id']]
     if b.get('block'): b['arch'] = b['parts'][0]['style']
     b.update(BP.EXTRA.get(b['id'], {}))
+    if b['id'] in BP.UNIT: b['unit'] = BP.UNIT[b['id']]
+    if b['id'] in BP.NAMES or b.get('block') in BP.NAMES: b['name'] = BP.NAMES.get(b['id']) or BP.NAMES[b['block']]; b.setdefault('conf', 'map')
     if b['arch'] == 'founders': continue
+    if b['id'] in BP.HEIGHT: b['published_height'] = BP.HEIGHT[b['id']]['m']; b['storeys'] = 1
+    if b['id'] in BP.SURVEY_TOP: b['low_top'] = BP.SURVEY_TOP[b['id']]
+    if b['id'] == 'service-6': k = 1 - 0.8 / min(b['obb']); b['h'] = [[[round(b['c'][0] + (x - b['c'][0]) * k, 2), round(b['c'][1] + (z - b['c'][1]) * k, 2)] for x, z in b['o'][::-1]]]
     r = roof_reading(b)
     if r:
         b['roof'] = r; per = dict(clad_hall=3.0, buff_hall=2.9, shingle_hall=2.8, kiosk=3.0, hall_clad=2.8, ge=2.75, reid=2.8, runnymede=2.8, court=2.7).get(b['arch'], 3.7)
@@ -512,7 +517,8 @@ for b in buildings_out:
 def read_part(p):
     m = np.zeros(DSM.shape, np.uint8); cv2.fillPoly(m, [np.round((np.array(p['o']) - [ZX + .5, ZZ + .5]) * 16).astype(np.int32)], 1, shift=4); d = ndimage.distance_transform_edt(m); n = DSM - DTM; W = min(obb(p['o'])); ok = (d > min(1.2, W / 4)) & np.isfinite(DSM) & (n > 1.5)
     if ok.sum() < 4: return False
-    if p['roof'] == 'flat': p['top'] = round(float(np.median(DSM[ok])), 2)
+    if p['roof'] == 'flat': p['top'] = round(float(np.percentile(DSM[ok], p.pop('pct', 50))), 2)
+    elif p['roof'] == 'mansard': p['ridge'] = round(float(np.percentile(DSM[ok], 95)), 2); p['top'] = round(p['ridge'] - 3.1, 2)
     elif p['roof'] == 'saddle':
         c = np.mean(p['o'], 0); p['corners'] = []
         for q in p['o']: q = np.array(q) + (c - q) / np.hypot(*(c - q)) * 2.2; j, i = int(q[0] - ZX), int(q[1] - ZZ); p['corners'].append(round(float(np.nanmedian(DSM[i - 1:i + 2, j - 1:j + 2])), 2))
@@ -550,9 +556,12 @@ for b in buildings_out:
     new = b['outline'] == 'map2026'
     a = b.get('align', {}).get('matched_to')
     b['evidence'] = dict(position='surveyed: Historic England statue grid references, OpenStreetMap and laser survey' if b['id'] == 'B25' else ('outline from: ' + a if b['outline'] == 'survey' else 'campus-map outline fitted to ' + a if a else 'campus-map outline, moved with its surroundings (no individual survey match)'),
-                         name={'verified': 'verified: Historic England', 'verified-position': 'verified: Historic England', 'map': 'June 2026 campus map'}.get(b.get('conf'), 'not named on the map'),
-                         height='surveyed: National LIDAR Programme DSM 2023' if 'roof' in b or b['id'] == 'B25' else 'estimated',
-                         storeys='derived from the surveyed height' if 'roof' in b else 'estimated', facade='photographs' if b['id'] in PHOTO or b['id'] == 'B25' or b.get('block', b['id']) in BP.PHOTOGRAPHED else 'aerial' if b.get('block', b['id']) in BP.AERIAL else 'estimated')
+                         name=BP.NAME_SOURCE.get(b['id']) or BP.NAME_SOURCE.get(b.get('block')) or {'verified': 'verified: Historic England', 'verified-position': 'verified: Historic England', 'map': 'June 2026 campus map'}.get(b.get('conf'), 'not named on the map'),
+                         height='surveyed: National LIDAR Programme DSM 2023' if 'roof' in b or 'low_top' in b or b['id'] == 'B25' else BP.HEIGHT[b['id']]['basis'] if b['id'] in BP.HEIGHT else 'estimated',
+                         storeys='derived from the surveyed height' if 'roof' in b else 'estimated', facade='estimated')
+    k = b['id'] if b['id'] in BP.EVIDENCE else b.get('block')
+    if k in BP.EVIDENCE:
+        c, ref, unsure = BP.EVIDENCE[k]; b['evidence'].update(facade=c, reference=ref); b['evidence'].update({'uncertain': unsure} if unsure else {})
 
 # ---------------------------------------------------------------- 4. Founder's Building frame
 # centre: midway between the two statues (equals the listing point to within 2 m);

@@ -52,23 +52,23 @@ PARTS = {
         dict(name='link to Wilson', style='red_plain', roof='flat', o=[[74.5, -239.4], [76.5, -243], [81, -242.6], [84.3, -237.2], [80.8, -233.5], [80.8, -239.4]])]),
     'theatre': (DSM, [
         dict(name='Caryl Churchill Theatre', style='theatre', roof='flat', o=[[161, -478], [179.6, -478], [179.6, -455], [178, -450.5], [173, -448.6], [167, -450], [163.4, -455.5], [161, -462]]),
-        dict(name='Sutherland House', style='villa', roof='hip', o=[[136.5, -457], [142, -462], [155, -462], [155.5, -448], [137, -446]]),
-        dict(name='north wing', style='villa', roof='gable', o=[[143.8, -478.6], [152, -478.6], [152, -462], [143.8, -462]]),
-        dict(name='north-west wing', style='villa', roof='flat', o=[[129.3, -478], [143.8, -477.5], [143.8, -468.8], [129.3, -469]]),
+        dict(name='Sutherland House', style='sutherland', roof='flat', o=[[136.5, -457], [142, -462], [155, -462], [155.5, -448], [137, -446]]),
+        dict(name='north wing', style='sutherland', roof='flat', o=[[143.8, -478.6], [152, -478.6], [152, -462], [143.8, -462]]),
+        dict(name='north-west wing', style='sutherland', roof='flat', o=[[129.3, -478], [143.8, -477.5], [143.8, -468.8], [129.3, -469]]),
         dict(name='glazed foyer', style='boil_glass', roof='flat', o=[[155.2, -462], [161, -462], [163.4, -455.5], [155.4, -456.5]])]),
     'B14': (DSM, [
         dict(name="Wetton's Annexe", style='wett_annexe', roof='flat', o=[[-341.3, -164.5], [-314.3, -180.3], [-305.6, -165], [-333.6, -148.8]]),
         dict(name="Wetton's Terrace", style='wett_terrace', roof='gable', gables=4, o=[[-332.5, -132.5], [-303, -150.5], [-296.8, -141.5], [-327, -121.5]]),
         dict(name='west wing', style='wett_terrace', roof='hip', o=[[-337.5, -128], [-332.5, -132.5], [-327, -121.5], [-333.5, -119.5]])]),
     'B41': (OSM, [
-        dict(name='block 1', style='court', roof='hip', o=[[-476.1, -151.0], [-455.0, -164.8], [-450.6, -159.1], [-473.3, -145.5]]),
-        dict(name='block 2', style='court', roof='hip', o=[[-481.1, -140.8], [-474.5, -142.6], [-463.2, -123.3], [-470.5, -121.4]]),
-        dict(name='block 3', style='court', roof='hip', o=[[-462.3, -125.7], [-435.0, -142.6], [-428.3, -137.3], [-458.3, -119.1]]),
-        dict(name='block 4', style='court', roof='hip', o=[[-462.8, -110.3], [-454.8, -114.7], [-449.1, -103.3], [-457.2, -98.8]]),
-        dict(name='block 5', style='court', roof='hip', o=[[-448.8, -100.4], [-425.3, -113.3], [-420.7, -107.1], [-445.0, -93.1]]),
-        dict(name='block 6', style='court', roof='hip', o=[[-451.0, -88.0], [-444.8, -91.8], [-433.7, -75.1], [-441.2, -69.6]]),
-        dict(name='block 7', style='court', roof='hip', o=[[-434.6, -73.2], [-411.0, -89.2], [-404.4, -85.2], [-428.0, -68.4]]),
-        dict(name='block 8', style='court', roof='hip', o=[[-438.0, -62.3], [-425.8, -67.3], [-414.4, -44.6], [-425.6, -39.6]])]),
+        dict(name='block 1', style='penrose', roof='hip', o=[[-476.1, -151.0], [-455.0, -164.8], [-450.6, -159.1], [-473.3, -145.5]]),
+        dict(name='block 2', style='penrose', roof='hip', o=[[-481.1, -140.8], [-474.5, -142.6], [-463.2, -123.3], [-470.5, -121.4]]),
+        dict(name='block 3', style='penrose', roof='hip', o=[[-462.3, -125.7], [-435.0, -142.6], [-428.3, -137.3], [-458.3, -119.1]]),
+        dict(name='block 4', style='penrose', roof='hip', o=[[-462.8, -110.3], [-454.8, -114.7], [-449.1, -103.3], [-457.2, -98.8]]),
+        dict(name='block 5', style='penrose', roof='hip', o=[[-448.8, -100.4], [-425.3, -113.3], [-420.7, -107.1], [-445.0, -93.1]]),
+        dict(name='block 6', style='penrose', roof='hip', o=[[-451.0, -88.0], [-444.8, -91.8], [-433.7, -75.1], [-441.2, -69.6]]),
+        dict(name='block 7', style='penrose', roof='hip', o=[[-434.6, -73.2], [-411.0, -89.2], [-404.4, -85.2], [-428.0, -68.4]]),
+        dict(name='block 8', style='highfield', roof='hip', o=[[-438.0, -62.3], [-425.8, -67.3], [-414.4, -44.6], [-425.6, -39.6]])]),
     'B39': (OSM, [
         dict(name='house 1', style='court', roof='hip', o=[[-519.4, -169.5], [-510.5, -170.2], [-510.7, -158.7], [-518.3, -158.0]]),
         dict(name='house 2', style='court', roof='hip', o=[[-513.5, -153.2], [-505.3, -154.2], [-504.9, -143.4], [-513.2, -142.7]])]),
@@ -77,10 +77,10 @@ PARTS = {
         dict(name='main wing', style='compc', roof='flat', o=[[-92.5, -168.3], [-71, -180.5], [-64.5, -172.5], [-78, -160], [-86, -155.5], [-91, -161]]),
         dict(name='entrance tower', style='compc_tower', roof='hip', glass=True, o=[[-80.8, -178.4], [-79.9, -182], [-77.2, -182.6], [-75.7, -180.3], [-76.6, -177.4]])]),
     'george-eliot-main': (DSM, [
-        dict(name='west range', style='red_villa', roof='hip', o=[[-190.3, -238], [-176, -238], [-175.2, -221], [-189.6, -221]]),
-        dict(name='middle range', style='red_villa', roof='gable', o=[[-177, -230.5], [-166, -219.5], [-173, -211.5], [-184, -222.5]]),
-        dict(name='east block', style='red_villa', roof='flat', o=[[-171.8, -211.8], [-165.5, -220], [-156.5, -210.5], [-163.5, -202.8]]),
-        dict(name='north-west range', style='red_villa', roof='flat', o=[[-191, -245], [-186.3, -245], [-186.3, -238], [-191, -238]])]),
+        dict(name='west range', style='ge_centre', roof='hip', o=[[-190.3, -238], [-176, -238], [-175.2, -221], [-189.6, -221]]),
+        dict(name='middle range', style='ge_centre', roof='gable', o=[[-177, -230.5], [-166, -219.5], [-173, -211.5], [-184, -222.5]]),
+        dict(name='Block E', style='ge', unit='E', roof='mansard', o=[[-171.8, -211.8], [-165.5, -220], [-156.5, -210.5], [-163.5, -202.8]]),
+        dict(name='north-west range', style='ge_centre', roof='flat', o=[[-191, -245], [-186.3, -245], [-186.3, -238], [-191, -238]])]),
     'moore-annexe': (DSM, [
         dict(name='north range', style='red_villa', roof='gable', o=[[-76.6, -239.2], [-57, -258.2], [-51, -252.6], [-70.4, -233.4]]),
         dict(name='west range', style='red_villa', roof='gable', o=[[-77.8, -218.8], [-63.4, -233.2], [-56, -228], [-70.4, -214.8]]),
@@ -89,24 +89,24 @@ PARTS = {
         dict(name='north link', style='red_plain', roof='flat', o=[[-49.4, -242.6], [-53.4, -248.2], [-57.4, -245], [-54, -238]]),
         dict(name='east link', style='red_plain', roof='flat', o=[[-49.4, -233.4], [-44.6, -238.4], [-41.4, -238], [-46.4, -232.4]])]),
     'williams': (DSM, [
-        dict(name='north-west range', style='red_villa', roof='gable', o=[[-119, -201.5], [-95, -223], [-87.5, -215], [-111.5, -194]]),
-        dict(name='south-east range', style='red_villa', roof='gable', o=[[-111.5, -194], [-87.5, -215], [-80.5, -206.5], [-104, -186]]),
+        dict(name='north-west range', style='williams', roof='gable', o=[[-119, -201.5], [-95, -223], [-87.5, -215], [-111.5, -194]]),
+        dict(name='south-east range', style='williams', roof='gable', o=[[-111.5, -194], [-87.5, -215], [-80.5, -206.5], [-104, -186]]),
         dict(name='porch', style='red_plain', roof='flat', o=[[-87.8, -215.4], [-83, -222.3], [-80.3, -219], [-84.6, -211.6]])]),
     'packhorse': (DSM, [
         dict(name='front range', style='packhorse', roof='gable', dormers=4, stacks=True, o=[[29.3, -367.3], [48.8, -370], [49.8, -363], [30.3, -360.3]]),
         dict(name='rear wing', style='packhorse', roof='hip', o=[[40, -373.8], [48.3, -373.2], [48.8, -370], [39.7, -368.7]]),
         dict(name='rear extension', style='render_low', roof='flat', o=[[28.3, -371.8], [40, -373.4], [39.7, -368.7], [29.3, -367.3]])]),
     'B35': (DSM, [
-        dict(name='Woodlands', style='villa_white', roof='gable', o=[[-225.5, -191], [-211.5, -200.5], [-206, -191], [-219.5, -183.5]]),
-        dict(name='outbuilding', style='villa_white', roof='gable', o=[[-209.5, -212], [-198.5, -212], [-198.2, -207], [-209.2, -206.5]])]),
+        dict(name='Woodlands', style='woodlands', roof='gable', stacks=True, gables=2, o=[[-225.5, -191], [-211.5, -200.5], [-206, -191], [-219.5, -183.5]]),
+        dict(name='Woodlands Cottage', style='brick_cottage', roof='gable', o=[[-209.5, -212], [-198.5, -212], [-198.2, -207], [-209.2, -206.5]])]),
     'B57': (DSM, [
         dict(name='store', style='depot', roof='flat', o=[[352, -69], [374.5, -69], [374.5, -28], [352.6, -27.6]]),
         dict(name='core', style='depot', roof='flat', o=[[374.5, -59], [382, -59], [382, -45], [374.5, -45]]),
         dict(name='east wing', style='depot', roof='flat', o=[[382, -65.8], [386.6, -65.8], [386.6, -53], [382, -53]])]),
     'derbyshire': (DSM, [
-        dict(name='north block', style='brick_low', roof='flat', o=[[150, -93.5], [167, -93.5], [167, -84], [150, -84]]),
+        dict(name='Electron Microscopy Unit', style='emu', roof='flat', o=[[150, -93.5], [167, -93.5], [167, -84], [150, -84]]),
         dict(name='south block', style='brick_low', roof='flat', o=[[149.5, -80.5], [168.5, -80.5], [169.8, -72.5], [149.5, -73.5]]),
-        dict(name='east link', style='brick_low', roof='flat', o=[[167, -91.5], [171.5, -91.5], [170.6, -72.8], [169.8, -72.5], [168.5, -80.5], [167, -84]])]),
+        dict(name='glazed link', style='glass_link', roof='flat', o=[[167, -91.5], [171.5, -91.5], [170.6, -72.8], [169.8, -72.5], [168.5, -80.5], [167, -84]])]),
     'n01': (DSM, [
         dict(name='west part', style='brick_low', roof='flat', o=[[55.5, -277], [62.5, -284], [70, -276.5], [81, -276.5], [81, -262], [68.5, -262], [67.5, -265.5]]),
         dict(name='east part', style='brick_low', roof='flat', o=[[81, -278.5], [85, -280.5], [90, -278.5], [93, -270], [91, -265.5], [86, -262], [81, -262]])]),
@@ -120,6 +120,13 @@ PARTS = {
     'sports-2': (DSM, [
         dict(name='hall', style='depot', roof='flat', o=[[386, 74.5], [399.5, 78.5], [392.5, 91], [381, 88]]),
         dict(name='store', style='depot', roof='flat', o=[[378.5, 91.8], [390, 94.3], [388, 99.6], [377, 97]])]),
+    'greenhouses': (DSM, [
+        dict(name='west range', style='greenhouse', roof='flat', o=[[44, -444.6], [54.8, -444.6], [54.8, -426.4], [44.8, -426.4]]),
+        dict(name='corridor', style='greenhouse', roof='flat', o=[[54.8, -444.6], [56, -444.6], [56, -439], [54.8, -439]]),
+        dict(name='east range', style='greenhouse', roof='flat', o=[[56, -444.6], [63.8, -444.6], [63.8, -427], [56, -427]])]),
+    'estates': (DSM, [
+        dict(name='workshops', style='depot', roof='flat', o=[[219, -412], [251.2, -425], [257.6, -412.4], [225.8, -399.6]]),
+        dict(name='yard store', style='depot', roof='flat', o=[[212.4, -407], [218, -408.4], [221.4, -397.4], [216.4, -396]])]),
 }
 # single-part buildings whose map outline is replaced by a surveyed or OpenStreetMap one
 OUTLINES = {
@@ -150,15 +157,63 @@ OUTLINES = {
     'B38': (DSM, [[-479.5, -175], [-468.5, -179.5], [-465.5, -174.5], [-476.5, -171]]),
     'B36': (DSM, [[-481.5, -188], [-476, -192], [-474.5, -187], [-479, -184.5]]),
     'B33': (DSM, [[-392.5, -216], [-377, -229], [-369, -219.5], [-378.5, -213], [-372, -203], [-380, -197.5]]),
+    'williamson': (DSM, [[190.2, -95], [203.6, -95.3], [206, -60], [192.3, -58.5]]),
+    'harvest-3': (DSM, [[-216.5, -243.4], [-218.1, -254.4], [-206.5, -255.7], [-205, -245]]),
+    'service-3': (DSM, [[143, -238.5], [149, -244.5], [157, -236], [156, -231], [159.5, -232.8], [167.5, -225], [162, -220.5]]),
+    'service-4': (DSM, [[163, -243.5], [169, -250.5], [175, -249.5], [181.5, -242], [173, -234]]),
+    'service-1': (DSM, [[-55.5, -402], [-45.5, -404.5], [-42.5, -391.5], [-52.5, -389]]),
+    'community-garden': (DSM, [[112, -408], [116.5, -411], [126, -401.5], [121, -398]]),
+    'arts-annexe': (DSM, [[-43.5, -147], [-36, -160.5], [-31, -157.5], [-39, -144]]),
+    'omnidrome': ('centre and direction from the campus map; size as published by Royal Holloway (25 m x 35 m)', [[236.2, -375.7], [268.5, -389.2], [278.2, -366.1], [245.9, -352.6]]),
 }
 
-# facade style of the buildings drawn as one block, and what each building's look rests on:
-#   photographs = seen in ground-level photographs; aerial = colour and roof form from the September 2025 aerial view or a
-#   published description, details estimated. Anything not listed keeps a generic facade and is recorded as `estimated`.
+# What each building's look rests on (Phase 3C register; EVIDENCE_REGISTER.md is generated from this).
+#   photographs = seen in ground-level photographs; aerial = colour and roof form from the September 2025 aerial view or a published
+#   description, details estimated. Anything not listed keeps a plain facade and is recorded as `estimated`.
+AA = 'AccessAble guide: '
+C26 = 'Wikimedia Commons, September 2026 series'
+AIR = 'Commons aerial photograph, September 2025'
+EVIDENCE = {
+    'B25': ('photographs', 'Commons and Geograph (PHASE3_REPORT.md, section 3C.2); Historic England 1028946', '58 sash windows per floor on each long front against the listing\'s 65; north-east half of each front mirrored'),
+    'international': ('photographs', AA + 'International Building', 'sides not photographed repeat the photographed one'), 'sports': ('photographs', AA + 'Sports Centre', 'window positions'),
+    'union': ('photographs', AA + "Students' Union", 'rear elevation'), 'hub': ('photographs', AA + 'The Hub; Geograph 2609708', 'low rear wings'), 'bourne': ('photographs', AA + 'Bourne Laboratory', 'inner courts'),
+    'bourne-annexe': ('photographs', AA + 'Bourne Annexe', 'windows on the far units'), 'arts': ('photographs', C26 + ' (Arts Building)', 'rear elevation and wings'), 'tolansky': ('photographs', AA + 'Tolansky Laboratory', 'links'),
+    'wilson': ('photographs', AA + 'Wilson Laboratory', 'rear elevation'), 'computer-centre': ('photographs', C26 + ' (Computer Centre)', 'low wing'), 'packhorse': ('photographs', 'Geograph 8204276', 'rear wing'),
+    'B28': ('photographs', C26 + '; ' + AA + 'Jane Holloway Hall', None), 'B14': ('photographs', AA + "Wetton's Terrace; Wetton's Annexe", 'number of gables'),
+    'butler': ('photographs', AA + 'Butler', 'north side and north wing not photographed: left as plain render'), 'tuke': ('photographs', AA + 'Tuke', 'east side not photographed: left as plain render'),
+    'williamson': ('photographs', AA + 'Williamson', 'north and east sides not photographed: left as plain render'),
+    'john-bowyer': ('photographs', AA + 'John Bowyer Building', 'window spacing'), 'omnidrome': ('photographs', 'photographs of car park 4 in ' + AA + "Munro Fox Laboratory; architect's view (Royal Holloway news)", 'height as published (10 m), not surveyed: built after the 2023 survey'),
+    'munro-fox': ('photographs', AA + 'Munro Fox Lecture Room', 'outer sides'), 'munro-fox-lab': ('photographs', AA + 'Munro Fox Laboratory; Munro Fox Seminar Room', 'window spacing'),
+    'derbyshire': ('photographs', AA + 'Electron Microscopy Unit; August 2025 campus map', 'only the northern block (Electron Microscopy Unit) is photographed; which block is which is read off the map'),
+    'B35': ('photographs', AA + 'Woodlands', 'the cottage beside it is an estimate'), 'theatre': ('photographs', AA + 'Caryl Churchill Theatre; Katharine Worth Building', 'wings behind Sutherland House'),
+    'moore-annexe': ('photographs', AA + 'Moore Annex; ' + AIR, 'rear ranges'), 'williams': ('photographs', AA + 'Williams Building', None),
+    'B41': ('photographs', AA + 'Penrose Court; Highfield Court', 'which photographed block is which; block 8 follows Highfield Court'), 'B46': ('photographs', AA + 'Penrose Court', 'matched to the photograph by its height'),
+    'B47': ('photographs', AA + 'Highfield Court (block 3)', None), 'B56': ('photographs', AA + 'Highfield Court', 'block number'),
+    'george-eliot-main': ('photographs', AA + 'George Eliot Houses E and F', 'the reception front'),
+    'boilerhouse': ('aerial', AIR + '; e-architect article (pavilion, two chimneys)', 'all wall openings; position and height of the second chimney'), 'chestnuts': ('aerial', 'Royal Holloway news and case study (Victorian brickwork, roof lantern, larch cladding); site plan of 2022', 'windows, and where the larch cladding is'),
+    'hub-south': ('aerial', AIR + '; named Medicine on the August 2025 map and OpenStreetMap', 'windows'), 'hub-east': ('aerial', AIR, 'windows'), 'B33': ('aerial', AIR, 'walls and windows'), 'B37': ('aerial', AIR, 'walls and windows'), 'B39': ('aerial', AIR, 'walls and windows'),
+    'B40': ('aerial', AIR + '; same group as Penrose Court', 'walls and windows'), 'B42': ('aerial', AIR + '; same group as Penrose Court', 'walls and windows'),
+}
+EVIDENCE.update({k: ('photographs', C26, 'sides not photographed repeat the others') for k in ('mccrea', 'queens', 'wolfson', 'bedford', 'moore', 'windsor', 'horton', 'shilling', 'B64', 'B66')})
+EVIDENCE['davison'] = ('photographs', 'Geograph 7408825; Commons "Royal Holloway Library"; Associated Architects; Proteus', 'lower wing')
+EVIDENCE.update({'reid-%d' % i: ('photographs', AA + 'Reid', 'which block is photographed') for i in (1, 2, 3)})
+EVIDENCE.update({'runnymede-%d' % i: ('photographs', AA + ('Runnymede 1' if i in (4, 5, 6, 7) else 'Runnymede 2'), 'glazed and red-panelled entrance bays are left out: their positions are not known') for i in range(1, 9)})
+# George Eliot block letters from OpenStreetMap (28 December 2026); finishes from the photographs of each block's own door
+UNIT = {'harvest-1': 'A', 'harvest-2': 'B', 'harvest-3': 'C', 'george-eliot-15': 'F', 'george-eliot-12': 'G', 'george-eliot-10': 'H', 'george-eliot-7': 'J', 'george-eliot-2': 'K', 'george-eliot-6': 'L', 'george-eliot-9': 'M', 'george-eliot-13': 'N',
+        'george-eliot-14': 'P', 'george-eliot-11': 'Q', 'george-eliot-3': 'R', 'george-eliot-5': 'S', 'george-eliot-8': 'T', 'george-eliot-4': 'U', 'george-eliot-1': 'V'}
+_g = {'A': 'A to C', 'B': 'A to C', 'C': 'A to C', 'F': 'E and F'}
+for _k, _u in UNIT.items():
+    EVIDENCE[_k] = ('aerial', 'architect\'s description (Stride Treglown); block letter from OpenStreetMap', 'finish of this block not confirmed: shown in a neutral colour') if _u in 'AHQRS' else ('photographs', AA + 'George Eliot Houses ' + _g.get(_u, 'G to M' if _u < 'N' else 'N to V'), 'which end is red and which is buff brick' if _u in 'GV' else None)
+NAMES = {'hub-south': 'Medicine building', 'service-3': 'Geochronology', 'derbyshire': 'Derbyshire Building and Electron Microscopy Unit', 'B35': 'Woodlands', 'B35-2': 'Woodlands Cottage', 'theatre': 'Caryl Churchill Theatre and Katharine Worth Building (Sutherland House)',
+         'B41': 'Penrose Court', 'B41-7': 'Highfield Court', 'B47': 'Highfield Court', 'B56': 'Highfield Court', 'george-eliot-main': 'George Eliot Centre and Block E', 'harvest-1': 'George Eliot halls', 'harvest-2': 'George Eliot halls', 'harvest-3': 'George Eliot halls', 'B14': "Wetton's Annexe", 'B14-2': "Wetton's Terrace"}
+NAME_SOURCE = {k: 'OpenStreetMap (28 December 2026)' for k in ('service-3', 'B35-2', 'B41', 'B41-7', 'B47', 'B56', 'harvest-1', 'harvest-2', 'harvest-3')}
+NAME_SOURCE.update({'hub-south': 'August 2025 campus map and OpenStreetMap', 'derbyshire': 'August 2025 campus map'})
+# facade style of the buildings drawn as one block
 STYLE = {'international': 'intl', 'union': 'su', 'wilson': 'wilson', 'hub-south': 'render_grey', 'hub-east': 'render_low', 'B28': 'pool', 'sports': 'sports_hall', 'gym': 'depot', 'butler': 'hall_clad', 'tuke': 'hall_clad', 'williamson': 'hall_clad',
-         'B33': 'court', 'B36': 'court', 'B37': 'court', 'B38': 'court', 'B40': 'court', 'B42': 'court', 'B43': 'court', 'B46': 'court', 'B47': 'court', 'B56': 'court', 'lamarr': 'brick_low', 'munro-fox': 'brick_low', 'munro-fox-lab': 'brick_low', 'john-bowyer': 'brick_low', 'futures': 'brick_low'}
-STYLE.update({'reid-%d' % i: 'reid' for i in (1, 2, 3)}); STYLE.update({'runnymede-%d' % i: 'runnymede' for i in range(1, 9)}); STYLE.update({'george-eliot-%d' % i: 'ge' for i in range(1, 16)}); STYLE.update({'harvest-%d' % i: 'ge' for i in (1, 2, 3)})
-PHOTOGRAPHED = {'international', 'sports', 'union', 'hub', 'bourne', 'bourne-annexe', 'arts', 'tolansky', 'wilson', 'computer-centre', 'butler', 'tuke', 'williamson', 'packhorse', 'B28', 'B14'} | {'reid-%d' % i for i in (1, 2, 3)} | {'george-eliot-%d' % i for i in range(1, 16)}
-AERIAL = {'boilerhouse', 'theatre', 'moore-annexe', 'williams', 'hub-south', 'hub-east', 'B33', 'B35', 'B37', 'B39', 'B40', 'B41', 'B42', 'B46', 'B47', 'B56'} | {'runnymede-%d' % i for i in range(1, 9)} | {'harvest-%d' % i for i in (1, 2, 3)}
+         'B33': 'court', 'B36': 'court', 'B37': 'court', 'B38': 'court', 'B40': 'penrose', 'B42': 'penrose', 'B43': 'court', 'B46': 'penrose3', 'B47': 'highfield', 'B56': 'highfield', 'lamarr': 'brick_low', 'munro-fox': 'munro', 'munro-fox-lab': 'munro', 'john-bowyer': 'jbowyer',
+         'futures': 'brick_low', 'omnidrome': 'omni', 'arts-annexe': 'brick_low', 'service-3': 'brick_low', 'service-4': 'brick_low', 'service-1': 'brick_low', 'community-garden': 'brick_low', 'service-5': 'yard_wall', 'service-6': 'yard_wall'}
+STYLE.update({'reid-%d' % i: 'reid' for i in (1, 2, 3)}); STYLE.update({'runnymede-%d' % i: 'runnymede' for i in range(1, 9)}); STYLE.update({k: 'ge' for k in UNIT})
+HEIGHT = {'omnidrome': dict(m=10.0, basis='published by Royal Holloway: 10 m')}     # used where the 2023 survey has no roof
+SURVEY_TOP = {'service-5': 1.9, 'service-6': 1.3}     # (service-6 is a low wall round an open yard) structures the survey shows to be much lower than a storey
 EXTRA = {'boilerhouse': dict(chimneys=[dict(x=-24.7, z=-278.7, h=23.8, basis='surveyed'), dict(x=-16.0, z=-269.5, h=23.8, basis='position and height inferred from the aerial view')]),
          'union': dict(canopy=dict(x=78.6, z=-291.6, w=8.5, h=4.9, ry=0.785, basis='surveyed position and height; shape from photographs'))}

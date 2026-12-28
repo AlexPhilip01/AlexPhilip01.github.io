@@ -110,7 +110,7 @@ async function main() {
   // ---------------------------------------------------------------- map items (shared by the map, picking, search and the info panel)
   const entryByRef = {}; ENTRIES.forEach(e => { if (e.ref.building) entryByRef[e.ref.building] = e; });
   const items = [];
-  const catOf = b => entryByRef[b.id] ? entryByRef[b.id].category : /hall|gowar|reid|runnymede|court|^ge$|wett_/.test(b.arch) ? 'residential' : ['academic', 'residential', 'social'].includes(b.data.map_class) ? b.data.map_class : 'unknown';
+  const catOf = b => entryByRef[b.id] ? entryByRef[b.id].category : /hall|gowar|reid|runnymede|court|highfield|penrose|^ge$|wett_/.test(b.arch) ? 'residential' : ['academic', 'residential', 'social'].includes(b.data.map_class) ? b.data.map_class : 'unknown';
   items.push({ key: 'B25', kind: 'founders', rings: [founders.outline, ...founders.quads.map(q => q.slice().reverse())], category: 'historic', entry: ENTRIES.find(e => e.id === 'founders'), height: 30, y0: founders.y0, centre: founders.features.lanternTower, label: "Founder's Building" });
   const labelled = new Set(); // halls made of several blocks get one label
   for (const b of blds.list) {
@@ -220,7 +220,7 @@ async function main() {
   // what the model of this building rests on, from its evidence record
   function evidenceNote(d) {
     const v = d.evidence || {}, h = /^surveyed/.test(v.height || ''), f = v.facade;
-    return (h ? 'Height from the 2023 national laser survey' : 'Height is an estimate') + (f === 'photographs' ? '; façade modelled from public photographs, simplified.' : f === 'aerial' ? '; colour and roof form from an aerial photograph or published description, windows and details estimated.' : '; the façade is a generic estimate.');
+    return (h ? 'Height from the 2023 national laser survey' : d.published_height ? 'Height as published by Royal Holloway' : 'Height is an estimate') + (f === 'photographs' ? '; façade modelled from public photographs, simplified.' : f === 'aerial' ? '; colour and roof form from an aerial photograph or published description, windows and details estimated.' : '; the façade is a generic estimate.') + (v.uncertain ? ' Not confirmed: ' + v.uncertain + '.' : '');
   }
   function showEntry(e, { auto = false, item = null } = {}) {
     if (!e && !item) { hideCard(); return; }
