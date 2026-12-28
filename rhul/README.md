@@ -101,27 +101,28 @@ been resolved.
 
 ## 5. Data pipeline (`tools/build_data.py`)
 
-Input is the original project's traced data (`tools/source/`). Each correction below is applied in code, and each
-one is reported in the pipeline's output.
+Input is the original project's trace of the campus map, plus `tools/source/map2026.json`: buildings, ponds, car parks and
+road links read off the university's June 2026 open-day campus map.
 
-* **Map symbols removed.** Ten small "buildings" in the trace were map symbols (markers, icons) and not structures.
-  The original page turned them into invisible collision discs on the roads. They are now removed. Their positions
-  are listed in `campus.json → removed_map_symbols`.
-* **Footprints regularised.** Each outline is simplified (Douglas–Peucker) and its edges snapped to the building's
-  dominant angle, so walls are straight and corners square: 56 snapped, 10 simplified only, and Founder's replaced
-  by the parametric model.
-* **Founder's Building** is reclassified out of the generic building list. Its footprint becomes the parametric
-  model's footprint, and traced roads that ran under the model's larger, rescaled outline are removed.
-* **Founder's Square is pedestrianised.** The trace marked it as road. 2,098 raster cells are changed to paving
-  (roughly 45 m × 52 m north-east of Founder's), and the road graph no longer crosses it.
-* **Footprints trimmed back from roads.** Wherever a traced footprint overlapped a traced carriageway, the footprint
-  is cut back 0.4 m clear of the road, losing at most 15% of its area. Most buildings lose under 3%. The largest
-  trims are B35 (8.9%), B31 (8.7%), B53 (8.7%) and B38 (5.3%). These four are where the trace is least reliable.
-* **One small structure moved.** B34 (under 60 m²) sat on a carriageway. It was moved 5.5 m to the roadside.
-* **Graphs and edges.** The road and footpath rasters are skeletonised into graphs: 278 road nodes and 297 edges,
-  plus 535 footpath nodes and 269 edges. Kerb lines are traced from the road mask, totalling 19.2 km of edges.
-* **Land cover** is written as a palette PNG with these classes: lawn, woodland, road and car park, paving, and
-  footpath.
+**Correction to earlier versions of this file.** They said road widths came from the trace. That was wrong: the data had
+been taken after the original project tripled its road widths and turned footpaths into lanes for easier driving, which left
+about 2.2 times the traced road area. The pipeline now starts from the land cover as it stood before that (commit
+`840c89f`, `landcover_original.png`).
+
+* **Roads.** Original widths restored. Gaps in the trace are closed only where the 2026 map shows a through road
+  (the `roads` list in `map2026.json`; the widths of these links are estimates). The boundary wall on Egham Hill is closed
+  to cars except at the gates. The Sports Centre road is separate, because the map shows no vehicle road joining it to the main campus.
+* **Buildings.** 83 outlines traced from the 2026 map replace the older merged or changed ones; 23 older outlines are kept.
+  Six older "buildings" were map symbols and are removed (B22, B24, B34, B51, B53, B65).
+* **Fitting the 2026 map.** A cubic fit to the older footprints plus a smooth local correction, holding the quads and the
+  1893 pool at their listed grid references. The two map editions disagree by about 3 m typically (median) and by up to
+  about 12 m in places, so treat positions as good to a few metres, not as a survey.
+* **By-eye adjustments.** One service building beside Queen's was moved about 14 m to stand clear of the road, and the ends of
+  several links were placed by eye.
+* **Ponds** from the 2026 map: Founder's Pond, Canada Copse Pond, one by Ripley Springs and one at Woodlands.
+* **Founder's Square** is paved over an estimated 45 m x 52 m.
+* **Street furniture** had been placed along the widened roads. Lamps, bollards, barriers and lines that no longer sit beside a
+  road are dropped. 2,790 trees that the widening had removed are restored; trees under buildings and ponds are removed.
 
 ## 6. Founder's Building
 
@@ -163,29 +164,11 @@ list description (entry **1028946**, Grade I) and fitted to the surveyed positio
 
 ## 7. Other buildings
 
-There are 66 more footprints, each extruded at its surveyed position, with its traced shape and holes. Each is
-dressed by an archetype: Victorian red brick, flat or banded brick, panel block, buff-brick hall, clad hall, the
-Shilling Building, the library-type building, and so on. The archetype gives a painted façade bay texture, parapet
-and coping, and a flat, pitched or hipped roof. The archetype assignments, storey counts and heights come from the
-original project, which based them on its campus video. They are **not measurements**.
+Names come from the June 2026 campus map and are shown as "Named on the campus map". Unnamed outlines keep a short id.
+Earlier versions had two wrong names: "Shilling Building" was on the John Bowyer Building, and "Students' Union" was on a
+footprint near car park 3.
 
-### Named buildings and confidence
-
-A building is named only where the name could be tied to a footprint. Everything else is labelled
-"Building Bxx" and described as unidentified.
-
-| Footprint | Name | Confidence | Basis |
-|---|---|---|---|
-| B25 | Founder's Building | **Verified** | Listing grid reference and statues |
-| B28 | Victorian swimming pool (1893) | **Verified position** | Listing grid reference; 0.1 m fit residual |
-| B48 | Emily Wilding Davison Building | Probable | Size, position on Founder's Square, roof terrace described in the official virtual tour |
-| B23 | Windsor Building | Unconfirmed | Described officially as just off Founder's Square; the map panel shows it as "Windsor Building?" |
-| B20 | Shilling Building | From the original project | Not independently verified |
-| B04 | Students' Union | From the original project | Not independently verified |
-| B64, B66 | Gowar & Wedderburn halls | From the original project | Not independently verified |
-
-The guided tour also includes broad areas (academic quarter, the Hub, sports grounds, woodland and meadow). Their
-info panels say they are approximate areas, not buildings.
+Outlines are traced, but **façades, storey counts and heights are still estimates** based on generic styles. They are not measurements.
 
 ## 8. Driving, collisions, cameras, map, tour and info panels
 
@@ -247,7 +230,11 @@ It was also opened in desktop Chrome on a real GPU (Apple M4 Pro), through the r
 loaded with no console errors, ran at 120 frames per second, and the guided tour drove off from the gates.
 **No testing was done on a real phone**, so phone frame rates are not known.
 
-Latest run on the committed code. There were no console errors, page errors or failed requests.
+**Geography update (December 2026), same software-rendered setup:** no script errors; the tour finished all 17 stops in 12.0
+simulated minutes with no jumps and no time inside a building; 17 of 17 *Drive there* test routes arrived; views use 219 to 309 draw calls
+and 1.2M to 1.9M triangles. Mobile layout was not re-tested.
+
+The table below is the run from before the geography update. There were no console errors, page errors or failed requests.
 
 | Test | Result |
 |---|---|
@@ -289,35 +276,15 @@ Two bugs found during testing have been fixed:
 * **Geographic:** the whole layout was about 11% too small (section 4). Founder's Square was drawn as road.
 * **Architectural:** most buildings, including Founder's, were extruded outlines with painted façades.
 
-## 12. Discrepancy report (known differences from the real campus)
+## 12. Known differences from the real campus
 
-1. **Building identities.** Only 3 buildings are verified or probable (Founder's, the swimming pool, EWD). The
-   Windsor Building is a candidate, 4 names come from the original project, and the rest are unidentified.
-2. **Heights and façades** of buildings other than Founder's are archetype estimates, not measurements or photo
-   matches. EWD and the Shilling Building are recognisable in massing but generic in detail.
-3. **Founder's Building** overall dimensions, tower heights and window counts are estimates (section 6). Statues are
-   simplified, and interiors are not modelled.
-4. **Terrain is flat.** The real campus stands on rising ground above Egham Hill.
-5. **Campus outline** is 143.9 acres against the official 135 acres. Footprints B31, B35, B38 and B53 were trimmed
-   5–9% where they met traced roads, and B34 was moved 5.5 m.
-6. **Gate check point** differs by 13.9 m from the listing point (probably the lodge; see section 4).
-7. **Trees.** 9,302 trees are planted from the original map's tree symbols (21 skipped where they would stand on
-   roads or Founder's). Species are assigned by heuristic, not surveyed.
-8. **Roads.** Widths come from the trace. Speed limits and the positions of markings, lamps and bollards follow the
-   original project and are illustrative.
-9. **Sports Centre** is not modelled as a building. The sports grounds are an area marker.
-10. **Founder's Square** paving extent is estimated (about 45 m × 52 m).
-11. **Traffic and pedestrians** are decorative.
+1. Heights and façades of every building except Founder's are generic estimates. Founder's overall size and tower heights are estimates too.
+2. The ground is flat. The real campus is on a slope; this needs elevation data (Environment Agency LIDAR or OS Terrain 50).
+3. Positions are good to a few metres (section 5). OpenStreetMap or OS footprints would improve this.
+4. The sports pitches are not modelled, and some minor footpaths on the 2026 map are missing.
+5. The George Eliot service road is shown as hard standing and is not drivable.
+6. Tree species, lamps, bollards, traffic and pedestrians are illustrative.
 
 ## 13. Next implementation task
 
-**Name the unidentified buildings.** This needs someone who can look at the official campus map image, or a
-building-number overlay supplied by the owner:
-
-1. Match each map number to a footprint `Bxx`.
-2. Add the name, confidence and evidence to `NAMED` in `tools/build_data.py`.
-3. Add an info entry with sources to `ENTRIES` in `js/info.js`.
-4. Re-run the pipeline and the tests.
-
-After that, the next improvements would be ground elevation from OS Terrain 50 (open data) as a heightmap in the
-pipeline, and photo-referenced façades for EWD, the Shilling Building and the Students' Union.
+Phase 3: individual models for the main buildings, starting with Founder's, from reference photographs. Terrain can be added when elevation data is available.

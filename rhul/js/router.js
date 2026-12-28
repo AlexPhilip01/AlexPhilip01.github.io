@@ -6,6 +6,9 @@ export class Router {
     this.nodes = roads.nodes; this.edges = roads.edges;
     this.adj = this.nodes.map(() => []);
     this.edges.forEach((e, i) => { this.adj[e[0]].push(i); this.adj[e[1]].push(i); });
+    // connected parts of the network (the Sports Centre road is reached from outside the campus only)
+    this.part = this.nodes.map(() => -1);
+    this.nodes.forEach((_, n) => { if (this.part[n] >= 0) return; const st = [n]; this.part[n] = n; while (st.length) { const u = st.pop(); for (const i of this.adj[u]) for (const v of [this.edges[i][0], this.edges[i][1]]) if (this.part[v] < 0) { this.part[v] = n; st.push(v); } } });
   }
   // closest point on any road edge: { edge, seg, t, x, z, d }
   nearest(x, z) {
@@ -23,9 +26,10 @@ export class Router {
     return best;
   }
   // nearest road point that has `clear` metres of space round it (no hard obstacles), for stopping and parking
-  nearestClear(x, z, grid, clear = 4) {
-    const cand = [];
-    this.edges.forEach(e => { for (const p of e[4]) cand.push([Math.hypot(p[0] - x, p[1] - z), p[0], p[1]]); });
+  // from: only consider roads that can be reached from there
+  nearestClear(x, z, grid, clear = 4, from = null) {
+    const cand = [], at = from && this.nearest(from[0], from[1]), part = at ? this.part[this.edges[at.edge][0]] : null;
+    this.edges.forEach(e => { if (part !== null && this.part[e[0]] !== part) return; for (const p of e[4]) cand.push([Math.hypot(p[0] - x, p[1] - z), p[0], p[1]]); });
     cand.sort((a, b) => a[0] - b[0]);
     const hardNear = (px, pz) => { for (let a = 0; a < 12; a++) for (const r of [clear * 0.5, clear]) { const qx = px + Math.cos(a * Math.PI / 6) * r, qz = pz + Math.sin(a * Math.PI / 6) * r; const k = grid.idx(qx, qz); if (k < 0 || grid.solid[k] === 1) return true; } return false; };
     for (let i = 0; i < Math.min(cand.length, 400); i++) if (!hardNear(cand[i][1], cand[i][2])) return [cand[i][1], cand[i][2]];

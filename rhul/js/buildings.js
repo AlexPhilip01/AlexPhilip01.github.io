@@ -126,8 +126,6 @@ export function buildBuildings(data, founders) {
     if (inFounders(b.c[0], b.c[1])) continue; // small items traced inside Founder's courtyards (statue bases)
     let arch = b.arch, A = ARCH[arch];
     if (!A) { console.warn('unknown archetype', arch); arch = 'brick_flat'; A = ARCH[arch]; }
-    if (b.id === 'B65') { arch = 'low_shed'; A = ARCH.low_shed; }
-    if (b.id === 'B48') { arch = 'library'; A = ARCH.library; }
     const storeys = arch === 'library' ? 4 : arch === 'low_shed' ? 1 : (b.storeys || 2);
     const lift = b.pilotis || 0, wallTop = lift + storeys * A.sh, top = wallTop + A.parapet;
     const ring = b.o, holes = b.h || [];

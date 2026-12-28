@@ -1,6 +1,6 @@
 // Ground: one large plane whose shader blends tiled surface textures by the campus land-cover map
 // (traced from the campus map; see tools/build_data.py), plus kerbs along every road edge and the road markings.
-import { T, Soup, instanced, mulberry32 } from './util.js';
+import { T, Soup, instanced, mulberry32, offsetRing } from './util.js';
 import * as MT from './materials.js';
 
 export const CLS = { OUTSIDE: 0, LAWN: 1, WOOD: 2, ROAD: 3, PAVING: 5, PATH: 7 };
@@ -128,6 +128,18 @@ export function buildKerbs(data) {
   const mat = MT.std('kerb', { tex: MT.concrete('kerb', { base: '#b9b6ae', tile: 2 }), rough: 0.85 });
   const mesh = new T.Mesh(s.geometry(), mat); mesh.receiveShadow = true; mesh.castShadow = false; mesh.name = 'ground:kerbs';
   return mesh;
+}
+
+// ponds: still water just above the grass, outlined from the campus map
+export function buildPonds(data) {
+  const g = new T.Group(); g.name = 'ponds';
+  const water = MT.std('water:pond', { color: '#2f4a45', rough: 0.06, metal: 0.1, envI: 1.5 }), bank = MT.std('water:bank', { color: '#6b6048', rough: 0.95, envI: 0.2 });
+  const flat = (ring, y, m) => {
+    const sh = new T.Shape(ring.map(([x, z]) => new T.Vector2(x, -z))), geo = new T.ShapeGeometry(sh); geo.rotateX(-Math.PI / 2);
+    const o = new T.Mesh(geo, m); o.position.y = y; o.receiveShadow = true; g.add(o);
+  };
+  for (const p of data.ponds || []) { flat(offsetRing(p.o, 0.7), 0.02, bank); flat(p.o, 0.05, water); }
+  return g;
 }
 
 // road markings placed in the original project from the campus video (centre dashes, double yellow lines, zebra crossings)

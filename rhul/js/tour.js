@@ -23,14 +23,14 @@ export class Tour {
   beginLeg() {
     const s = this.stops[this.k], d = this.driver;
     if (s.stay || !s.approach) { this.phase = 'dwell'; this.t = 0; this.follow = null; this.route = null; this.onStop && this.onStop(s, this.k); return; }
-    const goal = this.router.nearestClear(s.approach[0], s.approach[1], d.grid);
+    const goal = this.router.nearestClear(s.approach[0], s.approach[1], d.grid, 4, [d.x, d.z]);
     const r = this.router.route(d.x, d.z, goal[0], goal[1], d.h);
     if (!r || r.pts.length < 2) { this.phase = 'dwell'; this.t = 0; this.onStop && this.onStop(s, this.k); return; }
     this.route = smoothPath(r.pts, 2); this.follow = new Follower(this.route); this.phase = 'drive'; this.t = 0;
   }
   // drive to a single destination ("Drive there" from the map or info panel)
   driveTo(x, z, label) {
-    this.active = false; const d = this.driver, goal = this.router.nearestClear(x, z, d.grid), r = this.router.route(d.x, d.z, goal[0], goal[1], d.h);
+    this.active = false; const d = this.driver, goal = this.router.nearestClear(x, z, d.grid, 4, [d.x, d.z]), r = this.router.route(d.x, d.z, goal[0], goal[1], d.h);
     if (!r) return false;
     this.route = smoothPath(r.pts, 2); this.autopilot = { follow: new Follower(this.route), label, x, z }; this.phase = 'drive';
     this.emit(); return true;

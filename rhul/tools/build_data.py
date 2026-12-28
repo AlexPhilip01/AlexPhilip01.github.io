@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Build rhul/data/* for RHUL Campus Drive.
 
-Inputs (rhul/tools/source/, extracted verbatim from rhul.html at commit d6fa7fd):
+Inputs (rhul/tools/source/; the first four extracted verbatim from rhul.html at commit d6fa7fd):
   MAP.json            traced campus map: outline, building outlines, trees, affine T (map px -> old metres)
   ROUTES.json         A30 centreline, original tour loop, main gate and inner drive point (old metres)
   F.json              street furniture placed from the campus video (old metres)
-  landcover_traced.png class raster traced from the campus map (half resolution of the map image)
+  landcover_traced.png class raster with roads widened for play (kept for reference)
+  landcover_original.png, furniture_original.json   the same trace and markings before the widening (commit 840c89f)
+  trees_removed_by_widening.json  trees the widening had cleared
+  map2026.json        buildings, ponds, car parks and road links read off the June 2026 campus map (scene metres)
 
 Outputs (rhul/data/):
   campus.json         everything in the new scene frame, plus the coordinate reference and evidence notes
@@ -38,7 +41,13 @@ E0, N0 = 499900.0, 170500.0
 MAP = json.load(open(os.path.join(SRC, 'MAP.json')))
 ROUTES = json.load(open(os.path.join(SRC, 'ROUTES.json')))
 F = json.load(open(os.path.join(SRC, 'F.json')))
-CLS = cv2.imread(os.path.join(SRC, 'landcover_traced.png'), cv2.IMREAD_UNCHANGED)
+# The land cover is the campus-map trace as it stood before the original project widened its roads for play (commit
+# 840c89f). landcover_traced.png is the later, widened version; it is only used to find trees that the widening removed.
+CLS = cv2.imread(os.path.join(SRC, 'landcover_original.png'), cv2.IMREAD_UNCHANGED)
+WIDE = cv2.imread(os.path.join(SRC, 'landcover_traced.png'), cv2.IMREAD_UNCHANGED)
+M26 = json.load(open(os.path.join(SRC, 'map2026.json')))   # buildings, ponds, car parks and links from the June 2026 campus map
+F840 = json.load(open(os.path.join(SRC, 'furniture_original.json')))
+OLD_TREES = json.load(open(os.path.join(SRC, 'trees_removed_by_widening.json')))
 assert CLS.ndim == 2, 'class raster must be single channel'
 GH, GW = CLS.shape
 to_wgs = Transformer.from_crs(27700, 4326, always_xy=True)
@@ -162,33 +171,89 @@ def grid_to_new(gx, gy):
     return GRID['a'] * gx + GRID['b'] * gy + GRID['c'], GRID['d'] * gx + GRID['e'] * gy + GRID['f']
 
 
-# Class codes in the traced raster: 0 outside, 1 lawn, 2 woodland, 3 road, 4 building, 7 footpath.
+# Class codes in the traced raster: 0 outside, 1 lawn, 2 woodland, 3 road, 4 building, 6 map symbol, 7 footpath.
 # Output codes: 0 outside, 1 lawn, 2 woodland, 3 road, 5 paved/hardstanding, 7 footpath.
-# (Buildings are modelled as geometry, so building-class ground becomes paving under/around them.)
-cls = CLS.copy()
-# map symbols traced as buildings: building-class blobs that no traced building outline covers
-cover = np.zeros_like(cls)
-OLD_BUILDINGS = MAP['buildings']
-for b in OLD_BUILDINGS:
-    pts = np.array([new_to_grid(*old_to_new(x, z)) for x, z in b['o']])
-    cv2.fillPoly(cover, [pts.round().astype(np.int32)], 1)
-orphan = ((cls == 4) & (cover == 0)).astype(np.uint8)
-n, lab, stats, cent = cv2.connectedComponentsWithStats(orphan, 8)
-removed_symbols = []
-for i in range(1, n):
-    if stats[i, 4] > 30:
-        cx, cz = (lambda g: (g[0], g[1]))(cent[i])
-        x = GRID['a'] * cx + GRID['b'] * cz + GRID['c']; zz = GRID['d'] * cx + GRID['e'] * cz + GRID['f']
-        removed_symbols.append([round(x, 1), round(zz, 1)])
-# replace orphan pixels (all sizes) with the nearest non-orphan, non-building class
-keep = ~((cls == 4) & (cover == 0))
 from scipy import ndimage
-_, (iy, ix) = ndimage.distance_transform_edt(~keep, return_indices=True)
-symbol_px = np.isin(lab, [i for i in range(1, n) if stats[i, 4] > 30])
-cls = cls[iy, ix]
-# the larger symbols mostly sit inside road loops (turning heads): leave a grass island there
-cls[symbol_px] = 1
+cls = CLS.copy()
+OLD_BUILDINGS = MAP['buildings']
+# Footprints of the older trace that the 2026 map replaces (merged blocks, changed buildings) or shows to be map symbols
+# rather than buildings (22, 24, 34, 51, 53 and the strip 65).
+SYMBOLS = {22, 24, 34, 51, 53, 65}
+REPLACED = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 16, 17, 18, 19, 20, 21, 23, 29, 30, 31, 32, 44, 45, 48, 49, 50, 52, 54, 55, 58, 60, 61, 62, 63}
+
+
+def grid_poly(ring, up=1):
+    return (np.array([new_to_grid(x, z) for x, z in ring]) * up).round().astype(np.int32)
+
+
+def fill(ring, holes=()):
+    m = np.zeros(cls.shape, np.uint8); cv2.fillPoly(m, [grid_poly(ring)], 1)
+    for h in holes: cv2.fillPoly(m, [grid_poly(h)], 0)
+    return m > 0
+
+
+def nearest_from(mask_bad, allowed):
+    """Replace the cells in mask_bad with the nearest cell whose class is in `allowed`."""
+    src = np.isin(cls, allowed) & ~mask_bad
+    _, (iy, ix) = ndimage.distance_transform_edt(~src, return_indices=True)
+    cls[mask_bad] = cls[iy, ix][mask_bad]
+
+
+def clear_blob(gx, gy):
+    """A car park of the older map that the 2026 map no longer shows: return the wide part of it to grass."""
+    n, lab = cv2.connectedComponents((ndimage.binary_opening(cls == 3, iterations=8)).astype(np.uint8))
+    if lab[gy, gx]: cls[ndimage.binary_dilation(lab == lab[gy, gx], iterations=9) & (cls == 3) & (ndimage.distance_transform_edt(~(lab == lab[gy, gx])) < 9)] = 1
+
+
+# map symbols (class 6 and stray building cells) take the class of the ground around them
+nearest_from(cls == 6, (1, 2))
+cover = np.zeros(cls.shape, bool)
+for i, b in enumerate(OLD_BUILDINGS):
+    if i not in REPLACED and i not in SYMBOLS: cover |= fill([old_to_new(x, z) for x, z in b['o']])
+new_masks = {b['id']: fill(b['o'], b['h']) for b in M26['buildings']}
+for m in new_masks.values(): cover |= m
+stray = (cls == 4) & ~cover
+nearest_from(stray, (1, 2))
+n, lab, stats, cent = cv2.connectedComponentsWithStats(stray.astype(np.uint8), 8)
+removed_symbols = ['B%02d' % i for i in sorted(SYMBOLS)]
+# one- and two-cell outlines of road and symbols were traced as footpath; keep only real paths
+thin = (cls == 7) & ~cv2.morphologyEx((cls == 7).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)).astype(bool)
+nearest_from(thin, (1, 2))
 cls[cls == 4] = 5
+clear_blob(680, 85); clear_blob(371, 345)
+# rings left round the older map's icons (grid centres)
+yy, xx = np.mgrid[0:GH, 0:GW]
+rings = np.zeros(cls.shape, bool)
+for gx, gy in [(777, 313), (603, 593), (553, 341), (674, 285), (638, 362), (828, 401), (915, 401), (777, 478), (432, 575), (586, 497)]:
+    rings |= (xx - gx) ** 2 + (yy - gy) ** 2 < 24 ** 2
+nearest_from(rings & (cls == 7), (1, 2))
+# the campus spine is redrawn below from the 2026 map: drop the older, offset version of it
+spine = np.zeros(cls.shape, np.uint8)
+cv2.fillPoly(spine, [np.array([[632, 425], [690, 360], [800, 235], [818, 250], [708, 380], [640, 452]], np.int32)], 1)
+nearest_from((spine > 0) & np.isin(cls, (3, 7)), (1, 2))
+
+# car parks and road links from the 2026 map
+for ring in M26['car_parks']: cls[fill(ring) & (cls != 0)] = 3
+for r in M26['roads']:
+    pts = np.array(r['grid'], float) if 'grid' in r else np.array([new_to_grid(x, z) for x, z in r['pts']])
+    m = np.zeros(cls.shape, np.uint8)
+    cv2.polylines(m, [(pts * 16).round().astype(np.int32)], False, 1, max(1, int(round(r['w'] / CELL_M))), cv2.LINE_8, 4)
+    cls[(m > 0) & (cls != 0)] = 3
+m = np.zeros(cls.shape, np.uint8)   # Egham Hill: one unbroken carriageway along its traced centre line
+cv2.polylines(m, [(np.array([new_to_grid(*old_to_new(x, z)) for x, z in ROUTES['A30']]) * 16).round().astype(np.int32)], False, 1, int(round(8.5 / CELL_M)), cv2.LINE_8, 4)
+cls[(m > 0) & (cls != 0)] = 3
+# the campus boundary wall on Egham Hill has no opening except at the gates: no carriageway through it
+wall = np.zeros(cls.shape, np.uint8); a30 = m > 0
+for run in F840['a30wall']:
+    cv2.polylines(wall, [np.array([new_to_grid(*old_to_new(x, z)) for x, z in run]).round().astype(np.int32)], False, 1, 5)
+cls[(wall > 0) & (cls == 3) & ~a30] = 1
+# where a 2026 building stands well inside old road or car park, the building wins; small overlaps are trimmed below
+for m in new_masks.values():
+    over = m & (cls == 3)
+    if over.sum() > 0.12 * m.sum(): cls[over] = 5
+pond_mask = np.zeros(cls.shape, bool)
+for p in M26['ponds']: pond_mask |= fill(p['o'])
+cls[pond_mask] = 1
 
 # ---------------------------------------------------------------- 3. footprints
 def dominant_angle(coords):
@@ -315,20 +380,15 @@ NAMED = {
              evidence='Historic England list entry 1028946 (Grade I); statue grid references for both quads; position of the traced outline.'),
     28: dict(name='Victorian swimming pool (1893)', conf='verified-position', function='Listed 1893 indoor swimming pool; present-day use not confirmed',
              evidence='Historic England list entry 1378057 grid reference falls within 2 m of this traced footprint after the fit.'),
-    48: dict(name='Emily Wilding Davison Building', conf='probable', function='Library, Student Services Centre, Careers and Enterprise Hub, exhibition space',
-             evidence="Official 'How to find us': the Visitors' Centre in Founder's central entrance is opposite the Emily Wilding Davison Building; Founder's Square links the two (official places-of-interest page). This is the building directly across from Founder's north-east front; the original project also placed the library here."),
-    20: dict(name='Shilling Building', conf='project', function='Academic building (name as on the August 2025 campus map)',
-             evidence='Identified by the original project from the campus drive video (distinctive diagonal-band cladding). Not independently verified here.'),
-    4: dict(name="Students' Union (probable)", conf='project', function="Students' Union (two floors, per AccessAble)",
-            evidence="The original project's Students' Union stop and banded red-brick styling. Not independently verified here."),
-    64: dict(name='Gowar & Wedderburn halls (part)', conf='project', function='Self-catered halls: Gowar 217 rooms, Wedderburn 353 rooms (official virtual tour)',
-             evidence="Official virtual tour places Gowar & Wedderburn at the southern end of campus; the original project identified these blocks."),
-    66: dict(name='Gowar & Wedderburn halls (part)', conf='project', function='Self-catered halls: Gowar 217 rooms, Wedderburn 353 rooms (official virtual tour)',
-             evidence="Official virtual tour places Gowar & Wedderburn at the southern end of campus; the original project identified these blocks."),
+    64: dict(name='Gowar Hall', conf='map'), 66: dict(name='Wedderburn Hall', conf='map'), 57: dict(name='Library Depository', conf='map'),
+    41: dict(name='Penrose Court and Highfield Court', conf='map'), 43: dict(name='Highfield Cottage', conf='map'),
+    37: dict(name='Highfield Close', conf='map'), 39: dict(name='Highfield Close', conf='map'), 33: dict(name='Nursery', conf='map'),
+    35: dict(name='Woodlands', conf='map'), 14: dict(name="Wetton's Annexe and Wetton's Terrace", conf='map'), 15: dict(name='Gardeners Lodge', conf='map'),
 }
 
 buildings_out = []
 for i, b in enumerate(OLD_BUILDINGS):
+    if i in REPLACED or i in SYMBOLS: continue
     outer = [old_to_new(x, z) for x, z in b['o']]
     holes = [[old_to_new(x, z) for x, z in h] for h in b['h']]
     if ring_area(outer) < 0: outer = outer[::-1]
@@ -350,6 +410,15 @@ for i, b in enumerate(OLD_BUILDINGS):
     if i in NAMED: rec.update(NAMED[i])
     buildings_out.append(rec)
 
+for b in M26['buildings']:
+    ccw = lambda r: r if ring_area(r) > 0 else r[::-1]
+    ext, hs = ccw(b['o']), [ccw(h)[::-1] for h in b['h']]
+    cx, cz = ring_centroid(ext); L, W = obb(ext); lon, lat = to_wgs.transform(cx + E0, N0 - cz)
+    rec = dict(id=b['id'], o=ext, h=hs, area=round(abs(ring_area(ext)) - sum(abs(ring_area(h)) for h in hs), 1), c=[round(cx, 2), round(cz, 2)], obb=[round(L, 1), round(W, 1)],
+               map_class=b['cat'], outline='map2026', round=False, arch=b['arch'], storeys=b['storeys'], lat=round(lat, 6), lon=round(lon, 6))
+    if b['name']: rec.update(name=b['name'], conf='map')
+    buildings_out.append(rec)
+
 # ---------------------------------------------------------------- 4. Founder's Building frame
 # centre: midway between the two statues (equals the listing point to within 2 m);
 # long axis: through both statues (quads lie north-west / south-east of each other)
@@ -368,7 +437,7 @@ FOUNDERS = dict(centre=[round(fc[0], 2), round(fc[1], 2)], axis=[round(axis[0], 
 print('founders', FOUNDERS)
 
 # reclassify the old Founder's blob: paving towards the entrance (NW) and Founder's Square (NE), lawn elsewhere
-fpoly = np.array([new_to_grid(*p) for p in buildings_out[25]['o']]).round().astype(np.int32)
+fpoly = np.array([new_to_grid(*p) for p in next(b for b in buildings_out if b['id'] == 'B25')['o']]).round().astype(np.int32)
 fmask = np.zeros_like(cls); cv2.fillPoly(fmask, [fpoly], 1)
 for hh in OLD_BUILDINGS[25]['h']:
     hp = np.array([new_to_grid(*old_to_new(x, z)) for x, z in hh]).round().astype(np.int32)
@@ -378,7 +447,7 @@ for gy, gx in zip(ys, xs):
     x = GRID['a'] * gx + GRID['b'] * gy + GRID['c'] - fc[0]; zz = GRID['d'] * gx + GRID['e'] * gy + GRID['f'] - fc[1]
     along = x * axis[0] + zz * axis[1]          # + towards the SE front
     across = -x * axis[1] + zz * axis[0]        # + towards the SW side
-    cls[gy, gx] = 5 if (along < -60 or across < -48) else 1
+    if cls[gy, gx] != 3: cls[gy, gx] = 5 if (along < -60 or across < -48) else 1
 # nothing drivable under the modelled building (its outline plus 2 m): roads that ran into the traced outline become paving
 D_ = FOUNDERS['dims']
 ys2, xs2 = np.nonzero(cls == 3)
@@ -390,17 +459,25 @@ for gy, gx in zip(ys2, xs2):
 
 # Founder's Square: official pages describe "an open courtyard ... bordered by the Founder's Building and the
 # Emily Wilding Davison Building" with paved areas and benches. The traced map shows that ground as road/hard surface,
-# so road cells there become paving (pedestrian). Extent between the two buildings is an estimate.
+# so that ground becomes paving (pedestrian). Extent between the two buildings is an estimate.
 SQUARE = dict(across=(67.0, 112.0), along=(-26.0, 26.0))
 sq_cells = 0
-gy_idx, gx_idx = np.nonzero(cls == 3)
+gy_idx, gx_idx = np.nonzero(np.isin(cls, (1, 2, 3, 7)))
 for gy, gx in zip(gy_idx, gx_idx):
     x = GRID['a'] * gx + GRID['b'] * gy + GRID['c'] - fc[0]; zz = GRID['d'] * gx + GRID['e'] * gy + GRID['f'] - fc[1]
     along = x * axis[0] + zz * axis[1]; across = -(-x * axis[1] + zz * axis[0])   # + towards the NE side
     if SQUARE['across'][0] < across < SQUARE['across'][1] and SQUARE['along'][0] < along < SQUARE['along'][1]:
         cls[gy, gx] = 5; sq_cells += 1
-print("Founder's Square: %d road cells made pedestrian paving" % sq_cells)
+print("Founder's Square: %d cells made pedestrian paving" % sq_cells)
 
+# leftovers cut off from every road are hard standing, not carriageway
+road = ndimage.binary_opening(cls == 3, iterations=1)
+cls[(cls == 3) & ~road] = 5
+n, lab, stats, cent = cv2.connectedComponentsWithStats((cls == 3).astype(np.uint8), 4)
+main = 1 + int(np.argmax(stats[1:, 4])); cut = 0
+for i in range(1, n):
+    if i != main and stats[i, 4] < 1500: cls[lab == i] = 5; cut += 1
+print('road network: %d cells in the main part, %d separate parts kept, %d fragments paved' % (stats[main, 4], sum(1 for i in range(1, n) if i != main and stats[i, 4] >= 1500), cut))
 # Footprints regularised from a hand-drawn map can reach over road edges; trim them back so that a building never
 # stands on the carriageway (kerb margin 0.4 m). Skipped when it would remove more than 15% of a footprint.
 from shapely.ops import unary_union
@@ -576,19 +653,43 @@ print('road graph: %d nodes %d edges; footpaths: %d nodes %d edges' % (len(roads
 
 # ---------------------------------------------------------------- 6. everything else
 outline = [P(x, z, 1) for x, z in MAP['outline']]
-trees = [[*P(x, z, 1), round(sz * 1.05, 2)] for x, z, sz in MAP['trees']]
+from shapely.strtree import STRtree
+solids = [make_valid(Polygon(b['o'])).buffer(1.6) for b in buildings_out if b['arch'] != 'founders'] + [Polygon(p['o']).buffer(1.0) for p in M26['ponds']]
+tree_ix = STRtree(solids)
+def in_solid(x, z):
+    return len(tree_ix.query(Point(x, z), predicate='within')) > 0
+all_trees = [[*P(x, z, 1), round(sz * 1.05, 2)] for x, z, sz in MAP['trees'] + OLD_TREES]
+trees = [t for t in all_trees if not in_solid(t[0], t[1])]
+print('trees: %d kept, %d of them restored, %d removed from under buildings and ponds' % (len(trees), len(OLD_TREES), len(all_trees) - len(trees)))
 routes = dict(A30=[P(x, z, 1) for x, z in ROUTES['A30']], loop=[P(x, z, 1) for x, z in ROUTES['TOUR']],
               gate=P(*ROUTES['gate']), inner=P(*ROUTES['inner']))
 pts2 = lambda arr: [P(x, z, 1) for x, z in arr]
+# Street furniture was placed along the widened roads. Keep only what still makes sense beside the real ones.
+road_c = cls == 3
+to_road = ndimage.distance_transform_edt(~road_c) * CELL_M; in_road = ndimage.distance_transform_edt(road_c) * CELL_M
+to_way = ndimage.distance_transform_edt(~np.isin(cls, (3, 7, 5))) * CELL_M
+def at(a, p):
+    gx, gy = new_to_grid(p[0], p[1]); gx, gy = int(round(gx)), int(round(gy))
+    return float(a[gy, gx]) if 0 <= gx < GW and 0 <= gy < GH else 0.0
+def yellow_runs(l):
+    pts = [P(l[k], l[k + 1], 2) for k in range(0, len(l) - 1, 2)]; run, out = [], []
+    for p in pts:
+        if 0 < at(in_road, p) < 1.8: run.append(p)
+        else:
+            if len(run) > 2: out.append(run)
+            run = []
+    if len(run) > 2: out.append(run)
+    return [[c for p in r for c in p] for r in out]
 furn = dict(
-    lamps=pts2(F['lamps']), bollards=pts2(F['bollards']),
-    zebras=[[*P(x, z, 1), round(ang_new(a), 4)] for x, z, a in F['zebras']],
-    dashes=[[*P(x, z, 2), round(ang_new(a), 4)] for x, z, a in F['dashes']],
-    yellow=[[c for k in range(0, len(l) - 1, 2) for c in P(l[k], l[k + 1], 2)] for l in F['yellow']],
-    barriers=[[*P(b[0], b[1], 1), round(ang_new(b[2]), 4), round(b[3] * s, 2)] for b in F['barriers']],
-    gazebos=pts2([g[:2] for g in F['gazebos']]),
-    a30wall=[pts2(run) for run in F['a30wall']],
-    rounds=[[*P(x, z, 1), round(r * s, 1)] for x, z, r in F['rounds']])
+    lamps=[p for p in pts2(F['lamps']) if 0.5 < at(to_road, p) and at(to_way, p) < 6 and not in_solid(*p)],
+    bollards=[p for p in pts2(F['bollards']) if 0.4 < at(to_road, p) < 3 and not in_solid(*p)],
+    zebras=[[*P(x, z, 1), round(ang_new(a), 4)] for x, z, a in F840['zebras'] if at(in_road, P(x, z, 1)) > 2],
+    dashes=[[*P(x, z, 2), round(ang_new(a), 4)] for x, z, a in F840['dashes'] if at(in_road, P(x, z, 2)) > 2],
+    yellow=[r for l in F['yellow'] for r in yellow_runs(l)],
+    barriers=[[*P(b[0], b[1], 1), round(ang_new(b[2]), 4), round(b[3] * s, 2)] for b in F['barriers'] if at(to_road, P(b[0], b[1], 1)) < 2.5 and not in_solid(*P(b[0], b[1], 1))],
+    gazebos=[p for p in pts2([g[:2] for g in F['gazebos']]) if at(to_road, p) > 2.5 and not in_solid(*p)],
+    a30wall=[pts2(run) for run in F840['a30wall']], rounds=[])
+print('furniture kept:', {k: len(v) for k, v in furn.items()})
 # features hand-placed in the original project from the campus video (old metres, heading in radians)
 extras = dict(lodge2=[*P(-432, 144, 1), round(ang_new(0.614), 4)], tennis=[*P(-322, 172, 1), round(ang_new(0.1), 4)],
               note='Second lodge and tennis courts as placed in the original project from the campus video; not independently verified.')
@@ -607,11 +708,11 @@ campus = dict(
     grid=dict(GRID, cell_m=round(CELL_M, 4), classes={'0': 'outside campus', '1': 'lawn', '2': 'woodland', '3': 'road/car park',
                                                      '5': 'paving/hardstanding', '7': 'footpath'}),
     removed_map_symbols=removed_symbols,
-    founders=dict(FOUNDERS, square=SQUARE), outline=outline, buildings=buildings_out, trees=trees, routes=routes, furniture=furn,
+    founders=dict(FOUNDERS, square=SQUARE), outline=outline, buildings=buildings_out, trees=trees, routes=routes, furniture=furn, ponds=M26['ponds'],
     places=places, roads=roads, paths=paths, road_edges=road_edges, extras=extras)
 os.makedirs(OUT, exist_ok=True)
 json.dump(campus, open(os.path.join(OUT, 'campus.json'), 'w'), separators=(',', ':'))
 cv2.imwrite(os.path.join(OUT, 'landcover.png'), cls)
 print('wrote campus.json (%.0f KB) and landcover.png' % (os.path.getsize(os.path.join(OUT, 'campus.json')) / 1024))
 print('outline methods:', {m: sum(1 for b in buildings_out if b['outline'] == m) for m in {b['outline'] for b in buildings_out}})
-print('removed map symbols at', removed_symbols)
+print('map symbols removed from the buildings:', removed_symbols)

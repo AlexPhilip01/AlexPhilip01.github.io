@@ -1,7 +1,7 @@
 // RHUL Campus Drive: entry point. Builds the scene from rhul/data/campus.json and runs the app loop.
 import { T, clamp, nextFrame, ringCentroid, pointInPoly, ringArea, flatten } from './util.js';
 import * as MT from './materials.js';
-import { makeLandcover, buildGround, buildKerbs, buildMarkings, CLS } from './ground.js';
+import { makeLandcover, buildGround, buildKerbs, buildMarkings, buildPonds, CLS } from './ground.js';
 import { buildFounders } from './founders.js';
 import { buildBuildings, ARCH } from './buildings.js';
 import { buildTrees, buildFurniture, buildEntrance, buildExtras, treeOk } from './landscape.js';
@@ -94,7 +94,7 @@ async function main() {
   progress('Laying out the grounds…', 0.12); await nextFrame();
   const lc = makeLandcover(data, img);
   const ground = buildGround(data, lc, renderer); scene.add(ground.group);
-  scene.add(buildKerbs(data)); scene.add(buildMarkings(data));
+  scene.add(buildKerbs(data)); scene.add(buildMarkings(data)); scene.add(buildPonds(data));
   progress("Building Founder's Building…", 0.25); await nextFrame();
   const founders = buildFounders(data); founders.features.foundersSquare = founders.toScene(data.founders.dims.W / 2 + 24, 0); scene.add(founders.group);
   progress('Building the campus…', 0.45); await nextFrame();
@@ -109,11 +109,12 @@ async function main() {
   // ---------------------------------------------------------------- map items (shared by the map, picking, search and the info panel)
   const entryByRef = {}; ENTRIES.forEach(e => { if (e.ref.building) entryByRef[e.ref.building] = e; });
   const items = [];
-  const catOf = b => b.data.name && entryByRef[b.id] ? entryByRef[b.id].category : /hall|gowar/.test(b.arch) ? 'residential' : b.data.map_class === 'academic' ? 'academic' : 'unknown';
+  const catOf = b => entryByRef[b.id] ? entryByRef[b.id].category : /hall|gowar/.test(b.arch) ? 'residential' : ['academic', 'residential', 'social'].includes(b.data.map_class) ? b.data.map_class : 'unknown';
   items.push({ key: 'B25', kind: 'founders', rings: [founders.outline, ...founders.quads.map(q => q.slice().reverse())], category: 'historic', entry: ENTRIES.find(e => e.id === 'founders'), height: 30, centre: founders.features.lanternTower, label: "Founder's Building" });
+  const labelled = new Set(); // halls made of several blocks get one label
   for (const b of blds.list) {
     const e = entryByRef[b.id];
-    items.push({ key: b.id, kind: 'building', rings: [b.ring, ...b.holes], category: catOf(b), entry: e || null, height: b.height, base: b.base, centre: b.centre, b, label: e ? (e.conf === 'candidate' ? e.name + '?' : e.name.replace(/ \(.*\)$/, '').replace(' halls', '')) : null });
+    items.push({ key: b.id, kind: 'building', rings: [b.ring, ...b.holes], category: catOf(b), entry: e || null, height: b.height, base: b.base, centre: b.centre, b, label: e ? (e.conf === 'candidate' ? e.name + '?' : e.name.replace(/ \(.*\)$/, '').replace(' halls', '')) : b.data.name && !labelled.has(b.data.name) ? (labelled.add(b.data.name), b.data.name) : null });
   }
   for (const it of items) { const c = it.centre || ringCentroid(it.rings[0]); it.lx = c[0]; it.lz = c[1]; }
   const placeXZ = id => { const p = data.places.find(q => q.id === id); if (p) return [p.x, p.z]; if (id === 'gate') return [entrance.gate.x, entrance.gate.z]; if (id === 'tennis') return data.extras.tennis.slice(0, 2); return null; };
@@ -129,6 +130,7 @@ async function main() {
     if (it.base > 0.5) { grid.fillPolygon(it.rings, { solid: 0, height: it.height, owner: idx }); return; } // raised on columns: drive underneath
     grid.fillPolygon(it.rings, { height: it.height, owner: idx });
   });
+  for (const p of data.ponds || []) grid.fillPolygon([p.o], { height: 0 });
   // columns under raised buildings, tree trunks, lamp posts, bollards and walls
   for (const g2 of [blds.group]) g2.traverse(o => { if (o.isInstancedMesh && /pilotis/.test(o.material.name || '') ) void 0; });
   // obstacles use exactly the same filters as the visible props (nothing invisible blocks the car)
@@ -175,14 +177,14 @@ async function main() {
     stop('north-quad', F.northQuad, null, { r: 48, h: 46, ty: 4, spin: 0.1 }, 11, { stay: true }),
     stop('chapel', F.chapel, null, { r: 60, h: 40, ty: 12, spin: 0.08 }, 10, { stay: true }),
     stop('south-quad', F.southQuad, null, { r: 48, h: 46, ty: 4, spin: 0.1 }, 10, { stay: true }),
-    stop('founders-square', F.foundersSquare, F.foundersSquare, { r: 70, h: 30, ty: 8, spin: 0.06 }, 12, { item: itemFor('B48') }),
+    stop('founders-square', F.foundersSquare, F.foundersSquare, { r: 70, h: 30, ty: 8, spin: 0.06 }, 12, { item: itemFor('davison') }),
     stop('academic', placeXZ('academic'), placeXZ('academic'), { r: 90, h: 50, ty: 8 }, 11),
     stop('north', placeXZ('north'), placeXZ('north'), { r: 80, h: 45, ty: 6 }, 10),
-    stop('union', itemFor('B04').centre, itemFor('B04').centre, { r: 70, h: 35, ty: 6 }, 11, { item: itemFor('B04') }),
-    stop('shilling', itemFor('B20').centre, itemFor('B20').centre, { r: 55, h: 30, ty: 8 }, 10, { item: itemFor('B20') }),
-    stop('hub', placeXZ('hub'), placeXZ('hub'), { r: 90, h: 45, ty: 8 }, 10),
+    stop('union', itemFor('union').centre, itemFor('union').centre, { r: 70, h: 35, ty: 6 }, 11, { item: itemFor('union') }),
+    stop('shilling', itemFor('shilling').centre, itemFor('shilling').centre, { r: 65, h: 32, ty: 8 }, 10, { item: itemFor('shilling') }),
+    stop('hub', itemFor('hub').centre, itemFor('hub').centre, { r: 90, h: 45, ty: 8 }, 10, { item: itemFor('hub') }),
     stop('gowar', itemFor('B66').centre, itemFor('B66').centre, { r: 90, h: 45, ty: 8 }, 10, { item: itemFor('B66') }),
-    stop('sports', placeXZ('sports'), placeXZ('sports'), { r: 100, h: 50, ty: 4 }, 9),
+    stop('sports', itemFor('sports').centre, null, { r: 100, h: 50, ty: 4 }, 9, { stay: true, item: itemFor('sports') }),
     stop('woodland', placeXZ('woodland'), placeXZ('woodland'), { r: 90, h: 40, ty: 4 }, 10),
     stop('pool', itemFor('B28').centre, itemFor('B28').centre, { r: 40, h: 22, ty: 3 }, 9, { item: itemFor('B28') }),
     stop('dragon-tower', F.dragonTower, F.southFront, { r: 90, h: 40, ty: 18, spin: 0.06 }, 12, { item: itemFor('B25') }),
@@ -216,14 +218,15 @@ async function main() {
         `<p class="func">${esc(e.func)}</p>` + e.text.map(t => `<p>${esc(t)}</p>`).join('') + (e.sig ? `<p class="sig">${esc(e.sig)}</p>` : '') + sourcesHTML(e.sources);
     } else {
       const b = item.b, A = ARCH[b.arch] || {}, area = Math.round(Math.abs(ringArea(item.rings[0])));
-      html = `<p class="eyebrow"><span class="conf conf-unnamed">Name not yet identified</span></p><h2>Building ${esc(item.key)}</h2>` +
+      const named = b.data.name;
+      html = `<p class="eyebrow"><span class="conf ${named ? 'conf-map' : 'conf-unnamed'}">${named ? esc(CONF_LABEL.map) : 'Name not yet identified'}</span></p><h2>${named ? esc(named) : 'Building ' + esc(item.key)}</h2>` +
         `<p class="func">${esc(A.label || 'Campus building')}</p><p>Footprint about ${area.toLocaleString()} m² (from the campus map trace); modelled as ${b.storeys} storey${b.storeys > 1 ? 's' : ''}, about ${Math.round(item.height)} m tall (estimated).</p>` +
-        `<p class="sig">Its position comes from the campus map; its name has not been verified, so it is not labelled. The façade style follows the original project's campus video.</p>`;
+        `<p class="sig">${named ? 'Name and position from the June 2026 campus map.' : 'Its position comes from the campus map, which does not name it.'} The façade, storeys and height are estimates.</p>` + (named ? sourcesHTML(['rh_map26']) : '');
     }
     html += `<div class="card-actions"><button class="btn small" data-act="focus">Focus camera</button><button class="btn small" data-act="drive">Drive there</button><button class="btn small ghost" data-act="close" aria-label="Close panel">Close</button></div>`;
     cardBody.innerHTML = html; card.classList.add('on'); card.dataset.key = key;
     cardBody.querySelector('[data-act="focus"]').onclick = () => focusOn(e, item);
-    cardBody.querySelector('[data-act="drive"]').onclick = () => { const p = item ? item.centre : entryPos(e); if (p && tour.driveTo(p[0], p[1], e ? e.name : item.key)) { rig.setMode('chase'); toast('Driving to ' + (e ? e.name : 'building ' + item.key) + ' by road. Press any driving key to take over.'); } };
+    cardBody.querySelector('[data-act="drive"]').onclick = () => { const p = item ? item.centre : entryPos(e); if (p && tour.driveTo(p[0], p[1], e ? e.name : item.b.data.name || item.key)) { rig.setMode('chase'); toast('Driving to ' + (e ? e.name : item.b.data.name || 'building ' + item.key) + ' by road. Press any driving key to take over.'); } };
     cardBody.querySelector('[data-act="close"]').onclick = () => { dismissed = key; hideCard(); highlight(null); };
   }
   function hideCard() { card.classList.remove('on'); shownKey = null; }
@@ -330,13 +333,13 @@ async function main() {
   $('rulesBtn').addEventListener('click', () => setRoadRules(!driver.roadRules));
   // search
   const searchIn = $('mapSearch'), results = $('mapResults');
-  const searchables = ENTRIES.map(e => ({ name: e.name, sub: CONF_LABEL[e.conf], entry: e })).concat(items.filter(i => !i.entry && i.kind === 'building').map(i => ({ name: 'Building ' + i.key, sub: (ARCH[i.b.arch] || {}).label || '', item: i })));
+  const searchables = ENTRIES.map(e => ({ name: e.name, sub: CONF_LABEL[e.conf], entry: e })).concat(items.filter(i => !i.entry && i.kind === 'building' && (i.label || !i.b.data.name)).map(i => ({ name: i.b.data.name || 'Building ' + i.key, sub: (ARCH[i.b.arch] || {}).label || '', item: i })));
   function runSearch() {
     const q = searchIn.value.trim().toLowerCase(); results.innerHTML = '';
     if (!q) { results.hidden = true; return; }
-    const hits = searchables.filter(s => s.name.toLowerCase().includes(q) || (s.entry && (s.entry.func + ' ' + s.entry.text.join(' ')).toLowerCase().includes(q))).slice(0, 8);
+    const hits = searchables.filter(s => s.name.toLowerCase().includes(q) || (s.entry && (s.entry.func + ' ' + s.entry.text.join(' ')).toLowerCase().includes(q))).sort((x, y) => y.name.toLowerCase().includes(q) - x.name.toLowerCase().includes(q)).slice(0, 8);
     results.hidden = false;
-    if (!hits.length) { results.innerHTML = '<li class="none">No match. Many campus buildings are not yet identified by name.</li>'; return; }
+    if (!hits.length) { results.innerHTML = '<li class="none">No match. Try part of the name, such as “Bourne” or “Reid”.</li>'; return; }
     hits.forEach((h, i) => { const li = document.createElement('li'); li.innerHTML = `<button type="button"><b>${esc(h.name)}</b><span>${esc(h.sub)}</span></button>`; li.firstChild.onclick = () => choose(h); results.appendChild(li); if (!i) results.dataset.first = ''; });
     results._hits = hits;
   }

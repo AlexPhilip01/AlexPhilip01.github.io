@@ -1,5 +1,5 @@
 // Mini-map and full campus map, drawn from the same data as the 3D scene (no separately placed markers).
-import { clamp, pointInPoly, ringCentroid } from './util.js';
+import { clamp, pointInPoly, ringArea, ringCentroid } from './util.js';
 
 const COL = { 0: [235, 233, 226], 1: [214, 230, 192], 2: [170, 201, 150], 3: [128, 133, 143], 5: [226, 220, 207], 7: [221, 204, 166] };
 const CAT = { historic: '#b5523b', academic: '#4f6f94', residential: '#8f8478', social: '#d9762f', feature: '#b5523b', unknown: '#9a9ea6', sport: '#4f8f5a' };
@@ -72,6 +72,8 @@ export class CampusMap {
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.strokeStyle = 'rgba(150,118,66,0.85)'; ctx.lineWidth = Math.max(0.9, 1.4 / kk * (big ? 1.2 : 1)); ctx.setLineDash([3 / kk, 3 / kk]); ctx.stroke(this.footPath); ctx.setLineDash([]);
     ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1 / kk; ctx.stroke(this.roadPath);
+    // ponds
+    ctx.fillStyle = '#8fc3de'; for (const p of this.data.ponds || []) { ctx.beginPath(); p.o.forEach(([x, z], i) => i ? ctx.lineTo(x, z) : ctx.moveTo(x, z)); ctx.closePath(); ctx.fill(); }
     // buildings
     for (const it of this.items) {
       ctx.fillStyle = CAT[it.category] || CAT.unknown; ctx.fill(it.path, 'evenodd');
@@ -93,7 +95,7 @@ export class CampusMap {
       const fs = Math.round((big ? 12.5 : 10) * S);
       const placed = [];
       const toS = (x, z) => [W / 2 + (x - cx) * kk, H / 2 + (z - cz) * kk];
-      for (const it of this.items.concat(this.points || [])) {
+      for (const it of this.labelOrder || (this.labelOrder = this.items.concat(this.points || []).map(it => [it, it === this.items[0] ? -2 : it.entry && !it.area ? -1 : it.rings ? -Math.min(0.99, Math.abs(ringArea(it.rings[0])) / 1e5) : 0]).sort((p, q) => p[1] - q[1]).map(p => p[0]))) {
         if (!it.label || (it.minK && k < it.minK)) continue;
         const [sx, sy] = toS(it.lx, it.lz); if (sx < -60 || sy < -20 || sx > W + 60 || sy > H + 20) continue;
         ctx.font = `${it.area ? 'italic 600' : '700'} ${fs}px Manrope, system-ui, sans-serif`;

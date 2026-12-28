@@ -4,6 +4,7 @@
 //   probable   - identity inferred from official descriptions of where it is (e.g. "opposite Founder's central entrance")
 //   project    - identified on the ground by the original project (campus drive video); not independently verified here
 //   candidate  - plausible match, unconfirmed; shown with a question mark
+//   map        - named on the official campus map (June 2026); outline read off that map
 //   area       - an approximate area rather than one building
 export const SRC = {
   he_founders: { label: 'Historic England list entry 1028946', url: 'https://historicengland.org.uk/listing/the-list/list-entry/1028946' },
@@ -15,6 +16,7 @@ export const SRC = {
   rh_campus: { label: 'Royal Holloway: our campus', url: 'https://www.royalholloway.ac.uk/student-life/our-campus/' },
   rh_find: { label: 'Royal Holloway: how to find us', url: 'https://royalholloway.ac.uk/about-us/more/how-to-find-us' },
   rh_map: { label: 'Royal Holloway campus map (August 2025)', url: 'https://www.royalholloway.ac.uk/media/o3kd5zcu/campus-map-august-2025.pdf' },
+  rh_map26: { label: 'Royal Holloway campus map (open day, June 2026)', url: 'https://www.royalholloway.ac.uk/media/meball5n/june-open-day-2026-map.pdf' },
   vt_life: { label: 'Official virtual tour (Life)', url: 'https://virtualexperience.royalholloway.ac.uk/file_hosting/virtual-tour-2025/life.html' },
   vt_study: { label: 'Official virtual tour (Study)', url: 'https://virtualexperience.royalholloway.ac.uk/file_hosting/virtual-tour-2025/study.html' },
   rh_ewd: { label: 'Royal Holloway news: opening of the Emily Wilding Davison Building', url: 'https://www.royalholloway.ac.uk/about-us/news/hrh-the-princess-royal-opens-the-new-emily-wilding-davison-building-at-royal-holloway' },
@@ -80,35 +82,35 @@ export const ENTRIES = [
     sig: 'Detail is simplified; heights are estimates.', sources: ['he_founders', 'wiki_founders']
   },
   {
-    id: 'ewd', name: 'Emily Wilding Davison Building', ref: { building: 'B48' }, conf: 'probable', category: 'academic',
+    id: 'ewd', name: 'Emily Wilding Davison Building', ref: { building: 'davison' }, conf: 'map', category: 'academic',
     func: 'Library (24/7 for most of the year), Student Services Centre, careers and employability, event and exhibition spaces, café and Students\' Union shop.',
     text: ['Opened in 2017 and formally opened by The Princess Royal, it is named after the suffragette and alumna Emily Wilding Davison. Its roof terrace overlooks Founder\'s Square and Founder\'s Building.',
       "Royal Holloway's directions place the Visitors' Centre in Founder's central entrance, opposite this building."],
-    sig: 'Façade shown is generic: no photographs could be inspected in this build.', sources: ['rh_ewd', 'rh_find', 'vt_life'], tour: true
+    sig: 'Façade shown is generic: no photographs could be inspected in this build.', sources: ['rh_map26', 'rh_ewd', 'rh_find', 'vt_life'], tour: true
   },
   {
-    id: 'founders-square', name: "Founder's Square", ref: { feature: 'foundersSquare' }, conf: 'probable', category: 'space',
+    id: 'founders-square', name: "Founder's Square", ref: { feature: 'foundersSquare' }, conf: 'map', category: 'space',
     func: 'Open courtyard at the heart of the campus with paved areas and benches; used for events.',
     text: ["Bordered by Founder's Building and the Emily Wilding Davison Building. The Windsor Building, with the largest auditorium on campus (400 seats), sits just off the square."],
-    sig: 'Bench positions are illustrative.', sources: ['vt_life', 'vt_study', 'rh_ewd']
+    sig: 'Bench positions are illustrative.', sources: ['rh_map26', 'vt_life', 'vt_study', 'rh_ewd']
   },
   {
-    id: 'windsor', name: 'Windsor Building', ref: { building: 'B23' }, conf: 'candidate', category: 'academic',
+    id: 'windsor', name: 'Windsor Building', ref: { building: 'windsor' }, conf: 'map', category: 'academic',
     func: 'Conference centre with a 400-seat auditorium (the largest on campus), foyer, breakout spaces and seminar rooms.',
-    text: ["The official tour says it sits just off Founder's Square. This footprint, on the north side of the square, is a plausible match but has not been confirmed."],
-    sig: 'Unconfirmed identification.', sources: ['vt_study']
+    text: ["It stands on the north side of Founder's Square."],
+    sig: 'Façade and height are estimates.', sources: ['rh_map26', 'vt_study']
   },
   {
-    id: 'shilling', name: 'Shilling Building', ref: { building: 'B20' }, conf: 'project', category: 'academic',
+    id: 'shilling', name: 'Shilling Building', ref: { building: 'shilling' }, conf: 'map', category: 'academic',
     func: 'Home of the Department of Electronic Engineering: 268-seat auditorium, teaching and research labs, fabrication lab, open 24/7.',
     text: ['Opened in 2018 and named after the aeronautical engineer Beatrice Shilling. A rooftop field laboratory has photovoltaic panels and a wind turbine. Three storeys, about 3,950 m².'],
-    sig: 'Identified by the original project from the campus video; the rooftop wind turbine is not modelled.', sources: ['rh_shilling', 'vt_study', 'project']
+    sig: 'Earlier versions of this model labelled the John Bowyer Building next door as Shilling. The rooftop wind turbine is not modelled.', sources: ['rh_shilling', 'vt_study', 'rh_map26']
   },
   {
-    id: 'union', name: "Students' Union and Union Plaza", ref: { building: 'B04' }, conf: 'project', category: 'social',
+    id: 'union', name: "Students' Union and Union Plaza", ref: { building: 'union' }, conf: 'map', category: 'social',
     func: "Students' Union: two floors with Tommy's Kitchen/bar and the Advice Centre; Union Plaza outside has food vans, benches and a permanent canopy.",
     text: ['A weekly street-food market runs at the Union. The student-run Insanity Radio broadcasts from the campus on 103.2 FM.'],
-    sig: 'Identification from the original project; car park 4 lies behind the Union next to the International Building (AccessAble).', sources: ['vt_life', 'acc_su', 'project'], tour: true
+    sig: 'Earlier versions of this model placed the Union further north, beside car park 3. Façade and height are estimates.', sources: ['vt_life', 'acc_su', 'rh_map26'], tour: true
   },
   {
     id: 'pool', name: 'Victorian swimming pool (1893)', ref: { building: 'B28' }, conf: 'verified', category: 'historic',
@@ -123,40 +125,40 @@ export const ENTRIES = [
     sig: 'Grade II listed. The arrangement of piers and the lodge layout are simplified.', sources: ['he_gates', 'acc_bedford']
   },
   {
-    id: 'gowar', name: 'Gowar & Wedderburn halls', ref: { building: 'B66' }, conf: 'project', category: 'residential',
+    id: 'gowar', name: 'Gowar & Wedderburn halls', ref: { building: 'B66' }, conf: 'map', category: 'residential',
     func: 'Self-catered halls with en-suite bedrooms and shared kitchen/diners: Gowar 217 rooms, Wedderburn 353 rooms.',
-    text: ['At the southern end of campus. Concrete blocks raised on columns over parking, as recorded in the original project.'],
-    sig: 'Which block is Gowar and which Wedderburn is not distinguished here.', sources: ['vt_life', 'project'], tour: true
+    text: ['At the southern end of campus: Gowar is the northern block and Wedderburn the southern. Concrete blocks raised on columns over parking, as recorded in the original project.'],
+    sig: 'Façades and heights are estimates.', sources: ['vt_life', 'rh_map26', 'project'], tour: true
   },
   {
     id: 'academic', name: 'Academic quarter', ref: { place: 'academic' }, conf: 'area', category: 'area',
     func: 'Teaching and research buildings including Bedford (Computer Science, Electronic Engineering, Information Security, Mathematics, Physics), Bourne, McCrea and Moore.',
     text: ['The Moore Building, a botanical laboratory in the 1890s, now houses the School of Business and Management behind a yellow and green façade. Computer Science, in the Bedford Building, was founded in 1968.',
       "The Information Security Group launched its MSc in Information Security in October 1992, the first of its kind in the world."],
-    sig: 'Individual buildings in this area are not yet identified on the map.', sources: ['vt_study', 'acc_bedford', 'rh_isg'], tour: true
+    sig: 'Area marker; the individual buildings are named on the map.', sources: ['rh_map26', 'vt_study', 'acc_bedford', 'rh_isg'], tour: true
   },
   {
     id: 'north', name: 'Boilerhouse & George Eliot', ref: { place: 'north' }, conf: 'area', category: 'area',
     func: 'Boilerhouse: lecture theatre, seminar room and café in the former boiler house; George Eliot: self-catered townhouses on the northern side of campus.',
     text: ['The Boilerhouse once generated heat and power for the whole university. Its café has a cobbled courtyard; the old Tank Room is now a seminar room for up to 80 students.'],
-    sig: 'Area placed by the original project.', sources: ['vt_study', 'vt_life', 'project'], tour: true
+    sig: 'Area marker; the individual buildings are named on the map.', sources: ['vt_study', 'vt_life', 'project'], tour: true
   },
   {
     id: 'science', name: 'Wolfson & Shilling area', ref: { place: 'science' }, conf: 'area', category: 'area',
     func: 'Science buildings on the east side of the academic area.', text: ['See the Shilling Building for Electronic Engineering.'],
-    sig: 'Area placed by the original project.', sources: ['project']
+    sig: 'Area marker.', sources: ['project']
   },
   {
-    id: 'hub', name: 'The Hub', ref: { place: 'hub' }, conf: 'area', category: 'social',
+    id: 'hub', name: 'The Hub', ref: { building: 'hub' }, conf: 'map', category: 'social',
     func: 'Dining venue: hot dishes, burgers, vegetarian and vegan meals, Kimiko Japanese Kitchen, and Imagine downstairs for bubble tea and ice cream.',
-    text: ['Car park 6A lies behind Tuke hall, next to Tuke and The Hub (AccessAble). The five-storey clad halls around it are as recorded by the original project.'],
-    sig: 'Area placed by the original project.', sources: ['vt_life', 'acc_su', 'project'], tour: true
+    text: ['Car park 6A lies behind Tuke hall, next to Tuke and The Hub (AccessAble).'],
+    sig: 'Façade and height are estimates.', sources: ['vt_life', 'acc_su', 'rh_map26'], tour: true
   },
   {
-    id: 'sports', name: 'Sports grounds', ref: { place: 'sports' }, conf: 'area', category: 'area',
+    id: 'sports', name: 'Sports Centre', ref: { building: 'sports' }, conf: 'map', category: 'social',
     func: 'The Sports Centre has a gym, sports hall, 3G pitch (FA-accredited for 11-a-side) and hockey pitch; the Hockey Club is the largest sports club on campus.',
-    text: ['The official campus map signposts the Sports Centre ("To Sports Centre"); its building and pitches are not modelled because their positions could not be confirmed.'],
-    sig: 'Area placed by the original project.', sources: ['vt_life', 'rh_map', 'project'], tour: true
+    text: ['Its road joins Prune Hill, south of the campus. The campus map shows no vehicle road from the main campus, only paths, so the tour shows it from the air. The pitches are not modelled yet.'],
+    sig: 'Façade and height are estimates.', sources: ['vt_life', 'rh_map26'], tour: true
   },
   {
     id: 'woodland', name: 'Woodland & Meadow', ref: { place: 'woodland' }, conf: 'area', category: 'area',
@@ -170,4 +172,4 @@ export const ENTRIES = [
     sig: 'Position from the original project (campus video).', sources: ['project']
   }
 ];
-export const CONF_LABEL = { verified: 'Verified', probable: 'Probable', project: 'From the original project', candidate: 'Unconfirmed', area: 'Approximate area' };
+export const CONF_LABEL = { verified: 'Verified', probable: 'Probable', project: 'From the original project', candidate: 'Unconfirmed', area: 'Approximate area', map: 'Named on the campus map' };
