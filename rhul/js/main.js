@@ -429,7 +429,7 @@ async function main() {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   progress('Preparing the view…', 0.95); await nextFrame();
   { // build every shader and upload the textures now, so that new areas do not stutter when first seen
-    look.render(camera); renderer.compile(scene, camera); const seen = new Set(); scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'normalMap', 'roughnessMap']) if (m[k] && m[k].image && !seen.has(m[k])) { seen.add(m[k]); renderer.initTexture(m[k]); } });
+    trees.update(camera.position); founders.update(camera.position); look.render(camera); renderer.compile(scene, camera); const seen = new Set(); scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'normalMap', 'roughnessMap']) if (m[k] && m[k].image && !seen.has(m[k])) { seen.add(m[k]); renderer.initTexture(m[k]); } });
   }
   progress('Ready', 1);
   $('loading').classList.add('done'); setTimeout(() => { $('loading').hidden = true; }, 600);
