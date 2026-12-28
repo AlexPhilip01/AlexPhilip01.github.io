@@ -198,6 +198,6 @@ export function glass(key = 'glass', { color = '#2c3a44', rough = 0.08, envI = 1
   return std('glass:' + key, { color, rough, metal: 0.4, envI });
 }
 export const PALETTE = {
-  foundersBrick: '#ad4c3b', foundersStone: '#dcd1b9', foundersRoof: '#4b5058', lead: '#7d8a85', mortar: '#d2c6af',
+  foundersBrick: '#ab4a2c', foundersStone: '#aba08a', foundersRoof: '#7c4b3c', lead: '#8d9592', mortar: '#c79c7e',
   buffBrick: '#c9a274', redBrick: '#9e4b38', orangeBrick: '#bd6b46', darkBrick: '#5a3a30'
 };
