@@ -103,6 +103,8 @@ So Phase 4B costs up to about 6% standing still and about 11% on the move. All t
 
 The base high-dynamic-range pass takes 5.6 to 6.5 ms. On high-density screens it is drawn at 82% of full resolution each way, which is what makes room for the effects. An early build stuttered by up to half a second in new areas; the causes were found and fixed. The frames-per-second table was measured after those fixes (commit `8eefdc9`), the feature table just before them (`a217c43`); only text has changed since.
 
+**Loading:** the first visit to the hosted preview took 11.5 s to be ready on the same computer, download included. Phase 4 was not timed the same way, so no comparison is claimed; in the emulated browser, loading rose from about 5 s to between 5 and 12 s, because shaders are now prepared before the start.
+
 **Emulated workload** (counts, not speed), over seven fixed positions, shadows included:
 
 | | Phase 4 | Phase 4B |
