@@ -94,9 +94,9 @@ export class Tour {
     const set = (a, r, h) => { c.pos.set(s.focus[0] + Math.sin(a) * r, g + h, s.focus[1] + Math.cos(a) * r); c.target.set(s.focus[0], g + ty, s.focus[1]); };
     if (this.framed !== s) { // choose the start angle and height with the least foliage in the way over the whole move
       this.framed = s; const r = v.r || 60, h = v.h || 25, a0 = v.yaw ?? Math.atan2(this.driver.x - s.focus[0], this.driver.z - s.focus[1]), T1 = s.dwell || 12; let best = 1e9;
-      for (const up of [1, 1.35, 1.8, 2.4]) for (let k = 0; k < 16; k++) {
+      for (const up of [1, 1.35, 1.8, 2.4, 3.1]) for (let k = 0; k < 16; k++) {
         const off = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 8; let f = Math.abs(off) * 0.5 + (up - 1) * 3;
-        for (let q = 0; q <= 4; q++) { set(a0 + off + spin * T1 * q / 4, r, h * up); f += this.foliage(c.pos, c.target); }
+        for (let q = 0; q <= 10 && f < best; q++) { set(a0 + off + spin * T1 * q / 10, r, h * up); f += this.foliage(c.pos, c.target); }
         if (f < best) { best = f; this.frame = [a0 + off, r, h * up]; }
       }
     }

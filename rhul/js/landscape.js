@@ -1,136 +1,8 @@
-// Trees, street furniture, walls, the main entrance and other features placed from evidence.
-// Tree positions: the tree symbols of the traced campus map. Species are assigned by setting (woodland/lawn) and are not surveyed.
-import { T, Soup, instanced, mulberry32, hash2, lathe, mergeGeometries, pointInRing } from './util.js';
+// Street furniture, the main entrance, and lodges. Trees are in trees.js; planting, walls, courts and surroundings in environment.js.
+import { T, Soup, instanced, lathe, pointInRing } from './util.js';
 import * as MT from './materials.js';
 import { CLS } from './ground.js';
 import { settle, wallRun } from './terrain.js';
-
-// ------------------------------------------------------------------ trees
-function blobCrown(seed, n, spread, detail = 0) {
-  const r = mulberry32(seed), parts = [];
-  for (let i = 0; i < n; i++) {
-    const g = new T.IcosahedronGeometry(1, detail); // non-indexed in r128
-    const s = 0.5 + r() * 0.32, sy = s * (0.78 + r() * 0.25), a = r() * Math.PI * 2, d = i ? spread * (0.42 + r() * 0.5) : 0;
-    const cx = Math.cos(a) * d, cy = i ? (r() - 0.3) * 0.55 : 0.12, cz = Math.sin(a) * d;
-    const p = g.attributes.position, nrm = g.attributes.normal;
-    for (let k = 0; k < p.count; k++) {
-      const x = p.getX(k), y = p.getY(k), z = p.getZ(k);
-      // smooth ellipsoid normals so the canopy reads as soft foliage rather than facets
-      const nx = x / s, ny = y / sy, nz = z / s, l = Math.hypot(nx, ny, nz) || 1; nrm.setXYZ(k, nx / l, ny / l, nz / l);
-      p.setXYZ(k, x * s + cx, y * sy + cy, z * s + cz);
-    }
-    parts.push(g);
-  }
-  const m = mergeGeometries(parts, { color: true });
-  // darken the underside and inside (cheap ambient occlusion)
-  const p = m.attributes.position, c = m.attributes.color;
-  for (let i = 0; i < p.count; i++) { const y = p.getY(i), k = 0.5 + 0.5 * Math.min(1, Math.max(0, (y + 0.8) / 1.5)); c.setXYZ(i, k, k, k); }
-  return m;
-}
-function coneCrown(tiers = 4) {
-  const parts = [];
-  for (let i = 0; i < tiers; i++) { const t = i / tiers, g = new T.ConeGeometry(1.0 - t * 0.7, 0.9, 7, 1).toNonIndexed(); g.translate(0, i * 0.55, 0); parts.push(g); }
-  const m = mergeGeometries(parts, { color: true }); const p = m.attributes.position, c = m.attributes.color;
-  for (let i = 0; i < p.count; i++) { const k = 0.6 + 0.4 * Math.min(1, (p.getY(i) + 0.45) / 2.5); c.setXYZ(i, k, k, k); }
-  m.computeVertexNormals(); return m;
-}
-function cedarCrown() { // Cedar of Lebanon: wide, flat, layered plates
-  const parts = [], r = mulberry32(3);
-  [[0.0, 1.0], [0.55, 0.86], [1.05, 0.7], [1.5, 0.5], [1.85, 0.3]].forEach(([y, s]) => {
-    for (let k = 0; k < 3; k++) { const g = new T.CylinderGeometry(s * (0.8 + r() * 0.3), s * (0.9 + r() * 0.3), 0.22, 9).toNonIndexed(); g.translate((r() - 0.5) * 0.4 * s, y, (r() - 0.5) * 0.4 * s); g.rotateY(r() * 3); parts.push(g); }
-  });
-  const m = mergeGeometries(parts, { color: true }); const p = m.attributes.position, c = m.attributes.color;
-  for (let i = 0; i < p.count; i++) { const k = p.getY(i) % 0.55 < 0.12 ? 0.6 : 1.0; c.setXYZ(i, k, k, k); }
-  return m;
-}
-function leafTexture() {
-  return MT.painted('leaves', 128, ({ a, h, r, w, rnd }) => {
-    a.fillStyle = '#7a7a7a'; a.fillRect(0, 0, w, w);
-    for (let i = 0; i < 900; i++) { const v = 150 + rnd() * 85; a.fillStyle = `rgb(${v},${v},${v})`; a.beginPath(); a.ellipse(rnd() * w, rnd() * w, 2 + rnd() * 3, 1 + rnd() * 2, rnd() * 3, 0, 7); a.fill(); h.fillStyle = `rgb(${v},${v},${v})`; h.fillRect(rnd() * w, rnd() * w, 3, 3); }
-    r.fillStyle = '#e8e8e8'; r.fillRect(0, 0, w, w);
-  }, { normal: 3 });
-}
-
-// Tree symbols on an illustrated map are approximate: trees that would stand on, or within 2.2 m of, a road or
-// paved area are left out (the same rule is used for collisions, so nothing invisible blocks the car).
-export function treeOk(lc, founders, x, z) {
-  const c = lc.at(x, z); if (c === CLS.ROAD || c === CLS.PAVING) return false;
-  for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; if (lc.at(x + Math.cos(a) * 2.2, z + Math.sin(a) * 2.2) === CLS.ROAD) return false; }
-  return !(founders && pointInRing(x, z, founders.outline));
-}
-export function buildTrees(data, lc, founders, terrain, { phone = false } = {}) {
-  const group = new T.Group(); group.name = 'trees';
-  const leaf = leafTexture();
-  const crownM = new T.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, roughness: 0.95, metalness: 0, map: leaf.map, normalMap: leaf.normalMap, envMapIntensity: 0.3 });
-  const barkM = MT.std('bark', { color: '#43372d', rough: 0.95, envI: 0.1 });
-  // dimensions in metres for a map size of 1 (mature campus trees are typically 10-20 m tall; estimates)
-  const low = () => new T.IcosahedronGeometry(1, 0);
-  const species = {
-    broad: { crown: blobCrown(11, 7, 0.7), crownLow: low(), trunkH: 2.6, crownY: 6.0, crownS: [4.4, 3.9, 4.4], colors: ['#557a3e', '#5f8344', '#6a8a4a', '#4e7139', '#71894f', '#5a7d40'] },
-    oak: { crown: blobCrown(23, 8, 0.82), crownLow: low(), trunkH: 2.4, crownY: 6.2, crownS: [5.2, 4.1, 5.2], colors: ['#4f7037', '#5a7a3c', '#476734', '#63803f'] },
-    conifer: { crown: coneCrown(5), crownLow: (() => { const g = new T.ConeGeometry(1, 2.4, 6).toNonIndexed(); g.translate(0, 1.0, 0); return g; })(), trunkH: 2.4, crownY: 2.6, crownS: [2.7, 5.0, 2.7], colors: ['#344f36', '#3a573c', '#2f4732'] },
-    birch: { crown: blobCrown(31, 6, 0.45), crownLow: low(), trunkH: 3.2, crownY: 7.0, crownS: [2.6, 4.2, 2.6], colors: ['#7a9450', '#86a05a', '#6f8b4a'], bark: '#bdb7aa' },
-    cedar: { crown: cedarCrown(), crownLow: (() => { const g = new T.CylinderGeometry(1, 1, 1.6, 8).toNonIndexed(); g.translate(0, 0.9, 0); return g; })(), trunkH: 3.8, crownY: 3.4, crownS: [7.2, 4.4, 7.2], colors: ['#2e4a34', '#33523a', '#3a5a40'] }
-  };
-  for (const s of Object.values(species)) { const p = s.crownLow; if (!p.index && p.attributes.normal) { const pp = p.attributes.position; for (let k = 0; k < pp.count; k++) { const x = pp.getX(k), y = pp.getY(k), z = pp.getZ(k), l = Math.hypot(x, y, z) || 1; if (s.crownLow.type === 'IcosahedronGeometry') p.attributes.normal.setXYZ(k, x / l, y / l, z / l); } } if (!p.attributes.color) { const c = new Float32Array(p.attributes.position.count * 3).fill(0.85); p.setAttribute('color', new T.BufferAttribute(c, 3)); } }
-  const trunkGeo = new T.CylinderGeometry(0.2, 0.34, 1, 6); trunkGeo.translate(0, 0.5, 0);
-  const CH = 220, chunks = new Map();
-  const r = mulberry32(17);
-  const fc = founders ? founders.features : null;
-  let cedarCount = 0, skipped = 0; const cedars = [];
-  data.trees.forEach(([x, z, s], i) => {
-    if (phone && i % 2) return;
-    if (!treeOk(lc, founders, x, z)) { skipped++; return; }
-    const c = lc.at(x, z);
-    let sp;
-    const h = hash2(x * 0.37, z * 0.71);
-    // a few great cedars stand alone on the lawns round Founder's (original project, from the campus video)
-    const dF = fc ? Math.hypot(x - fc.lanternTower[0], z - fc.lanternTower[1]) : 1e9;
-    if (dF < 200 && s > 1.3 && c === CLS.LAWN && cedarCount < 28 && cedars.every(q => Math.hypot(q[0] - x, q[1] - z) > 20)) { sp = 'cedar'; cedarCount++; cedars.push([x, z]); }
-    else if (c === CLS.WOOD) sp = h < 0.08 ? 'conifer' : h < 0.48 ? 'oak' : h < 0.56 ? 'birch' : 'broad';
-    else sp = h < 0.1 ? 'birch' : h < 0.16 ? 'conifer' : h < 0.42 ? 'oak' : 'broad';
-    const key = Math.floor(x / CH) + ',' + Math.floor(z / CH);
-    if (!chunks.has(key)) chunks.set(key, {});
-    const ch = chunks.get(key); const v = s * (0.92 + r() * 0.16); // height from the surface model; crowns widen more slowly than trees grow
-    (ch[sp] = ch[sp] || []).push({ x, z, y: terrain.surface(x, z), s: v, w: (sp === 'cedar' ? 0.75 : 1) * (0.5 + 0.42 * Math.min(v, 1.9)), ry: r() * 6.28, col: species[sp].colors[(r() * species[sp].colors.length) | 0], v: 0.85 + r() * 0.3 });
-  });
-  const lods = [], GC = 20, crownGrid = new Map(); // crowns by 20 m cell, for the tour cameras
-  for (const [key, ch] of chunks) {
-    const hi = new T.Group(), lo = new T.Group(); hi.name = lo.name = 'trees:' + key;
-    for (const [sp, list] of Object.entries(ch)) {
-      const S = species[sp];
-      const trunks = list.map(t => ({ x: t.x, y: t.y - 0.25, z: t.z, sx: 0.5 + t.w * 0.9, sy: S.trunkH * t.s + 1.2, sz: 0.5 + t.w * 0.9 }));
-      const crowns = list.map(t => ({ x: t.x, y: t.y + S.crownY * t.s, z: t.z, sx: S.crownS[0] * t.w, sy: S.crownS[1] * t.s, sz: S.crownS[2] * t.w, ry: t.ry, color: new T.Color(t.col).multiplyScalar(t.v) }));
-      for (const c of crowns) { const g = Math.floor(c.x / GC) + ',' + Math.floor(c.z / GC); if (!crownGrid.has(g)) crownGrid.set(g, []); crownGrid.get(g).push(c); }
-      const bark = S.bark ? MT.std('bark:' + sp, { color: S.bark, rough: 0.9 }) : barkM;
-      hi.add(instanced(trunkGeo, bark, trunks, { shadow: true }));
-      hi.add(instanced(S.crown, crownM, crowns, { shadow: true, color: true }));
-      lo.add(instanced(S.crownLow, crownM, crowns, { shadow: false, color: true }));
-    }
-    const [cx, cz] = key.split(',').map(Number);
-    const centre = new T.Vector3((cx + 0.5) * CH, 0, (cz + 0.5) * CH);
-    group.add(hi, lo); lo.visible = false;
-    lods.push({ hi, lo, centre });
-  }
-  // switch chunks between detailed and simple crowns by distance from the camera
-  function update(camPos) {
-    for (const L of lods) { const d = Math.hypot(L.centre.x - camPos.x, L.centre.z - camPos.z) - CH * 0.7; const far = d > (phone ? 170 : 240); L.hi.visible = !far; L.lo.visible = far; }
-  }
-  // how much foliage stands between the camera p and the target q: near crowns count most; the last `stop` metres are ignored
-  function foliage(p, q, stop = 12) {
-    const dx = q.x - p.x, dy = q.y - p.y, dz = q.z - p.z, L = Math.hypot(dx, dy, dz) || 1, seen = new Set(); let sum = 0;
-    for (let d = 0; d <= Math.max(0, L - stop); d += 6) {
-      const x = p.x + dx * d / L, z = p.z + dz * d / L, gx = Math.floor(x / GC), gz = Math.floor(z / GC);
-      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const c of crownGrid.get((gx + i) + ',' + (gz + j)) || []) {
-        if (seen.has(c)) continue;
-        const pad = 1.15 + (d < 25 ? 0.35 : 0), y = p.y + dy * d / L, e = Math.hypot((x - c.x) / (c.sx * pad + 1), (y - c.y) / (c.sy * pad + 1), (z - c.z) / (c.sz * pad + 1));
-        if (e < 1) { seen.add(c); sum += d < 12 ? 6 : d < 30 ? 3 : 1; }
-      }
-    }
-    return sum;
-  }
-  return { group, update, foliage, skipped, count: [...chunks.values()].reduce((n, ch) => n + Object.values(ch).reduce((a, l) => a + l.length, 0), 0) };
-}
 
 // ------------------------------------------------------------------ furniture
 export function buildFurniture(data, lc, founders, terrain) {
@@ -184,18 +56,6 @@ export function buildFurniture(data, lc, founders, terrain) {
   const stoneM = MT.std('wall:coping', { tex: MT.stone('coping2', { base: '#ddd5c4' }), rough: 0.7 });
   const fixed = im => { im.userData.settled = true; return im; };
   g.add(fixed(instanced(new T.BoxGeometry(1, 1, 1), brickM, wl))); g.add(fixed(instanced(new T.BoxGeometry(1, 1, 1), stoneM, cp)));
-  // low brick wall and railings round the campus boundary, left open where roads and paths cross it
-  const ow = [], rails = [];
-  const o = data.outline;
-  for (let i = 0; i < o.length; i++) {
-    const [ax, az] = o[i], [bx, bz] = o[(i + 1) % o.length], L = Math.hypot(bx - ax, bz - az); if (L < 0.5) continue;
-    let open = false; for (let t = 0; t <= 1 && !open; t += 0.1) for (let ox = -8; ox <= 8 && !open; ox += 4) for (let oz = -8; oz <= 8 && !open; oz += 4) { const c = lc.at(ax + (bx - ax) * t + ox, az + (bz - az) * t + oz); if (c === CLS.ROAD || c === CLS.PATH) open = true; }
-    if (open) continue;
-    ow.push(...wallRun(terrain, ax, az, bx, bz, { w: 0.4, h: 0.8, foot: 0.5 }));
-    for (let t = 0; t < L; t += 2.4) rails.push({ x: ax + (bx - ax) * t / L, y: 1.35, z: az + (bz - az) * t / L });
-  }
-  g.add(fixed(instanced(new T.BoxGeometry(1, 1, 1), brickM, ow)));
-  g.add(instanced(new T.BoxGeometry(0.06, 1.1, 0.06), black, rails));
   // benches on Founder's Square (official: paved areas and benches; positions estimated)
   if (founders) {
     const p = founders.features.foundersSquareFront, c = founders.features.lanternTower;
@@ -209,7 +69,7 @@ export function buildFurniture(data, lc, founders, terrain) {
   return g;
 }
 
-// ------------------------------------------------------------------ main entrance on Egham Hill (Historic England 1294234), lodge, footbridge
+// ------------------------------------------------------------------ main entrance on Egham Hill (Historic England 1294234), lodge
 export function buildEntrance(data, lc, terrain) {
   const g0 = new T.Group(); g0.name = 'main entrance';
   const [ax, az] = data.routes.gate, [bx, bz] = data.routes.inner;
@@ -280,30 +140,13 @@ export function buildEntrance(data, lc, terrain) {
     for (const x of [-3.6, -0.8]) mk(new T.BoxGeometry(1.0, 1.6, 0.06), glassM, x, 2.0, 4.04, lg);
     for (const x of [-4.5, -1.5, 1.5, 4.5]) mk(new T.BoxGeometry(1.0, 1.6, 0.06), glassM, x, 2.0, -4.04, lg);
   }
-  // green steel footbridge across Egham Hill to the left of the gates (original project, from the campus video)
-  {
-    const A = data.routes.A30; let best = 0, bd = 1e9;
-    A.forEach(([x, z], i) => { const d = Math.hypot(x - ax, z - az); if (d < bd && i < A.length - 1) { bd = d; best = i; } });
-    const [p, q] = [A[best], A[best + 1]], tl = Math.hypot(q[0] - p[0], q[1] - p[1]), tx = (q[0] - p[0]) / tl, tz = (q[1] - p[1]) / tl;
-    const side = Math.sign(-(dx * tz - dz * tx)) || 1;
-    const fx = ax + tx * 29 * side, fz = az + tz * 29 * side;
-    const fb = new T.Group(); fb.userData.unit = true; fb.position.set(fx, 0, fz); fb.rotation.y = Math.atan2(-tz, tx); g0.add(fb);
-    const GRN = MT.std('bridge:green', { color: '#6f8f78', rough: 0.5, metal: 0.6 }), span = 26, H = 5.6;
-    mk(new T.BoxGeometry(2.4, 0.3, span), GRN, 0, H, 0, fb);
-    for (const x of [-1.15, 1.15]) { mk(new T.BoxGeometry(0.1, 0.1, span), GRN, x, H + 1.4, 0, fb); mk(new T.BoxGeometry(0.12, 0.12, span), GRN, x, H + 0.2, 0, fb); const bal = []; for (let z = -span / 2; z <= span / 2; z += 1.3) bal.push({ x, y: H + 0.85, z }); fb.add(instanced(new T.BoxGeometry(0.06, 1.3, 0.06), GRN, bal)); }
-    for (const z of [-span / 2, span / 2]) for (const x of [-1.1, 1.1]) mk(new T.BoxGeometry(0.4, H + 2, 0.4), GRN, x, H / 2 - 1, z, fb);
-    for (const e of [-1, 1]) {
-      const stair = new T.Mesh(new T.BoxGeometry(1.6, 0.3, Math.hypot(9, H)), GRN); stair.position.set(1.4 + 4.5, H / 2, e * span / 2); stair.rotation.y = Math.PI / 2; stair.rotation.x = Math.atan2(H, 9) * 1; stair.castShadow = true;
-      const pivot = new T.Group(); pivot.position.set(0, 0, 0); fb.add(pivot); pivot.add(stair);
-    }
-  }
   settle(g0, terrain);
   return { group: g0, start: { x: ax + dx * 2.5, z: az + dz * 2.5, h }, gate: { x: gx, z: gz, h } };
 }
 
-// the second lodge and the tennis courts, placed in the original project from the campus video
+// the second lodge, placed in the original project from the campus video
 export function buildExtras(data, terrain) {
-  const g = new T.Group(); g.name = 'lodge and tennis courts';
+  const g = new T.Group(); g.name = 'lodge';
   const [lx, lz, lr] = data.extras.lodge2;
   const brickM = MT.std('lodge2:brick', { tex: MT.brick('lodge2', { base: '#c0623f', tile: 0.9, size: 256 }), rough: 0.9 });
   const stoneM = MT.std('lodge2:stone', { color: '#e2d9c6', rough: 0.7 }), roofM = MT.std('lodge:roof2', { tex: MT.roofTiles('lodge2', { base: '#5a3a31', vary: 0.08 }), rough: 0.9, envI: 0.15 });
@@ -316,24 +159,6 @@ export function buildExtras(data, terrain) {
   mk(new T.BoxGeometry(1.0, 2.6, 1.0), brickM, 0, 7.2, 0); mk(new T.BoxGeometry(1.2, 0.3, 1.2), stoneM, 0, 8.6, 0);
   const glassM = MT.glass('lodge2');
   for (const x of [-3.2, 0, 3.2]) for (const sd of [-1, 1]) mk(new T.BoxGeometry(0.9, 1.5, 0.06), glassM, x, 2.0, sd * 3.79);
-  // tennis courts: two courts in a fenced enclosure (official map lists tennis courts and car park P12 'Tennis Courts')
-  const [tx, tz, tr] = data.extras.tennis;
-  const tc = new T.Group(); tc.userData.unit = true; tc.position.set(tx, 0, tz); tc.rotation.y = tr; g.add(tc);
-  const surf = new T.Mesh(new T.BoxGeometry(34, 0.04, 30), MT.std('court:surround', { color: '#9a4b45', rough: 0.8 })); surf.position.y = 0.03; surf.receiveShadow = true; tc.add(surf);
-  const line = MT.std('court:line', { color: '#f2f2ee', rough: 0.6 }), net = MT.std('court:net', { color: '#1d1f22', rough: 0.8 });
-  for (const z of [-7.2, 7.2]) {
-    const c = new T.Mesh(new T.BoxGeometry(23.8, 0.03, 11), MT.std('court:green', { color: '#4d7a5a', rough: 0.8 })); c.position.set(0, 0.06, z); c.receiveShadow = true; tc.add(c);
-    for (const [xx, dz, Lx, t] of [[0, -5.5, 23.8, 0.08], [0, 5.5, 23.8, 0.08], [0, -4.1, 23.8, 0.06], [0, 4.1, 23.8, 0.06], [0, 0, 12.8, 0.06]]) { const l = new T.Mesh(new T.BoxGeometry(Lx, 0.02, t), line); l.position.set(xx, 0.085, z + dz); tc.add(l); }
-    for (const [xx, Lz] of [[-11.9, 11], [11.9, 11], [-6.4, 8.2], [6.4, 8.2]]) { const l = new T.Mesh(new T.BoxGeometry(0.08, 0.02, Lz), line); l.position.set(xx, 0.085, z); tc.add(l); }
-    const n = new T.Mesh(new T.BoxGeometry(0.05, 0.95, 12.6), net); n.position.set(0, 0.5, z); tc.add(n);
-  }
-  const meshT = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); x.strokeStyle = 'rgba(40,46,44,.9)'; x.lineWidth = 2; for (let i = -32; i < 64; i += 8) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 32, 32); x.stroke(); x.beginPath(); x.moveTo(i + 32, 0); x.lineTo(i, 32); x.stroke(); } const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; return t; })();
-  for (const [x, z, L, r] of [[0, -15, 34, 0], [0, 15, 34, 0], [-17, 0, 30, Math.PI / 2], [17, 0, 30, Math.PI / 2]]) {
-    const t = meshT.clone(); t.needsUpdate = true; t.repeat.set(L / 1.2, 4.6 / 1.2);
-    const f = new T.Mesh(new T.PlaneGeometry(L, 4.6), new T.MeshBasicMaterial({ map: t, transparent: true, side: T.DoubleSide, depthWrite: false })); f.position.set(x, 2.3, z); f.rotation.y = r; tc.add(f);
-    const posts = []; for (let k = -L / 2; k <= L / 2 + 0.01; k += 3.4) posts.push({ x: x + Math.cos(r) * k, y: 2.35, z: z - Math.sin(r) * k });
-    tc.add(instanced(new T.BoxGeometry(0.1, 4.7, 0.1), MT.std('fence:post', { color: '#3b403d', rough: 0.6, metal: 0.4 }), posts));
-  }
   settle(g, terrain);
   return g;
 }

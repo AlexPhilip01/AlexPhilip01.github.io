@@ -4,7 +4,10 @@ import * as MT from './materials.js';
 import { makeLandcover, buildGround, buildKerbs, buildMarkings, buildPonds, CLS } from './ground.js';
 import { buildFounders } from './founders.js';
 import { buildBuildings, ARCH } from './buildings.js';
-import { buildTrees, buildFurniture, buildEntrance, buildExtras, treeOk } from './landscape.js';
+import { buildFurniture, buildEntrance, buildExtras } from './landscape.js';
+import { buildTrees, campusTrees } from './trees.js';
+import { buildSky, TIMES } from './sky.js';
+import { buildEnvironment } from './environment.js';
 import { Grid } from './collision.js';
 import { Terrain } from './terrain.js';
 import { buildCar, Driver } from './vehicle.js';
@@ -34,9 +37,9 @@ function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<':
 
 async function main() {
   progress('Loading campus data…', 0.03);
-  let data, img, terrain;
+  let data, img, terrain, env;
   try {
-    [data, img, terrain] = await Promise.all([fetch(BASE + 'data/campus.json').then(r => { if (!r.ok) throw new Error('campus.json ' + r.status); return r.json(); }), loadImage(BASE + 'data/landcover.png'), Terrain.load(BASE)]);
+    [data, img, terrain, env] = await Promise.all([fetch(BASE + 'data/campus.json').then(r => { if (!r.ok) throw new Error('campus.json ' + r.status); return r.json(); }), loadImage(BASE + 'data/landcover.png'), Terrain.load(BASE), fetch(BASE + 'data/environment.json').then(r => { if (!r.ok) throw new Error('environment.json ' + r.status); return r.json(); })]);
   } catch (e) { fail('The campus data could not be loaded (' + e.message + '). Please reload the page.'); return; }
 
   // ---------------------------------------------------------------- renderer and scene
@@ -47,65 +50,36 @@ async function main() {
   const maxPR = Math.min(devicePixelRatio || 1, 2);
   let pr = isPhone ? Math.min(maxPR, 1.5) : maxPR;
   renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false);
-  renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
+  renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; 
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
   MT.setAnisotropy(Math.min(8, renderer.capabilities.getMaxAnisotropy()));
   const scene = new T.Scene();
-  const HORIZON = new T.Color('#c9d9e6');
-  scene.fog = new T.FogExp2(HORIZON, 0.0006);
   const camera = new T.PerspectiveCamera(isPhone ? 62 : 50, innerWidth / innerHeight, 0.3, 4000);
 
-  // ---------------------------------------------------------------- sky, sun and environment
-  // default: a clear early-afternoon sun from the south-south-west (azimuth 205°, elevation 42°)
-  const az = 205 * Math.PI / 180, el = 42 * Math.PI / 180;
-  const sunDir = new T.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).normalize();
-  const skyMat = new T.ShaderMaterial({
-    side: T.BackSide, depthWrite: false, fog: false,
-    uniforms: { sunDir: { value: sunDir }, top: { value: new T.Color('#3f74b8') }, mid: { value: new T.Color('#9cc3e6') }, low: { value: HORIZON }, time: { value: 0 }, clouds: { value: 1 } },
-    vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); vec4 p = modelViewMatrix * vec4(position,1.0); gl_Position = projectionMatrix * p; gl_Position.z = gl_Position.w; }',
-    fragmentShader: `uniform vec3 sunDir, top, mid, low; uniform float time, clouds; varying vec3 vP;
-      float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
-      float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x), f.y); }
-      float fbm(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * n2(p); p *= 2.03; a *= 0.5; } return s; }
-      void main(){
-        vec3 d = normalize(vP); float h = d.y;
-        vec3 c = mix(low, mid, smoothstep(-0.02, 0.18, h)); c = mix(c, top, smoothstep(0.18, 0.75, h));
-        float sd = max(dot(d, sunDir), 0.0); c += vec3(1.0, 0.92, 0.75) * (pow(sd, 900.0) * 6.0 + pow(sd, 12.0) * 0.18);
-        if (h > 0.02 && clouds > 0.5) { vec2 uv = d.xz / (h + 0.12) * 1.6 + vec2(time * 0.004, time * 0.002); float n = fbm(uv); float cov = smoothstep(0.52, 0.8, n) * smoothstep(0.02, 0.2, h);
-          vec3 cc = mix(vec3(0.98, 0.98, 1.0), vec3(0.72, 0.76, 0.82), smoothstep(0.6, 0.95, fbm(uv * 1.7 + 3.1))); c = mix(c, cc + pow(sd, 6.0) * 0.12, cov * 0.9); }
-        gl_FragColor = vec4(c, 1.0);
-        #include <tonemapping_fragment>
-        #include <encodings_fragment>
-      }`
-  });
-  const sky = new T.Mesh(new T.SphereGeometry(1800, 32, 16), skyMat); sky.frustumCulled = false; sky.renderOrder = -10; scene.add(sky);
-  {
-    // image-based light for reflections: the same sky plus a warm ground, prefiltered
-    const envScene = new T.Scene(); const s2 = new T.Mesh(new T.SphereGeometry(100, 32, 16), skyMat.clone()); s2.material.uniforms.clouds.value = 0; envScene.add(s2);
-    const groundE = new T.Mesh(new T.CircleGeometry(100, 32), new T.MeshBasicMaterial({ color: '#6f7a5a' })); groundE.rotation.x = -Math.PI / 2; groundE.position.y = -2; envScene.add(groundE);
-    const pm = new T.PMREMGenerator(renderer); scene.environment = pm.fromScene(envScene, 0.04).texture; pm.dispose();
-  }
-  const hemi = new T.HemisphereLight('#dfeaf7', '#6b6750', 0.5); scene.add(hemi);
-  const sun = new T.DirectionalLight('#fff1dc', 2.15); sun.castShadow = true;
+  // ---------------------------------------------------------------- sky, sun and environment (sky.js)
+  const sky = buildSky(renderer, scene, { phone: isPhone }), sun = sky.sun, sunDir = sky.sunDir; sky.set('day');
   const SH = isPhone ? 1024 : 2048, SHR = isPhone ? 60 : 95;
   sun.shadow.mapSize.set(SH, SH); Object.assign(sun.shadow.camera, { left: -SHR, right: SHR, top: SHR, bottom: -SHR, near: 1, far: 700 });
-  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04; scene.add(sun, sun.target);
+  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
 
   // ---------------------------------------------------------------- campus
   progress('Laying out the grounds…', 0.12); await nextFrame();
   const lc = makeLandcover(data, img);
-  const ground = buildGround(data, lc, terrain); scene.add(ground.group);
+  const ground = buildGround(data, lc, terrain, env); scene.add(ground.group);
   scene.add(buildKerbs(data, terrain)); scene.add(buildMarkings(data, terrain)); scene.add(buildPonds(data));
   progress("Building Founder's Building…", 0.25); await nextFrame();
   const founders = buildFounders(data, terrain); founders.features.foundersSquare = founders.toScene(data.founders.dims.W / 2 + 24, 0); scene.add(founders.group);
   progress('Building the campus…', 0.45); await nextFrame();
   const blds = buildBuildings(data, founders, terrain); scene.add(blds.group);
   progress('Planting trees…', 0.6); await nextFrame();
-  const trees = buildTrees(data, lc, founders, terrain, { phone: isPhone }); scene.add(trees.group);
+  const trees = buildTrees(data, env, lc, founders, terrain, { phone: isPhone }); scene.add(trees.group);
   progress('Street furniture…', 0.72); await nextFrame();
   const furniture = buildFurniture(data, lc, founders, terrain); scene.add(furniture);
   const entrance = buildEntrance(data, lc, terrain); scene.add(entrance.group);
   const extras = buildExtras(data, terrain); scene.add(extras);
+  progress('Beds, walls and neighbours…', 0.76); await nextFrame();
+  const surroundings = buildEnvironment(env, data, lc, founders, terrain, { phone: isPhone }); scene.add(surroundings.group);
+  sky.onChange(n => surroundings.setNight(n));
 
   // ---------------------------------------------------------------- map items (shared by the map, picking, search and the info panel)
   const entryByRef = {}; ENTRIES.forEach(e => { if (e.ref.building) entryByRef[e.ref.building] = e; });
@@ -118,7 +92,7 @@ async function main() {
     items.push({ key: b.id, kind: 'building', rings: [b.ring, ...b.holes], category: catOf(b), entry: e || null, height: b.height, y0: b.y0, base: b.base, centre: b.centre, b, label: e ? (e.conf === 'candidate' ? e.name + '?' : e.name.replace(/ \(.*\)$/, '').replace(' halls', '')) : b.data.name && !labelled.has(b.data.name) ? (labelled.add(b.data.name), b.data.name) : null });
   }
   for (const it of items) { const c = it.centre || ringCentroid(it.rings[0]); it.lx = c[0]; it.lz = c[1]; }
-  const placeXZ = id => { const p = data.places.find(q => q.id === id); if (p) return [p.x, p.z]; if (id === 'gate') return [entrance.gate.x, entrance.gate.z]; if (id === 'tennis') return data.extras.tennis.slice(0, 2); return null; };
+  const placeXZ = id => { const p = data.places.find(q => q.id === id); if (p) return [p.x, p.z]; if (id === 'gate') return [entrance.gate.x, entrance.gate.z]; if (id === 'tennis') return ringCentroid(env.tennis); return null; };
   const entryPos = e => e.ref.building ? (items.find(i => i.key === e.ref.building) || {}).centre : e.ref.feature ? founders.features[e.ref.feature] : e.ref.place ? placeXZ(e.ref.place) : e.ref.xz;
   const points = ENTRIES.filter(e => !e.ref.building).map(e => { const p = entryPos(e); return p ? { label: e.name.replace(' (entrance front)', ''), lx: p[0], lz: p[1], area: e.conf === 'area', entry: e, minK: e.ref.feature ? 1.6 : 0 } : null; }).filter(Boolean);
 
@@ -137,10 +111,11 @@ async function main() {
   for (const g2 of [blds.group]) g2.traverse(o => { if (o.isInstancedMesh && /pilotis/.test(o.material.name || '') ) void 0; });
   // obstacles use exactly the same filters as the visible props (nothing invisible blocks the car)
   const offRoad = (x, z) => { const c = lc.at(x, z); return c !== CLS.ROAD; };
-  data.trees.forEach(([x, z, s], i) => { if ((!isPhone || i % 2 === 0) && treeOk(lc, founders, x, z)) grid.fillCircle(x, z, 0.3 * s, true); });
+  for (const [x, z, s] of campusTrees(data, env, lc, founders, isPhone)) grid.fillCircle(x, z, 0.3 * s, true);
   for (const [x, z] of data.furniture.lamps) if (offRoad(x, z) && !pointInPoly(x, z, founders.outline)) grid.fillCircle(x, z, 0.18, true);
   for (const [x, z] of data.furniture.bollards) if (offRoad(x, z) && !pointInPoly(x, z, founders.outline)) grid.fillCircle(x, z, 0.14, true);
   for (const run of data.furniture.a30wall) for (let k = 0; k < run.length - 1; k++) grid.fillSegment(run[k][0], run[k][1], run[k + 1][0], run[k + 1][1], 0.5);
+  surroundings.block(grid);
   scene.updateMatrixWorld(true);
   const box = new T.Box3();
   for (const g2 of [entrance.group, extras]) g2.traverse(o => {
@@ -293,6 +268,7 @@ async function main() {
     else if (k === 't') { toggleTour(); }
     else if (k === 'p' && tour.active) { tour.pause(); }
     else if (k === 'n' && tour.active) { tour.skip(); }
+    else if (k === 'l') { timeBtn.click(); }
     else if (k === 'f') { setRoadRules(!driver.roadRules); }
     else if (k === 'h' || k === '?') { $('help').hidden = !$('help').hidden; }
   });
@@ -345,12 +321,16 @@ async function main() {
   $('helpBtn').addEventListener('click', () => { $('help').hidden = !$('help').hidden; closeMore(); });
   const moreBtn = $('moreBtn'); function closeMore() { document.body.classList.remove('more-open'); moreBtn.setAttribute('aria-expanded', 'false'); }
   moreBtn.addEventListener('click', () => { const o = document.body.classList.toggle('more-open'); moreBtn.setAttribute('aria-expanded', String(o)); });
-  for (const id of ['rulesBtn', 'resetBtn', 'soundBtn']) $(id).addEventListener('click', () => setTimeout(closeMore, 400));
+  for (const id of ['timeBtn', 'rulesBtn', 'resetBtn', 'soundBtn']) $(id).addEventListener('click', () => setTimeout(closeMore, 400));
   if (isPhone) tourBtn.textContent = 'Tour';
   $('helpClose').addEventListener('click', () => { $('help').hidden = true; });
   $('resetBtn').addEventListener('click', () => { tour.stop(); driver.resetToRoad(); toast('Car moved to the nearest road.'); });
   function setRoadRules(v) { driver.roadRules = v; const b = $('rulesBtn'); b.setAttribute('aria-pressed', String(!v)); b.textContent = v ? 'Roads only' : 'Free roam'; toast(v ? 'Roads only: the car stays on campus roads and car parks.' : 'Free roam: footpaths, lawns and woods at walking pace.'); }
   $('rulesBtn').addEventListener('click', () => setRoadRules(!driver.roadRules));
+  // time of day
+  const timeBtn = $('timeBtn'), TIME_LABEL = { day: 'Day', sunset: 'Sunset', evening: 'Evening' };
+  function setTime(name) { sky.set(name); timeBtn.textContent = TIME_LABEL[name]; timeBtn.setAttribute('aria-label', 'Time of day: ' + TIME_LABEL[name] + '. Press to change.'); }
+  timeBtn.addEventListener('click', () => { setTime(TIMES[(TIMES.indexOf(sky.mode) + 1) % TIMES.length]); toast(TIME_LABEL[sky.mode] + (sky.mode === 'evening' ? ': lamps on; which windows are lit is illustrative.' : ' light.')); });
   // search
   const searchIn = $('mapSearch'), results = $('mapResults');
   const searchables = ENTRIES.map(e => ({ name: e.name, sub: CONF_LABEL[e.conf], entry: e })).concat(items.filter(i => !i.entry && i.kind === 'building' && (i.label || !i.b.data.name)).map(i => ({ name: i.b.data.name || 'Building ' + i.key, sub: (ARCH[i.b.arch] || {}).label || '', item: i })));
@@ -394,6 +374,7 @@ async function main() {
 
   // ---------------------------------------------------------------- loop
   const speedEl = $('speed');
+  let slow = 0; // sustained slow frames: shorten the range of the leaf sprays as well
   let last = performance.now(), frameAvg = 16, lastAdapt = performance.now(), time = 0;
   const fsun = new T.Vector3();
   function frame(now) {
@@ -407,7 +388,7 @@ async function main() {
     car.root.position.set(driver.x, driver.y, driver.z); car.root.rotation.set(driver.pitch, driver.h, driver.roll, 'YXZ');
     car.body.rotation.z = clamp(-driver.steer * driver.v * 0.012, -0.05, 0.05);
     for (const w of car.wheels) { w.w.rotation.x = driver.wheelRot; if (w.front) w.hub.rotation.y = driver.steer; }
-    if (!reduceMotion) { traffic.update(dt, driver); walkers.update(dt); skyMat.uniforms.time.value = time; }
+    if (!reduceMotion) { traffic.update(dt, driver); walkers.update(dt); sky.tick(time); }
     rig.update(dt, driver);
     trees.update(camera.position); founders.update(camera.position);
     if (selected) beacon.position.y = selected.y0 + selected.height + 6 + Math.sin(now / 300) * 0.8, beacon.rotation.y += dt;
@@ -415,14 +396,14 @@ async function main() {
     const focus = rig.mode === 'chase' || rig.mode === 'driver' ? new T.Vector3(driver.x, driver.y, driver.z) : rig.target.clone().setY(terrain.sample(rig.target.x, rig.target.z));
     const texel = (2 * SHR) / SH; focus.x = Math.round(focus.x / texel) * texel; focus.z = Math.round(focus.z / texel) * texel;
     fsun.copy(sunDir).multiplyScalar(300).add(focus); sun.position.copy(fsun); sun.target.position.copy(focus); sun.target.updateMatrixWorld();
-    sky.position.copy(camera.position);
+    sky.sky.position.copy(camera.position);
     if (now - proxCheck > 250) { proxCheck = now; proximity(); }
     map.draw(); engineSound(); zoneNote();
     speedEl.textContent = Math.round(Math.abs(driver.v) * 2.237) + ' mph';
     if (tour.active || tour.autopilot) $('tourDist').textContent = tour.phase === 'drive' ? tour.remainingLabel() : 'Looking around';
     renderer.render(scene, camera);
     // adaptive resolution: keep frames under ~33 ms on slower devices
-    if (now - lastAdapt > 1500) { lastAdapt = now; const target = isPhone ? 30 : 22; if (frameAvg > target && pr > maxPR * 0.55) { pr = Math.max(maxPR * 0.55, pr - 0.15); renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); } else if (frameAvg < 13 && pr < (isPhone ? Math.min(maxPR, 1.5) : maxPR)) { pr = Math.min(maxPR, pr + 0.1); renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); } }
+    if (now - lastAdapt > 1500) { lastAdapt = now; const target = isPhone ? 30 : 22; if (frameAvg > target && pr > maxPR * 0.55) { pr = Math.max(maxPR * 0.55, pr - 0.15); renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); if (++slow === 2) trees.setNear(50); else if (slow === 4) trees.setNear(28); } else if (frameAvg < 13 && pr < (isPhone ? Math.min(maxPR, 1.5) : maxPR)) { pr = Math.min(maxPR, pr + 0.1); renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); } }
     requestAnimationFrame(frame);
   }
   addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); if (map.open) map.resizeBig(); });
@@ -438,10 +419,10 @@ async function main() {
     camera.position.set(...pos); camera.lookAt(new T.Vector3(...target));
     const f = new T.Vector3(target[0], terrain.sample(target[0], target[2]), target[2]), texel = (2 * SHR) / SH; f.x = Math.round(f.x / texel) * texel; f.z = Math.round(f.z / texel) * texel;
     sun.position.copy(sunDir).multiplyScalar(300).add(f); sun.target.position.copy(f); sun.target.updateMatrixWorld();
-    sky.position.copy(camera.position); trees.update(camera.position); founders.update(camera.position); car.root.visible = !hideCar;
+    sky.sky.position.copy(camera.position); trees.update(camera.position); founders.update(camera.position); car.root.visible = !hideCar;
     renderer.render(scene, camera); const url = canvas.toDataURL('image/jpeg', 0.88); car.root.visible = true; return url;
   }
-  window.__rhul = { start: entrance.start, THREE: T, renderer, scene, camera, driver, rig, tour, map, items, grid, lc, terrain, data, founders, keys, select: k => selectItem(itemFor(k)), entries: ENTRIES, frameAvg: () => frameAvg, trees, view, sun };
+  window.__rhul = { start: entrance.start, THREE: T, renderer, scene, camera, driver, rig, tour, map, items, grid, lc, terrain, data, founders, keys, select: k => selectItem(itemFor(k)), entries: ENTRIES, frameAvg: () => frameAvg, trees, view, sun, sky, setTime };
   void pointInPoly; void near;
 }
 function fail(msg) { const t = $('loadingText'); if (t) t.textContent = msg; const b = $('loadingBar'); if (b) b.style.background = '#c0392b'; }
