@@ -90,24 +90,26 @@ export function campusTrees(data, env, lc, founders, phone) {
   for (const [x, z] of env.specimens.cypress) list.push([x, z, 0.62, 'cypress']);
   return list;
 }
+// leaves are matt: almost no mirror highlight, which otherwise bleaches crowns seen against the sun
+export function matt(m) { m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n  reflectedLight.directSpecular *= 0.12; reflectedLight.indirectSpecular *= 0.4;'); }; m.customProgramCacheKey = () => 'matt'; return m; }
 export function buildTrees(data, env, lc, founders, terrain, { phone = false } = {}) {
   const group = new T.Group(); group.name = 'trees';
   const leaf = leafMass();
   const crownM = new T.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, roughness: 0.92, metalness: 0, map: leaf.map, normalMap: leaf.normalMap, envMapIntensity: 0.25 });
   const farM = new T.MeshStandardMaterial({ color: '#b9bcb6', vertexColors: true, roughness: 1, metalness: 0, map: leaf.map, envMapIntensity: 0.2 });
+  matt(crownM); matt(farM);
   const barkT = MT.painted('barktex', 128, ({ a, h, w, rnd }) => { a.fillStyle = '#8a7c6c'; a.fillRect(0, 0, w, w); h.fillStyle = '#909090'; h.fillRect(0, 0, w, w); for (let i = 0; i < 260; i++) { const x = rnd() * w, y = rnd() * w, l = 10 + rnd() * 34, v = rnd() < 0.6 ? 40 : 170; a.fillStyle = `rgba(${v},${v * 0.9 | 0},${v * 0.8 | 0},${0.2 + rnd() * 0.3})`; a.fillRect(x, y, 1 + rnd() * 2.5, l); h.fillStyle = v < 100 ? '#404040' : '#d0d0d0'; h.fillRect(x, y, 1 + rnd() * 2, l); } }, { normal: 2.5 });
   const barkM = MT.std('bark', { color: '#8e8a82', tex: barkT, rough: 0.95, envI: 0.15 }), birchBark = MT.std('bark:birch', { color: '#d8d3c8', tex: barkT, rough: 0.9, envI: 0.25 });
   // dimensions in metres for a map size of 1; heights come from the surface model through the size
   const round = shade(lobed([[0, 0, 0, 0.94, 0.94]], 4, 0, 2), ao), S_ = o => ({ crownLow: round, trunkH: 2.6, limbs: 3, ...o });
   const spire = (() => { const g = new T.ConeGeometry(1, 3.0, 7).toNonIndexed(); g.translate(0, 1.25, 0); uvs(g, 2); return shade(mergeGeometries([g], { color: true }), (x, y) => 0.62 + 0.38 * Math.min(1, y / 2.4)); })();
-  const plate = (() => { const g = new T.CylinderGeometry(0.55, 1, 1.3, 9).toNonIndexed(); g.translate(0, 0.65, 0); uvs(g, 2); return shade(mergeGeometries([g], { color: true }), (x, y) => 0.62 + 0.38 * y / 1.3); })();
   const species = {
     broad: S_({ crown: CROWN.broad(), crownY: 6.0, crownS: [4.4, 4.0, 4.4], colors: ['#5a8030', '#688c33', '#7a943a', '#4c742d', '#84983c', '#5d8438'] }),
     oak: S_({ crown: CROWN.oak(), trunkH: 2.4, crownY: 6.1, crownS: [5.2, 4.3, 5.2], colors: ['#4a6f27', '#587b2c', '#426424', '#648430'] }),
     birch: S_({ crown: CROWN.birch(), trunkH: 3.2, crownY: 6.4, crownS: [2.8, 4.2, 2.8], colors: ['#889f40', '#94a646', '#7a923c'], bark: birchBark }),
     copper: S_({ crown: CROWN.broad(), crownY: 5.9, crownS: [4.8, 4.2, 4.8], colors: ['#54303a', '#4a2a35'] }),
     conifer: S_({ crown: CROWN.conifer(), crownLow: spire, trunkH: 2.4, limbs: 0, crownY: 2.4, crownS: [2.8, 2.75, 2.8], colors: ['#35523c', '#3f5f46', '#2f4a36', '#4a6857'], needles: true }),
-    cedar: S_({ crown: CROWN.cedar(), crownLow: plate, trunkH: 3.6, limbs: 4, crownY: 3.6, crownS: [7.0, 4.2, 7.0], colors: ['#3a5540', '#445f49', '#33503d'], needles: true }),
+    cedar: S_({ crown: CROWN.cedar(), crownLow: CROWN.cedar(), trunkH: 3.6, limbs: 4, crownY: 3.6, crownS: [7.0, 4.2, 7.0], colors: ['#3a5540', '#445f49', '#33503d'], needles: true }),
     cypress: S_({ crown: CROWN.cypress(), trunkH: 0.6, limbs: 0, crownY: 5.3, crownS: [1.25, 5.0, 1.25], colors: ['#2f4a2e', '#35512f'], needles: true })
   };
   const near = { broad: sprays(210, 5, { size: 0.34, shell: (a, b, r) => { const k = 0.78 + r() * 0.24; return [Math.cos(a) * Math.cos(b) * k, Math.sin(b) * 0.8 * k, Math.sin(a) * Math.cos(b) * k]; } }), needles: sprays(170, 9, { size: 0.36, flat: true, shell: (a, b, r) => { const y = r() * 2.35, R = Math.max(0.12, 1 - y / 2.75) * (0.7 + r() * 0.42); return [Math.cos(a) * R, y, Math.sin(a) * R]; } }) };
@@ -134,7 +136,7 @@ export function buildTrees(data, env, lc, founders, terrain, { phone = false } =
     const hi = new T.Group(), lo = new T.Group(); hi.name = lo.name = 'trees:' + key; const far = new Map();
     for (const [sp, list] of Object.entries(ch)) {
       const S = species[sp]; total += list.length;
-      const trunks = list.map(t => ({ x: t.x, y: t.y - 0.25, z: t.z, sx: 0.55 + t.w * 1.0, sy: (S.trunkH * t.s + 1.4) * (S.limbs ? 1 : 1.5), sz: 0.55 + t.w * 1.0, ry: t.ry }));
+      const trunks = list.map(t => ({ x: t.x, y: t.y - 0.25, z: t.z, sx: 0.3 + t.w * 0.72, sy: (S.trunkH * t.s + 1.4) * (S.limbs ? 1 : 1.5), sz: 0.3 + t.w * 0.72, ry: t.ry }));
       const crowns = list.map(t => ({ x: t.x, y: t.y + S.crownY * t.s, z: t.z, sx: S.crownS[0] * t.w, sy: S.crownS[1] * t.s, sz: S.crownS[2] * t.w, ry: t.ry, color: new T.Color(t.col).convertSRGBToLinear().multiplyScalar(t.v * 1.6), sp }));
       for (const c of crowns) { const g = Math.floor(c.x / GC) + ',' + Math.floor(c.z / GC); if (!crownGrid.has(g)) crownGrid.set(g, []); crownGrid.get(g).push(c); }
       hi.add(instanced(trunkFor(S), S.bark || barkM, trunks, { shadow: true })); hi.add(instanced(S.crown, crownM, crowns, { shadow: true, color: true }));
@@ -145,7 +147,7 @@ export function buildTrees(data, env, lc, founders, terrain, { phone = false } =
   }
   // the near level: instanced leaf sprays, refilled as the camera moves
   const NR = 84, CAP = 640, fresh = {}, o3 = new T.Object3D();
-  if (!phone) for (const k of new Set(Object.keys(species))) { const m = new T.MeshStandardMaterial({ map: sprayTexture(species[k].needles), alphaTest: 0.42, side: T.DoubleSide, vertexColors: true, roughness: 0.9, envMapIntensity: 0.25 }), im = new T.InstancedMesh(nearGeo[k], m, CAP); im.setColorAt(0, new T.Color('#fff')); im.count = 0; im.frustumCulled = false; im.receiveShadow = true; im.name = 'trees:near:' + k; group.add(im); fresh[k] = im; }
+  if (!phone) for (const k of new Set(Object.keys(species))) { const m = matt(new T.MeshStandardMaterial({ map: sprayTexture(species[k].needles), alphaTest: 0.42, side: T.DoubleSide, vertexColors: true, roughness: 0.9, envMapIntensity: 0.25 })), im = new T.InstancedMesh(nearGeo[k], m, CAP); im.setColorAt(0, new T.Color('#fff')); im.count = 0; im.frustumCulled = false; im.receiveShadow = true; im.name = 'trees:near:' + k; group.add(im); fresh[k] = im; }
   let nx = 1e9, nz = 1e9, nearR = NR; const setNear = r => { nearR = r; nx = 1e9; };
   function refill(p) {
     if (phone || Math.hypot(p.x - nx, p.z - nz) < 7) return; nx = p.x; nz = p.z; for (const k in fresh) fresh[k].count = 0; const R = Math.ceil(nearR / GC), gx = Math.floor(p.x / GC), gz = Math.floor(p.z / GC);
