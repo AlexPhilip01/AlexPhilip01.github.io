@@ -115,8 +115,7 @@ export function leadRoof(key, { base = '#7f8c87', seam = 0.5, tile = 1.0, size =
 export function asphalt(key = 'asphalt', { base = '#4a4c50', tile = 4, size = 512 } = {}) {
   return painted('asphalt:' + key, size, ({ a, h, r, w, rnd }) => {
     a.fillStyle = base; a.fillRect(0, 0, w, w); r.fillStyle = '#e0e0e0'; r.fillRect(0, 0, w, w);
-    for (let i = 0; i < w * 30; i++) { const v = 40 + rnd() * 90; a.fillStyle = rgb(v, v, v + 4); const s = 0.6 + rnd() * 1.4; a.fillRect(rnd() * w, rnd() * w, s, s); h.fillStyle = rgb(v + 60, v + 60, v + 60); h.fillRect(rnd() * w, rnd() * w, s, s); }
-    for (let i = 0; i < 18; i++) { a.fillStyle = `rgba(20,20,22,${0.05 + rnd() * 0.07})`; a.beginPath(); a.ellipse(rnd() * w, rnd() * w, 20 + rnd() * 70, 10 + rnd() * 40, rnd() * 3, 0, 7); a.fill(); }
+    for (let i = 0; i < w * 30; i++) { const v = 52 + rnd() * 62; a.fillStyle = rgb(v, v, v + 2); const s = 0.6 + rnd() * 1.4; a.fillRect(rnd() * w, rnd() * w, s, s); h.fillStyle = rgb(v + 60, v + 60, v + 60); h.fillRect(rnd() * w, rnd() * w, s, s); }
   }, { normal: 1.2 });
 }
 // concrete block paving (stretcher bond); plaza and car parks
@@ -183,19 +182,35 @@ export function timber(key, { base = '#5a4434', tile = 2, size = 256, board = 0.
 }
 
 // ---------------------------------------------------------------- material factory
+// Lit windows. NIGHT runs from 0 (day) to 1 (evening). Glass is found by its low roughness in the façade textures; which windows
+// are lit is a fixed random choice and illustrative.
+export const NIGHT = { value: 0 };
+export function lightWindows(m, all = false) {
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uNight = NIGHT;
+    sh.vertexShader = 'varying vec3 vNW;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vNW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    // façade textures repeat once per bay and storey, so one random number per repeat lights whole windows; separate glass glows softly and evenly
+    sh.fragmentShader = 'varying vec3 vNW; uniform float uNight;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  if (uNight > 0.0) { ' + (all
+      ? 'totalEmissiveRadiance += uNight * vec3(1.0, 0.7, 0.4) * (0.22 + 0.12 * sin(vNW.x * 0.21) * sin(vNW.z * 0.17 + vNW.y * 0.3)); }'
+      : `vec3 q = vec3(floor(vUv), floor(dot(floor(vNW.xz / 60.0), vec2(1.0, 7.0)))); float r = fract(sin(dot(q, vec3(12.99, 78.23, 37.72))) * 43758.5);
+    totalEmissiveRadiance += step(0.6, r) * uNight * (1.0 - smoothstep(0.16, 0.3, roughnessFactor)) * mix(vec3(1.0, 0.62, 0.28), vec3(1.0, 0.82, 0.58), fract(r * 7.0)) * (0.35 + 0.5 * fract(r * 13.0)); }`));
+  };
+  m.customProgramCacheKey = () => 'lit' + all; return m;
+}
 const mats = new Map();
 export function mat(key, make) { if (!mats.has(key)) mats.set(key, make()); return mats.get(key); }
 export function std(key, { color = '#ffffff', tex: t = null, rough = 0.85, metal = 0, envI = 0.6, side, vertexColors = false, transparent = false, opacity = 1, emissive } = {}) {
   return mat(key, () => {
     const m = new T.MeshStandardMaterial({ color, roughness: rough, metalness: metal, envMapIntensity: envI, vertexColors, transparent, opacity });
     if (t) { m.map = t.map; if (t.normalMap) { m.normalMap = t.normalMap; m.normalScale = new T.Vector2(1, 1); } m.roughnessMap = t.roughnessMap; }
+    if (t && t.roughnessMap) lightWindows(m);
     if (side) m.side = side; if (emissive) m.emissive = new T.Color(emissive);
     return m;
   });
 }
 // window glass: dark, smooth, reflects the environment
 export function glass(key = 'glass', { color = '#2c3a44', rough = 0.08, envI = 1.3 } = {}) {
-  return std('glass:' + key, { color, rough, metal: 0.4, envI });
+  const fresh = !mats.has('glass:' + key), m = std('glass:' + key, { color, rough, metal: 0.4, envI }); if (fresh && !/traffic|bus|car|rooflight/.test(key)) lightWindows(m, true); return m;
 }
 export const PALETTE = {
   foundersBrick: '#ab4a2c', foundersStone: '#aba08a', foundersRoof: '#7c4b3c', lead: '#8d9592', mortar: '#c79c7e',

@@ -1,6 +1,6 @@
 // Ground: the terrain mesh (terrain.js) with one material whose shader blends tiled surface textures by the campus land-cover map
 // (traced from the campus map; see tools/build_data.py), plus kerbs along every road edge and the road markings.
-import { T, Soup, instanced, mulberry32, offsetRing } from './util.js';
+import { T, Soup, instanced, mulberry32, offsetRing, ringBounds, pointInRing } from './util.js';
 import { settle } from './terrain.js';
 import * as MT from './materials.js';
 
@@ -24,8 +24,8 @@ export function makeLandcover(data, img) {
   return { cls, w, h, toGrid, at, inv, G };
 }
 
-function splatTextures(lc) {
-  const { w, h, cls } = lc, n = w * h;
+function splatTextures(lc, cls) {
+  const { w, h } = lc, n = w * h;
   const a = new Uint8Array(n * 4), b = new Uint8Array(n * 4);
   for (let i = 0; i < n; i++) {
     const c = cls[i], o = i * 4;
@@ -51,10 +51,14 @@ function splatTextures(lc) {
   return [mk(a), mk(b)];
 }
 
-export function buildGround(data, lc, terrain) {
+// extra: { plazas, beds }: mapped paving and planting beds, drawn on the ground only (they change nothing about where the car may go)
+export function buildGround(data, lc, terrain, extra = {}) {
   const group = new T.Group(); group.name = 'ground';
-  const [s1, s2] = splatTextures(lc);
-  const det = { grass: MT.grass('lawn', { base: '#5b763f', tile: 3, dry: 0.22 }), litter: MT.leafLitter('wood', { tile: 4 }), asphalt: MT.asphalt('road', { base: '#4b4d52', tile: 4 }), paving: MT.blockPaving('plaza', { base: '#b2a795', tile: 2.4 }), gravel: MT.gravel('path', { base: '#bfae8c', tile: 3 }) };
+  const look = lc.cls.slice(), paint = (ring, c, ok) => { const b = ringBounds(ring), s = 0.35; for (let x = b.x0; x <= b.x1; x += s) for (let z = b.z0; z <= b.z1; z += s) { if (!pointInRing(x, z, ring)) continue; const [gx, gy] = lc.toGrid(x, z), k = Math.round(gy) * lc.w + Math.round(gx); if (ok.includes(look[k])) look[k] = c; } };
+  for (const p of extra.plazas || []) paint(p, CLS.PAVING, [CLS.LAWN, CLS.PATH]);
+  for (const b of extra.beds || []) paint(b.p, CLS.WOOD, [CLS.LAWN, CLS.PATH, CLS.PAVING]);
+  const [s1, s2] = splatTextures(lc, look);
+  const det = { grass: MT.grass('lawn', { base: '#56743a', tile: 3, dry: 0.16 }), litter: MT.leafLitter('wood', { tile: 4 }), asphalt: MT.asphalt('road', { base: '#575654', tile: 4 }), paving: MT.blockPaving('plaza', { base: '#a39079', tile: 2.4, vary: 0.2 }), gravel: MT.gravel('path', { base: '#a8957a', tile: 3 }) };
   const noise = (() => { // low-frequency colour variation to hide texture repetition
     const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), r = mulberry32(5);
     x.fillStyle = '#808080'; x.fillRect(0, 0, 256, 256);
@@ -67,13 +71,13 @@ export function buildGround(data, lc, terrain) {
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, {
       tSplat: { value: s1 }, tSplat2: { value: s2 }, tGrass: { value: det.grass.map }, tLitter: { value: det.litter.map }, tAsphalt: { value: det.asphalt.map },
-      tPaving: { value: det.paving.map }, tGravel: { value: det.gravel.map }, tNoise: { value: noise },
+      tPaving: { value: det.paving.map }, tGravel: { value: det.gravel.map }, tNoise: { value: noise }, gFound: { value: new T.Vector2(data.places[0].x, data.places[0].z) },
       gInv: { value: new T.Vector4(inv.a, inv.b, inv.d, inv.e) }, gOff: { value: new T.Vector4(G.c, G.f, G.w, G.h) }
     });
     sh.vertexShader = 'varying vec3 vWPos;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n  vWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = `varying vec3 vWPos;
 uniform sampler2D tSplat, tSplat2, tGrass, tLitter, tAsphalt, tPaving, tGravel, tNoise;
-uniform vec4 gInv, gOff;
+uniform vec4 gInv, gOff; uniform vec2 gFound;
 float roughOut;
 vec3 tex(sampler2D t, vec2 uv) { return sRGBToLinear(texture2D(t, uv)).rgb; }
 ` + sh.fragmentShader
@@ -86,19 +90,22 @@ vec3 tex(sampler2D t, vec2 uv) { return sRGBToLinear(texture2D(t, uv)).rgb; }
   if (suv.x < 0.0 || suv.y < 0.0 || suv.x > 1.0 || suv.y > 1.0) { s1 = vec4(0.0); outside = 1.0; }
   vec2 w = vWPos.xz;
   float nz = texture2D(tNoise, w / 90.0).r, nz2 = texture2D(tNoise, w / 23.0 + 0.37).r;
-  vec3 grassC = mix(tex(tGrass, w / 3.0), tex(tGrass, w / 7.3 + 0.5), 0.35) * (0.8 + 0.3 * nz);
+  vec3 grassC = mix(tex(tGrass, w / 3.0), tex(tGrass, w / 7.3 + 0.5), 0.35) * (0.74 + 0.34 * nz) * (0.9 + 0.2 * nz2);
+  grassC = mix(grassC, grassC * vec3(1.16, 1.06, 0.72), smoothstep(0.5, 0.72, nz2) * 0.5);
   grassC = mix(grassC, vec3(dot(grassC, vec3(0.3, 0.59, 0.11))), 0.12);
   vec3 outsideC = mix(grassC * vec3(0.92, 0.95, 0.8), tex(tLitter, w / 9.0) * 0.85, 0.35 + 0.35 * smoothstep(0.35, 0.7, nz)) * (0.85 + 0.2 * nz2);
   vec3 woodC = mix(tex(tLitter, w / 4.0), grassC * 0.7, 0.25 + 0.3 * nz2);
-  vec3 roadC = tex(tAsphalt, w / 4.0) * (0.88 + 0.24 * nz2);
+  vec3 roadC = mix(tex(tAsphalt, w / 4.0), tex(tAsphalt, w / 9.7 + 0.31), 0.4) * (0.93 + 0.12 * nz2);
   vec3 paveC = tex(tPaving, w / 2.4) * (0.9 + 0.15 * nz);
-  vec3 pathC = tex(tGravel, w / 3.0) * (0.9 + 0.15 * nz2);
+  // footpaths: pale grey tarmac on the campus, buff bound gravel round Founder's (campus photographs, 2025 aerial photograph)
+  vec3 pathC = mix(tex(tGravel, w / 3.0) * 0.95, tex(tAsphalt, w / 2.6 + 0.2) * vec3(2.05, 2.0, 1.9), smoothstep(125.0, 150.0, distance(w, gFound))) * (0.93 + 0.12 * nz2);
   float wOut = smoothstep(0.3, 0.7, outside), wWood = smoothstep(0.25, 0.75, s1.a), wPave = smoothstep(0.38, 0.62, s1.b), wPath = smoothstep(0.38, 0.62, s1.g), wRoad = smoothstep(0.44, 0.56, s1.r);
   vec3 col = grassC; roughOut = 1.0;
   col = mix(col, outsideC, wOut);
   col = mix(col, woodC, wWood);
   col = mix(col, paveC, wPave); roughOut = mix(roughOut, 0.85, wPave);
-  col = mix(col, pathC, wPath); roughOut = mix(roughOut, 0.95, wPath);
+  float edging = smoothstep(0.34, 0.42, s1.g) * (1.0 - smoothstep(0.46, 0.54, s1.g)) * (1.0 - wPave) * (1.0 - wRoad);
+  col = mix(col, pathC, wPath); col = mix(col, vec3(0.30, 0.29, 0.27), edging * 0.75); roughOut = mix(roughOut, 0.95, wPath);
   // a darker, wetter-looking strip along the road edge (gutter)
   float gutter = smoothstep(0.35, 0.5, s1.r) * (1.0 - smoothstep(0.5, 0.62, s1.r));
   col = mix(col, roadC, wRoad); roughOut = mix(roughOut, 0.82, wRoad);
@@ -106,7 +113,7 @@ vec3 tex(sampler2D t, vec2 uv) { return sRGBToLinear(texture2D(t, uv)).rgb; }
   diffuseColor.rgb *= col;`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = roughOut;');
   };
-  m.customProgramCacheKey = () => 'rhul-ground-v1';
+  m.customProgramCacheKey = () => 'rhul-ground-v2';
   const ground = terrain.buildMesh(m); group.add(ground);
   return { group, ground };
 }
@@ -128,7 +135,7 @@ export function buildKerbs(data, terrain) {
       }
     }
   }
-  const mat = MT.std('kerb', { tex: MT.concrete('kerb', { base: '#b9b6ae', tile: 2 }), rough: 0.85 });
+  const mat = MT.std('kerb', { tex: MT.concrete('kerb', { base: '#8b877f', tile: 2 }), rough: 0.85 });
   const mesh = new T.Mesh(s.geometry(), mat); mesh.receiveShadow = true; mesh.castShadow = false; mesh.name = 'ground:kerbs';
   return mesh;
 }
@@ -136,7 +143,7 @@ export function buildKerbs(data, terrain) {
 // ponds: still water just above the grass, outlined from the campus map
 export function buildPonds(data) {
   const g = new T.Group(); g.name = 'ponds';
-  const water = MT.std('water:pond', { color: '#2f4a45', rough: 0.06, metal: 0.1, envI: 1.5 }), bank = MT.std('water:bank', { color: '#6b6048', rough: 0.95, envI: 0.2 });
+  const water = MT.std('water:pond', { color: '#26392f', rough: 0.12, metal: 0, envI: 0.55 }), bank = MT.std('water:bank', { color: '#6b6048', rough: 0.95, envI: 0.2 });
   const flat = (ring, y, m) => {
     const sh = new T.Shape(ring.map(([x, z]) => new T.Vector2(x, -z))), geo = new T.ShapeGeometry(sh); geo.rotateX(-Math.PI / 2);
     const o = new T.Mesh(geo, m); o.position.y = y; o.receiveShadow = true; g.add(o);
@@ -150,7 +157,7 @@ export function buildPonds(data) {
 export function buildMarkings(data, terrain) {
   const g = new T.Group(); g.name = 'road markings';
   const F = data.furniture;
-  const white = MT.std('paint:white', { color: '#e9e8e2', rough: 0.6 }), yellow = MT.std('paint:yellow', { color: '#e0b92a', rough: 0.6 });
+  const white = MT.std('paint:white', { color: '#d2d1ca', rough: 0.7 }), yellow = MT.std('paint:yellow', { color: '#e0b92a', rough: 0.6 });
   for (const m of [white, yellow]) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4; }
   const lay = (p, d) => ({ ...p, ...terrain.tilt(p.x, p.z, p.ry, d), y: terrain.surface(p.x, p.z) + 0.03 });
   const flat = new T.BoxGeometry(1, 0.02, 1);
