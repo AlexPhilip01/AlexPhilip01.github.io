@@ -52,7 +52,7 @@ async function main() {
   // ---------------------------------------------------------------- renderer and scene
   const canvas = $('scene');
   let renderer;
-  try { renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: /[?&]capture/.test(location.search) }); }
+  try { renderer = new T.WebGLRenderer({ canvas, antialias: isPhone, powerPreference: 'high-performance', preserveDrawingBuffer: /[?&]capture/.test(location.search) }); }
   catch (e) { document.body.classList.add('no-webgl'); fail('Your browser could not start WebGL, which this 3D campus needs.'); return; }
   const maxPR = Math.min(devicePixelRatio || 1, 2);
   let pr = isPhone ? Math.min(maxPR, 1.5) : maxPR;
@@ -429,7 +429,7 @@ async function main() {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   progress('Preparing the view…', 0.95); await nextFrame();
   { // build every shader and upload the textures now, so that new areas do not stutter when first seen
-    trees.update(camera.position); founders.update(camera.position); look.render(camera); renderer.compile(scene, camera); const seen = new Set(); scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'normalMap', 'roughnessMap']) if (m[k] && m[k].image && !seen.has(m[k])) { seen.add(m[k]); renderer.initTexture(m[k]); } });
+    trees.update(camera.position); founders.update(camera.position); look.warm(camera); const seen = new Set(); scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'normalMap', 'roughnessMap']) if (m[k] && m[k].image && !seen.has(m[k])) { seen.add(m[k]); renderer.initTexture(m[k]); } });
   }
   progress('Ready', 1);
   $('loading').classList.add('done'); setTimeout(() => { $('loading').hidden = true; }, 600);

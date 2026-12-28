@@ -15,7 +15,7 @@ const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position
 export class Pipeline {
   constructor(renderer, scene, sky, { phone = false } = {}) {
     Object.assign(this, { renderer, scene, sky, on: { bloom: true, shafts: true, grade: true, reflections: true }, level: 'off', w: 0, h: 0 });
-    this.ok = renderer.capabilities.isWebGL2 && !!renderer.extensions.get('EXT_color_buffer_float'); this.phone = phone;
+    this.ok = renderer.capabilities.isWebGL2 && !!renderer.extensions.get('EXT_color_buffer_float'); this.phone = phone; this.ownAA = this.ok && !renderer.getContext().getContextAttributes().antialias;
     renderer.info.autoReset = false;
     this.cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.quad = new T.Mesh(new T.PlaneGeometry(2, 2)); this.quad.frustumCulled = false; this.qs = new T.Scene(); this.qs.add(this.quad);
     const M = (fs, u, extra = {}) => new T.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false, toneMapped: false, ...extra }), tx = () => ({ value: null });
@@ -50,15 +50,23 @@ export class Pipeline {
     for (const m of this.mirrors) m.use(l === 'full' && this.on.reflections); if (!hdr) this.free();
   }
   free() { for (const k of ['rt', 'vA', 'vB']) if (this[k]) { this[k].dispose(); this[k] = null; } (this.mips || []).forEach(m => m.dispose()); this.mips = null; this.w = 0; }
+  // on high-density screens the scene is drawn at 82% of the screen's pixels each way and scaled up; antialiasing hides the difference
   size() {
-    const s = this.renderer.getDrawingBufferSize(new T.Vector2()), w = s.x | 0, h = s.y | 0; if (w === this.w && h === this.h && this.rt) return; this.free(); this.w = w; this.h = h;
+    const s = this.renderer.getDrawingBufferSize(new T.Vector2()), k = this.renderer.getPixelRatio() > 1.4 ? 0.82 : 1, w = s.x * k | 0, h = s.y * k | 0; if (w === this.w && h === this.h && this.rt) return; this.free(); this.w = w; this.h = h;
     const o = { type: T.HalfFloatType, format: T.RGBAFormat, minFilter: T.LinearFilter, magFilter: T.LinearFilter, generateMipmaps: false, stencilBuffer: false };
     this.rt = new T.WebGLMultisampleRenderTarget(w, h, o); this.rt.samples = 4; this.rt.depthTexture = new T.DepthTexture(w, h, T.UnsignedIntType);
     const f = { ...o, depthBuffer: false }, R = (a, b) => new T.WebGLRenderTarget(Math.max(1, a | 0), Math.max(1, b | 0), f); this.vA = R(w / 4, h / 4); this.vB = R(w / 4, h / 4); this.mips = [2, 4, 8, 16, 32].map(k => R(w / k, h / k));
   }
   pass(m, target, clear = false) { this.quad.material = m; this.renderer.setRenderTarget(target); if (clear) this.renderer.clear(); this.renderer.render(this.qs, this.cam); }
+  // effects off on a screen buffer without antialiasing: one antialiased 8-bit pass, already tone mapped, copied to the screen
+  plain(camera) {
+    const r = this.renderer, s = r.getDrawingBufferSize(new T.Vector2()); if (!this.ldr || this.ldr.width !== s.x || this.ldr.height !== s.y) { if (this.ldr) this.ldr.dispose(); this.ldr = new T.WebGLMultisampleRenderTarget(s.x, s.y, { minFilter: T.LinearFilter, magFilter: T.LinearFilter, generateMipmaps: false, stencilBuffer: false }); this.ldr.samples = 4; this.ldr.texture.encoding = T.sRGBEncoding; this.mCopy = this.mCopy || new T.ShaderMaterial({ vertexShader: VS, fragmentShader: 'varying vec2 vUv; uniform sampler2D t; void main(){ gl_FragColor = texture2D(t, vUv); }', uniforms: { t: { value: null } }, depthTest: false, depthWrite: false, toneMapped: false }); }
+    r.setRenderTarget(this.ldr); r.render(this.scene, camera); this.mCopy.uniforms.t.value = this.ldr.texture; const ac = r.autoClear; r.autoClear = false; this.pass(this.mCopy, null); r.autoClear = ac;
+  }
+  // build every shader in the form this level uses (three.js compiles for the current render target)
+  warm(camera) { this.render(camera); const r = this.renderer; r.setRenderTarget(this.level !== 'off' ? this.rt : this.ownAA ? this.ldr : null); r.compile(this.scene, camera); r.setRenderTarget(null); }
   render(camera) {
-    const r = this.renderer; r.info.reset(); if (this.level === 'off') { r.setRenderTarget(null); r.render(this.scene, camera); return; }
+    const r = this.renderer; r.info.reset(); if (this.level === 'off' && this.ownAA) { this.plain(camera); return; } if (this.level === 'off') { r.setRenderTarget(null); r.render(this.scene, camera); return; }
     this.size(); const L = LOOK[this.sky.mode] || LOOK.day, full = this.level === 'full', ac = r.autoClear;
     if (full && this.on.reflections) { let best = null; for (const m of this.mirrors) { const d = m.wanted(camera); if (d < 1e8 && (!best || d < best[0])) best = [d, m]; } if (best) best[1].update(r, this.scene, camera); }
     r.setRenderTarget(this.rt); r.render(this.scene, camera); r.autoClear = false;

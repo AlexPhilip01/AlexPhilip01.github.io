@@ -1,4 +1,4 @@
-// Ground cover near the camera, placed by rule and drawn by instancing: uncut edges of lawns, longer grass outside the campus, ferns and
+// Ground cover near the camera, placed by rule and drawn by instancing: uncut edges of lawns, sparse longer grass outside the campus, ferns and
 // ivy in the woods. Positions come from a fixed hash, so the same plant is always in the same place. Species and density are illustrative.
 import { T, hash2, mulberry32, Soup } from './util.js';
 import { CLS } from './ground.js';
@@ -19,7 +19,7 @@ export function buildDetail(lc, terrain, founders, env, blocked) {
       if (c === CLS.ROAD || c === CLS.PAVING || c === CLS.PATH || blocked(x, z)) continue; let near = false; for (const [u, v] of [[0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7]]) { const q = lc.at(x + u, z + v); if (q === CLS.PATH || q === CLS.PAVING || q === CLS.ROAD) near = true; }
       if (near && c !== CLS.LAWN) continue;
       if (c === CLS.WOOD) { if (h < 0.24) out.push([1, x, z, 0.35 + g * 0.45, h * 26, 0.55 + hash2(x, z) * 0.5]); else if (h < 0.42) out.push([0, x, z, 0.22 + g * 0.2, h * 20, 0.5 + g * 0.3]); }
-      else if (c === CLS.OUTSIDE) out.push([0, x, z, 0.2 + g * 0.3, h * 20, 0.75 + h * 0.5]); else if (near && h < 0.8) out.push([0, x, z, 0.1 + h * 0.05, h * 20, 0.95 + h * 0.4]); // mown lawns: only the uncut edge
+      else if (c === CLS.OUTSIDE) { if (h < 0.5) out.push([0, x, z, 0.1 + g * 0.12, h * 40, 0.8 + h * 0.5]); } else if (near && h < 0.8) out.push([0, x, z, 0.08 + h * 0.05, h * 20, 0.95 + h * 0.4]); // mown lawns: only the uncut edge
     } cache.set(k, out); return out;
   }
   let lx = 1e9, lz = 1e9, on = true;
@@ -27,7 +27,7 @@ export function buildDetail(lc, terrain, founders, env, blocked) {
     const up = p.y - terrain.sample(p.x, p.z); group.visible = on && up < 14; if (!group.visible || Math.hypot(p.x - lx, p.z - lz) < 2.5) return; lx = p.x; lz = p.z; G.count = F.count = 0; const R = 30, n = Math.ceil(R / TILE), ci = Math.floor(p.x / TILE), cj = Math.floor(p.z / TILE);
     for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) for (const [k, x, z, h, ry, v] of tile(ci + i, cj + j)) {
       const d = Math.hypot(x - p.x, z - p.z), lim = h < 0.16 ? 20 : R; if (d > lim) continue; const im = k ? F : G; if (im.count >= im.instanceMatrix.count) continue; const s = h * Math.min(1, (lim - d) / 5); // grow in at the edge, so nothing pops
-      o.position.set(x, terrain.surface(x, z) - 0.02, z); o.rotation.set(0, ry, 0); o.scale.set(k ? h * 1.7 : Math.max(0.3, h * 1.4), s, k ? h * 1.7 : Math.max(0.3, h * 1.4)); o.updateMatrix(); im.setMatrixAt(im.count, o.matrix); im.setColorAt(im.count++, k ? col.setRGB(0.11 * v, 0.23 * v, 0.07 * v) : col.setRGB(0.155 * v, 0.235 * v, 0.065 * v));
+      o.position.set(x, terrain.surface(x, z) - 0.02, z); o.rotation.set(0, ry, 0); o.scale.set(k ? h * 1.7 : Math.max(0.3, h * 1.4), s, k ? h * 1.7 : Math.max(0.3, h * 1.4)); o.updateMatrix(); im.setMatrixAt(im.count, o.matrix); im.setColorAt(im.count++, k ? col.setRGB(0.11 * v, 0.23 * v, 0.07 * v) : col.setRGB(0.12 * v, 0.175 * v, 0.055 * v));
     }
     for (const im of [G, F]) { im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true; im.visible = im.count > 0; }
   }

@@ -186,11 +186,14 @@ def whole(line):
         d, rx, rz, *_ = road_dir(x, z)
         if abs(ux * rx + uz * rz) < .7 and d < 7: off.append(None); continue
         o = next((sg * t for t in np.arange(.5, 7.1, .25) for sg in (1, -1) if clear_(x - uz * sg * t, z + ux * sg * t)), None); off.append(o)
-    # smooth the shifts so that the wall runs true
-    sm = []
+    # ease the shifts so that the wall runs true: widest shift within 12 m, then a running mean of the same width (never less than needed)
+    sm = []; W = 12
     for k, o in enumerate(off):
         if o is None: sm.append(None); continue
-        v = [q for q in off[max(0, k - 4):k + 5] if q is not None]; a = max(v, key=abs); sm.append(float(np.mean(v)) if clear_(S[k][0] - S[k][3] * np.mean(v), S[k][1] + S[k][2] * np.mean(v)) else a if clear_(S[k][0] - S[k][3] * a, S[k][1] + S[k][2] * a) else o)
+        def wide(c):
+            v = [q for q in off[max(0, c - W):c + W + 1] if q is not None]; return max(v, key=abs) if v else 0.0
+        a = float(np.mean([wide(c) for c in range(max(0, k - W), min(len(off), k + W + 1))])); at = lambda t: (S[k][0] - S[k][3] * t, S[k][1] + S[k][2] * t)
+        sm.append(a if clear_(*at(a)) else o)
     runs, cur = [], []
     for (x, z, ux, uz), o in zip(S, sm):
         if o is None:
