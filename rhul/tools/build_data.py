@@ -8,7 +8,9 @@ Inputs (rhul/tools/source/; the first four extracted verbatim from rhul.html at 
   landcover_traced.png class raster with roads widened for play (kept for reference)
   landcover_original.png, furniture_original.json   the first trace (commit f45b8b8), and road markings from before the widening (840c89f)
   trees_removed_by_widening.json  trees the widening had cleared
-  map2026.json        buildings, ponds, car parks and road links read off the June 2026 campus map (scene metres)
+  map2026.json        buildings, ponds, car parks and road links read off the June 2026 campus map (campus-map frame, metres)
+  alignment.json      surveyed positions used to correct the campus-map layout (control points and fitted outlines)
+  dtm_1m.png, dsm_1m.png   surveyed ground and roof elevations, cropped by build_terrain.py --tiles
 
 Outputs (rhul/data/):
   campus.json         everything in the new scene frame, plus the coordinate reference and evidence notes
@@ -17,7 +19,7 @@ Outputs (rhul/data/):
 Scene frame (documented in rhul/README.md):
   x = Easting  - 499900   (metres, OSGB36 / British National Grid, EPSG:27700)
   z = 170500 - Northing   (metres; +z points to grid south, so grid north is -z)
-  y = up (metres). Terrain is flat (no elevation evidence was available).
+  y = metres above Ordnance Datum Newlyn (see build_terrain.py, which runs after this script).
 
 The old frame was tied to the map through four buildings. Surveyed grid references from the
 National Heritage List for England (statues in the two quads and the 1893 swimming pool) show it
@@ -239,7 +241,7 @@ for r in M26['roads']:
     m = np.zeros(cls.shape, np.uint8)
     cv2.polylines(m, [(pts * 16).round().astype(np.int32)], False, 1, max(1, int(round(r['w'] / CELL_M))), cv2.LINE_8, 4)
     cls[(m > 0) & (cls != 0)] = 3
-for r in M26['paths']:
+for r in [q for q in M26['paths'] if 'Gardeners' not in q['name']]:  # that entrance is a road now, drawn at its surveyed position below
     m = np.zeros(cls.shape, np.uint8)
     cv2.polylines(m, [(np.array([new_to_grid(x, z) for x, z in r['pts']]) * 16).round().astype(np.int32)], False, 1, int(round(r['w'] / CELL_M)), cv2.LINE_8, 4)
     cls[(m > 0) & np.isin(cls, (1, 2))] = 7
@@ -424,12 +426,92 @@ for b in M26['buildings']:
     if 'adjusted' in b: rec['adjusted'] = b['adjusted']
     buildings_out.append(rec)
 
+# ---------------------------------------------------------------- 3b. realignment to surveyed positions
+# The campus map is a drawing. Its layout is bent smoothly onto surveyed positions (roofs in the National LIDAR Programme
+# DSM and OpenStreetMap, the two listed statues); buildings with their own match take their fitted outline.
+from scipy.interpolate import RBFInterpolator
+import build_terrain as BT
+ALIGN = json.load(open(os.path.join(SRC, 'alignment.json')))
+_s = np.array([c['src'] for c in ALIGN['control_points']], float); _t = np.array([c['dst'] for c in ALIGN['control_points']], float)
+_F = RBFInterpolator(_s, _t - _s, kernel='thin_plate_spline', smoothing=ALIGN['smoothing'], degree=1)
+def Wp(pts):
+    q = np.atleast_2d(np.asarray(pts, float)); return q + _F(q)
+def W1(x, z): return tuple(float(v) for v in Wp([[x, z]])[0])
+def Wr(ring, nd=2): return [[round(float(a), nd), round(float(b), nd)] for a, b in Wp(ring)]
+_unwarped = old_to_new
+def old_to_new(x, z): return W1(*_unwarped(x, z))
+# land cover: for every output cell find where it came from (fixed-point inverse on a coarse lattice, then interpolated)
+st = 8; gy_, gx_ = np.mgrid[0:GH + st:st, 0:GW + st:st]; q = np.stack(grid_to_new(gx_.ravel().astype(float), gy_.ravel().astype(float)), 1); src = q.copy()
+for _ in range(12): src = q - _F(src)
+sg = (src - [GRID['c'], GRID['f']]) @ Ainv.T; mx = cv2.resize(sg[:, 0].reshape(gx_.shape).astype(np.float32), None, fx=st, fy=st, interpolation=cv2.INTER_LINEAR); my = cv2.resize(sg[:, 1].reshape(gx_.shape).astype(np.float32), None, fx=st, fy=st, interpolation=cv2.INTER_LINEAR)
+off = -(st - 1) / 2  # cv2.resize samples cell centres: undo its half-cell shift
+sh = np.float32([[1, 0, off], [0, 1, off]]); mx = cv2.warpAffine(mx, sh, (GW, GH), borderMode=cv2.BORDER_REPLICATE); my = cv2.warpAffine(my, sh, (GW, GH), borderMode=cv2.BORDER_REPLICATE)
+soft = [cv2.remap((cls == k).astype(np.float32), mx, my, cv2.INTER_LINEAR, borderValue=1.0 if k == 0 else 0) for k in (0, 1, 2, 3, 5, 7)]; cls = np.array([0, 1, 2, 3, 5, 7], np.uint8)[np.argmax(soft, 0)]
+for b in buildings_out:
+    f = ALIGN['buildings'].get(b['id'])
+    b['moved_from'] = b['c']; ccw = lambda r: r if ring_area(r) > 0 else r[::-1]
+    b['o'] = ccw(f['o'] if f else Wr(b['o'])); b['h'] = [ccw(h)[::-1] for h in (f['h'] if f else [Wr(h) for h in b['h']])]
+    b['align'] = dict(matched_to=f['matched_to'], overlap=f['overlap']) if f and f['matched_to'] else dict(matched_to=None)
+for p in M26['ponds']: p['o'] = Wr(p['o'])
+for r in M26['access']: r['g'] = [list(new_to_grid(*W1(*grid_to_new(*p)))) for p in r['g']]
+# roads known only from their surveyed position, drawn after the realignment
+for r in M26.get('surveyed_roads', []):
+    m = np.zeros(cls.shape, np.uint8); cv2.polylines(m, [(np.array([new_to_grid(x, z) for x, z in r['pts']]) * 16).round().astype(np.int32)], False, 1, max(1, int(round(r['w'] / CELL_M))), cv2.LINE_8, 4); cls[(m > 0) & (cls != 0)] = 3
+for b in buildings_out:
+    if b['id'] == 'B15': # Gardeners Lodge: the map symbol is far larger than the cottage; outline from the surveyed roof
+        c_, u_ = np.array([-145.5, -174.5]), np.array([0.82, -0.572]); v_ = np.array([0.572, 0.82]); b['o'] = [(c_ + u_ * a * 6.6 + v_ * e * 4.4).round(2).tolist() for a, e in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; b['o'] = b['o'] if ring_area(b['o']) > 0 else b['o'][::-1]; b['h'] = []; b['align'] = dict(matched_to='National LIDAR Programme DSM 2023', overlap=None); b['storeys'] = 1
+    cx, cz = ring_centroid(b['o']); L, W = obb(b['o']); lon, lat = to_wgs.transform(cx + E0, N0 - cz)
+    b.update(c=[round(cx, 2), round(cz, 2)], obb=[round(L, 1), round(W, 1)], area=round(abs(ring_area(b['o'])) - sum(abs(ring_area(h)) for h in b['h']), 1), lat=round(lat, 6), lon=round(lon, 6)); b['moved_m'] = round(math.hypot(cx - b['moved_from'][0], cz - b['moved_from'][1]), 1); del b['moved_from']
+
+# facades known from photographs (sources in PHASE3_REPORT.md) and roof heights from the surface model
+PHOTO = dict(mccrea='mccrea', queens='mccrea', wolfson='wolfson', bedford='bedford', moore='moore', davison='davison', windsor='windsor', horton='horton', shilling='shilling', B64='shingle_hall', B66='shingle_hall')
+DSM, DTM = BT.load('dsm_1m.png'), BT.load('dtm_1m.png'); ZX, ZZ = BT.CROP['e0'] - E0, N0 - BT.CROP['n1']
+def slope_of(dist, v, b):
+    # a pitched roof climbs steadily away from its walls; plant and parapets do not
+    k = v < np.percentile(v, 97) + 0.01; c = np.polyfit(dist[k], v[k], 1); r2 = 1 - ((v[k] - np.polyval(c, dist[k])) ** 2).sum() / max(1e-6, ((v[k] - v[k].mean()) ** 2).sum())
+    return dict(pitch=round(float(c[0]), 2)) if r2 > 0.4 and c[0] > 0.1 else {}
+def roof_reading(b):
+    m = np.zeros(DSM.shape, np.uint8); pg = lambda r: np.round((np.array(r) - [ZX + .5, ZZ + .5]) * 16).astype(np.int32)
+    cv2.fillPoly(m, [pg(b['o'])], 1, shift=4)
+    for h in b['h']: cv2.fillPoly(m, [pg(h)], 0, shift=4)
+    d = ndimage.distance_transform_edt(m); n = DSM - DTM; ok = (d > 1.2) & np.isfinite(DSM) & (n > 2.0)
+    if ok.sum() < 25 or ok.sum() < 0.45 * (d > 1.2).sum(): return None
+    edge = ok & (d < 3.2); v = DSM[ok]; e = DSM[edge]
+    return dict(eaves=round(float(np.percentile(e, 45)), 2), median=round(float(np.median(v)), 2), top=round(float(np.percentile(v, 97)), 2), ground=round(float(np.median(DTM[(d > 0)])), 2), flat=bool(np.percentile(v, 90) - np.percentile(v, 15) < 1.3), cells=int(ok.sum()), **slope_of(d[ok], v, b))
+for b in buildings_out:
+    if b.get('name') == 'Gardeners Lodge': b['arch'] = 'brick_small'   # the roof survey shows a small pitched roof
+    if b['id'] in PHOTO: b['arch'] = PHOTO[b['id']]; b.pop('pilotis', None)
+    if b['arch'] == 'founders': continue
+    r = roof_reading(b)
+    if r:
+        b['roof'] = r; per = dict(clad_hall=3.0, buff_hall=2.9, shingle_hall=2.8, kiosk=3.0).get(b['arch'], 3.7)
+        b['storeys'] = max(1, round((r['eaves'] - r['ground'] - (0.6 if r['flat'] else 0)) / per))
+# the Davison Building and the Sports Centre have parts of clearly different height: outlined on the surface model
+def part(b, name, ring): return dict(name=name, o=ring if ring_area(ring) > 0 else ring[::-1])
+for b in buildings_out:
+    if b['id'] == 'davison':
+        px = lambda *q: [[round(-83 + x / 7, 2), round(-143 + z / 7, 2)] for x, z in q]
+        bar = Polygon(px((55, 390), (122, 462), (392, 188), (325, 116))); hi = Polygon(px((238, 60), (340, 120), (405, 195), (415, 220), (502, 268), (312, 615), (243, 505), (205, 452), (122, 462), (108, 330), (133, 285)))
+        foot = hi.union(bar).union(Polygon(b['o'])).buffer(0); low = foot.difference(hi.buffer(0.3)).difference(bar.buffer(0.3)); low = max(getattr(low, 'geoms', [low]), key=lambda g: g.area).simplify(0.6); body = hi.difference(bar); body = max(getattr(body, 'geoms', [body]), key=lambda g: g.area)
+        rr = lambda g: [[round(x, 2), round(z, 2)] for x, z in list(g.exterior.coords)[:-1]]; b['floor'] = round(float(DTM[int(-74 - ZZ), int(-64 - ZX)]), 2) + 0.15
+        b['parts'] = []
+        for name, g in (('bar', bar), ('body', hi), ('terrace', low)):
+            m = np.zeros(DSM.shape, np.uint8); cv2.fillPoly(m, [np.round((np.array(rr(g)) - [ZX + .5, ZZ + .5]) * 16).astype(np.int32)], 1, shift=4); m = ndimage.binary_erosion(m > 0, iterations=2); b['parts'].append(dict(part(b, name, rr(g)), top=round(float(np.nanpercentile(DSM[m], 60)), 2)))
+        u = foot.buffer(0.4).buffer(-0.4).simplify(0.4); b['o'] = rr(u) if ring_area(rr(u)) > 0 else rr(u)[::-1]; print('davison', b['floor'], [(q['name'], q['top']) for q in b['parts']])
+    if b['id'] == 'sports':
+        px = lambda *q: [[round(337 + x / 7, 2), round(141 + (z - 700) / 7, 2)] for x, z in q]
+        b['parts'] = [dict(part(b, 'hall', px((68, 790), (212, 792), (203, 1030), (60, 1028))), top=26.2, ridge=28.1), dict(part(b, 'low wing', px((212, 796), (286, 800), (290, 880), (283, 940), (262, 974), (205, 975))), top=round(float(np.nanmedian(DSM[int(141 + 180 / 7 - ZZ), int(337 + 235 / 7 - ZX):int(337 + 265 / 7 - ZX)])), 2))]; print('sports', [(q['name'], q['top']) for q in b['parts']])
+        u = Polygon(b['parts'][0]['o']).union(Polygon(b['parts'][1]['o']).buffer(0.3, join_style=2)); b['o'] = [[round(x, 2), round(z, 2)] for x, z in list(u.exterior.coords)[:-1]]; b['o'] = b['o'] if ring_area(b['o']) > 0 else b['o'][::-1]
+print('roof heights read for %d of %d buildings; moved: median %.1f m, max %.1f m' % (sum('roof' in b for b in buildings_out), len(buildings_out), np.median([b['moved_m'] for b in buildings_out]), max(b['moved_m'] for b in buildings_out)))
+
 # what each part of a building record rests on
 for b in buildings_out:
     new = b['outline'] == 'map2026'
-    b['evidence'] = dict(position='verified: Historic England grid reference' if b['id'] in ('B25', 'B28') else 'read off the June 2026 campus map, position on a schematic map; see PHASE2_REPORT.md for its error' if new else 'older trace of the campus map (f45b8b8), position on a schematic map; see PHASE2_REPORT.md for its error',
+    a = b.get('align', {}).get('matched_to')
+    b['evidence'] = dict(position='surveyed: Historic England statue grid references, OpenStreetMap and laser survey' if b['id'] == 'B25' else ('campus-map outline fitted to ' + a if a else 'campus-map outline, moved with its surroundings (no individual survey match)'),
                          name={'verified': 'verified: Historic England', 'verified-position': 'verified: Historic England', 'map': 'June 2026 campus map'}.get(b.get('conf'), 'not named on the map'),
-                         height='estimated', storeys='estimated', facade='estimated')
+                         height='surveyed: National LIDAR Programme DSM 2023' if 'roof' in b or b['id'] == 'B25' else 'estimated',
+                         storeys='derived from the surveyed height' if 'roof' in b else 'estimated', facade='photographs' if b['id'] in PHOTO or b['id'] == 'B25' else 'estimated')
 
 # ---------------------------------------------------------------- 4. Founder's Building frame
 # centre: midway between the two statues (equals the listing point to within 2 m);
@@ -439,12 +521,15 @@ fc = [((sn['E'] + ss['E']) / 2) - E0, N0 - (sn['N'] + ss['N']) / 2]
 ax_e, ax_n = ss['E'] - sn['E'], ss['N'] - sn['N']
 quad_spacing = math.hypot(ax_e, ax_n)
 axis = [ax_e / quad_spacing, -ax_n / quad_spacing]  # unit vector north-quad -> south-quad in scene (x, z)
+# the statue references are rounded to 1 m, so the line between them is only good to about a degree; the six pavilions and
+# two towers in the surface model show the building turned 0.75 degrees from it
+_r = math.radians(0.75); axis = [axis[0] * math.cos(_r) + axis[1] * math.sin(_r), axis[1] * math.cos(_r) - axis[0] * math.sin(_r)]
 # Main-wall dimensions, measured (see PHASE2_REPORT.md). They replace an earlier estimate of 158 x 120 m taken from the campus-map trace.
 FOUNDERS = dict(centre=[round(fc[0], 2), round(fc[1], 2)], axis=[round(axis[0], 5), round(axis[1], 5)],
                 quad_spacing=round(quad_spacing, 2), bearing_deg=round(math.degrees(math.atan2(ax_e, ax_n)) % 360, 1),
                 dims=dict(L=150.0, W=105.0, Q=51.0, WQ=76.0, bays=2.8,
                           overall=[155.5, 110.0], tolerance_m=1.5,
-                          note='Main walls, measured on OpenStreetMap and confirmed on the Environment Agency 1 m laser survey (about 151 x 107 m there). Overall size includes bays and corner turrets. Heights are still estimates.'))
+                          note='Main walls, measured on OpenStreetMap and confirmed on the Environment Agency 1 m laser survey (about 151 x 107 m there). Overall size includes the corner turrets. Heights are read off the National LIDAR Programme DSM 2023 (founders.js, DIM).'), floor=55.6)
 print('founders', FOUNDERS)
 
 # reclassify the old Founder's blob: paving towards the entrance (NW) and Founder's Square (NE), lawn elsewhere
@@ -489,6 +574,21 @@ def zone_mask(r):
 for r in M26['access']:
     if r['status'] == 'pedestrian': cls[zone_mask(r) & (cls == 3)] = 5
 access = [dict({k: r[k] for k in ('id', 'name', 'status', 'basis', 'w')}, pts=[[round(v, 1) for v in grid_to_new(*p)] for p in r['g']]) for r in M26['access']]
+# Buildings stand on surveyed positions, the roads come from the drawn map: where they overlap the road gives way, and
+# is widened on its free side by what it lost so that it stays passable.
+bcells = np.zeros(cls.shape, np.uint8)
+for b in buildings_out:
+    if b['id'] != 'B25' and b['align']['matched_to']: cv2.fillPoly(bcells, [(np.array([new_to_grid(x, z) for x, z in b['o']]) * 16).round().astype(np.int32)], 1, cv2.LINE_8, 4)
+    for h in b['h'] if b['id'] != 'B25' else []: cv2.fillPoly(bcells, [(np.array([new_to_grid(x, z) for x, z in h]) * 16).round().astype(np.int32)], 0, cv2.LINE_8, 4)
+keepout = ndimage.binary_dilation(bcells > 0, iterations=2); lost = keepout & (cls == 3); lost &= ndimage.binary_dilation(ndimage.binary_erosion(lost, iterations=1), iterations=2) | lost
+grow = ndimage.distance_transform_edt(~lost) * CELL_M; depth = ndimage.grey_dilation(np.where(lost, ndimage.distance_transform_edt(lost) * CELL_M, 0), size=(13, 13))
+add = (grow < depth + 1.0) & ~keepout & (cls != 0) & (depth > 0.8); cls[lost] = 5; cls[add] = 3
+print('road moved off buildings: %d m2 removed, %d m2 added alongside' % (lost.sum() * CELL_M ** 2, (add).sum() * CELL_M ** 2))
+# smooth the carriageway edge (the drawn map and the realignment leave it ragged), without narrowing it
+r0 = cls == 3; r1 = cv2.GaussianBlur(r0.astype(np.float32), (0, 0), 2.3) > 0.5; keepout |= np.isin(cls, (0,))
+cls[r1 & ~r0 & ~keepout] = 3; nearest_from(r0 & ~r1, (1, 2, 5, 7))
+for r in M26.get('surveyed_roads', []):
+    m = np.zeros(cls.shape, np.uint8); cv2.polylines(m, [(np.array([new_to_grid(x, z) for x, z in r['pts']]) * 16).round().astype(np.int32)], False, 1, max(1, int(round(r['w'] / CELL_M))), cv2.LINE_8, 4); cls[(m > 0) & (bcells == 0) & (cls != 0)] = 3
 # leftovers cut off from every road are hard standing, not carriageway
 road = ndimage.binary_opening(cls == 3, iterations=1)
 cls[(cls == 3) & ~road] = 5
@@ -678,6 +778,28 @@ tree_ix = STRtree(solids)
 def in_solid(x, z):
     return len(tree_ix.query(Point(x, z), predicate='within')) > 0
 all_trees = [[*P(x, z, 1), round(sz * 1.05, 2)] for x, z, sz in MAP['trees'] + OLD_TREES]
+# Trees are checked against the surface model: a symbol with no canopy within 5 m is dropped, the others take the surveyed
+# height of the canopy there; tall canopies on open ground that the map does not show are added.
+CHM = cv2.GaussianBlur(np.nan_to_num(np.clip(DSM - DTM, 0, 40)).astype(np.float32), (0, 0), 1.0); peak = cv2.dilate(np.nan_to_num(np.clip(DSM - DTM, 0, 40)).astype(np.float32), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11)))
+bm = np.zeros(CHM.shape, np.uint8)
+for b in buildings_out: cv2.fillPoly(bm, [np.round((np.array(b['o']) - [ZX + .5, ZZ + .5]) * 16).astype(np.int32)], 1, shift=4)
+near_b = cv2.dilate(bm, np.ones((5, 5), np.uint8)) > 0; peak_free = cv2.dilate(np.where(near_b, 0, np.nan_to_num(np.clip(DSM - DTM, 0, 40))).astype(np.float32), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11)))
+def hgt(x, z):
+    i, j = int(z - ZZ), int(x - ZX); return float(peak_free[i, j]) if 0 <= i < CHM.shape[0] and 0 <= j < CHM.shape[1] else 0.0
+SIZE = 10.0  # a tree of size 1 is drawn about 10 m tall
+kept, bare = [], 0
+for x, z, sz in all_trees:
+    h = hgt(x, z)
+    if h < 3: bare += 1; continue
+    kept.append([x, z, round(min(2.6, max(0.45, h / SIZE)), 2)])
+from scipy.spatial import cKDTree
+have = cKDTree(np.array([t[:2] for t in kept])); mxf = cv2.dilate(CHM, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))); py, px_ = np.nonzero((CHM >= mxf - 1e-6) & (CHM > 5) & ~near_b); added = 0
+out_poly = Polygon(outline).buffer(-1)
+for i, j in zip(py, px_):
+    x, z = j + ZX + .5, i + ZZ + .5
+    if have.query([x, z])[0] < 5 or not out_poly.contains(Point(x, z)): continue
+    kept.append([round(x, 1), round(z, 1), round(min(2.6, float(peak_free[i, j]) / SIZE), 2)]); added += 1
+all_trees = kept; print('trees: %d symbols without a canopy dropped, %d surveyed trees added' % (bare, added))
 trees = [t for t in all_trees if not in_solid(t[0], t[1])]
 print('trees: %d kept, %d of them restored, %d removed from under buildings and ponds' % (len(trees), len(OLD_TREES), len(all_trees) - len(trees)))
 routes = dict(A30=[P(x, z, 1) for x, z in ROUTES['A30']], loop=[P(x, z, 1) for x, z in ROUTES['TOUR']],
@@ -699,6 +821,8 @@ def yellow_runs(l):
             run = []
     if len(run) > 2: out.append(run)
     return [[c for p in r for c in p] for r in out]
+from shapely.geometry import LineString
+def LS(p): return [[round(a, 1), round(b, 1)] for a, b in LineString(p).simplify(0.25).coords]
 furn = dict(
     lamps=[p for p in pts2(F['lamps']) if 0.5 < at(to_road, p) and at(to_way, p) < 6 and not in_solid(*p)],
     bollards=[p for p in pts2(F['bollards']) if 0.4 < at(to_road, p) < 3 and not in_solid(*p)],
@@ -707,7 +831,24 @@ furn = dict(
     yellow=[r for l in F['yellow'] for r in yellow_runs(l)],
     barriers=[[*P(b[0], b[1], 1), round(ang_new(b[2]), 4), round(b[3] * s, 2)] for b in F['barriers'] if at(to_road, P(b[0], b[1], 1)) < 2.5 and not in_solid(*P(b[0], b[1], 1))],
     gazebos=[p for p in pts2([g[:2] for g in F['gazebos']]) if at(to_road, p) > 2.5 and not in_solid(*p)],
-    a30wall=[pts2(run) for run in F840['a30wall']], rounds=[])
+    a30wall=[], rounds=[])
+# the boundary wall opens where a road passes through it (the main gate keeps its own piers)
+a30m = np.zeros(cls.shape, np.uint8); cv2.polylines(a30m, [(np.array([new_to_grid(*p) for p in routes['A30']]) * 16).round().astype(np.int32)], False, 1, int(round(19 / CELL_M)), cv2.LINE_8, 4)
+cross = ndimage.binary_dilation(road_c & (a30m == 0), iterations=2)
+A30L = LineString(routes['A30'])
+for run in F840['a30wall']:
+    pts = pts2(run); cur = []
+    for (ax_, az_), (bx_, bz_) in zip(pts[:-1], pts[1:]):
+        n_ = max(1, int(math.hypot(bx_ - ax_, bz_ - az_) / 1.0))
+        for k in range(n_ + 1):
+            x_, z_ = ax_ + (bx_ - ax_) * k / n_, az_ + (bz_ - az_) * k / n_; q_ = A30L.interpolate(A30L.project(Point(x_, z_))); d_ = math.hypot(x_ - q_.x, z_ - q_.y)
+            if 0.1 < d_ < 7.0: x_, z_ = q_.x + (x_ - q_.x) * 7.0 / d_, q_.y + (z_ - q_.y) * 7.0 / d_   # never on the carriageway or its footway
+            o_ = 11.0 / max(1e-6, math.hypot(x_ - q_.x, z_ - q_.y)); far_ = (q_.x + (x_ - q_.x) * o_, q_.y + (z_ - q_.y) * o_)  # a road leaving Egham Hill here?
+            if at(cross.astype(float), far_) > 0 or in_solid(x_, z_) or math.hypot(x_ - routes['gate'][0], z_ - routes['gate'][1]) < 17:
+                if len(cur) > 3: furn['a30wall'].append(LS(cur))
+                cur = []
+            else: cur.append([x_, z_])
+    if len(cur) > 3: furn['a30wall'].append(LS(cur))
 print('furniture kept:', {k: len(v) for k, v in furn.items()})
 # features hand-placed in the original project from the campus video (old metres, heading in radians)
 extras = dict(lodge2=[*P(-432, 144, 1), round(ang_new(0.614), 4)], tennis=[*P(-322, 172, 1), round(ang_new(0.1), 4)],
@@ -718,7 +859,7 @@ for pid, name, x, z, r in OLD_PLACES:
     places.append(dict(id=pid, name=name, x=round(nx, 1), z=round(nz, 1), r=round(r * s, 1)))
 
 campus = dict(
-    version=2, generated_by='rhul/tools/build_data.py',
+    version=3, generated_by='rhul/tools/build_data.py',
     crs=dict(scene='x = Easting - %d, z = %d - Northing, y up; metres; OSGB36 British National Grid (EPSG:27700)' % (E0, N0),
              origin_bng=[E0, N0], origin_wgs84=[round(v, 6) for v in to_wgs.transform(E0, N0)[::-1]],
              fit=dict(method='least-squares similarity, old project frame -> BNG', scale=round(s, 5), rotation_deg=round(ROT_DEG, 3),
@@ -727,7 +868,7 @@ campus = dict(
     grid=dict(GRID, cell_m=round(CELL_M, 4), classes={'0': 'outside campus', '1': 'lawn', '2': 'woodland', '3': 'road/car park',
                                                      '5': 'paving/hardstanding', '7': 'footpath'}),
     removed_map_symbols=removed_symbols,
-    founders=dict(FOUNDERS, square=SQUARE), outline=outline, buildings=buildings_out, trees=trees, routes=routes, furniture=furn, ponds=M26['ponds'], access=access, sources=dict(map=M26['source'], method=M26['method'], road_links=[dict(name=r['name'], width_m=r['w'], width='estimated', basis=r['basis']) for r in M26['roads'] + M26['paths']]),
+    founders=dict(FOUNDERS, square=SQUARE), outline=outline, buildings=buildings_out, trees=trees, routes=routes, furniture=furn, ponds=M26['ponds'], access=access, alignment=dict(check=ALIGN['check'], control_points=len(ALIGN['control_points']), about=ALIGN['about']), sources=dict(map=M26['source'], method=M26['method'], road_links=[dict(name=r['name'], width_m=r['w'], width='estimated', basis=r['basis']) for r in M26['roads'] + M26.get('surveyed_roads', [])]),
     places=places, roads=roads, paths=paths, road_edges=road_edges, extras=extras)
 os.makedirs(OUT, exist_ok=True)
 json.dump(campus, open(os.path.join(OUT, 'campus.json'), 'w'), separators=(',', ':'))
