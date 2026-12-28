@@ -188,6 +188,7 @@ export function buildEnvironment(env, data, lc, founders, terrain, { phone = fal
   return {
     group,
     setNight(n) { glow.visible = n > 0.05; pm.opacity = n; gm2.opacity = n * 0.75; },
-    block(grid) { for (const b of blocks) { if (b[0] === 'c') grid.fillCircle(b[1], b[2], b[3], true); else grid.fillSegment(b[1], b[2], b[3], b[4], b[5]); } }
+    // solid props never close a road cell: mapped positions are only good to about a metre
+    block(grid) { const was = grid.solid.slice(); for (const b of blocks) { if (b[0] === 'c') grid.fillCircle(b[1], b[2], b[3], true); else grid.fillSegment(b[1], b[2], b[3], b[4], b[5]); } for (let k = 0; k < was.length; k++) if (was[k] !== grid.solid[k] && lc.at(grid.x0 + (k % grid.w + 0.5) * grid.cell, grid.z0 + (Math.floor(k / grid.w) + 0.5) * grid.cell) === CLS.ROAD) grid.solid[k] = was[k]; }
   };
 }

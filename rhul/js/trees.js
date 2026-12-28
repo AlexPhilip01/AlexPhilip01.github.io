@@ -127,7 +127,7 @@ export function buildTrees(data, env, lc, founders, terrain, { phone = false } =
     if (!sp) sp = c === CLS.WOOD ? (h < 0.08 ? 'conifer' : h < 0.48 ? 'oak' : h < 0.56 ? 'birch' : 'broad') : (h < 0.1 ? 'birch' : h < 0.16 ? 'conifer' : h < 0.42 ? 'oak' : 'broad');
     add(x, z, s, sp, false);
   }
-  env.trees.forEach(([x, z, h], i) => { if (phone && i % 3) return; const q = hash2(x * 0.37, z * 0.71); add(x, z, h / 9.9, q < 0.12 ? 'conifer' : q < 0.4 ? 'oak' : q < 0.5 ? 'birch' : 'broad', true); });
+  env.trees.forEach(([x, z, h], i) => { if (phone && i % 4) return; const q = hash2(x * 0.37, z * 0.71); add(x, z, h / 9.9, q < 0.12 ? 'conifer' : q < 0.4 ? 'oak' : q < 0.5 ? 'birch' : 'broad', true); });
 
   const lods = [], GC = 20, crownGrid = new Map(); let total = 0; // crowns by 20 m cell, for the tour cameras and the near sprays
   for (const [key, ch] of chunks) {
@@ -155,7 +155,7 @@ export function buildTrees(data, env, lc, founders, terrain, { phone = false } =
   // switch chunks between detailed and simple crowns by distance from the camera
   function update(p) {
     const up = Math.max(0, p.y - terrain.sample(p.x, p.z)); if (up < 60) refill(p); else for (const k in fresh) fresh[k].visible = false; if (up >= 60) nx = 1e9;
-    for (const L of lods) { const d = Math.max(0, Math.hypot(L.centre.x - p.x, L.centre.z - p.z) - CH * 0.7), far = Math.hypot(d, up * 0.7) > (phone ? 130 : 190); L.hi.visible = !far; L.lo.visible = far; }
+    for (const L of lods) { const d = Math.max(0, Math.hypot(L.centre.x - p.x, L.centre.z - p.z) - CH * 0.7), far = Math.hypot(d, up * 0.7) > (phone ? 60 : 190); L.hi.visible = !far; L.lo.visible = far; }
   }
   // how much foliage stands between the camera p and the target q: near crowns count most; the last `stop` metres are ignored
   function foliage(p, q, stop = 12) {
