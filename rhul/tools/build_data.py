@@ -6,7 +6,7 @@ Inputs (rhul/tools/source/; the first four extracted verbatim from rhul.html at 
   ROUTES.json         A30 centreline, original tour loop, main gate and inner drive point (old metres)
   F.json              street furniture placed from the campus video (old metres)
   landcover_traced.png class raster with roads widened for play (kept for reference)
-  landcover_original.png, furniture_original.json   the same trace and markings before the widening (commit 840c89f)
+  landcover_original.png, furniture_original.json   the first trace (commit f45b8b8), and road markings from before the widening (840c89f)
   trees_removed_by_widening.json  trees the widening had cleared
   map2026.json        buildings, ponds, car parks and road links read off the June 2026 campus map (scene metres)
 
@@ -41,8 +41,8 @@ E0, N0 = 499900.0, 170500.0
 MAP = json.load(open(os.path.join(SRC, 'MAP.json')))
 ROUTES = json.load(open(os.path.join(SRC, 'ROUTES.json')))
 F = json.load(open(os.path.join(SRC, 'F.json')))
-# The land cover is the campus-map trace as it stood before the original project widened its roads for play (commit
-# 840c89f). landcover_traced.png is the later, widened version; it is only used to find trees that the widening removed.
+# The land cover is the campus-map trace as it was first traced (commit f45b8b8), before
+# the original project widened its roads for play. landcover_traced.png is the later, widened version; it is only used to find trees that the widening removed.
 CLS = cv2.imread(os.path.join(SRC, 'landcover_original.png'), cv2.IMREAD_UNCHANGED)
 WIDE = cv2.imread(os.path.join(SRC, 'landcover_traced.png'), cv2.IMREAD_UNCHANGED)
 M26 = json.load(open(os.path.join(SRC, 'map2026.json')))   # buildings, ponds, car parks and links from the June 2026 campus map
@@ -239,6 +239,10 @@ for r in M26['roads']:
     m = np.zeros(cls.shape, np.uint8)
     cv2.polylines(m, [(pts * 16).round().astype(np.int32)], False, 1, max(1, int(round(r['w'] / CELL_M))), cv2.LINE_8, 4)
     cls[(m > 0) & (cls != 0)] = 3
+for r in M26['paths']:
+    m = np.zeros(cls.shape, np.uint8)
+    cv2.polylines(m, [(np.array([new_to_grid(x, z) for x, z in r['pts']]) * 16).round().astype(np.int32)], False, 1, int(round(r['w'] / CELL_M)), cv2.LINE_8, 4)
+    cls[(m > 0) & np.isin(cls, (1, 2))] = 7
 m = np.zeros(cls.shape, np.uint8)   # Egham Hill: one unbroken carriageway along its traced centre line
 cv2.polylines(m, [(np.array([new_to_grid(*old_to_new(x, z)) for x, z in ROUTES['A30']]) * 16).round().astype(np.int32)], False, 1, int(round(8.5 / CELL_M)), cv2.LINE_8, 4)
 cls[(m > 0) & (cls != 0)] = 3
@@ -417,7 +421,15 @@ for b in M26['buildings']:
     rec = dict(id=b['id'], o=ext, h=hs, area=round(abs(ring_area(ext)) - sum(abs(ring_area(h)) for h in hs), 1), c=[round(cx, 2), round(cz, 2)], obb=[round(L, 1), round(W, 1)],
                map_class=b['cat'], outline='map2026', round=False, arch=b['arch'], storeys=b['storeys'], lat=round(lat, 6), lon=round(lon, 6))
     if b['name']: rec.update(name=b['name'], conf='map')
+    if 'adjusted' in b: rec['adjusted'] = b['adjusted']
     buildings_out.append(rec)
+
+# what each part of a building record rests on
+for b in buildings_out:
+    new = b['outline'] == 'map2026'
+    b['evidence'] = dict(position='verified: Historic England grid reference' if b['id'] in ('B25', 'B28') else 'read off the June 2026 campus map, good to a few metres' if new else 'older trace of the campus map (f45b8b8), good to a few metres',
+                         name={'verified': 'verified: Historic England', 'verified-position': 'verified: Historic England', 'map': 'June 2026 campus map'}.get(b.get('conf'), 'not named on the map'),
+                         height='estimated', storeys='estimated', facade='estimated')
 
 # ---------------------------------------------------------------- 4. Founder's Building frame
 # centre: midway between the two statues (equals the listing point to within 2 m);
@@ -708,7 +720,7 @@ campus = dict(
     grid=dict(GRID, cell_m=round(CELL_M, 4), classes={'0': 'outside campus', '1': 'lawn', '2': 'woodland', '3': 'road/car park',
                                                      '5': 'paving/hardstanding', '7': 'footpath'}),
     removed_map_symbols=removed_symbols,
-    founders=dict(FOUNDERS, square=SQUARE), outline=outline, buildings=buildings_out, trees=trees, routes=routes, furniture=furn, ponds=M26['ponds'],
+    founders=dict(FOUNDERS, square=SQUARE), outline=outline, buildings=buildings_out, trees=trees, routes=routes, furniture=furn, ponds=M26['ponds'], sources=dict(map=M26['source'], method=M26['method'], road_links=[dict(name=r['name'], width_m=r['w'], width='estimated', basis=r['basis']) for r in M26['roads'] + M26['paths']]),
     places=places, roads=roads, paths=paths, road_edges=road_edges, extras=extras)
 os.makedirs(OUT, exist_ok=True)
 json.dump(campus, open(os.path.join(OUT, 'campus.json'), 'w'), separators=(',', ':'))
