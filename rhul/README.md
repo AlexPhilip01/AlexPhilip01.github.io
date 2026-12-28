@@ -23,11 +23,12 @@ GitHub Pages serves the same files. All paths are relative (`rhul/js/main.js` re
 URL). The only external dependency is three.js r128, loaded from cdnjs as before. The original page used the same
 version, so no new library was added. Fonts come from Google Fonts, also as before.
 
-Regenerating the data (only needed after editing the pipeline):
+Regenerating the data (only needed after editing the pipeline; run both, in this order):
 
 ```bash
-pip install numpy opencv-python-headless scikit-image shapely pyproj
+pip install numpy scipy opencv-python-headless scikit-image shapely pyproj
 python3 rhul/tools/build_data.py      # writes rhul/data/campus.json and rhul/data/landcover.png
+python3 rhul/tools/build_terrain.py   # writes rhul/data/terrain.json, terrain_near.bin and terrain_far.bin
 ```
 
 The pipeline is deterministic: running it again produces a byte-identical `campus.json`.
@@ -57,6 +58,7 @@ On touch screens the page shows on-screen pedals and steering. The toolbar folds
 |---|---|
 | `rhul.html` | Page shell, HUD, map panel, help dialog and loading screen. Keeps the original page's metadata, colours and fonts. |
 | `js/main.js` | Start-up, renderer, sky and lighting, scene assembly, collision fill, HUD wiring, picking, keyboard and touch input, frame loop. Exposes `window.__rhul` for automated tests. |
+| `js/terrain.js` | Ground heights: loading, sampling, the terrain mesh, and helpers that seat objects on it. |
 | `js/founders.js` | Parametric Founder's Building (section 6). |
 | `js/buildings.js` | All other buildings, extruded from surveyed footprints and dressed by architectural archetype. |
 | `js/materials.js` | Procedurally painted PBR textures (brick, stone, roof tiles, lead, asphalt, paving, grass and others). Colour, normal and roughness maps. |
@@ -71,12 +73,16 @@ On touch screens the page shows on-screen pedals and steering. The toolbar folds
 | `js/info.js` | Information-panel text with confidence levels and source links. |
 | `js/traffic.js` | A30 buses and cars, and pedestrians on the footpath network. |
 | `tools/build_data.py` | Data pipeline (section 5). |
-| `tools/source/` | The original project's traced map data, extracted unchanged from the original page. |
+| `tools/build_terrain.py` | Terrain pipeline ([`PHASE3_TERRAIN_DATA.md`](PHASE3_TERRAIN_DATA.md)). |
+| `tools/source/` | The original project's traced map data, the 2026 map tracing, survey control points and the laser-survey crops. |
 
 ## 4. Coordinate system and geographic anchoring
 
 Scene units are metres. `x = Easting − 499900` and `z = 170500 − Northing` on the Ordnance Survey National Grid
-(OSGB36, EPSG:27700), with y up, so grid north is −z. The scene origin is at WGS84 51.424715, −0.564547.
+(OSGB36, EPSG:27700), so grid north is −z. `y` is metres above Ordnance Datum Newlyn, with no offset. The scene origin is at WGS84 51.424715, −0.564547.
+
+**Phase 3 adds a second step.** After the fit below, positions are corrected against 131 points matched on OpenStreetMap and the laser survey,
+because the campus map is a drawing. Typical error is now 1.4 m (it was about 35 m). See [`PHASE3_REPORT.md`](PHASE3_REPORT.md).
 
 The original project's layout was traced from the campus map in an arbitrary pixel frame. The pipeline fits a
 least-squares similarity transform (scale, rotation and translation) from that frame to the National Grid. The
@@ -116,7 +122,8 @@ about 2.2 times the traced road area. The pipeline now starts from the first tra
   Six older "buildings" were map symbols and are removed (B22, B24, B34, B51, B53, B65).
 * **Fitting the 2026 map.** A cubic fit to the older footprints plus a smooth local correction, holding the quads and the 1893 pool at their
   listed grid references. The campus map is a drawing, not a survey: against OpenStreetMap and the Environment Agency laser survey, buildings are about 15 m
-  out near Founder's and up to 69 m out at the far end of the campus. See `PHASE2_REPORT.md` for the measurements and the proposed fix.
+  out near Founder's and up to 69 m out at the far end of the campus (`PHASE2_REPORT.md`). Phase 3 corrects this, using
+  `tools/source/alignment.json`.
 * **By-eye adjustments.** One service building beside Queen's was moved about 14 m to stand clear of the road, and the ends of
   several links were placed by eye.
 * **Ponds** from the 2026 map: Founder's Pond, Canada Copse Pond, one by Ripley Springs and one at Woodlands.
@@ -156,10 +163,11 @@ list description (entry **1028946**, Grade I) and fitted to the surveyed positio
 | Quad centre spacing | 67.9 m | **Measured** |
 | Main walls, length × width | 150 m × 105 m | **Measured** on OpenStreetMap, confirmed on the Environment Agency 1 m laser survey; within about 1.5 m |
 | Courtyard size | 51 m × 76 m | **Measured** for the North Quad; the South Quad is assumed to match |
-| Floor heights, eaves 17.6 m, roof pitch | | **Estimated** from typical proportions; no drawings or measured heights were accessible |
-| Clock Tower height 30 m, Lantern Tower, Dragon Tower turrets | | **Estimated** |
+| Overall size with turrets and bays | 155.4 m × 110.4 m | **Measured** on the built model; target 155.5 m × 110 m |
+| Ridge, pavilion, tower and lantern heights | in `founders.js`, `DIM` | **Measured** on the 2023 surface model |
+| Floor lines, parapets and mouldings | | **Estimated** from photographs between those heights |
 | Window spacing on the long fronts | about 2.4 m | **Approximated**: chosen with the listing's figure of 65 windows per floor in mind, but not matched window for window |
-| Roof colour (grey slate), brick and stone colours | | **Estimated** |
+| Roof, brick and stone colours | | **Estimated** from photographs |
 | Interiors (chapel, picture gallery, dining hall) | | **Not modelled**: exterior only |
 
 ## 7. Other buildings
@@ -168,7 +176,8 @@ Names come from the June 2026 campus map and are shown as "Named on the campus m
 Earlier versions had two wrong names: "Shilling Building" was on the John Bowyer Building, and "Students' Union" was on a
 footprint near car park 3.
 
-Outlines are traced, but **façades, storey counts and heights are still estimates** based on generic styles. They are not measurements.
+Heights come from the 2023 laser survey for 95 of the 106 buildings. Façades follow photographs, simplified, for Davison, Shilling, Windsor, McCrea, Queen's, Moore,
+Bedford, Horton, Wolfson, Gowar and Wedderburn. **All other façades are generic estimates.**
 
 ## 8. Driving, collisions, cameras, map, tour and info panels
 
@@ -213,7 +222,10 @@ Consulted and used:
   Holloway College.
 * The original RHUL Campus Drive project (`rhul-classic.html`), for the traced layout and archetypes.
 
-Not accessible from the build environment (stated plainly so nothing is over-claimed):
+Added in Phase 3: Environment Agency LIDAR Composite DTM 2022 and National LIDAR Programme DSM 2023 (Open Government Licence v3.0), OpenStreetMap (ODbL), and
+public photographs viewed on Wikimedia Commons and Geograph as reference only (listed in `PHASE3_REPORT.md`).
+
+Not accessible when the first rebuild was made, and since resolved as above:
 
 * **OpenStreetMap, Overpass and Nominatim.** The fetch tool was refused by these sites' robots rules, and the build
   machine's network does not reach them. No OSM geometry was used.
@@ -223,6 +235,8 @@ Not accessible from the build environment (stated plainly so nothing is over-cla
 * **Terrain.** No elevation data (OS Terrain 50 or LIDAR) was available, so the ground is flat.
 
 ## 10. Testing performed
+
+**Current results are in [`PHASE3_REPORT.md`](PHASE3_REPORT.md), sections 8 and 9.** The rest of this section records earlier versions.
 
 Testing used headless Chromium (Playwright) with SwiftShader software WebGL, at 1366×768 desktop and at 390×844
 with touch emulation. The test scripts live outside the repository. They drive the app through `window.__rhul`.
@@ -279,15 +293,14 @@ Two bugs found during testing have been fixed:
 
 ## 12. Known differences from the real campus
 
-1. Heights and façades of every building except Founder's are generic estimates. Founder's heights are estimates too; its footprint is measured.
-2. The ground is flat. The real campus is on a slope; this needs elevation data (Environment Agency LIDAR or OS Terrain 50).
-3. Positions are typically 35 m out away from Founder's (section 5); a realignment is proposed in `PHASE2_REPORT.md`.
+1. Most façades are generic (section 7), and the photo-based ones are simplified.
+2. Positions are typically within 1–3 m; a few small buildings may be further out.
+3. One corner of Bourne Annexe sits slightly below the bank beside it.
 4. The sports pitches are not modelled, and some minor footpaths on the 2026 map are missing.
 5. The George Eliot service road is shown as hard standing and is not drivable.
-6. Tree species, lamps, bollards, traffic and pedestrians are illustrative.
-
+6. Tree species, lamps, bollards, traffic and pedestrians are illustrative. Tree heights are surveyed where a canopy was found.
 7. Every building record in `campus.json` has an `evidence` block saying what its position, name, height and façade rest on.
 
 ## 13. Next implementation task
 
-Phase 3: individual models for the main buildings, starting with Founder's, from reference photographs. Terrain can be added when elevation data is available.
+Photographs for the generic façades, starting with the International Building and the Sports Centre. The full list is in `PHASE3_REPORT.md`, section 11.

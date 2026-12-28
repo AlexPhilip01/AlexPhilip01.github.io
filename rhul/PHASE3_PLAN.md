@@ -2,6 +2,14 @@
 
 **Status: approved to proceed.** Phase 3 work is isolated on `rhul-phase3-architecture`, branched from Phase 2 commit `0f9f860640dbd6e83daaa487aa62496237221d4d`. The live `main` branch is not changed.
 
+**Progress, 28 December 2026.** Terrain, layout realignment, access rules, Founder's Building and eleven photo-based buildings are built and tested.
+International, the Sports Centre façade and the generic façades are outstanding. See [`PHASE3_REPORT.md`](PHASE3_REPORT.md).
+
+Two things differ from the plan below:
+
+* **Models are built in code, not Blender.** This needed no new loader and kept the download small. Detailed GLB models remain an option.
+* **Building-by-building approval was replaced** by the owner's later instruction to carry out the whole phase. Nothing is merged or deployed.
+
 ## Approved decisions
 
 - **Campus layout:** realign building positions to independent surveyed control points. Retain the June 2026 official campus map as the authority for building existence, names and traced shapes. Do not apply a simple uniform rescale; use a documented spatial adjustment and retain residual/error reporting.
@@ -12,9 +20,9 @@
 
 | Input | Purpose | Status |
 |---|---|---|
-| Environment Agency 1 m DTM and DSM tiles covering SU 997 705 | Ground elevations and surface/building heights | Required; download/import pending |
-| Square-on photographs of Founder's four fronts and courtyard sides | Facade proportions and bay/window counts | Required from project owner |
-| Detail photographs of pavilions, towers, windows, roofs and stonework | Architectural detail | Required from project owner |
+| Environment Agency 1 m DTM and DSM tiles covering SU 997 705 | Ground elevations and surface/building heights | Received and in use |
+| Square-on photographs of Founder's four fronts and courtyard sides | Facade proportions and bay/window counts | Partly covered by public photographs; full list in the report |
+| Detail photographs of pavilions, towers, windows, roofs and stonework | Architectural detail | Partly covered by public photographs; full list in the report |
 | Permission for any university-owned image used on the site | Publication rights | Confirm before use |
 
 ## Order
