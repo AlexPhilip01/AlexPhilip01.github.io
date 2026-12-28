@@ -61,7 +61,7 @@ On touch screens the page shows on-screen pedals and steering. The toolbar folds
 | `js/terrain.js` | Ground heights: loading, sampling, the terrain mesh, and helpers that seat objects on it. |
 | `js/founders.js` | Parametric Founder's Building (section 6). |
 | `js/buildings.js` | All other buildings, extruded from surveyed footprints and dressed by architectural archetype. |
-| `js/facades.js` | Façades from Phase 3B, pitched and mansard roofs, buildings made of surveyed parts, chimneys and dormers. |
+| `js/facades.js` | Façades from Phases 3B and 3C, pitched and mansard roofs, buildings made of surveyed parts, chimneys and dormers. |
 | `js/materials.js` | Procedurally painted PBR textures (brick, stone, roof tiles, lead, asphalt, paving, grass and others). Colour, normal and roughness maps. |
 | `js/ground.js` | Land-cover raster, splat-shaded ground, kerbs, road markings. |
 | `js/landscape.js` | Trees (five species, level of detail), lamps, bollards, barriers, benches, boundary walls, entrance gates, lodges, footbridge, tennis courts. |
@@ -179,8 +179,8 @@ Earlier versions had two wrong names: "Shilling Building" was on the John Bowyer
 footprint near car park 3.
 
 Outlines of 59 blocks and heights of 107 come from the 2023 laser survey. Buildings with several roof levels are described part by part in
-`tools/building_parts.py`. Façades rest on photographs for 46 of the 106 buildings, on an aerial photograph or published description for 27, and **are estimated for 33**. The information panel
-says which. Lists, sources and remaining assumptions are in [`PHASE3_REPORT.md`](PHASE3_REPORT.md), section 3B.
+`tools/building_parts.py`. Façades rest on photographs for 66 of the 106 buildings, on an aerial photograph or published description for 14, and **are estimated for 26**. The information panel
+says which. Lists, sources and remaining assumptions are in [`EVIDENCE_REGISTER.md`](EVIDENCE_REGISTER.md) and [`PHASE3_REPORT.md`](PHASE3_REPORT.md), section 3C.
 
 ## 8. Driving, collisions, cameras, map, tour and info panels
 
@@ -296,7 +296,7 @@ Two bugs found during testing have been fixed:
 
 ## 12. Known differences from the real campus
 
-1. 33 façades are estimates (section 7), and the photo-based ones are simplified.
+1. 26 façades are estimates (section 7), and the photo-based ones are simplified.
 2. Positions are typically within 1–3 m; a few small buildings may be further out.
 3. The widths of roads added from OpenStreetMap are estimates.
 4. The sports pitches are not modelled, and some minor footpaths on the 2026 map are missing.
@@ -306,4 +306,4 @@ Two bugs found during testing have been fixed:
 
 ## 13. Next implementation task
 
-Photographs for the 33 estimated façades, and a test on a real phone. The full list is in `PHASE3_REPORT.md`, section 11.
+Photographs for the 26 estimated façades, and a test on a real phone. The full list is in `PHASE3_REPORT.md`, section 11.

@@ -1,14 +1,14 @@
 # Phase 3 completion report
 
-28 December 2026 · Phase 3 on `rhul-phase3-architecture`, Phase 3B on `rhul-phase3b-architectural-completion` · neither merged nor deployed. The live
+28 December 2026 · Phase 3 on `rhul-phase3-architecture`, Phase 3B on `rhul-phase3b-architectural-completion`, Phase 3C on `rhul-phase3c-evidence-completion` · none merged or deployed. The live
 `main` branch is unchanged.
 
-**Overall: not finished.** Phase 3B gave 61 more buildings a façade based on evidence. Of the 106 buildings on the campus map, 46 now follow photographs, 27 take
-their colour and roof form from an aerial photograph or a published description, and **33 still have an estimated façade**. Every photo-based façade is
-simplified. Nothing has been tested on a real phone.
+**Overall: not finished.** Of the 106 buildings on the campus map, 66 now follow photographs, 14 take their colour and roof form from an aerial photograph or a
+published description, and **26 still have an estimated façade**. Every photo-based façade is simplified. The listing's 65 windows on Founder's long fronts are still not
+explained. Nothing has been tested on a real phone. Building by building: [`EVIDENCE_REGISTER.md`](EVIDENCE_REGISTER.md).
 
-![Phase 3B buildings](docs/phase3b-buildings.jpg)
-![Founder's Building](docs/phase3b-founders.jpg)
+![Buildings before and after Phase 3C](docs/phase3c-buildings.jpg)
+![Founder's south-west front before and after Phase 3C](docs/phase3c-founders.jpg)
 
 ## 1. Work completed and outstanding
 
@@ -21,14 +21,78 @@ simplified. Nothing has been tested on a real phone.
 | Founder's Building | Done, simplified | Built 155.4 × 110.4 m. Checked by eye against photographs, not measured from them |
 | Davison, Shilling, Windsor, McCrea, Moore, Bedford | Done, simplified | Main visible fronts follow photographs; other sides repeat the same pattern |
 | International, Sports Centre, Students' Union, Hub, Bourne and Annexe, Arts, Tolansky, Wilson | Done, simplified (3B) | Surveyed outlines; façades from photographs |
+| John Bowyer, Omnidrome, Munro Fox, Electron Microscopy Unit, Woodlands, Sutherland House, theatre, Williams | Done, simplified (3C) | Façades from photographs. The Omnidrome's size is the published one, not surveyed |
+| Chestnuts | Partly done | Surveyed form; Victorian brickwork and roof lantern from published descriptions. Windows and the larch cladding are not evidenced |
 | Boilerhouse | Partly done (3B) | Form surveyed, colours from the air. Its windows and one chimney position are inferred |
-| Remaining buildings | **Partly done** | 33 façades are still estimates (section 3B.1) |
+| Remaining buildings | **Partly done** | 26 façades are still estimates (`EVIDENCE_REGISTER.md`) |
 | Gardeners Lodge entry and exit | Done | Driven both ways in simulation |
 | Restricted and pedestrian areas | Done | South and south-east of Founder's blocked to cars; south-west side avoided by routing |
 | Desktop and phone layouts | Tested in emulation | **Not tested on a real phone** |
 | Blender/GLB models | Not used | The plan proposed them. Models stay in code, which kept the download small and needed no new library |
 
+## 3C. What Phase 3C changed
+
+### 3C.1 Buildings
+
+Checking each building against photographs showed mistakes in Phase 3B. These are corrected:
+
+| Building | Was | Now |
+|---|---|---|
+| John Bowyer, Munro Fox (both) | Red brick | Pale modular panels |
+| Omnidrome | Brick, wrong size | Pale panels between grey columns; 35 × 25 × 10 m as published |
+| Woodlands | White | Red brick with gables and tall chimneys |
+| Sutherland House | Red brick | White-painted |
+| George Eliot | One finish per block, picked by number | The finish at each block's photographed door. Blocks A, H, Q, R and S, whose finish is not confirmed, are a neutral colour |
+| Butler, Tuke, Williamson | Alternating colours | Cladding in the order photographed; unphotographed sides are plain pale render |
+| Electron Microscopy Unit, Williams, theatre, Runnymede, Highfield and Penrose Courts | Generic or from the air | From photographs |
+| Geochronology | About 17 m from its surveyed position | Surveyed outline; the Spine Road beside it realigned |
+| Williamson | About 6 m too short | Surveyed length |
+| Greenhouses, Estates, Arts Annexe, Community Garden, George Eliot Block C, two unnamed service buildings | Loose outlines | Surveyed outlines |
+| Two unnamed structures west of Bourne | Drawn as buildings | A structure 1.9 m high, and walls 1.3 m high round a yard, as surveyed |
+
+**Block names** come from OpenStreetMap and the August 2025 campus map: George Eliot blocks A to V, Medicine, Geochronology, Penrose and Highfield Courts. OpenStreetMap is
+made by volunteers, and the block letters have not been checked on the ground.
+
+### 3C.2 Photographs used
+
+Viewed for reference only; none is copied into the project.
+
+* [AccessAble](https://www.accessable.co.uk/royal-holloway-university-of-london/access-guides/) guides: John Bowyer, George Eliot (A to C, E and F, G to M, N to V), Butler, Tuke, Williamson, Munro Fox laboratory,
+  lecture room and seminar room, Electron Microscopy Unit, Williams, Moore Annex, Katharine Worth, Caryl Churchill Theatre, Woodlands, Runnymede 1 and 2, Highfield Court, Penrose Court.
+* Omnidrome: Royal Holloway's infrastructure and planning pages, and car-park photographs in the Munro Fox guide.
+* Chestnuts: Royal Holloway's news and case-study pages.
+* Founder's: Commons "Royal Holloway, University of London (5)" and "(6)", "West elevation of Founders Building at Royal Holloway College"; Geograph 2950681, 7408830, 7408832 and 8287773.
+
+### 3C.3 Founder's: 59 or 65 windows
+
+**The model now has 58 sash windows on each upper floor of a long front. The listing's 65 is still not explained.** Phase 3B's 59 was a miscount. Its idea that the missing six
+were in the doorway bays is wrong: those bays hold a statue niche between columns, with small oval openings either side, and no sash windows.
+
+| Part of the front | Sash windows per upper floor |
+|---|---|
+| Two wings, each 3 + bay of 3 + 3, doorway bay, 2 + bay of 3 + 3 | 2 × 17 = 34 |
+| Three pavilions, each 2 + 4 + 2 | 24 |
+| **Total** | **58** (62 with the four small ovals) |
+
+* The count is from photographs of one wing of the south-west front. The other wing, and the whole north-east front, are assumed to match.
+* Statues are drawn on the upper two floors of each doorway bay, as photographed. Where the recess spans a third floor, that one is left empty.
+* The court fronts now have three windows, a splayed bay and three windows each side of the centrepiece, as photographed on one front and repeated on the rest.
+* The surveyed size is unchanged: 155.4 × 110.4 m.
+* The best sources to settle it are Crossland's drawings at the RIBA (among them RIBA41542, principal front, and RIBA41549, quadrangle elevation) and Royal Holloway Archives. The RIBA site
+  blocks automated access, so they have not been consulted.
+
+### 3C.4 Footprints and heights
+
+All outlines were compared with the roofs in the 2023 laser survey. The median building has 96% of its footprint on a surveyed roof. Exceptions:
+
+* **An unnamed building north-east of the Spine Road (`service-2`)** has no roof in the survey and is not on OpenStreetMap. It is kept because the campus map shows it.
+* **Highfield Cottage**: OpenStreetMap puts the name on a different, smaller building nearby.
+* **Omnidrome**: built after the survey, so its position is from the campus map.
+* Several small Penrose and Highfield buildings, and the Munro Fox lecture room, may be out by about 1 m.
+
 ## 3B. What Phase 3B changed
+
+*Kept as the record of that phase; section 3C corrects parts of it.*
 
 ### 3B.1 Buildings
 
@@ -166,56 +230,56 @@ two arms, the road between the Davison and Arts buildings, and the way into car 
 
 ## 8. Functional tests
 
-Phase 3B code and data. **Emulated** means headless Chrome with software rendering, driving the real page. Real-device results are listed separately below.
+Phase 3C code and data. **Emulated** means headless Chrome with software rendering, driving the real page. Real-device results are listed separately below.
 
 | Test (emulated) | Result |
 |---|---|
 | Script errors, failed local files, JavaScript syntax | None (24 files loaded) |
 | Data build repeated | Byte-identical |
-| Guided tour, start to finish | All 17 stops in 8.7 simulated minutes; largest single-step move 0.29 m; never inside a building |
-| *Drive there*, every map item | 114 of 114 arrived at the nearest clear road; median 26 m from the building's centre, furthest 96 m (1893 pool) |
+| Guided tour, start to finish | All 17 stops in 8.8 simulated minutes; largest single-step move 0.29 m; never inside a building |
+| *Drive there*, every map item | 115 of 115 arrived at the nearest clear road; median 25 m from the building's centre, furthest 96 m (1893 pool) |
 | Gardeners Lodge | In: 14 s. Out: 13 s. No contact |
 | Driving at the pedestrian zone from all around | 0 entries, in roads-only and free-roam modes |
 | Random driving, 10 minutes | Never inside a building; never off the road in roads-only mode |
-| Road centre lines blocked by an obstacle | 0 of 6,374 m |
-| Road network | One connected network (Phase 3 had two) |
-| Building collision | 113 buildings: every sampled point more than 0.4 m inside a wall is solid |
+| Road centre lines blocked by an obstacle | 0 of 6,391 m |
+| Road network | One connected network, apart from the tip of the restricted road south-west of Founder's, which is closed to routing |
+| Building collision | Every building: each sampled point more than 0.4 m inside a wall is solid |
 | Foundations | None floating; no roof below the ground beside it |
-| Tree trunks | 8,536 checked; all set 0.25 m into the ground |
+| Tree trunks | 8,542 checked; all set 0.25 m into the ground |
 | Wheels / kerbs against the drawn road | Within 0.02 m / 0.21 m |
-| Road gradient | Median 2.0%, 95th percentile 9.4%, steepest 17.3% |
+| Road gradient | Median 2.0%, 95th percentile 9.3%, steepest 17.3% |
 | Road cross-fall | Median 0.8%, 95th percentile 6.6%, steepest 17.3% |
 | Survey control points | Five checked; ground within 0.27 m, largest at the Holloway statues |
 | Cameras (chase, driver, drone, orbit) | None below ground or in a building |
 | Tour views against tree crowns | All 17 stops clear; 4% of driving time has a crown between camera and car (was 1%) |
-| Map search | 55 of 55 names open the right panel |
+| Map search | 60 of 60 names open the right panel |
 | Desktop, 1366 × 768 | W key drives (20.6 m in 4 s); map, help, Escape and tour keys work; nothing off screen |
 | Phone layout, 390 × 844, touch emulated | Touch pedal drives (20.6 m); menu and tour work; nothing off screen. Two long map labels were cut at the edge in Phase 3; not rechecked |
 
-**Real device:** the hosted preview of commit `c4b06e8` in desktop Chrome on an Apple M4 Pro. It loaded with no console errors and ran at 119–121 frames per second while
-parked, driving and on the tour. Map search, the Sports Centre panel, its 1.2 km route and the tour start worked. The whole tour and every *Drive there* were run only in emulation.
+**Real device:** the hosted preview of commit `3482121` in desktop Chrome on an Apple M4 Pro. It loaded with no console errors and ran at 104 frames per second parked and 116 at the
+start of the tour (Phase 3B: 119–121). The whole tour and every *Drive there* were run only in emulation.
 **No phone, tablet or slower computer has been tested.**
 
-Problems found and fixed during Phase 3B testing: a building standing in Bakeham Lane that stopped the tour at stop 16, and a rise in draw calls from the new materials.
+Problem found and fixed during Phase 3C: the Spine Road overlapped Geochronology once that building was in its surveyed place.
 
 ## 9. Performance
 
 Emulated runs, without a graphics card.
 
-| | Desktop, Phase 3 | Desktop, now | Phone layout, Phase 3 | Phone layout, now |
+| | Desktop, Phase 3 | Desktop, Phase 3C | Phone layout, Phase 3 | Phone layout, Phase 3C |
 |---|---|---|---|---|
-| Load, local files | 1.9–2.0 s | 3.0 s | 1.9–2.4 s | 2.8 s |
-| Draw calls | 388–395 | 426–433 | 280–329 | 302–374 |
-| Triangles, ordinary frame | 1.15–1.34 million | 1.17–1.36 million | 0.78–0.81 million | 0.82 million |
+| Load, local files | 1.9–2.0 s | 2.5–2.9 s | 1.9–2.4 s | 2.4–2.8 s |
+| Draw calls | 388–395 | 440–465 | 280–329 | 302–383 |
+| Triangles, ordinary frame | 1.15–1.34 million | 1.18–1.37 million | 0.78–0.81 million | 0.82–0.84 million |
 
-Frames that also redraw shadows count about 0.6 million more triangles. Draw calls are up about 10%. That is after merging all building shadows, plain surfaces and
-chimneys into shared meshes; without that the desktop figure was 465. Trees are halved in the phone layout, and resolution drops if frames are slow.
+Frames that also redraw shadows count about 0.6 million more triangles. Desktop draw calls
+were 426–433 in Phase 3B; the added materials are the reason for the rise. Trees are halved in the phone layout, and resolution drops if frames are slow.
 
 ## 10. Known limitations
 
-1. 33 façades are estimates, and parts of the others are assumed (section 3B.1).
+1. 26 façades are estimates, and parts of the others are assumed (`EVIDENCE_REGISTER.md`).
 2. The photo-based façades are simplified; unseen sides repeat the seen ones.
-3. Founder's: 59 windows per floor against the listing's 65; courtyard fronts not checked window by window.
+3. Founder's: 58 windows per floor against the listing's 65; the north-east front and three of the four court fronts are assumed to match those photographed.
 4. New roads have estimated widths. One-way working on Highfield Road is not modelled. The Sports Centre car park is one broad strip.
 5. Seven places are more than 50 m from a drivable road: the 1893 pool, two unnamed sheds beside Bourne, two George Eliot blocks and two Highfield Close houses.
 6. Sports pitches are not modelled. Tree species, lamps, bollards, traffic and pedestrians are illustrative.
@@ -223,15 +287,16 @@ chimneys into shared meshes; without that the desktop figure was 465. Trees are 
 
 ## 11. Evidence still needed
 
-**Founder's Building:** square-on views of the doorway bays on the long fronts and of the whole north-east front (to settle the 59 or 65 windows); all four sides of each courtyard;
-close-ups of a dormer and a chimney stack; the Dragon Tower louvres.
+**Founder's Building:** Crossland's elevations (RIBA or Royal Holloway Archives), or square-on photographs of the whole north-east front and the other half of the south-west front; all four
+sides of each courtyard.
 
-**No photograph found:** John Bowyer, Omnidrome, Futures, Chestnuts, Derbyshire, Munro Fox, Lamarr, George Eliot main building, Library Depository, Gym, Estates and Highfield Cottage.
+**No photograph found:** the southern Derbyshire block, Futures, Lamarr, Library Depository, Gym, Estates, greenhouses, Arts Annexe, Geochronology, Community Garden, Gardeners Lodge, Highfield
+Cottage and the unnamed service and sports buildings.
 
-**Seen only from the air:** the Boilerhouse's walls, Moore Annexe, Williams, the theatre group, Runnymede, Harvest Road, Penrose and Highfield Courts.
+**Partly evidenced:** the Boilerhouse's walls and second chimney; Chestnuts' windows and larch cladding; George Eliot blocks A, H, Q, R and S; the unphotographed sides of Butler, Tuke and Williamson.
 
-**On the ground:** which George Eliot block has which finish; the backs of International, the Students' Union, The Hub, Shilling, Windsor, Moore and Bedford; road widths; whether the Highfield Road
-permit area has a barrier; and whether the brick lodge in the original video is the house by Bakeham Lane.
+**On the ground:** whether the unnamed building north-east of the Spine Road exists; road widths; whether the Highfield Road permit area has a barrier; and whether the brick lodge in the
+original video is the house by Bakeham Lane.
 
 ## Licences
 
