@@ -6,16 +6,17 @@ import { T, mulberry32, clamp } from './util.js';
 let ANISO = 4;
 export function setAnisotropy(a) { ANISO = a; }
 
+// Textures are painted into ordinary memory (willReadFrequently): a graphics-card canvas has to be copied back for every height map, which stalls the page while it loads
+const CPU = { willReadFrequently: true };
 function canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 function heightToNormal(hc, strength = 2) {
-  const w = hc.width, h = hc.height, src = hc.getContext('2d').getImageData(0, 0, w, h).data;
-  const out = canvas(w, h), ctx = out.getContext('2d'), img = ctx.createImageData(w, h), d = img.data;
-  const H = (x, y) => src[(((y + h) % h) * w + ((x + w) % w)) * 4] / 255;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const dx = (H(x + 1, y) - H(x - 1, y)) * strength, dy = (H(x, y + 1) - H(x, y - 1)) * strength;
-    let nx = -dx, ny = dy, nz = 1; const l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l;
-    const i = (y * w + x) * 4; d[i] = (nx * 0.5 + 0.5) * 255; d[i + 1] = (ny * 0.5 + 0.5) * 255; d[i + 2] = (nz * 0.5 + 0.5) * 255; d[i + 3] = 255;
-  }
+  const w = hc.width, h = hc.height, src = hc.getContext('2d', CPU).getImageData(0, 0, w, h).data;
+  const out = canvas(w, h), ctx = out.getContext('2d', CPU), img = ctx.createImageData(w, h), d = img.data;
+  const k = strength / 255;
+  for (let y = 0; y < h; y++) { const up = (y ? y - 1 : h - 1) * w, dn = (y + 1 < h ? y + 1 : 0) * w, row = y * w; for (let x = 0; x < w; x++) {
+    const dx = (src[(row + (x + 1 < w ? x + 1 : 0)) * 4] - src[(row + (x ? x - 1 : w - 1)) * 4]) * k, dy = (src[(dn + x) * 4] - src[(up + x) * 4]) * k;
+    const nz = 1 / Math.sqrt(dx * dx + dy * dy + 1), nx = -dx * nz, ny = dy * nz, i = (row + x) * 4; d[i] = (nx * 0.5 + 0.5) * 255; d[i + 1] = (ny * 0.5 + 0.5) * 255; d[i + 2] = (nz * 0.5 + 0.5) * 255; d[i + 3] = 255;
+  } }
   ctx.putImageData(img, 0, 0); return out;
 }
 function tex(c, srgb, repeat = true) {
@@ -30,7 +31,7 @@ const cache = new Map();
 export function painted(key, size, painter, { normal = 2.0, w = size, h = size } = {}) {
   if (cache.has(key)) return cache.get(key);
   const A = canvas(w, h), Hc = canvas(w, h), R = canvas(w, h);
-  const a = A.getContext('2d'), hh = Hc.getContext('2d'), r = R.getContext('2d');
+  const a = A.getContext('2d', CPU), hh = Hc.getContext('2d', CPU), r = R.getContext('2d', CPU);
   hh.fillStyle = '#808080'; hh.fillRect(0, 0, w, h); r.fillStyle = '#d0d0d0'; r.fillRect(0, 0, w, h);
   painter({ a, h: hh, r, w, H: h, rnd: mulberry32(key.length * 977 + w) });
   const out = { map: tex(A, true), normalMap: normal ? tex(heightToNormal(Hc, normal), false) : null, roughnessMap: tex(R, false), canvas: A };

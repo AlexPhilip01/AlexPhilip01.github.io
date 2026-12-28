@@ -20,7 +20,7 @@ export class CampusMap {
   }
   baseLayer() {
     const { w, h, cls } = this.lc, c = document.createElement('canvas'); c.width = w; c.height = h;
-    const ctx = c.getContext('2d'), img = ctx.createImageData(w, h), d = img.data;
+    const ctx = c.getContext('2d', { willReadFrequently: true }), img = ctx.createImageData(w, h), d = img.data;
     for (let i = 0; i < w * h; i++) { const col = COL[cls[i]] || COL[1]; d[i * 4] = col[0]; d[i * 4 + 1] = col[1]; d[i * 4 + 2] = col[2]; d[i * 4 + 3] = 255; }
     ctx.putImageData(img, 0, 0); return c;
   }

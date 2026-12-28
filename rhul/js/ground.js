@@ -10,7 +10,7 @@ export const CLS = { OUTSIDE: 0, LAWN: 1, WOOD: 2, ROAD: 3, PAVING: 5, PATH: 7 }
 export function makeLandcover(data, img) {
   const G = data.grid, w = G.w, h = G.h;
   const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0);
+  const ctx = c.getContext('2d', { willReadFrequently: true }); ctx.drawImage(img, 0, 0);
   const px = ctx.getImageData(0, 0, w, h).data, cls = new Uint8Array(w * h);
   for (let i = 0; i < w * h; i++) cls[i] = px[i * 4];
   const det = G.a * G.e - G.b * G.d;
