@@ -57,6 +57,13 @@
     58.63
    ]
   },
+  "service-6": {
+   "level_m": 54.1,
+   "surveyed_range_m": [
+    52.74,
+    54.92
+   ]
+  },
   "pond Founder's Pond": {
    "water_level_m": 42.46
   },

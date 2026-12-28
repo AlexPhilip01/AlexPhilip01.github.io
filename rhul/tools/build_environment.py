@@ -32,7 +32,7 @@ _m = np.zeros(LC.shape, np.uint8)
 for w in Q['paths']: cv2.polylines(_m, [np.round(np.array([grid_ij(*p) for p in w['p']]) * 16).astype(np.int32)], False, 1, 3, shift=4)
 LC[(_m > 0) & np.isin(LC, (0, 1, 2))] = 7
 # ---- and three mapped service roads the model did not have: 4.4 m wide (estimated), never over a building
-EXTRA = {'north-of-hub': 4.4, 'p6': 4.4, 'sports-d': 6.0, 'bakeham-exit': 6.0, 'estates': 4.4, 'runnymede-2-gap': 3.4}; _m = np.zeros(LC.shape, np.uint8); _b = np.zeros(LC.shape, np.uint8)
+EXTRA = {'north-of-hub': 4.4, 'p6': 4.4, 'sports-d': 6.0, 'bakeham-exit': 6.0, 'estates': 3.4, 'runnymede-2-gap': 3.4}; _m = np.zeros(LC.shape, np.uint8); _b = np.zeros(LC.shape, np.uint8)
 for w in Q['roads']:
     if w['id'] in EXTRA: cv2.polylines(_m, [np.round(np.array([grid_ij(*p) for p in w['p']]) * 16).astype(np.int32)], False, 1, max(1, round(EXTRA[w['id']] / G['cell_m'])), shift=4)
 for b in C['buildings']: cv2.fillPoly(_b, [np.round(np.array([grid_ij(*p) for p in b['o']]) * 16).astype(np.int32)], 1, shift=4)
@@ -304,6 +304,9 @@ for p, s in zip(out['piers'], (-1, 1)):   # 'no entry' either side of the exit, 
     out['signs'].append([round(p['x'] + math.sin(a_) * .9 + (0 if s < 0 else .3), 1), round(p['z'] + math.cos(a_) * .9 + (-.6 if s < 0 else .6), 1), round(a_, 2), '616'])
 k = [[80, -182.6], [83, -182.6], [83, -179.4], [80, -179.4]]; m_ = poly([k]) > 0;   # where the survey shows it, 2 m west of the map's outline
 out['small_buildings'] = [dict(p=k, top=round(float(np.percentile(DSM[m_], 75)), 1), base=round(float(np.median(DTM[m_])), 1), basis='OpenStreetMap building, no name or use; height from the 2023 survey')]
+# the short fence beside the estates gate (Phase 4B had it) lies within the road's kerb line, so the clipping above drops it; the mapped locked gate closes the road at its end
+for f in ([[220.0, -414.0], [214.0, -411.0]], [[218.1, -418.6], [220.0, -414.0]]):
+    if f not in out['fences']: out['fences'].append(f)
 out['fence_kind'] = [next((f['id'] for f in Q['fences'] if math.dist(f['p'][0], q[0]) < 60 and any(math.dist(p, v) < 3 for p in f['p'] for v in q)), '') for q in out['fences']]
 print('one-way', len(out['oneway']), 'signals', out['signals'], 'signs', out['signs'], 'kiosk', out['small_buildings'])
 print('walls: id, mapped m, built m, moved m, runs, height'); [print('  ', *w) for w in WALLS]; print('not placed', miss)

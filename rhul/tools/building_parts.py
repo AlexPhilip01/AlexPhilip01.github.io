@@ -229,6 +229,6 @@ STYLE = {'international': 'intl', 'union': 'su', 'wilson': 'wilson', 'hub-south'
          'futures': 'brick_low', 'omnidrome': 'omni', 'service-3': 'brick_low', 'service-1': 'brick_low', 'community-garden': 'brick_low', 'service-5': 'yard_wall', 'service-6': 'yard_wall'}
 STYLE.update({'reid-%d' % i: 'reid' for i in (1, 2, 3)}); STYLE.update({'runnymede-%d' % i: 'runnymede' for i in range(1, 9)}); STYLE.update({k: 'ge' for k in UNIT})
 HEIGHT = {'omnidrome': dict(m=10.0, basis='published by Royal Holloway: 10 m')}     # used where the 2023 survey has no roof
-SURVEY_TOP = {'service-5': 2.0, 'service-6': 1.3}     # height above the middle of the ground round them; both roofs are at 55.0 m (Phase 4C)
+SURVEY_TOP = {'service-5': 2.0, 'service-6': 2.1}     # height above the middle of the ground round them; both roofs are at 55.0 m (Phase 4C)
 EXTRA = {'boilerhouse': dict(chimneys=[dict(x=-24.7, z=-278.7, h=23.8, basis='surveyed'), dict(x=-16.7, z=-270.6, h=23.8, basis='position from its surveyed base and photographs; height assumed equal to the other, as they look the same height')]),
          'union': dict(canopy=dict(x=78.6, z=-291.6, w=8.5, h=4.9, ry=0.785, basis='surveyed position and height; shape from photographs'))}

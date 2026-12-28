@@ -108,6 +108,9 @@ def grade(dtm, dsm, campus, cls):
         if 'quad' in name:  # keep the real fall along the court, remove only bumps and cross-fall
             u = ((X - cx) * ax + (Z - cz) * az); in_ = k & (np.abs(u - F['quad_spacing'] / 2 * (-1 if 'north' in name else 1)) < 20); co_ = np.polyfit(u[in_], dtm[in_], 1); y = np.polyval(co_, u)
         d = ndimage.distance_transform_edt(~k); g = np.clip(1 - d / ease, 0, 1); out = out * (1 - g) + y * g; rep[name] = dict(level_m=round(float(np.median(np.broadcast_to(y, k.shape)[k])), 2), surveyed_range_m=span)
+    # service-6: the survey's bare-ground layer took part of this building's low flat roof (55.0 m) for ground. Keep the ground under it no higher than the 54.1 m beside its west wall
+    for b in campus['buildings']:
+        if b['id'] == 'service-6': k = ndimage.binary_dilation(poly(b['o']), iterations=2); rep['service-6'] = dict(level_m=54.1, surveyed_range_m=[round(float(v), 2) for v in np.percentile(dtm[k], (5, 95))]); out = np.where(k, np.minimum(out, 54.1), out)
     for p in campus['ponds']:
         k = poly(p['o']); ringd = ndimage.distance_transform_edt(~k); rim = (ringd > 1) & (ringd < 4); y = round(float(min(np.percentile(dtm[k], 40), np.percentile(dtm[rim], 15))), 2); p['level'] = y
         ins = ndimage.distance_transform_edt(k); out = np.where(k, np.minimum(out, y - np.clip(ins / 4, 0.12, 0.9)), out); out = np.where(rim | ((ringd > 0) & (ringd <= 1)), np.maximum(out, y + 0.06), out); rep['pond ' + p.get('name', p.get('id', ''))] = dict(water_level_m=y)
