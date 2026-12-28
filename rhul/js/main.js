@@ -217,6 +217,11 @@ async function main() {
   const card = $('card'), cardBody = $('cardBody');
   let shownKey = null, dismissed = null;
   function sourcesHTML(list) { return '<p class="sources">Sources: ' + list.map(k => SRC[k]).filter(Boolean).map(s => `<a href="${s.url}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join(' · ') + '</p>'; }
+  // where its outline comes from, from the alignment record
+  function outlineNote(d) {
+    const m = (d.align && d.align.matched_to) || '';
+    return /^centre and direction/.test(m) ? 'published size, placed from the campus map; newer than the laser survey' : !m ? 'campus map outline, not confirmed by the survey' : /^OpenStreetMap/.test(m) ? (d.outline === 'survey' ? 'OpenStreetMap outline, fitted to the laser survey' : 'campus map outline, moved to match OpenStreetMap') : d.outline === 'survey' ? 'outline read from the laser survey' : 'campus map outline, fitted to survey data';
+  }
   // what the model of this building rests on, from its evidence record
   function evidenceNote(d) {
     const v = d.evidence || {}, h = /^surveyed/.test(v.height || ''), f = v.facade;
@@ -233,7 +238,7 @@ async function main() {
       const b = item.b, A = ARCH[b.arch] || {}, area = Math.round(Math.abs(ringArea(item.rings[0])));
       const named = b.data.name;
       html = `<p class="eyebrow"><span class="conf ${named ? 'conf-map' : 'conf-unnamed'}">${named ? esc(CONF_LABEL.map) : 'Name not yet identified'}</span></p><h2>${named ? esc(named) : 'Building ' + esc(item.key)}</h2>` +
-        `<p class="func">${esc(A.label || 'Campus building')}</p><p>Footprint about ${area.toLocaleString()} m² (${b.data.outline === 'survey' ? 'outline read from the laser survey' : 'campus map outline, fitted to survey data'}); modelled as ${b.storeys} storey${b.storeys > 1 ? 's' : ''}, about ${Math.round(item.height)} m tall.</p>` +
+        `<p class="func">${esc(A.label || 'Campus building')}</p><p>Footprint about ${area.toLocaleString()} m² (${outlineNote(b.data)}); modelled as ${b.storeys} storey${b.storeys > 1 ? 's' : ''}, about ${Math.round(item.height)} m tall.</p>` +
         `<p class="sig">${named ? 'Name from the June 2026 campus map.' : 'The campus map shows this building but does not name it.'} ${esc(evidenceNote(b.data))}</p>` + (named ? sourcesHTML(['rh_map26']) : '');
     }
     html += `<div class="card-actions"><button class="btn small" data-act="focus">Focus camera</button><button class="btn small" data-act="drive">Drive there</button><button class="btn small ghost" data-act="close" aria-label="Close panel">Close</button></div>`;
