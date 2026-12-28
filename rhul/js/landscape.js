@@ -109,15 +109,15 @@ export function buildEntrance(data, lc, terrain) {
   const leaf = (x, w, ang) => {
     const lf = new T.Group(); lf.position.set(x, 0, 0.2); lf.rotation.y = ang; lf.userData.noCollide = true; lf.userData.unit = true; g.add(lf);
     const n = Math.round(w / 0.16);
-    for (let k = 0; k <= n; k++) { const bar = mk(new T.BoxGeometry(0.035, 2.6, 0.035), iron, 0, 1.4, 0, lf); bar.position.z = k * w / n * Math.sign(-x || 1) * -1; const tip = mk(new T.ConeGeometry(0.05, 0.16, 4), iron, 0, 2.78, bar.position.z, lf); void tip; }
-    for (const y of [0.3, 1.0, 2.5]) mk(new T.BoxGeometry(0.05, 0.06, w), iron, 0, y, -Math.sign(-x || 1) * -w / 2, lf);
+    for (let k = 0; k <= n; k++) { const bar = mk(new T.BoxGeometry(0.035, 2.6, 0.035), iron, 0, 1.4, 0, lf); bar.position.z = k * w / n; const tip = mk(new T.ConeGeometry(0.05, 0.16, 4), iron, 0, 2.78, bar.position.z, lf); void tip; }
+    for (const y of [0.3, 1.0, 2.5]) mk(new T.BoxGeometry(0.05, 0.06, w), iron, 0, y, w / 2, lf);
   };
   leaf(-3.4, 3.4, -0.25); leaf(3.4, 3.4, 0.25); leaf(5.35, 1.8, 0.4);
   // name board on the inner pier (name only, no crest)
   const nb = document.createElement('canvas'); nb.width = 512; nb.height = 128; const nx = nb.getContext('2d');
   nx.fillStyle = '#16181c'; nx.fillRect(0, 0, 512, 128); nx.fillStyle = '#f2f2ee'; nx.textAlign = 'center'; nx.font = '700 40px Georgia, serif'; nx.fillText('ROYAL HOLLOWAY', 256, 56); nx.font = '600 24px Georgia, serif'; nx.fillText('UNIVERSITY OF LONDON', 256, 98);
   const nt = new T.CanvasTexture(nb); nt.encoding = T.sRGBEncoding;
-  const sign = new T.Mesh(new T.PlaneGeometry(2.2, 0.55), new T.MeshStandardMaterial({ map: nt, roughness: 0.6 })); sign.position.set(-7.0, 1.0, -1.53); sign.rotation.y = Math.PI - Math.atan2(2.2, 6.1); // flat against the balustrade, facing the road g.add(sign);
+  const sign = new T.Mesh(new T.PlaneGeometry(2.2, 0.55), new T.MeshStandardMaterial({ map: nt, roughness: 0.6 })); sign.position.set(-7.0, 1.0, -1.53); sign.rotation.y = Math.PI - Math.atan2(2.2, 6.1); g.add(sign); // flat against the balustrade, facing the road
   // Alex's plaque, as in the original project
   const pl = document.createElement('canvas'); pl.width = 512; pl.height = 200; const px = pl.getContext('2d');
   px.fillStyle = '#e2dccb'; px.fillRect(0, 0, 512, 200); px.strokeStyle = '#8a7a5a'; px.lineWidth = 8; px.strokeRect(10, 10, 492, 180);
