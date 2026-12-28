@@ -90,8 +90,8 @@ export function campusTrees(data, env, lc, founders, phone) {
   for (const [x, z] of env.specimens.cypress) list.push([x, z, 0.62, 'cypress']);
   return list;
 }
-// leaves are matt: almost no mirror highlight, which otherwise bleaches crowns seen against the sun
-export function matt(m) { m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n  reflectedLight.directSpecular *= 0.12; reflectedLight.indirectSpecular *= 0.4;'); }; m.customProgramCacheKey = () => 'matt'; return m; }
+// Leaf cards are lit by their set normals from both sides. Leaves are matt: almost no mirror highlight, which otherwise bleaches crowns seen against the sun
+export function matt(m) { m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', T.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')).replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n  reflectedLight.directSpecular *= 0.12; reflectedLight.indirectSpecular *= 0.4;'); }; m.customProgramCacheKey = () => 'matt'; return m; }
 export function buildTrees(data, env, lc, founders, terrain, { phone = false } = {}) {
   const group = new T.Group(); group.name = 'trees';
   const leaf = leafMass();
@@ -159,6 +159,8 @@ export function buildTrees(data, env, lc, founders, terrain, { phone = false } =
     const up = Math.max(0, p.y - terrain.sample(p.x, p.z)); if (up < 60) refill(p); else for (const k in fresh) fresh[k].visible = false; if (up >= 60) nx = 1e9;
     for (const L of lods) { const d = Math.max(0, Math.hypot(L.centre.x - p.x, L.centre.z - p.z) - CH * 0.7), far = Math.hypot(d, up * 0.7) > (phone ? 60 : 190); L.hi.visible = !far; L.lo.visible = far; }
   }
+  // every chunk with its simple crowns only, while a reflection is drawn
+  let saved = null; function simple(on) { if (on) { saved = lods.map(L => [L.hi.visible, L.lo.visible]); for (const L of lods) { L.hi.visible = false; L.lo.visible = true; } for (const k in fresh) fresh[k].count0 = fresh[k].visible, fresh[k].visible = false; } else { lods.forEach((L, i) => { [L.hi.visible, L.lo.visible] = saved[i]; }); for (const k in fresh) fresh[k].visible = fresh[k].count0; } }
   // how much foliage stands between the camera p and the target q: near crowns count most; the last `stop` metres are ignored
   function foliage(p, q, stop = 12) {
     const dx = q.x - p.x, dy = q.y - p.y, dz = q.z - p.z, L = Math.hypot(dx, dy, dz) || 1, seen = new Set(); let sum = 0;
@@ -172,5 +174,5 @@ export function buildTrees(data, env, lc, founders, terrain, { phone = false } =
     }
     return sum;
   }
-  return { group, update, foliage, setNear, count: total, crowns: crownGrid };
+  return { group, update, simple, foliage, setNear, count: total, crowns: crownGrid };
 }

@@ -148,7 +148,7 @@ export function buildPonds(data) {
   const water = MT.std('water:pond', { color: '#26392f', rough: 0.12, metal: 0, envI: 0.55 }), bank = MT.std('water:bank', { color: '#6b6048', rough: 0.95, envI: 0.2 });
   const flat = (ring, y, m) => {
     const sh = new T.Shape(ring.map(([x, z]) => new T.Vector2(x, -z))), geo = new T.ShapeGeometry(sh); geo.rotateX(-Math.PI / 2);
-    const o = new T.Mesh(geo, m); o.position.y = y; o.receiveShadow = true; g.add(o);
+    const o = new T.Mesh(geo, m); o.position.y = y; o.receiveShadow = true; o.userData.level = y; o.name = 'pond'; g.add(o);
   };
   for (const p of data.ponds || []) flat(offsetRing(p.o, 1.2), p.level, water); // the terrain dips below this level inside the pond (tools/build_terrain.py)
   void bank;

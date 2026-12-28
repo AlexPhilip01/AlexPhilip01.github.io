@@ -7,6 +7,8 @@ import { buildBuildings, ARCH } from './buildings.js';
 import { buildFurniture, buildEntrance, buildExtras } from './landscape.js';
 import { buildTrees, campusTrees } from './trees.js';
 import { buildSky, TIMES } from './sky.js';
+import { Pipeline, Mirror, LEVELS } from './render.js';
+import { buildDetail } from './detail.js';
 import { buildEnvironment } from './environment.js';
 import { Grid } from './collision.js';
 import { Terrain } from './terrain.js';
@@ -71,7 +73,7 @@ async function main() {
   progress('Laying out the grounds…', 0.12); await nextFrame();
   const lc = makeLandcover(data, img);
   const ground = buildGround(data, lc, terrain, env); scene.add(ground.group);
-  scene.add(buildKerbs(data, terrain, env)); scene.add(buildMarkings(data, terrain, env)); scene.add(buildPonds(data));
+  scene.add(buildKerbs(data, terrain, env)); scene.add(buildMarkings(data, terrain, env)); const ponds = buildPonds(data); scene.add(ponds);
   progress("Building Founder's Building…", 0.25); await nextFrame();
   const founders = buildFounders(data, terrain); founders.features.foundersSquare = founders.toScene(data.founders.dims.W / 2 + 24, 0); scene.add(founders.group);
   progress('Building the campus…', 0.45); await nextFrame();
@@ -85,6 +87,13 @@ async function main() {
   progress('Beds, walls and neighbours…', 0.76); await nextFrame();
   const surroundings = buildEnvironment(env, data, lc, founders, terrain, { phone: isPhone }); scene.add(surroundings.group);
   sky.onChange(n => surroundings.setNight(n));
+
+  // ---------------------------------------------------------------- rendering pipeline (render.js) and ground cover near the camera (detail.js)
+  const look = new Pipeline(renderer, scene, sky, { phone: isPhone }); scene.updateMatrixWorld(true);
+  const T4 = env.tennis, detail = isPhone ? null : buildDetail(lc, terrain, founders, env, (x, z) => pointInPoly(x, z, founders.outline) || pointInPoly(x, z, T4) || (env.pitches.artificial || []).concat(env.pitches.courts || []).some(p => pointInPoly(x, z, p)) || env.beds.some(b => pointInPoly(x, z, b.p)) || (data.ponds || []).some(p => Math.hypot(x - p.o[0][0], z - p.o[0][1]) < 60 && pointInPoly(x, z, p.o)) || env.service_roads.some(r => r.p.some((q, i) => i && distToSegment(x, z, ...r.p[i - 1], ...q) < r.w / 2)));
+  if (detail) scene.add(detail.group);
+  if (look.ok && !isPhone) ponds.children.forEach(m => look.mirrors.push(new Mirror(m, m.userData.level, sky, [detail.group, surroundings.group, furniture], { lo: trees.simple, clear: (p, x, y, z) => grid.rayHeight(p.x, p.y, p.z, x, y + 0.6, z, 2) > 0.93 })));
+  look.setLevel(isPhone ? 'off' : coarse ? 'light' : 'full');
 
   // ---------------------------------------------------------------- map items (shared by the map, picking, search and the info panel)
   const entryByRef = {}; ENTRIES.forEach(e => { if (e.ref.building) entryByRef[e.ref.building] = e; });
@@ -273,6 +282,7 @@ async function main() {
     else if (k === 'p' && tour.active) { tour.pause(); }
     else if (k === 'n' && tour.active) { tour.skip(); }
     else if (k === 'l') { timeBtn.click(); }
+    else if (k === 'g') { if (look.ok) lookBtn.click(); }
     else if (k === 'f') { setRoadRules(!driver.roadRules); }
     else if (k === 'h' || k === '?') { $('help').hidden = !$('help').hidden; }
   });
@@ -325,7 +335,7 @@ async function main() {
   $('helpBtn').addEventListener('click', () => { $('help').hidden = !$('help').hidden; closeMore(); });
   const moreBtn = $('moreBtn'); function closeMore() { document.body.classList.remove('more-open'); moreBtn.setAttribute('aria-expanded', 'false'); }
   moreBtn.addEventListener('click', () => { const o = document.body.classList.toggle('more-open'); moreBtn.setAttribute('aria-expanded', String(o)); });
-  for (const id of ['timeBtn', 'rulesBtn', 'resetBtn', 'soundBtn']) $(id).addEventListener('click', () => setTimeout(closeMore, 400));
+  for (const id of ['timeBtn', 'lookBtn', 'rulesBtn', 'resetBtn', 'soundBtn']) $(id).addEventListener('click', () => setTimeout(closeMore, 400));
   if (isPhone) tourBtn.textContent = 'Tour';
   $('helpClose').addEventListener('click', () => { $('help').hidden = true; });
   $('resetBtn').addEventListener('click', () => { tour.stop(); driver.resetToRoad(); toast('Car moved to the nearest road.'); });
@@ -335,6 +345,11 @@ async function main() {
   const timeBtn = $('timeBtn'), TIME_LABEL = { day: 'Day', sunset: 'Sunset', evening: 'Evening' };
   function setTime(name) { sky.set(name); timeBtn.textContent = TIME_LABEL[name]; timeBtn.setAttribute('aria-label', 'Time of day: ' + TIME_LABEL[name] + '. Press to change.'); }
   timeBtn.addEventListener('click', () => { setTime(TIMES[(TIMES.indexOf(sky.mode) + 1) % TIMES.length]); toast(TIME_LABEL[sky.mode] + (sky.mode === 'evening' ? ': lamps on; which windows are lit is illustrative.' : ' light.')); });
+  // effects: full, light or off; stepped down by itself on slow devices until the visitor chooses
+  const lookBtn = $('lookBtn'), LOOK_LABEL = { full: 'Effects: full', light: 'Effects: light', off: 'Effects: off' }; let autoLook = true;
+  function setLook(l, auto = false) { if (!auto) autoLook = false; look.setLevel(l); if (detail) detail.set(look.level !== 'off'); lookBtn.textContent = LOOK_LABEL[look.level]; }
+  lookBtn.textContent = LOOK_LABEL[look.level]; if (!look.ok) lookBtn.hidden = true;
+  lookBtn.addEventListener('click', () => { setLook(LEVELS[(LEVELS.indexOf(look.level) + 1) % LEVELS.length]); toast(LOOK_LABEL[look.level] + (look.level === 'off' ? ' (fastest).' : look.level === 'light' ? ': glow and colour only.' : ': reflections, light shafts, glow and colour.')); });
   // search
   const searchIn = $('mapSearch'), results = $('mapResults');
   const searchables = ENTRIES.map(e => ({ name: e.name, sub: CONF_LABEL[e.conf], entry: e })).concat(items.filter(i => !i.entry && i.kind === 'building' && (i.label || !i.b.data.name)).map(i => ({ name: i.b.data.name || 'Building ' + i.key, sub: (ARCH[i.b.arch] || {}).label || '', item: i })));
@@ -379,7 +394,7 @@ async function main() {
   // ---------------------------------------------------------------- loop
   const speedEl = $('speed');
   let slow = 0; // sustained slow frames: shorten the range of the leaf sprays as well
-  let last = performance.now(), frameAvg = 16, lastAdapt = performance.now(), time = 0;
+  let last = performance.now(), frameAvg = 16, lastAdapt = performance.now() + 5000, time = 0; // give the page five seconds to settle before judging its speed
   const fsun = new T.Vector3();
   function frame(now) {
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now; time += dt;
@@ -405,16 +420,16 @@ async function main() {
     map.draw(); engineSound(); zoneNote();
     speedEl.textContent = Math.round(Math.abs(driver.v) * 2.237) + ' mph';
     if (tour.active || tour.autopilot) $('tourDist').textContent = tour.phase === 'drive' ? tour.remainingLabel() : 'Looking around';
-    renderer.render(scene, camera);
+    if (detail) detail.update(camera.position); look.render(camera);
     // adaptive resolution: keep frames under ~33 ms on slower devices
-    if (now - lastAdapt > 1500) { lastAdapt = now; const target = isPhone ? 30 : 22; if (frameAvg > target && pr > maxPR * 0.55) { pr = Math.max(maxPR * 0.55, pr - 0.15); renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); if (++slow === 2) trees.setNear(50); else if (slow === 4) trees.setNear(28); } else if (frameAvg < 13 && pr < (isPhone ? Math.min(maxPR, 1.5) : maxPR)) { pr = Math.min(maxPR, pr + 0.1); renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); } }
+    if (now - lastAdapt > 1500) { lastAdapt = now; const target = isPhone ? 30 : 22; if (frameAvg > target && autoLook && look.level !== 'off') { setLook(look.level === 'full' ? 'light' : 'off', true); frameAvg = 16; } else if (frameAvg > target && pr > maxPR * 0.55) { pr = Math.max(maxPR * 0.55, pr - 0.15); renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); if (++slow === 2) trees.setNear(50); else if (slow === 4) trees.setNear(28); } else if (frameAvg < 13 && pr < (isPhone ? Math.min(maxPR, 1.5) : maxPR)) { pr = Math.min(maxPR, pr + 0.1); renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); } }
     requestAnimationFrame(frame);
   }
   addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); if (map.open) map.resizeBig(); });
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   progress('Preparing the view…', 0.95); await nextFrame();
   { // build every shader and upload the textures now, so that new areas do not stutter when first seen
-    renderer.compile(scene, camera); const seen = new Set(); scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'normalMap', 'roughnessMap']) if (m[k] && m[k].image && !seen.has(m[k])) { seen.add(m[k]); renderer.initTexture(m[k]); } });
+    look.render(camera); renderer.compile(scene, camera); const seen = new Set(); scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'normalMap', 'roughnessMap']) if (m[k] && m[k].image && !seen.has(m[k])) { seen.add(m[k]); renderer.initTexture(m[k]); } });
   }
   progress('Ready', 1);
   $('loading').classList.add('done'); setTimeout(() => { $('loading').hidden = true; }, 600);
@@ -427,10 +442,10 @@ async function main() {
     camera.position.set(...pos); camera.lookAt(new T.Vector3(...target));
     const f = new T.Vector3(target[0], terrain.sample(target[0], target[2]), target[2]), texel = (2 * SHR) / SH; f.x = Math.round(f.x / texel) * texel; f.z = Math.round(f.z / texel) * texel;
     sun.position.copy(sunDir).multiplyScalar(300).add(f); sun.target.position.copy(f); sun.target.updateMatrixWorld();
-    sky.sky.position.copy(camera.position); trees.update(camera.position); founders.update(camera.position); car.root.visible = !hideCar;
-    renderer.render(scene, camera); const url = canvas.toDataURL('image/jpeg', 0.88); car.root.visible = true; return url;
+    sky.sky.position.copy(camera.position); trees.update(camera.position); founders.update(camera.position); if (detail) detail.update(camera.position); car.root.visible = !hideCar;
+    look.render(camera); const url = canvas.toDataURL('image/jpeg', 0.88); car.root.visible = true; return url;
   }
-  window.__rhul = { start: entrance.start, THREE: T, renderer, scene, camera, driver, rig, tour, map, items, grid, lc, terrain, data, founders, keys, select: k => selectItem(itemFor(k)), entries: ENTRIES, frameAvg: () => frameAvg, trees, view, sun, sky, setTime };
+  window.__rhul = { start: entrance.start, THREE: T, renderer, scene, camera, driver, rig, tour, map, items, grid, lc, terrain, data, founders, keys, select: k => selectItem(itemFor(k)), entries: ENTRIES, frameAvg: () => frameAvg, trees, view, sun, sky, setTime, look, setLook, detail, lights: MT };
   void pointInPoly; void near;
 }
 function fail(msg) { const t = $('loadingText'); if (t) t.textContent = msg; const b = $('loadingBar'); if (b) b.style.background = '#c0392b'; }

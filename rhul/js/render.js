@@ -1,0 +1,105 @@
+// Rendering pipeline. One high-dynamic-range pass of the scene feeds everything else, so no effect draws the scene again
+// (except a pond reflection, and only while a pond is in view):
+//   scene (HDR, 4x MSAA, depth) -> light shafts (quarter size) -> bloom (half size and down) -> composite: exposure, ACES, grading, dither
+// Levels: full = everything; light = HDR, bloom and grading; off = draw straight to the screen, as in Phase 4 (phones and slow devices).
+import { T } from './util.js';
+
+export const LEVELS = ['full', 'light', 'off'];
+const LOOK = { // per time of day: exposure, bloom threshold and strength, shaft density, saturation, contrast, shadow and highlight tints
+  day: { expo: 0.80, th: 1.25, bloom: 0.045, vol: 0.13, sat: 1.05, con: 1.045, lo: [0.985, 0.995, 1.02], hi: [1.015, 1.0, 0.975] },
+  sunset: { expo: 0.84, th: 1.0, bloom: 0.075, vol: 0.34, sat: 1.06, con: 1.04, lo: [0.98, 0.98, 1.03], hi: [1.03, 1.0, 0.95] },
+  evening: { expo: 1.0, th: 0.42, bloom: 0.16, vol: 0.0, sat: 1.02, con: 1.03, lo: [0.96, 0.99, 1.05], hi: [1.03, 1.0, 0.96] }
+};
+const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+
+export class Pipeline {
+  constructor(renderer, scene, sky, { phone = false } = {}) {
+    Object.assign(this, { renderer, scene, sky, on: { bloom: true, shafts: true, grade: true, reflections: true }, level: 'off', w: 0, h: 0 });
+    this.ok = renderer.capabilities.isWebGL2 && !!renderer.extensions.get('EXT_color_buffer_float'); this.phone = phone;
+    renderer.info.autoReset = false;
+    this.cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.quad = new T.Mesh(new T.PlaneGeometry(2, 2)); this.quad.frustumCulled = false; this.qs = new T.Scene(); this.qs.add(this.quad);
+    const M = (fs, u, extra = {}) => new T.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false, toneMapped: false, ...extra }), tx = () => ({ value: null });
+    this.mBright = M(`varying vec2 vUv; uniform sampler2D t; uniform vec2 px; uniform float th;
+      void main(){ vec3 c = vec3(0.0); float ws = 0.0; for (int i = 0; i < 4; i++) { vec2 o = vec2(i < 2 ? -1.0 : 1.0, (i == 0 || i == 2) ? -1.0 : 1.0); vec3 s = min(texture2D(t, vUv + o * px).rgb, vec3(24.0)); float l = max(s.r, max(s.g, s.b)), w = 1.0 / (1.0 + l); c += s * w; ws += w; }
+        c /= ws; float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * smoothstep(th, th * 2.2, l), 1.0); }`, { t: tx(), px: { value: new T.Vector2() }, th: { value: 1 } });
+    this.mDown = M(`varying vec2 vUv; uniform sampler2D t; uniform vec2 px; void main(){ vec3 c = texture2D(t, vUv).rgb * 4.0; c += texture2D(t, vUv + px).rgb + texture2D(t, vUv - px).rgb + texture2D(t, vUv + vec2(px.x, -px.y)).rgb + texture2D(t, vUv + vec2(-px.x, px.y)).rgb; gl_FragColor = vec4(c / 8.0, 1.0); }`, { t: tx(), px: { value: new T.Vector2() } });
+    this.mUp = M(`varying vec2 vUv; uniform sampler2D t; uniform vec2 px; void main(){ vec3 c = vec3(0.0); c += texture2D(t, vUv + vec2(-2.0, 0.0) * px).rgb + texture2D(t, vUv + vec2(2.0, 0.0) * px).rgb + texture2D(t, vUv + vec2(0.0, 2.0) * px).rgb + texture2D(t, vUv + vec2(0.0, -2.0) * px).rgb; c += 2.0 * (texture2D(t, vUv + px).rgb + texture2D(t, vUv - px).rgb + texture2D(t, vUv + vec2(px.x, -px.y)).rgb + texture2D(t, vUv + vec2(-px.x, px.y)).rgb); gl_FragColor = vec4(c / 12.0, 1.0); }`, { t: tx(), px: { value: new T.Vector2() } }, { blending: T.AdditiveBlending, transparent: true });
+    // light shafts: a short march through the sun's own shadow map, so the beams are where the light really passes between crowns and buildings
+    this.mVol = M(`#include <packing>
+      varying vec2 vUv; uniform sampler2D tDepth, tShadow; uniform mat4 invVP, shadowM; uniform vec3 camPos, sunDir, sunCol; uniform float density, reach;
+      void main(){ float d = texture2D(tDepth, vUv).x; vec4 q = invVP * vec4(vUv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0); vec3 p = q.xyz / q.w, v = p - camPos; float L = min(length(v), reach); v = normalize(v);
+        float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))), s = 0.0; const int N = 14; float dl = L / float(N);
+        for (int i = 0; i < N; i++) { vec3 x = camPos + v * (float(i) + n) * dl; vec4 c = shadowM * vec4(x, 1.0); c.xyz /= c.w; vec2 e = abs(c.xy - 0.5); float edge = smoothstep(0.5, 0.42, max(e.x, e.y)); float z = unpackRGBAToDepth(texture2D(tShadow, c.xy)); s += step(c.z - 0.0012, z) * edge; }
+        float cs = dot(v, sunDir), g = 0.62, ph = (1.0 - g * g) / pow(1.0 + g * g - 2.0 * g * cs, 1.5) * 0.25 + 0.05; gl_FragColor = vec4(sunCol * s * dl * density * ph, 1.0); }`,
+    { tDepth: tx(), tShadow: tx(), invVP: { value: new T.Matrix4() }, shadowM: { value: null }, camPos: { value: new T.Vector3() }, sunDir: { value: sky.sunDir }, sunCol: { value: sky.sun.color }, density: { value: 0 }, reach: { value: 90 } });
+    this.mBlur = M(`varying vec2 vUv; uniform sampler2D t; uniform vec2 px; void main(){ vec3 c = vec3(0.0); for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) c += texture2D(t, vUv + vec2(float(x), float(y)) * px * 1.5).rgb; gl_FragColor = vec4(c / 9.0, 1.0); }`, { t: tx(), px: { value: new T.Vector2() } });
+    this.mOut = M(`varying vec2 vUv; uniform sampler2D t, tBloom, tVol; uniform float expo, bloom, vol, sat, con; uniform vec3 lo, hi;
+      vec3 rrt(vec3 v){ vec3 a = v * (v + 0.0245786) - 0.000090537, b = v * (0.983729 * v + 0.4329510) + 0.238081; return a / b; }
+      vec3 aces(vec3 c){ const mat3 I = mat3(vec3(0.59719, 0.07600, 0.02840), vec3(0.35458, 0.90834, 0.13383), vec3(0.04823, 0.01566, 0.83777)), O = mat3(vec3(1.60475, -0.10208, -0.00327), vec3(-0.53108, 1.10813, -0.07276), vec3(-0.07367, -0.00605, 1.07602)); return clamp(O * rrt(I * c), 0.0, 1.0); }
+      void main(){ vec3 c = texture2D(t, vUv).rgb + texture2D(tVol, vUv).rgb * vol + texture2D(tBloom, vUv).rgb * bloom; c = aces(c * expo / 0.6);
+        c = mix(c * 12.92, 1.055 * pow(max(c, vec3(0.0)), vec3(0.41666)) - 0.055, step(vec3(0.0031308), c));
+        float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(vec3(l), c, sat); c = (c - 0.45) * con + 0.45; c *= mix(lo, hi, smoothstep(0.15, 0.75, l));
+        c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0; gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0); }`,
+    { t: tx(), tBloom: tx(), tVol: tx(), expo: { value: 0.8 }, bloom: { value: 0 }, vol: { value: 0 }, sat: { value: 1 }, con: { value: 1 }, lo: { value: new T.Vector3(1, 1, 1) }, hi: { value: new T.Vector3(1, 1, 1) } });
+    this.black = new T.DataTexture(new Uint8Array(4), 1, 1); this.black.needsUpdate = true; this.mirrors = [];
+  }
+  setLevel(l) {
+    if (l !== 'off' && !this.ok) l = 'off'; if (l === this.level) return; const was = this.level; this.level = l; const hdr = l !== 'off';
+    this.renderer.toneMapping = hdr ? T.NoToneMapping : T.ACESFilmicToneMapping; this.sky.setLinear(hdr);
+    if ((was === 'off') !== (l === 'off')) this.scene.traverse(o => { for (const m of [].concat(o.material || [])) m.needsUpdate = true; });
+    for (const m of this.mirrors) m.use(l === 'full' && this.on.reflections); if (!hdr) this.free();
+  }
+  free() { for (const k of ['rt', 'vA', 'vB']) if (this[k]) { this[k].dispose(); this[k] = null; } (this.mips || []).forEach(m => m.dispose()); this.mips = null; this.w = 0; }
+  size() {
+    const s = this.renderer.getDrawingBufferSize(new T.Vector2()), w = s.x | 0, h = s.y | 0; if (w === this.w && h === this.h && this.rt) return; this.free(); this.w = w; this.h = h;
+    const o = { type: T.HalfFloatType, format: T.RGBAFormat, minFilter: T.LinearFilter, magFilter: T.LinearFilter, generateMipmaps: false, stencilBuffer: false };
+    this.rt = new T.WebGLMultisampleRenderTarget(w, h, o); this.rt.samples = 4; this.rt.depthTexture = new T.DepthTexture(w, h, T.UnsignedIntType);
+    const f = { ...o, depthBuffer: false }, R = (a, b) => new T.WebGLRenderTarget(Math.max(1, a | 0), Math.max(1, b | 0), f); this.vA = R(w / 4, h / 4); this.vB = R(w / 4, h / 4); this.mips = [2, 4, 8, 16, 32].map(k => R(w / k, h / k));
+  }
+  pass(m, target, clear = false) { this.quad.material = m; this.renderer.setRenderTarget(target); if (clear) this.renderer.clear(); this.renderer.render(this.qs, this.cam); }
+  render(camera) {
+    const r = this.renderer; r.info.reset(); if (this.level === 'off') { r.setRenderTarget(null); r.render(this.scene, camera); return; }
+    this.size(); const L = LOOK[this.sky.mode] || LOOK.day, full = this.level === 'full', ac = r.autoClear;
+    if (full && this.on.reflections) { let best = null; for (const m of this.mirrors) { const d = m.wanted(camera); if (d < 1e8 && (!best || d < best[0])) best = [d, m]; } if (best) best[1].update(r, this.scene, camera); }
+    r.setRenderTarget(this.rt); r.render(this.scene, camera); r.autoClear = false;
+    const shafts = full && this.on.shafts && L.vol > 0 && this.sky.sun.shadow.map;
+    if (shafts) { const u = this.mVol.uniforms, sh = this.sky.sun.shadow; u.tDepth.value = this.rt.depthTexture; u.tShadow.value = sh.map.texture; u.shadowM.value = sh.matrix; u.invVP.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).invert(); u.camPos.value.setFromMatrixPosition(camera.matrixWorld); u.density.value = 0.010 * this.sky.sun.intensity; this.pass(this.mVol, this.vA); this.mBlur.uniforms.t.value = this.vA.texture; this.mBlur.uniforms.px.value.set(1 / this.vA.width, 1 / this.vA.height); this.pass(this.mBlur, this.vB); }
+    if (this.on.bloom) {
+      this.mBright.uniforms.t.value = this.rt.texture; this.mBright.uniforms.px.value.set(1 / this.w, 1 / this.h); this.mBright.uniforms.th.value = L.th; this.pass(this.mBright, this.mips[0]);
+      for (let i = 1; i < 5; i++) { this.mDown.uniforms.t.value = this.mips[i - 1].texture; this.mDown.uniforms.px.value.set(0.75 / this.mips[i - 1].width, 0.75 / this.mips[i - 1].height); this.pass(this.mDown, this.mips[i]); }
+      for (let i = 4; i > 0; i--) { this.mUp.uniforms.t.value = this.mips[i].texture; this.mUp.uniforms.px.value.set(0.5 / this.mips[i].width, 0.5 / this.mips[i].height); this.pass(this.mUp, this.mips[i - 1]); }
+    }
+    const u = this.mOut.uniforms, g = this.on.grade; u.t.value = this.rt.texture; u.tBloom.value = this.on.bloom ? this.mips[0].texture : this.black; u.tVol.value = shafts ? this.vB.texture : this.black; u.expo.value = L.expo; u.bloom.value = this.on.bloom ? L.bloom : 0; u.vol.value = shafts ? L.vol : 0; u.sat.value = g ? L.sat : 1; u.con.value = g ? L.con : 1; u.lo.value.set(...(g ? L.lo : [1, 1, 1])); u.hi.value.set(...(g ? L.hi : [1, 1, 1]));
+    this.pass(this.mOut, null); r.autoClear = ac;
+  }
+}
+
+// A planar reflection for one level sheet of water. Drawn at a third of the screen, only while the water is near and in view;
+// small props are left out of the reflection.
+export class Mirror {
+  constructor(mesh, level, sky, hide = [], hooks = {}) {
+    this.hooks = hooks; // hooks.clear(camera, x, z, y): is anything in the way? hooks.lo(on): simple trees while the reflection is drawn
+    Object.assign(this, { mesh, level, hide, plain: mesh.material, cam: new T.PerspectiveCamera(), tm: new T.Matrix4(), fr: new T.Frustum(), rt: null }); mesh.geometry.computeBoundingSphere(); this.sphere = mesh.geometry.boundingSphere.clone().applyMatrix4(mesh.matrixWorld);
+    this.mat = new T.ShaderMaterial({ fog: true, toneMapped: false, uniforms: T.UniformsUtils.merge([T.UniformsLib.fog, { t: { value: null }, tm: { value: new T.Matrix4() }, time: { value: 0 }, deep: { value: new T.Color('#10201a') }, sunDir: { value: new T.Vector3() }, light: { value: 1 } }]),
+      vertexShader: 'varying vec4 vR; varying vec3 vW; uniform mat4 tm;\n#include <fog_pars_vertex>\nvoid main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vR = tm * w; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}',
+      fragmentShader: `varying vec4 vR; varying vec3 vW; uniform sampler2D t; uniform float time, light; uniform vec3 deep, sunDir;
+#include <fog_pars_fragment>
+      void main(){ vec2 p = vW.xz; vec3 n = vec3(0.0); n.xz = 0.012 * vec2(sin(p.x * 2.1 + time * 1.1) + sin(p.x * 3.7 + p.y * 2.9 - time * 1.6), sin(p.y * 2.4 - time * 0.9) + sin(p.y * 4.3 - p.x * 2.2 + time * 1.4)); n.y = 1.0; n = normalize(n); vec3 v = normalize(cameraPosition - vW);
+        float f = 0.03 + 0.97 * pow(1.0 - max(dot(v, n), 0.0), 5.0); vec2 uv = vR.xy / vR.w + n.xz * 0.45; vec3 r = texture2D(t, clamp(uv, 0.002, 0.998)).rgb; vec3 c = mix(deep * light, r * 0.92, clamp(f * 1.15 + 0.05, 0.0, 1.0));
+        gl_FragColor = vec4(c, 1.0);
+#include <fog_fragment>
+      }` }); this.sky = sky;
+  }
+  use(on) { this.mesh.material = on ? this.mat : this.plain; if (!on && this.rt) { this.rt.dispose(); this.rt = null; } }
+  wanted(camera) { const p = camera.position; if (p.y < this.level + 0.1) return 1e9; const d = p.distanceTo(this.sphere.center) - this.sphere.radius; if (d > 75) return 1e9; this.fr.setFromProjectionMatrix(this.tm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); if (!this.fr.intersectsSphere(this.sphere)) return 1e9; const c = this.sphere.center, R = this.sphere.radius * 0.6; return d < 4 || !this.hooks.clear || [[0, 0], [R, 0], [-R, 0], [0, R], [0, -R]].some(([a, b]) => this.hooks.clear(p, c.x + a, this.level, c.z + b)) ? Math.max(0, d) : 1e9; }
+  update(r, scene, camera) {
+    const s = r.getDrawingBufferSize(new T.Vector2()), w = Math.max(64, s.x / 3 | 0), h = Math.max(64, s.y / 3 | 0); if (!this.rt || this.rt.width !== w || this.rt.height !== h) { if (this.rt) this.rt.dispose(); this.rt = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, format: T.RGBAFormat, minFilter: T.LinearFilter, magFilter: T.LinearFilter, generateMipmaps: false }); }
+    const c = this.cam, y = this.level, pos = new T.Vector3().setFromMatrixPosition(camera.matrixWorld), dir = new T.Vector3(); camera.getWorldDirection(dir); const up = new T.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
+    c.position.set(pos.x, 2 * y - pos.y, pos.z); c.up.set(up.x, -up.y, up.z).negate(); c.up.set(-up.x, up.y, -up.z); c.lookAt(pos.x + dir.x, 2 * y - pos.y - dir.y, pos.z + dir.z); c.near = camera.near; c.far = camera.far; c.updateMatrixWorld(); c.matrixWorldInverse.copy(c.matrixWorld).invert(); c.projectionMatrix.copy(camera.projectionMatrix);
+    const tm = this.mat.uniforms.tm.value; tm.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
+    // clip everything below the water (oblique near plane)
+    const pl = new T.Plane(new T.Vector3(0, 1, 0), -y + 0.02).applyMatrix4(c.matrixWorldInverse), P = c.projectionMatrix, e = P.elements, cp = new T.Vector4(pl.normal.x, pl.normal.y, pl.normal.z, pl.constant), q = new T.Vector4((Math.sign(cp.x) + e[8]) / e[0], (Math.sign(cp.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]); cp.multiplyScalar(2 / cp.dot(q)); e[2] = cp.x; e[6] = cp.y; e[10] = cp.z + 1; e[14] = cp.w;
+    const seen = this.hide.map(o => o.visible); this.hide.forEach(o => { o.visible = false; }); this.mesh.visible = false; if (this.hooks.lo) this.hooks.lo(true); const au = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; r.setRenderTarget(this.rt); r.clear(); r.render(scene, c); r.shadowMap.autoUpdate = au; if (this.hooks.lo) this.hooks.lo(false); this.mesh.visible = true; this.hide.forEach((o, i) => { o.visible = seen[i]; });
+    this.mat.uniforms.t.value = this.rt.texture; this.mat.uniforms.time.value = performance.now() / 1000; this.mat.uniforms.light.value = this.sky.mode === 'evening' ? 0.15 : 1;
+  }
+}

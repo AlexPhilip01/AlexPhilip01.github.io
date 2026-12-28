@@ -49,7 +49,7 @@ function grain(ctx, w, h, rnd, alpha, n = 4000, size = 1.6) {
 
 // ---------------------------------------------------------------- brick
 // English-bond style brickwork. tile = metres covered by the texture; courses of 75 mm.
-export function brick(key, { base = '#b04a3a', vary = 0.11, mortar = '#cdbfa8', tile = 0.9, size = 512, burnt = 0.025 } = {}) {
+export function brick(key, { base = '#b04a3a', vary = 0.11, mortar = '#cdbfa8', tile = 0.9, size = 512, soot = 0.35, burnt = 0.025 } = {}) {
   return painted('brick:' + key, size, ({ a, h, r, w, rnd }) => {
     const course = 0.075 / tile * w, len = 0.225 / tile * w, joint = Math.max(1.5, 0.01 / tile * w);
     a.fillStyle = mortar; a.fillRect(0, 0, w, w); h.fillStyle = '#5a5a5a'; h.fillRect(0, 0, w, w); r.fillStyle = '#e6e6e6'; r.fillRect(0, 0, w, w);
@@ -59,6 +59,7 @@ export function brick(key, { base = '#b04a3a', vary = 0.11, mortar = '#cdbfa8', 
       for (let x = -off; x < w; x += bl) {
         const c = rnd() < burnt ? jitterColor('#5d2a26', rnd, 0.3) : jitterColor(base, rnd, vary);
         a.fillStyle = c; a.fillRect(x + joint / 2, y + joint / 2, bl - joint, w / rows - joint);
+        if (rnd() < soot) { const g = a.createLinearGradient(x, y, x, y + w / rows); g.addColorStop(0, 'rgba(255,240,220,.10)'); g.addColorStop(1, 'rgba(30,15,10,.16)'); a.fillStyle = g; a.fillRect(x + joint / 2, y + joint / 2, bl - joint, w / rows - joint); a.fillStyle = c; }
         h.fillStyle = gray(170 + rnd() * 40);
         h.fillRect(x + joint / 2, y + joint / 2, bl - joint, w / rows - joint);
         r.fillStyle = gray(200 + rnd() * 30);
@@ -185,12 +186,18 @@ export function timber(key, { base = '#5a4434', tile = 2, size = 256, board = 0.
 // Lit windows. NIGHT runs from 0 (day) to 1 (evening). Glass is found by its low roughness in the façade textures; which windows
 // are lit is a fixed random choice and illustrative.
 export const NIGHT = { value: 0 };
+// slow variation across a wall or roof (1 to 12 m patches, faint vertical streaks), so that tiled textures do not read as tiles
+export const MACRO = { value: 1 };
+const MACRO_FN = `float mh(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+float mn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(mh(i), mh(i + vec3(1,0,0)), f.x), mix(mh(i + vec3(0,1,0)), mh(i + vec3(1,1,0)), f.x), f.y), mix(mix(mh(i + vec3(0,0,1)), mh(i + vec3(1,0,1)), f.x), mix(mh(i + vec3(0,1,1)), mh(i + vec3(1,1,1)), f.x), f.y), f.z); }
+vec3 weather(vec3 p){ float a = mn(p * 0.11), b = mn(p * vec3(1.3, 0.16, 1.3)); return vec3(0.90 + 0.20 * a) * (0.94 + 0.12 * b) * mix(vec3(1.0, 0.99, 0.965), vec3(0.985, 1.0, 1.02), a); }
+`;
 export function lightWindows(m, all = false) {
   m.onBeforeCompile = sh => {
-    sh.uniforms.uNight = NIGHT;
+    sh.uniforms.uNight = NIGHT; sh.uniforms.uMacro = MACRO;
     sh.vertexShader = 'varying vec3 vNW;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vNW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     // façade textures repeat once per bay and storey, so one random number per repeat lights whole windows; separate glass glows softly and evenly
-    sh.fragmentShader = 'varying vec3 vNW; uniform float uNight;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  if (uNight > 0.0) { ' + (all
+    sh.fragmentShader = 'varying vec3 vNW; uniform float uNight, uMacro;\n' + MACRO_FN + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>' + (all ? '' : '\n  diffuseColor.rgb *= mix(vec3(1.0), weather(vNW), uMacro);')).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  if (uNight > 0.0) { ' + (all
       ? 'totalEmissiveRadiance += uNight * vec3(1.0, 0.7, 0.4) * (0.22 + 0.12 * sin(vNW.x * 0.21) * sin(vNW.z * 0.17 + vNW.y * 0.3)); }'
       : `vec3 q = vec3(floor(vUv), floor(dot(floor(vNW.xz / 60.0), vec2(1.0, 7.0)))); float r = fract(sin(dot(q, vec3(12.99, 78.23, 37.72))) * 43758.5);
     totalEmissiveRadiance += step(0.6, r) * uNight * (1.0 - smoothstep(0.16, 0.3, roughnessFactor)) * mix(vec3(1.0, 0.62, 0.28), vec3(1.0, 0.82, 0.58), fract(r * 7.0)) * (0.35 + 0.5 * fract(r * 13.0)); }`));
