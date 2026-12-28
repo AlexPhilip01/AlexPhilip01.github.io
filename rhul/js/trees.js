@@ -2,7 +2,7 @@
 // OpenStreetMap (environment.json). Species: three Cedars of Lebanon are mapped, three copper beeches are seen in the September 2025 aerial
 // photograph; every other species is chosen by setting and is illustrative.
 // Three levels of detail: far = one simple crown per tree; middle = a lobed crown on a forked trunk; near = the same crown with leaf sprays.
-import { T, distToSegment, instanced, mulberry32, hash2, mergeGeometries, pointInRing } from './util.js';
+import { ringBounds, T, distToSegment, instanced, mulberry32, hash2, mergeGeometries, pointInRing } from './util.js';
 import * as MT from './materials.js';
 import { CLS } from './ground.js';
 
@@ -62,7 +62,7 @@ function leafMass() {
   }, { normal: 2.4 });
 }
 function sprayTexture(needles) {
-  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), r = mulberry32(needles ? 77 : 41);
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d', { willReadFrequently: true }), r = mulberry32(needles ? 77 : 41);
   for (let i = 0; i < (needles ? 1100 : 430); i++) { const a = r() * 6.283, d = Math.pow(r(), 0.6) * 114, px = 128 + Math.cos(a) * d, py = 128 + Math.sin(a) * d, v = 135 + r() * 120 | 0; x.fillStyle = `rgb(${v},${v},${v})`; x.beginPath(); if (needles) x.ellipse(px, py, 9 + r() * 6, 1.3, a + (r() - 0.5), 0, 7); else x.ellipse(px, py, 5.5 + r() * 4, 3 + r() * 2, r() * 3.14, 0, 7); x.fill(); }
   const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 4; return t;
 }
@@ -82,13 +82,17 @@ export function treeOk(lc, founders, x, z) {
   return !(founders && pointInRing(x, z, founders.outline));
 }
 // every tree that can stand on campus: [x, z, size, species or undefined]
+let made = null; // worked out once: the drawing and the collision grid both ask for it
 export function campusTrees(data, env, lc, founders, phone) {
+  if (made && made.data === data && made.env === env && made.phone === !!phone) return made.list;
   const copper = [[28.2, -61.5], [35.6, 37.8], [-108.5, 102.5]]; // dark purple crowns in the September 2025 aerial photograph
-  const T4 = env.tennis, clear = (x, z) => !pointInRing(x, z, T4) && !env.beds.some(b => pointInRing(x, z, b.p)) && !env.paths.some(w => w.p.some((q, i) => i && distToSegment(x, z, ...w.p[i - 1], ...q) < 1.9)) && !(env.pitches.artificial || []).some(p => pointInRing(x, z, p));
+  // shapes with their bounds, so that most are passed over without measuring
+  const rings = [env.tennis, ...env.beds.map(b => b.p), ...(env.pitches.artificial || [])].map(p => [ringBounds(p), p]), segs = env.paths.flatMap(w => w.p.slice(1).map((q, i) => { const a = w.p[i]; return [Math.min(a[0], q[0]) - 1.9, Math.max(a[0], q[0]) + 1.9, Math.min(a[1], q[1]) - 1.9, Math.max(a[1], q[1]) + 1.9, a, q]; }));
+  const clear = (x, z) => { for (const [b, p] of rings) if (x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1 && pointInRing(x, z, p)) return false; for (const s of segs) if (x > s[0] && x < s[1] && z > s[2] && z < s[3] && distToSegment(x, z, s[4][0], s[4][1], s[5][0], s[5][1]) < 1.9) return false; return true; };
   const list = []; data.trees.forEach(([x, z, s], i) => { if (phone && i % 2) return; if (treeOk(lc, founders, x, z) && clear(x, z)) list.push([x, z, s, copper.some(q => Math.hypot(q[0] - x, q[1] - z) < 0.3) ? 'copper' : undefined]); });
   for (const [x, z, h, sp] of env.campus_trees) { const c = lc.at(x, z); if (c === CLS.ROAD || (founders && pointInRing(x, z, founders.outline))) continue; list.push([x, z, h / 9.9, sp === 'cedar' ? 'cedar' : undefined]); }
   for (const [x, z] of env.specimens.cypress) list.push([x, z, 0.62, 'cypress']);
-  return list;
+  made = { data, env, phone: !!phone, list }; return list;
 }
 // Leaf cards are lit by their set normals from both sides. Leaves are matt: almost no mirror highlight, which otherwise bleaches crowns seen against the sun
 export function matt(m) { m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', T.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')).replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n  reflectedLight.directSpecular *= 0.12; reflectedLight.indirectSpecular *= 0.4;'); }; m.customProgramCacheKey = () => 'matt'; return m; }

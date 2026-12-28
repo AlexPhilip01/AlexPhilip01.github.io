@@ -29,7 +29,7 @@ export function ringCentroid(o) {
 export function pointInRing(x, z, o) {
   let inside = false;
   for (let i = 0, j = o.length - 1; i < o.length; j = i++) {
-    const [xi, zi] = o[i], [xj, zj] = o[j];
+    const p = o[i], q = o[j], xi = p[0], zi = p[1], xj = q[0], zj = q[1];
     if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) inside = !inside;
   }
   return inside;

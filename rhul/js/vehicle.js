@@ -13,7 +13,7 @@ export function buildCar() {
   const caliper = MT.std('car:caliper', { color: '#d4a83a', rough: 0.4, metal: 0.3 });
   const add = (geo, m, x, y, z, rx = 0, ry = 0, parent = body) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.rotation.x = rx; o.rotation.y = ry; o.castShadow = true; parent.add(o); return o; };
   const profile = (pts, width) => { const sh = new T.Shape(); pts.forEach(([z, y], i) => i ? sh.lineTo(z, y) : sh.moveTo(z, y)); const g = new T.ExtrudeGeometry(sh, { depth: width, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 2 }); g.translate(0, 0, -width / 2); g.rotateY(-Math.PI / 2); return g; };
-  const bc = document.createElement('canvas'); bc.width = bc.height = 256; const bx = bc.getContext('2d');
+  const bc = document.createElement('canvas'); bc.width = bc.height = 256; const bx = bc.getContext('2d', { willReadFrequently: true });
   bx.fillStyle = '#22183a'; bx.beginPath(); bx.arc(128, 128, 124, 0, 7); bx.fill();
   bx.strokeStyle = '#d7dae2'; bx.lineWidth = 10; bx.beginPath(); bx.arc(128, 128, 112, 0, 7); bx.stroke();
   bx.strokeStyle = '#d4a83a'; bx.lineWidth = 8; bx.beginPath(); bx.arc(128, 128, 96, 0, 7); bx.stroke();
@@ -52,7 +52,7 @@ export function buildCar() {
     wheels.push({ hub, w, front: z > 0 });
   }
   // soft contact shadow under the car (helps it sit on the ground when the sun is high)
-  const cs = document.createElement('canvas'); cs.width = cs.height = 64; const cx = cs.getContext('2d'); const gr = cx.createRadialGradient(32, 32, 4, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,0.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 64, 64);
+  const cs = document.createElement('canvas'); cs.width = cs.height = 64; const cx = cs.getContext('2d', { willReadFrequently: true }); const gr = cx.createRadialGradient(32, 32, 4, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,0.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 64, 64);
   const blob = new T.Mesh(new T.PlaneGeometry(2.6, 5.4), new T.MeshBasicMaterial({ map: new T.CanvasTexture(cs), transparent: true, depthWrite: false }));
   blob.rotation.x = -Math.PI / 2; blob.position.y = 0.02; root.add(blob);
   root.scale.setScalar(1.08);

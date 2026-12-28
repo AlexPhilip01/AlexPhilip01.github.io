@@ -18,7 +18,7 @@ function simpleBus(dest) {
   const gl = MT.glass('bus');
   mk(new T.BoxGeometry(2.52, 0.95, 10.4), gl, 0, 2.15, 0, g);
   mk(new T.BoxGeometry(2.3, 1.0, 0.06), gl, 0, 2.2, 5.52, g);
-  const c = document.createElement('canvas'); c.width = 180; c.height = 36; const x = c.getContext('2d');
+  const c = document.createElement('canvas'); c.width = 180; c.height = 36; const x = c.getContext('2d', { willReadFrequently: true });
   x.fillStyle = '#111'; x.fillRect(0, 0, 180, 36); x.fillStyle = '#ffcf33'; x.font = '700 22px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(dest, 90, 19);
   const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding;
   const d = new T.Mesh(new T.PlaneGeometry(1.8, 0.36), new T.MeshBasicMaterial({ map: t })); d.position.set(0, 3.0, 5.53); g.add(d);

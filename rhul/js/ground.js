@@ -60,7 +60,7 @@ export function buildGround(data, lc, terrain, extra = {}) {
   const [s1, s2] = splatTextures(lc, look);
   const det = { grass: MT.grass('lawn', { base: '#56743a', tile: 3, dry: 0.16 }), litter: MT.leafLitter('wood', { tile: 4 }), asphalt: MT.asphalt('road', { base: '#575654', tile: 4 }), paving: MT.blockPaving('plaza', { base: '#a39079', tile: 2.4, vary: 0.2 }), gravel: MT.gravel('path', { base: '#a8957a', tile: 3 }) };
   const noise = (() => { // low-frequency colour variation to hide texture repetition
-    const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), r = mulberry32(5);
+    const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d', { willReadFrequently: true }), r = mulberry32(5);
     x.fillStyle = '#808080'; x.fillRect(0, 0, 256, 256);
     for (let i = 0; i < 260; i++) { const v = (r() * 255) | 0; x.fillStyle = `rgba(${v},${v},${v},0.16)`; x.beginPath(); x.arc(r() * 256, r() * 256, 8 + r() * 40, 0, 7); x.fill(); }
     const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; return t;
@@ -198,7 +198,7 @@ export function buildMarkings(data, terrain, env) {
   const arrows = []; for (const [x, z, a, w] of env.humps) { for (let n = Math.ceil((w - 0.4) / 0.8), k = 0; k < n; k++) { const u = (k + 0.5) / n * (w - 0.4) - (w - 0.4) / 2; for (const v of [-0.4, 0.4]) black.push(lay({ x: x + Math.cos(a) * u + Math.sin(a) * v, z: z - Math.sin(a) * u + Math.cos(a) * v, ry: a, sx: (w - 0.4) / n + 0.03, sz: 0.82 }, 0.4)); } for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) { const u = sd * w / 4, v = -sd * (0.55 - k * 0.3); arrows.push(lay({ x: x + Math.cos(a) * u + Math.sin(a) * v, z: z - Math.sin(a) * u + Math.cos(a) * v, ry: a, sx: 0.9 - k * 0.3, sz: 0.16 }, 0.8)); } }
   for (const o of arrows) o.y += 0.025; g.add(instanced(flat, MT.std('hump', { color: '#17171a', rough: 0.95, envI: 0.3 }), black.map(o => ({ ...o, y: o.y + 0.01 })), { shadow: false })); g.add(instanced(flat, white, arrows, { shadow: false }));
   g.add(settle(instanced(new T.CylinderGeometry(0.045, 0.045, 2.6, 6), MT.std('post:grey', { color: '#8d9399', rough: 0.5, metal: 0.6 }), posts), terrain));
-  const st = document.createElement('canvas'); st.width = 64; st.height = 80; const x = st.getContext('2d');
+  const st = document.createElement('canvas'); st.width = 64; st.height = 80; const x = st.getContext('2d', { willReadFrequently: true });
   x.fillStyle = '#f4c419'; x.fillRect(0, 0, 64, 80); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(32, 6); x.lineTo(60, 54); x.lineTo(4, 54); x.closePath(); x.fill(); x.strokeStyle = '#d0202a'; x.lineWidth = 5; x.stroke();
   x.fillStyle = '#111'; x.fillRect(29, 24, 6, 14); x.beginPath(); x.arc(32, 20, 4, 0, 7); x.fill(); x.fillRect(25, 38, 4, 10); x.fillRect(35, 38, 4, 10);
   x.fillStyle = '#fff'; x.fillRect(6, 60, 52, 16); x.fillStyle = '#111'; x.font = '700 8px Arial'; x.textAlign = 'center'; x.fillText('Humped', 32, 67); x.fillText('crossing', 32, 75);

@@ -159,7 +159,7 @@ function bellTurret(r, h) {
   return parts;
 }
 function clockTexture() {
-  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d', { willReadFrequently: true });
   x.fillStyle = '#efe8d6'; x.beginPath(); x.arc(128, 128, 120, 0, 7); x.fill();
   x.strokeStyle = '#1d1d1d'; x.lineWidth = 6; x.stroke(); x.lineWidth = 2; x.beginPath(); x.arc(128, 128, 96, 0, 7); x.stroke();
   x.fillStyle = '#1d1d1d'; x.font = '700 22px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle';

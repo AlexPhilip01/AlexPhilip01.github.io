@@ -25,7 +25,7 @@ function beam(s, a, b, w, h) {
   const [A, Bb, C, D] = [P(a, -1, -1), P(a, 1, -1), P(a, 1, 1), P(a, -1, 1)], [E, F, G, H] = [P(b, -1, -1), P(b, 1, -1), P(b, 1, 1), P(b, -1, 1)], q = (p1, p2, p3, p4, u, v) => s.quad(p1, p2, p3, p4, [0, 0], [u, 0], [u, v], [0, v]);
   q(D, C, G, H, w, L); q(A, E, F, Bb, w, L); q(Bb, F, G, C, L, h); q(E, A, D, H, L, h); q(A, Bb, C, D, w, h); q(E, H, G, F, w, h);
 }
-const label = (w, h, paint) => { const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 4; return t; };
+const label = (w, h, paint) => { const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d', { willReadFrequently: true }), w, h); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 4; return t; };
 // a flat sheet laid over the ground; quad corners a b c d
 function drape(terrain, [a, b, c, d], n, m, mat, lift) {
   const P = [], U = [], I = []; for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) { const u = i / n, v = j / m, x = (a[0] * (1 - u) + b[0] * u) * (1 - v) + (d[0] * (1 - u) + c[0] * u) * v, z = (a[1] * (1 - u) + b[1] * u) * (1 - v) + (d[1] * (1 - u) + c[1] * u) * v; P.push(x, terrain.surface(x, z) + lift, z); U.push(u, 1 - v); if (i < n && j < m) { const k = j * (n + 1) + i; I.push(k, k + n + 1, k + 1, k + 1, k + n + 1, k + n + 2); } }

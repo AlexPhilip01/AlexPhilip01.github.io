@@ -29,7 +29,7 @@ export function buildFurniture(data, lc, founders, terrain) {
   g.add(instanced(new T.CylinderGeometry(0.12, 0.12, 1.0, 8), MT.std('bollard', { tex: MT.timber('bollard', { base: '#b08c64', tile: 1 }), rough: 0.8 }), bl));
   g.add(instanced(new T.CylinderGeometry(0.125, 0.125, 0.1, 8), MT.std('bollard:band', { color: '#b3392c', rough: 0.6 }), bl.map(b => ({ ...b, y: 0.86 }))));
   // car-park barriers, arms raised
-  const stripe = document.createElement('canvas'); stripe.width = 8; stripe.height = 64; const sx = stripe.getContext('2d');
+  const stripe = document.createElement('canvas'); stripe.width = 8; stripe.height = 64; const sx = stripe.getContext('2d', { willReadFrequently: true });
   for (let k = 0; k < 8; k++) { sx.fillStyle = k % 2 ? '#f4f4f0' : '#c8202a'; sx.fillRect(0, k * 8, 8, 8); }
   const st = new T.CanvasTexture(stripe); st.encoding = T.sRGBEncoding;
   const armM = new T.MeshStandardMaterial({ map: st, roughness: 0.5 }), red = MT.std('barrier:red', { color: '#b5222b', rough: 0.5 });
@@ -104,12 +104,12 @@ export function buildEntrance(data, lc, terrain) {
   };
   leaf(-3.4, 3.4, -0.25); leaf(3.4, 3.4, 0.25); leaf(5.35, 1.8, 0.4);
   // name board on the inner pier (name only, no crest)
-  const nb = document.createElement('canvas'); nb.width = 512; nb.height = 128; const nx = nb.getContext('2d');
+  const nb = document.createElement('canvas'); nb.width = 512; nb.height = 128; const nx = nb.getContext('2d', { willReadFrequently: true });
   nx.fillStyle = '#16181c'; nx.fillRect(0, 0, 512, 128); nx.fillStyle = '#f2f2ee'; nx.textAlign = 'center'; nx.font = '700 40px Georgia, serif'; nx.fillText('ROYAL HOLLOWAY', 256, 56); nx.font = '600 24px Georgia, serif'; nx.fillText('UNIVERSITY OF LONDON', 256, 98);
   const nt = new T.CanvasTexture(nb); nt.encoding = T.sRGBEncoding;
   const sign = new T.Mesh(new T.PlaneGeometry(2.2, 0.55), new T.MeshStandardMaterial({ map: nt, roughness: 0.6 })); sign.position.set(-7.0, 1.0, -1.53); sign.rotation.y = Math.PI - Math.atan2(2.2, 6.1); g.add(sign); // flat against the balustrade, facing the road
   // Alex's plaque, as in the original project
-  const pl = document.createElement('canvas'); pl.width = 512; pl.height = 200; const px = pl.getContext('2d');
+  const pl = document.createElement('canvas'); pl.width = 512; pl.height = 200; const px = pl.getContext('2d', { willReadFrequently: true });
   px.fillStyle = '#e2dccb'; px.fillRect(0, 0, 512, 200); px.strokeStyle = '#8a7a5a'; px.lineWidth = 8; px.strokeRect(10, 10, 492, 180);
   px.fillStyle = '#3a3226'; px.textAlign = 'center'; px.font = '600 26px Georgia, serif'; px.fillText('CAMPUS DRIVE BY', 256, 62); px.font = '700 60px Georgia, serif'; px.fillText('ALEX PHILIP', 256, 128); px.font = '500 20px Georgia, serif'; px.fillText('MSc Information Security 2022–2024', 256, 168);
   const pt = new T.CanvasTexture(pl); pt.encoding = T.sRGBEncoding;
