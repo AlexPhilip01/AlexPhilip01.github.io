@@ -31,10 +31,10 @@
    "ground_below_m": 26.98
   },
   "roads": {
-   "area_m2": 51545,
-   "change_median_m": 0.037,
-   "change_p95_m": 0.27,
-   "change_max_m": 3.06
+   "area_m2": 62761,
+   "change_median_m": 0.039,
+   "change_p95_m": 0.3,
+   "change_max_m": 3.07
   },
   "north quad": {
    "level_m": 55.69,
@@ -72,7 +72,7 @@
  },
  "resampling_change_m": {
   "median": 0.006,
-  "p95": 0.05
+  "p95": 0.06
  },
  "control_points": [
   {

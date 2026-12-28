@@ -193,8 +193,8 @@ async function main() {
     stop('hub', itemFor('hub').centre, itemFor('hub').centre, { r: 90, h: 45, ty: 8 }, 10, { item: itemFor('hub') }),
     stop('gowar', itemFor('B66').centre, itemFor('B66').centre, { r: 90, h: 45, ty: 8 }, 10, { item: itemFor('B66') }),
     stop('sports', itemFor('sports').centre, null, { r: 100, h: 50, ty: 4 }, 9, { stay: true, item: itemFor('sports') }),
-    stop('woodland', placeXZ('woodland'), placeXZ('woodland'), { r: 90, h: 40, ty: 4 }, 10),
-    stop('pool', itemFor('B28').centre, itemFor('B28').centre, { r: 40, h: 22, ty: 3 }, 9, { item: itemFor('B28') }),
+    stop('woodland', placeXZ('woodland'), [148, 88], { r: 90, h: 40, ty: 4 }, 10),
+    stop('pool', itemFor('B28').centre, [148, 88], { r: 40, h: 22, ty: 3 }, 9, { item: itemFor('B28') }),
     stop('dragon-tower', F.dragonTower, F.southFront, { r: 90, h: 40, ty: 18, spin: 0.06 }, 12, { item: itemFor('B25') }),
     stop('founders', F.lanternTower, null, { r: 210, h: 120, ty: 10, spin: 0.05 }, 12, { stay: true, item: itemFor('B25') })
   ]);

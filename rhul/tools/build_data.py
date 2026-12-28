@@ -47,6 +47,8 @@ F = json.load(open(os.path.join(SRC, 'F.json')))
 # the original project widened its roads for play. landcover_traced.png is the later, widened version; it is only used to find trees that the widening removed.
 CLS = cv2.imread(os.path.join(SRC, 'landcover_original.png'), cv2.IMREAD_UNCHANGED)
 WIDE = cv2.imread(os.path.join(SRC, 'landcover_traced.png'), cv2.IMREAD_UNCHANGED)
+# 90 empty rows are added along the south edge: Prune Hill and the way out of the Sports Centre car park lie beyond the traced map
+CLS, WIDE = [np.vstack([_m, np.zeros((90, _m.shape[1]), _m.dtype)]) for _m in (CLS, WIDE)]
 M26 = json.load(open(os.path.join(SRC, 'map2026.json')))   # buildings, ponds, car parks and links from the June 2026 campus map
 F840 = json.load(open(os.path.join(SRC, 'furniture_original.json')))
 OLD_TREES = json.load(open(os.path.join(SRC, 'trees_removed_by_widening.json')))
@@ -456,7 +458,7 @@ for p in M26['ponds']: p['o'] = Wr(p['o'])
 for r in M26['access']: r['g'] = [list(new_to_grid(*W1(*grid_to_new(*p)))) for p in r['g']]
 # roads known only from their surveyed position, drawn after the realignment
 for r in M26.get('surveyed_roads', []):
-    m = np.zeros(cls.shape, np.uint8); cv2.polylines(m, [(np.array([new_to_grid(x, z) for x, z in r['pts']]) * 16).round().astype(np.int32)], False, 1, max(1, int(round(r['w'] / CELL_M))), cv2.LINE_8, 4); cls[(m > 0) & (cls != 0)] = 3
+    m = np.zeros(cls.shape, np.uint8); cv2.polylines(m, [(np.array([new_to_grid(x, z) for x, z in r['pts']]) * 16).round().astype(np.int32)], False, 1, max(1, int(round(r['w'] / CELL_M))), cv2.LINE_8, 4); cls[(m > 0) & ((cls != 0) | r.get('outside', False))] = 3
 for b in buildings_out:
     if b['id'] == 'B15': # Gardeners Lodge: the map symbol is far larger than the cottage; outline from the surveyed roof
         c_, u_ = np.array([-145.5, -174.5]), np.array([0.82, -0.572]); v_ = np.array([0.572, 0.82]); b['o'] = [(c_ + u_ * a * 6.6 + v_ * e * 4.4).round(2).tolist() for a, e in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; b['o'] = b['o'] if ring_area(b['o']) > 0 else b['o'][::-1]; b['h'] = []; b['align'] = dict(matched_to='National LIDAR Programme DSM 2023', overlap=None); b['storeys'] = 1
@@ -627,7 +629,7 @@ print('road moved off buildings: %d m2 removed, %d m2 added alongside' % (lost.s
 r0 = cls == 3; r1 = cv2.GaussianBlur(r0.astype(np.float32), (0, 0), 2.3) > 0.5; keepout |= np.isin(cls, (0,))
 cls[r1 & ~r0 & ~keepout] = 3; nearest_from(r0 & ~r1, (1, 2, 5, 7))
 for r in M26.get('surveyed_roads', []):
-    m = np.zeros(cls.shape, np.uint8); cv2.polylines(m, [(np.array([new_to_grid(x, z) for x, z in r['pts']]) * 16).round().astype(np.int32)], False, 1, max(1, int(round(r['w'] / CELL_M))), cv2.LINE_8, 4); cls[(m > 0) & (bcells == 0) & (cls != 0)] = 3
+    m = np.zeros(cls.shape, np.uint8); cv2.polylines(m, [(np.array([new_to_grid(x, z) for x, z in r['pts']]) * 16).round().astype(np.int32)], False, 1, max(1, int(round(r['w'] / CELL_M))), cv2.LINE_8, 4); cls[(m > 0) & (bcells == 0) & ((cls != 0) | r.get('outside', False))] = 3
 # leftovers cut off from every road are hard standing, not carriageway
 road = ndimage.binary_opening(cls == 3, iterations=1)
 cls[(cls == 3) & ~road] = 5
@@ -798,7 +800,10 @@ def edge_lines(mask, eps_m=0.35, min_len_m=6.0, up=4):
         for r in runs:
             ls = LineString(r)
             if ls.length < min_len_m: continue
-            ls = ls.simplify(eps_m)
+            # even spacing and a light smoothing along the line take out the steps of the raster; ends stay where they are
+            n_ = max(4, int(ls.length / 0.8)); q = np.array([ls.interpolate(k / n_, normalized=True).coords[0] for k in range(n_ + 1)]); closed = math.hypot(*(q[0] - q[-1])) < 0.05
+            sm = ndimage.gaussian_filter1d(q[:-1] if closed else q, 2.4, axis=0, mode='wrap' if closed else 'nearest'); sm = np.vstack([sm, sm[:1]]) if closed else np.vstack([q[:1], sm[1:-1], q[-1:]])
+            ls = LineString(sm).simplify(0.12)
             out.append([[round(x, 2), round(z, 2)] for x, z in ls.coords])
     return out
 
@@ -890,8 +895,10 @@ for run in F840['a30wall']:
     if len(cur) > 3: furn['a30wall'].append(LS(cur))
 print('furniture kept:', {k: len(v) for k, v in furn.items()})
 # features hand-placed in the original project from the campus video (old metres, heading in radians)
-extras = dict(lodge2=[*P(-432, 144, 1), round(ang_new(0.614), 4)], tennis=[*P(-322, 172, 1), round(ang_new(0.1), 4)],
-              note='Second lodge and tennis courts as placed in the original project from the campus video; not independently verified.')
+# the house near the Bakeham Lane corner stood in the mouth of the lane; the surface model shows open road there and one house, 35 m to the
+# south-west, so it takes that position. That it is the building seen in the video is an inference.
+extras = dict(lodge2=[-436.0, 55.0, round(ang_new(0.614), 4)], tennis=[*P(-322, 172, 1), round(ang_new(0.1), 4)],
+              note='Tennis courts as placed in the original project from the campus video, not independently verified. Second lodge: moved to the only house the 2023 surface model shows at the Bakeham Lane corner; identity inferred.')
 places = []
 for pid, name, x, z, r in OLD_PLACES:
     nx, nz = old_to_new(x, z)

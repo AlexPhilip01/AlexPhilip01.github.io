@@ -52,7 +52,7 @@ export class Tour {
     d.manoeuvring = !!(d.autopilot && fl && (fl.turn || fl.recover > 0));
     if (this.autopilot) {
       const c = this.autopilot.follow.control(d, 9, dt); this.unstick(dt);
-      if (this.autopilot.follow.done) { const lab = this.autopilot.label; this.autopilot = null; this.route = null; this.phase = 'idle'; this.emit('arrived:' + lab); return { brake: 1 }; }
+      if (this.autopilot.follow.done) { const ap = this.autopilot, far = Math.hypot(d.x - ap.x, d.z - ap.z), lab = ap.label + (far > 60 ? '. This is the nearest road; the last ' + Math.round(far / 10) * 10 + ' m are on foot' : ''); this.autopilot = null; this.route = null; this.phase = 'idle'; this.emit('arrived:' + lab); return { brake: 1 }; }
       return c;
     }
     if (!this.active) return null;

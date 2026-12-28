@@ -157,7 +157,7 @@ export const ENTRIES = [
   {
     id: 'sports', name: 'Sports Centre', ref: { building: 'sports' }, conf: 'map', category: 'social',
     func: 'The Sports Centre has a gym, sports hall, 3G pitch (FA-accredited for 11-a-side) and hockey pitch; the Hockey Club is the largest sports club on campus.',
-    text: ['Its road joins Prune Hill, south of the campus. The campus map shows no vehicle road from the main campus, only paths, so the tour shows it from the air. The pitches are not modelled yet.'],
+    text: ['Its car park opens on to Prune Hill, south of the campus. No vehicle road runs there directly from the main campus, only paths, so "Drive there" goes round by Egham Hill, Bakeham Lane and Prune Hill, and the tour shows it from the air. The pitches are not modelled yet.'],
     sources: ['vt_life', 'rh_map26'], tour: true
   },
   {
