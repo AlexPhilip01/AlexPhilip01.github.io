@@ -23,12 +23,13 @@ GitHub Pages serves the same files. All paths are relative (`rhul/js/main.js` re
 URL). The only external dependency is three.js r128, loaded from cdnjs as before. The original page used the same
 version, so no new library was added. Fonts come from Google Fonts, also as before.
 
-Regenerating the data (only needed after editing the pipeline; run both, in this order):
+Regenerating the data (only needed after editing the pipeline; run all three, in this order):
 
 ```bash
 pip install numpy scipy opencv-python-headless scikit-image shapely pyproj
 python3 rhul/tools/build_data.py      # writes rhul/data/campus.json and rhul/data/landcover.png
 python3 rhul/tools/build_terrain.py   # writes rhul/data/terrain.json, terrain_near.bin and terrain_far.bin
+python3 rhul/tools/build_environment.py   # writes rhul/data/environment.json (planting, furniture, walls, neighbours)
 ```
 
 The pipeline is deterministic: running it again produces a byte-identical `campus.json`.
@@ -76,6 +77,7 @@ On touch screens the page shows on-screen pedals and steering. The toolbar folds
 | `tools/build_data.py` | Data pipeline (section 5). |
 | `tools/building_parts.py` | Surveyed outlines, building parts, and the evidence class of each façade. |
 | `tools/build_terrain.py` | Terrain pipeline ([`PHASE3_TERRAIN_DATA.md`](PHASE3_TERRAIN_DATA.md)). |
+| `tools/build_environment.py`, `js/environment.js`, `js/trees.js`, `js/sky.js` | Phase 4 grounds, surroundings, trees and light ([`PHASE4_REPORT.md`](PHASE4_REPORT.md)). |
 | `tools/source/` | The original project's traced map data, the 2026 map tracing, survey control points and the laser-survey crops. |
 
 ## 4. Coordinate system and geographic anchoring
