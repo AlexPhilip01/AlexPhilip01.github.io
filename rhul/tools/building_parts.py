@@ -179,7 +179,7 @@ AA = 'AccessAble guide: '
 C26 = 'Wikimedia Commons, September 2026 series'
 AIR = 'Commons aerial photograph, September 2025'
 EVIDENCE = {
-    'B25': ('photographs', 'Commons and Geograph (PHASE3_REPORT.md, section 3C.2); Historic England 1028946', '58 sash windows per floor on each long front against the listing\'s 65; the parts not photographed are mirrored'),
+    'B25': ('photographs', 'Commons and Geograph (PHASE3C_REPORT.md, section 5); Historic England 1028946', '58 sash windows per floor on each long front against the listing\'s 65; the parts not photographed are mirrored'),
     'international': ('photographs', AA + 'International Building', 'sides not photographed repeat the photographed one'), 'sports': ('photographs', AA + 'Sports Centre', 'window positions'),
     'union': ('photographs', AA + "Students' Union", 'rear elevation'), 'hub': ('photographs', AA + 'The Hub; Geograph 2609708', 'low rear wings'), 'bourne': ('photographs', AA + 'Bourne Laboratory', 'inner courts'),
     'bourne-annexe': ('photographs', AA + 'Bourne Annexe', 'windows on the far units'), 'arts': ('photographs', C26 + ' (Arts Building)', 'rear elevation and wings'), 'tolansky': ('photographs', AA + 'Tolansky Laboratory', 'links'),

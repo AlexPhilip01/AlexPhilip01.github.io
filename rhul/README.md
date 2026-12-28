@@ -179,8 +179,8 @@ Earlier versions had two wrong names: "Shilling Building" was on the John Bowyer
 footprint near car park 3.
 
 Outlines of 59 blocks and heights of 107 come from the 2023 laser survey. Buildings with several roof levels are described part by part in
-`tools/building_parts.py`. Façades rest on photographs for 66 of the 106 buildings, on an aerial photograph or published description for 14, and **are estimated for 26**. The information panel
-says which. Lists, sources and remaining assumptions are in [`EVIDENCE_REGISTER.md`](EVIDENCE_REGISTER.md) and [`PHASE3_REPORT.md`](PHASE3_REPORT.md), section 3C.
+`tools/building_parts.py`. Façades rest on photographs for 68 of the 106 buildings, on an aerial photograph or published description for 17, and **are estimated for 21**. The information panel
+says which. Lists, sources and remaining assumptions are in [`EVIDENCE_REGISTER.md`](EVIDENCE_REGISTER.md) and [`PHASE3C_REPORT.md`](PHASE3C_REPORT.md).
 
 ## 8. Driving, collisions, cameras, map, tour and info panels
 
@@ -296,7 +296,7 @@ Two bugs found during testing have been fixed:
 
 ## 12. Known differences from the real campus
 
-1. 26 façades are estimates (section 7), and the photo-based ones are simplified.
+1. 21 façades are estimates (section 7), and the photo-based ones are simplified.
 2. Positions are typically within 1–3 m; a few small buildings may be further out.
 3. The widths of roads added from OpenStreetMap are estimates.
 4. The sports pitches are not modelled, and some minor footpaths on the 2026 map are missing.
@@ -306,4 +306,4 @@ Two bugs found during testing have been fixed:
 
 ## 13. Next implementation task
 
-Photographs for the 26 estimated façades, and a test on a real phone. The full list is in `PHASE3_REPORT.md`, section 11.
+Photographs for the 21 estimated façades, and a test on a real phone. The full list is in `PHASE3C_REPORT.md`, section 7.

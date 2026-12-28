@@ -12,7 +12,7 @@
 //   cloister, pedimented windows and octagonal lantern tower; pedimented centrepieces on the wings' court fronts.
 // COUNTED on photographs of the south-west front: from a corner pavilion inwards three windows, a splayed bay (three), three windows, the
 //   doorway bay (no sash windows), two windows, a splayed bay, three windows, the middle pavilion; each pavilion has two in each turret and
-//   four between them. That is 58 sash windows on each upper floor. The list entry gives 65; see PHASE3_REPORT.md, section 3C.3.
+//   four between them. That is 58 sash windows on each upper floor. The list entry gives 65; see PHASE3C_REPORT.md, section 3.
 // INFERRED: the other half of each front, and the north-east front, repeat the photographed half in mirror image.
 // ESTIMATED: exact window sizes and spacing, the windows of the court fronts, chimney positions, storey heights within the measured total, small ornament.
 import { T, Soup, instanced, mulberry32, lathe } from './util.js';

@@ -8,8 +8,8 @@
 Founder's window rhythm, the Bourne Annexe clash, the Sports Centre road and the long *Drive there* distances are dealt with. **Outstanding:** 33 estimated façades, six
 unexplained windows per floor at Founder's, and testing on a real phone. See [`PHASE3_REPORT.md`](PHASE3_REPORT.md).
 
-**Phase 3C, 28 December 2026** (branch `rhul-phase3c-evidence-completion`). Outlines, names and façades rechecked: 66 buildings now follow photographs, 14 an aerial view or description, and
-**26 remain estimated**. Founder's fronts are counted at 58 windows per floor; the listing's 65 is unexplained. Building by building: [`EVIDENCE_REGISTER.md`](EVIDENCE_REGISTER.md).
+**Phase 3C, 28 December 2026** (branch `rhul-phase3c-evidence-completion`). Outlines, names and façades rechecked: 68 buildings now follow photographs, 17 an aerial view or description, and
+**21 remain estimated**. Founder's fronts are counted at 58 windows per floor; the listing's 65 is unexplained. See [`PHASE3C_REPORT.md`](PHASE3C_REPORT.md).
 
 Two things differ from the plan below:
 
