@@ -204,7 +204,7 @@ def whole(line):
     return out_, len(S), sum(o is not None for o in sm), sum(bool(o) for o in sm if o is not None)
 out['walls'], WALLS = [], []
 for w in Q['walls']:
-    ps, n, k, m = whole(w['p']); h = height(w['p'], .7, 2.8, 1.5); out['walls'] += [dict(p=q, h=h, m=w['m'], id=w['id']) for q in ps]; WALLS.append((w['id'], n, k, m, len(ps), h))
+    ps, n, k, m = whole(w['p']); h = height(w['p'], .7, 1.9, 1.5); out['walls'] += [dict(p=q, h=h, m=w['m'], id=w['id']) for q in ps]; WALLS.append((w['id'], n, k, m, len(ps), h))
 out['retaining'] = [q for l in O['retaining'] for q in pieces(l, .3)]
 out['fences'] = [q for l in Q['fences'] for q in pieces(l['p'])] + [q for l in Q['guard_rails'] for q in pieces(l, .2)]
 out['hedges'] = [dict(p=q, h=height(l, .8, 3, 1.4)) for l in O['hedges'] for q in pieces(l, .5)]
