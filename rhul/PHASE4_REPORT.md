@@ -76,11 +76,18 @@ This is a small slowdown, up to about 10% in the busiest view. An earlier Phase 
 | Search and information panels | 61 of 61 | 61 of 61 |
 | Page errors | none | none |
 | Founder's size, terrain and control points | – | unchanged |
-| Triangles per frame, desktop | 1.1 to 2.3 million | 1.6 to 3.3 million |
-| Draw calls, desktop | 232 to 452 | 312 to 569 |
-| Triangles per frame, phone layout | 0.82 to 0.84 million | 0.85 to 0.87 million |
-| Draw calls, phone layout | 304 to 377 | 360 to 452 |
-| Load time (local) | 2.5 to 2.9 s | 4.5 to 5.1 s |
+| Load time (local) | 2.5 to 2.9 s | 4.5 to 5.4 s |
+
+Drawing work, measured in both versions from the same seven fixed positions (six driving views and one aerial):
+
+| Per frame | Phase 3C | Phase 4 | Change |
+|---|---|---|---|
+| Triangles, desktop | 1.4 to 2.2 million | 2.3 to 3.3 million | +23% to +65% |
+| Draw calls, desktop | 238 to 396 | 318 to 500 | +22% to +36% |
+| Triangles, phone layout | 0.8 to 1.7 million | 1.0 to 1.7 million | about the same (-4% to +8%), except +26% at Queen's |
+| Draw calls, phone layout | 204 to 307 | 262 to 346 | +13% to +28% |
+
+An earlier edition of this report, and the Phase 3C report, gave lower triangle counts for the phone layout. Those were read while the opening camera was still moving, so they do not describe driving.
 
 The one destination that changed is the 1893 swimming pool, where the car now stops 6 m further away.
 
@@ -88,9 +95,10 @@ On slower computers the page lowers its resolution, as before, and now also shor
 
 ## 5. Remaining limitations
 
-* **No phone was tested.** Draw calls on the phone layout rose by about a fifth, so a real phone should be tried before release.
+* **No phone was tested.** Draw calls on the phone layout rose by 13% to 28%, so a real phone should be tried before release.
 * Trees are still simplified up close, and dense woodland is dark at eye level.
 * Mapped positions are good to about a metre; a few posts stand at the very edge of a road and do not block it.
+* Zebra crossings, centre lines, yellow lines and junction markings keep their Phase 3 positions and layout. No survey or photograph good enough to correct or add to them was found, so none were invented; only their surface and paint colour changed.
 * No parked cars. The mapped artwork and fountain are left out because their appearance was not found.
 * The 21 buildings with estimated façades are unchanged.
 
