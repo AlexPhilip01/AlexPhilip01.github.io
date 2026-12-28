@@ -194,6 +194,11 @@ EVIDENCE = {
     'hub-south': ('aerial', AIR + '; named Medicine on the August 2025 map and OpenStreetMap', 'windows'), 'hub-east': ('aerial', AIR, 'windows'), 'B33': ('aerial', AIR, 'walls and windows'), 'B37': ('aerial', AIR, 'walls and windows'), 'B39': ('aerial', AIR, 'walls and windows'),
     'B40': ('aerial', AIR + '; same group as Penrose Court', 'walls and windows'), 'B42': ('aerial', AIR + '; same group as Penrose Court', 'walls and windows'),
 }
+EVIDENCE.update({
+    'service-2': ('estimated', None, 'that this building exists: the 2023 survey shows no roof here and OpenStreetMap has no building'),
+    'service-5': ('estimated', None, 'what this is: the survey shows something only about 1.9 m high'), 'service-6': ('estimated', None, 'what this is: the survey shows walls about 1.3 m high round an open yard'),
+    'B26': ('estimated', None, "that this is a building: it is a statue base in a Founder's court, so it is not drawn as one"), 'B27': ('estimated', None, "that this is a building: it is a statue base in a Founder's court, so it is not drawn as one"),
+    'B43': ('estimated', None, 'the name: OpenStreetMap puts Highfield Cottage on a small building about 30 m to the south-west'), 'greenhouses': ('estimated', None, 'glazing pattern and roof shape')})
 EVIDENCE.update({k: ('photographs', C26, 'sides not photographed repeat the others') for k in ('mccrea', 'queens', 'wolfson', 'bedford', 'moore', 'windsor', 'horton', 'shilling', 'B64', 'B66')})
 EVIDENCE['davison'] = ('photographs', 'Geograph 7408825; Commons "Royal Holloway Library"; Associated Architects; Proteus', 'lower wing')
 EVIDENCE.update({'reid-%d' % i: ('photographs', AA + 'Reid', 'which block is photographed') for i in (1, 2, 3)})

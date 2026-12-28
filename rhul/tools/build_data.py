@@ -561,7 +561,7 @@ for b in buildings_out:
                          storeys='derived from the surveyed height' if 'roof' in b else 'estimated', facade='estimated')
     k = b['id'] if b['id'] in BP.EVIDENCE else b.get('block')
     if k in BP.EVIDENCE:
-        c, ref, unsure = BP.EVIDENCE[k]; b['evidence'].update(facade=c, reference=ref); b['evidence'].update({'uncertain': unsure} if unsure else {})
+        c, ref, unsure = BP.EVIDENCE[k]; b['evidence'].update({'facade': c, **({'reference': ref} if ref else {})}); b['evidence'].update({'uncertain': unsure} if unsure else {})
 
 # ---------------------------------------------------------------- 4. Founder's Building frame
 # centre: midway between the two statues (equals the listing point to within 2 m);
