@@ -47,7 +47,7 @@ export class Tour {
     const fl = this.autopilot ? this.autopilot.follow : this.follow;
     d.manoeuvring = !!(d.autopilot && fl && (fl.turn || fl.recover > 0));
     if (this.autopilot) {
-      const c = this.autopilot.follow.control(d, 9, dt);
+      const c = this.autopilot.follow.control(d, 9, dt); this.unstick(dt);
       if (this.autopilot.follow.done) { const lab = this.autopilot.label; this.autopilot = null; this.route = null; this.phase = 'idle'; this.emit('arrived:' + lab); return { brake: 1 }; }
       return c;
     }
@@ -56,7 +56,7 @@ export class Tour {
     if (this.paused) { this.cinePause(dt); return { brake: 1, handbrake: true }; }
     if (this.phase === 'drive') {
       const c = this.follow.control(d, 9, dt);
-      this.cineChase(dt);
+      this.cineChase(dt); this.unstick(dt);
       if (this.follow.done) { this.phase = 'dwell'; this.t = 0; this.onStop && this.onStop(s, this.k); this.emit(); }
       return c;
     }
@@ -68,14 +68,21 @@ export class Tour {
   }
   cineChase() {
     const d = this.driver, c = this.rig.cine, fx = Math.sin(d.h), fz = Math.cos(d.h);
-    c.pos.set(d.x - fx * 15 + fz * 4, 8.5, d.z - fz * 15 - fx * 4); c.target.set(d.x + fx * 10, 1.5, d.z + fz * 10);
+    c.pos.set(d.x - fx * 15 + fz * 4, d.y + 8.5, d.z - fz * 15 - fx * 4); c.target.set(d.x + fx * 10, d.y + 1.5, d.z + fz * 10);
+  }
+  // last resort: if the car has not moved for 15 seconds (a turn that does not fit the road), set it on its route facing the right way
+  unstick(dt) {
+    const d = this.driver, q = this._q || (this._q = { x: d.x, z: d.z, t: 0 }); if (Math.hypot(d.x - q.x, d.z - q.z) > 2.5) { q.x = d.x; q.z = d.z; q.t = 0; return; }
+    q.t += dt; if (q.t < 15 || !this.route) return; q.t = 0;
+    let bi = 0, bd = 1e9; this.route.forEach((p, i) => { const e = Math.hypot(p[0] - d.x, p[1] - d.z); if (e < bd) { bd = e; bi = i; } });
+    for (let i = bi; i < Math.min(this.route.length - 2, bi + 40); i++) { const a = this.route[i], b = this.route[i + 2], h = Math.atan2(b[0] - a[0], b[1] - a[1]); if (!d.blockedAt(a[0], a[1], h)) { d.place(a[0], a[1], h); const f = new Follower(this.route.slice(i)); if (this.autopilot) this.autopilot.follow = f; else this.follow = f; return; } }
   }
   cinePause() { /* keep the current camera */ }
   cineOrbit(s, t) {
     const c = this.rig.cine, v = s.view || {}, r = v.r || 60, h = v.h || 25, ty = v.ty || 6;
     const a0 = v.yaw ?? Math.atan2(this.driver.x - s.focus[0], this.driver.z - s.focus[1]);
-    const a = a0 + t * (v.spin ?? 0.12);
-    c.pos.set(s.focus[0] + Math.sin(a) * r, h, s.focus[1] + Math.cos(a) * r); c.target.set(s.focus[0], ty, s.focus[1]);
+    const a = a0 + t * (v.spin ?? 0.12), g = this.rig.gy(s.focus[0], s.focus[1]);
+    c.pos.set(s.focus[0] + Math.sin(a) * r, g + h, s.focus[1] + Math.cos(a) * r); c.target.set(s.focus[0], g + ty, s.focus[1]);
     void clamp; void T;
   }
 }

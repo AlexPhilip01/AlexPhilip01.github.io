@@ -1,19 +1,21 @@
 // Occupancy grid used for vehicle collisions, camera avoidance and picking.
-// Cells are 0.5 m. `solid` marks anything a car cannot pass through; `height` stores the roof height of buildings (m)
+// Cells are 0.5 m. `solid` marks anything a car cannot pass through; `height` stores the top of buildings as an
+// elevation (decimetres above Ordnance Datum), read back in metres with the ground as the lower limit;
 // and `owner` the index of the building that covers a cell (for picking and the map).
 import { ringBounds } from './util.js';
 
 export class Grid {
-  constructor(x0, z0, x1, z1, cell = 0.5) {
-    this.cell = cell; this.x0 = x0; this.z0 = z0;
+  constructor(x0, z0, x1, z1, cell = 0.5, terrain = null) {
+    this.cell = cell; this.terrain = terrain; this.x0 = x0; this.z0 = z0;
     this.w = Math.ceil((x1 - x0) / cell); this.h = Math.ceil((z1 - z0) / cell);
     this.solid = new Uint8Array(this.w * this.h); // 1 = hard (buildings, walls), 2 = soft (trees, posts, bollards)
-    this.height = new Uint8Array(this.w * this.h);
+    this.height = new Int16Array(this.w * this.h);
     this.owner = new Int16Array(this.w * this.h).fill(-1);
   }
   idx(x, z) { const i = Math.floor((x - this.x0) / this.cell), j = Math.floor((z - this.z0) / this.cell); return (i < 0 || j < 0 || i >= this.w || j >= this.h) ? -1 : j * this.w + i; }
   isSolid(x, z, ignoreSoft = false) { const k = this.idx(x, z); if (k < 0) return true; const v = this.solid[k]; return v === 1 || (v === 2 && !ignoreSoft); }
-  heightAt(x, z) { const k = this.idx(x, z); return k < 0 ? 0 : this.height[k]; }
+  // elevation of whatever is on top at this point: a roof, or the ground
+  heightAt(x, z) { const k = this.idx(x, z), g = this.terrain ? this.terrain.sample(x, z) : 0; return k < 0 ? g : Math.max(g, this.height[k] / 10); }
   ownerAt(x, z) { const k = this.idx(x, z); return k < 0 ? -1 : this.owner[k]; }
   // scanline fill of a polygon (outer ring with optional holes), even-odd rule
   fillPolygon(rings, { solid = 1, height = 0, owner = -1 } = {}) {
@@ -29,7 +31,7 @@ export class Grid {
       xs.sort((a, b) => a - b);
       for (let q = 0; q + 1 < xs.length; q += 2) {
         const i0 = Math.max(0, Math.ceil((xs[q] - this.x0) / this.cell - 0.5)), i1 = Math.min(this.w - 1, Math.floor((xs[q + 1] - this.x0) / this.cell - 0.5));
-        for (let i = i0; i <= i1; i++) { const k = j * this.w + i; if (solid) this.solid[k] = 1; if (height > this.height[k]) this.height[k] = Math.min(255, Math.ceil(height)); if (owner >= 0) this.owner[k] = owner; }
+        for (let i = i0; i <= i1; i++) { const k = j * this.w + i; if (solid) this.solid[k] = 1; if (height * 10 > this.height[k]) this.height[k] = Math.ceil(height * 10); if (owner >= 0) this.owner[k] = owner; }
       }
     }
   }
@@ -54,7 +56,7 @@ export class Grid {
   // first blocking point along a segment, as a fraction 0..1 (1 = clear). Used to keep cameras out of buildings.
   rayHeight(ax, ay, az, bx, by, bz, step = 0.75) {
     const L = Math.hypot(bx - ax, by - ay, bz - az), n = Math.max(1, Math.ceil(L / step));
-    for (let k = 1; k <= n; k++) { const t = k / n, x = ax + (bx - ax) * t, y = ay + (by - ay) * t, z = az + (bz - az) * t; if (this.heightAt(x, z) + 0.6 > y) return (k - 1) / n; }
+    for (let k = 1; k <= n; k++) { const t = k / n, x = ax + (bx - ax) * t, y = ay + (by - ay) * t, z = az + (bz - az) * t; if (this.heightAt(x, z) + 0.4 > y) return (k - 1) / n; }
     return 1;
   }
 }

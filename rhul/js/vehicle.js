@@ -63,12 +63,21 @@ export function buildCar() {
 // A kinematic bicycle model with frame-rate independent sub-stepping. Collisions sample the car's outline against
 // the occupancy grid; on contact the car slides along the obstacle instead of stopping dead or passing through.
 export class Driver {
-  constructor({ grid, lc, a30, roadNodes, roadEdges }) {
+  constructor({ grid, lc, a30, roadNodes, roadEdges, terrain, noEntry = null }) {
+    this.terrain = terrain; this.noEntry = noEntry; // noEntry(x, z): pedestrian zones closed to vehicles in every mode
     this.grid = grid; this.lc = lc; this.a30 = a30; this.roadNodes = roadNodes; this.roadEdges = roadEdges;
     this.x = 0; this.z = 0; this.h = 0; this.v = 0; this.steer = 0; this.roadRules = true; this.wheelRot = 0;
     this.len = 4.6; this.wid = 2.0; this.wheelbase = 2.85; this.lastHit = 0; this.autopilot = false; this.manoeuvring = false;
   }
-  place(x, z, h) { this.x = x; this.z = z; this.h = h; this.v = 0; this.steer = 0; }
+  place(x, z, h) { this.x = x; this.z = z; this.h = h; this.v = 0; this.steer = 0; this.sit(1); }
+  // rest the four wheels on the ground: height, pitch and roll from the surface under each wheel
+  sit(dt) {
+    const T_ = this.terrain; if (!T_) { this.y = 0; this.pitch = this.roll = 0; return; }
+    const s = Math.sin(this.h), c = Math.cos(this.h), a = this.wheelbase / 2, b = 0.95, P = (f, r) => T_.surface(this.x + s * f - c * r, this.z + c * f + s * r);
+    const fr = P(a, b), fl = P(a, -b), rr = P(-a, b), rl = P(-a, -b), k = Math.min(1, dt * 14);
+    const y = (fr + fl + rr + rl) / 4, p = -Math.atan2((fr + fl - rr - rl) / 2, 2 * a), ro = Math.atan2((fl + rl - fr - rr) / 2, 2 * b);
+    this.y = y; this.pitch = Number.isFinite(this.pitch) ? this.pitch + (p - this.pitch) * k : p; this.roll = Number.isFinite(this.roll) ? this.roll + (ro - this.roll) * k : ro;
+  }
   onA30(x, z) { const A = this.a30; for (let i = 0; i < A.length - 1; i++) if (distToSegment(x, z, A[i][0], A[i][1], A[i + 1][0], A[i + 1][1]) < 9) return true; return false; }
   surface(x, z) { return this.lc.at(x, z); }
   // speed limit (m/s) where the car is: 40 mph on Egham Hill, 20 mph on campus roads, walking pace off-road in free-roam
@@ -87,6 +96,7 @@ export class Driver {
     for (const [f, r] of pts) {
       const px = x + s * f - c * r, pz = z + c * f + s * r;
       if (this.grid.isSolid(px, pz, this.autopilot && this.manoeuvring)) { n++; continue; }
+      if (this.noEntry && this.noEntry(px, pz)) { n++; this.atNoEntry = true; continue; }
       const qx = x + s * f * (1 - ins / hl) - c * r * (1 - ins / hw), qz = z + c * f * (1 - ins / hl) + s * r * (1 - ins / hw);
       if (rules) { const k = this.surface(qx, qz); if (k !== CLS.ROAD) n++; }
       else if (this.surface(qx, qz) === CLS.OUTSIDE && !this.autopilot) n++;
@@ -100,7 +110,7 @@ export class Driver {
     this._a30 = this.onA30(this.x, this.z);
     const vmax = this.limit();
     for (let k = 0; k < steps; k++) this.step(h, input, vmax);
-    this.wheelRot += this.v * dt / 0.45;
+    this.wheelRot += this.v * dt / 0.45; this.sit(dt);
   }
   step(dt, { throttle = 0, brake = 0, steer = 0, handbrake = false }, vmax) {
     // longitudinal

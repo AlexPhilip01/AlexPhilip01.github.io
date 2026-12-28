@@ -27,7 +27,7 @@ function simpleBus(dest) {
   return g;
 }
 
-export function buildTraffic(data, scene) {
+export function buildTraffic(data, scene, terrain) {
   const A = data.routes.A30.map(([x, z]) => new T.Vector3(x, 0, z));
   const curve = new T.CatmullRomCurve3(A, false, 'centripetal'), len = curve.getLength();
   // bus routes stopping at the university are listed by AccessAble (8, 441, 500, RH1-3); destinations shown are illustrative
@@ -44,8 +44,8 @@ export function buildTraffic(data, scene) {
       o.cur += (target - o.cur) * Math.min(1, dt * 2);
       o.t += o.dir * o.cur * dt / len; if (o.t > 1) o.t = 0; if (o.t < 0) o.t = 1;
       const q = curve.getPointAt(clamp(o.t, 0, 1)); tg.copy(curve.getTangentAt(clamp(o.t, 0, 1))).multiplyScalar(o.dir);
-      o.mesh.position.set(q.x - tg.z * o.lane, 0, q.z + tg.x * o.lane); // keep left
-      o.mesh.rotation.y = Math.atan2(tg.x, tg.z);
+      const x = q.x - tg.z * o.lane, z = q.z + tg.x * o.lane, ry = Math.atan2(tg.x, tg.z), tl = terrain.tilt(x, z, ry, 2); // keep left
+      o.mesh.position.set(x, terrain.surface(x, z), z); o.mesh.rotation.set(tl.rx, ry, tl.rz, 'YXZ');
     }
   }
   return { vehicles, update, curve };
@@ -53,7 +53,7 @@ export function buildTraffic(data, scene) {
 
 // pedestrians: random walks along the footpath graph extracted from the campus map.
 // All walkers share five instanced meshes (legs, torso, head, bag) whose matrices are updated each frame.
-export function buildWalkers(data, scene, n) {
+export function buildWalkers(data, scene, terrain, n) {
   const P = data.paths, adj = P.nodes.map(() => []);
   P.edges.forEach((e, i) => { if (e[2] > 3) { adj[e[0]].push(i); adj[e[1]].push(i); } });
   const rnd = mulberry32(99), walkers = [];
@@ -90,7 +90,7 @@ export function buildWalkers(data, scene, n) {
       }
       const Ed = P.edges[w.edge], [x, z, h] = pointOn(Ed[4], clamp(w.t, 0, 1) * Ed[2]), hh = w.dir > 0 ? h : h + Math.PI;
       w.x = x + Math.cos(hh) * w.off; w.z = z - Math.sin(hh) * w.off; w.h = hh;
-      B.compose(V.set(w.x, 0, w.z), Q.setFromEuler(E.set(0, hh, 0)), S1);
+      B.compose(V.set(w.x, terrain.surface(w.x, w.z), w.z), Q.setFromEuler(E.set(0, hh, 0)), S1);
       M.makeTranslation(0, 1.22, 0).premultiply(B); meshes.torso.setMatrixAt(k, M);
       M.makeTranslation(0, 1.72, 0).premultiply(B); meshes.head.setMatrixAt(k, M);
       if (w.hasBag) { M.makeTranslation(0, 1.25, -0.22).premultiply(B); } else M.compose(V.set(0, -10, 0), Q.identity(), S0);

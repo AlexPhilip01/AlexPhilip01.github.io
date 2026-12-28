@@ -1,6 +1,7 @@
-// Ground: one large plane whose shader blends tiled surface textures by the campus land-cover map
+// Ground: the terrain mesh (terrain.js) with one material whose shader blends tiled surface textures by the campus land-cover map
 // (traced from the campus map; see tools/build_data.py), plus kerbs along every road edge and the road markings.
 import { T, Soup, instanced, mulberry32, offsetRing } from './util.js';
+import { settle } from './terrain.js';
 import * as MT from './materials.js';
 
 export const CLS = { OUTSIDE: 0, LAWN: 1, WOOD: 2, ROAD: 3, PAVING: 5, PATH: 7 };
@@ -50,7 +51,7 @@ function splatTextures(lc) {
   return [mk(a), mk(b)];
 }
 
-export function buildGround(data, lc, renderer) {
+export function buildGround(data, lc, terrain) {
   const group = new T.Group(); group.name = 'ground';
   const [s1, s2] = splatTextures(lc);
   const det = { grass: MT.grass('lawn', { base: '#5b763f', tile: 3, dry: 0.22 }), litter: MT.leafLitter('wood', { tile: 4 }), asphalt: MT.asphalt('road', { base: '#4b4d52', tile: 4 }), paving: MT.blockPaving('plaza', { base: '#b2a795', tile: 2.4 }), gravel: MT.gravel('path', { base: '#bfae8c', tile: 3 }) };
@@ -106,23 +107,25 @@ vec3 tex(sampler2D t, vec2 uv) { return sRGBToLinear(texture2D(t, uv)).rgb; }
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = roughOut;');
   };
   m.customProgramCacheKey = () => 'rhul-ground-v1';
-  const geo = new T.PlaneGeometry(4000, 4000, 1, 1); geo.rotateX(-Math.PI / 2);
-  const ground = new T.Mesh(geo, m); ground.receiveShadow = true; ground.name = 'ground:terrain';
-  group.add(ground);
-  void renderer;
+  const ground = terrain.buildMesh(m); group.add(ground);
   return { group, ground };
 }
 
 // kerbs along road edges: the road lies to the left of every polyline, the kerb to its right
-export function buildKerbs(data) {
+export function buildKerbs(data, terrain) {
   const s = new Soup(), H = 0.12, Wd = 0.26;
   for (const line of data.road_edges) {
     for (let i = 0; i < line.length - 1; i++) {
       const [x0, z0] = line[i], [x1, z1] = line[i + 1], L = Math.hypot(x1 - x0, z1 - z0); if (L < 0.05) continue;
       const rx = (z1 - z0) / L, rz = -(x1 - x0) / L; // right-hand normal in the x/z frame
-      // vertical face toward the road, then the top
-      s.quad([x0, 0, z0], [x1, 0, z1], [x1, H, z1], [x0, H, z0], [0, 0], [L, 0], [L, H], [0, H]);
-      s.quad([x0, H, z0], [x1, H, z1], [x1 + rx * Wd, H, z1 + rz * Wd], [x0 + rx * Wd, H, z0 + rz * Wd], [0, 0], [L, 0], [L, Wd], [0, Wd]);
+      // vertical face toward the road, the top, and the back, in short pieces that follow the ground
+      const n = Math.max(1, Math.ceil(L / 1.5));
+      for (let k = 0; k < n; k++) {
+        const a = [x0 + (x1 - x0) * k / n, z0 + (z1 - z0) * k / n], b = [x0 + (x1 - x0) * (k + 1) / n, z0 + (z1 - z0) * (k + 1) / n], ya = terrain.surface(...a), yb = terrain.surface(...b), l = L / n;
+        s.quad([a[0], ya - 0.1, a[1]], [b[0], yb - 0.1, b[1]], [b[0], yb + H, b[1]], [a[0], ya + H, a[1]], [0, 0], [l, 0], [l, H], [0, H]);
+        s.quad([a[0], ya + H, a[1]], [b[0], yb + H, b[1]], [b[0] + rx * Wd, yb + H, b[1] + rz * Wd], [a[0] + rx * Wd, ya + H, a[1] + rz * Wd], [0, 0], [l, 0], [l, Wd], [0, Wd]);
+        s.quad([b[0] + rx * Wd, yb - 0.1, b[1] + rz * Wd], [a[0] + rx * Wd, ya - 0.1, a[1] + rz * Wd], [a[0] + rx * Wd, ya + H, a[1] + rz * Wd], [b[0] + rx * Wd, yb + H, b[1] + rz * Wd], [0, 0], [l, 0], [l, H], [0, H]);
+      }
     }
   }
   const mat = MT.std('kerb', { tex: MT.concrete('kerb', { base: '#b9b6ae', tile: 2 }), rough: 0.85 });
@@ -138,38 +141,41 @@ export function buildPonds(data) {
     const sh = new T.Shape(ring.map(([x, z]) => new T.Vector2(x, -z))), geo = new T.ShapeGeometry(sh); geo.rotateX(-Math.PI / 2);
     const o = new T.Mesh(geo, m); o.position.y = y; o.receiveShadow = true; g.add(o);
   };
-  for (const p of data.ponds || []) { flat(offsetRing(p.o, 0.7), 0.02, bank); flat(p.o, 0.05, water); }
+  for (const p of data.ponds || []) flat(offsetRing(p.o, 1.2), p.level, water); // the terrain dips below this level inside the pond (tools/build_terrain.py)
+  void bank;
   return g;
 }
 
 // road markings placed in the original project from the campus video (centre dashes, double yellow lines, zebra crossings)
-export function buildMarkings(data) {
+export function buildMarkings(data, terrain) {
   const g = new T.Group(); g.name = 'road markings';
   const F = data.furniture;
   const white = MT.std('paint:white', { color: '#e9e8e2', rough: 0.6 }), yellow = MT.std('paint:yellow', { color: '#e0b92a', rough: 0.6 });
+  for (const m of [white, yellow]) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4; }
+  const lay = (p, d) => ({ ...p, ...terrain.tilt(p.x, p.z, p.ry, d), y: terrain.surface(p.x, p.z) + 0.03 });
   const flat = new T.BoxGeometry(1, 0.02, 1);
-  const dashes = F.dashes.map(([x, z, a]) => ({ x, y: 0.012, z, ry: a, sx: 0.12, sz: 2.4 }));
+  const dashes = F.dashes.map(([x, z, a]) => lay({ x, z, ry: a, sx: 0.12, sz: 2.4 }, 1.1));
   const dm = instanced(flat, white, dashes, { shadow: false }); g.add(dm);
   const yl = [];
   for (const l of F.yellow) for (let k = 0; k + 3 < l.length; k += 2) {
     const ax = l[k], az = l[k + 1], bx = l[k + 2], bz = l[k + 3], L = Math.hypot(bx - ax, bz - az); if (L < 0.05) continue;
     const ry = Math.atan2(bx - ax, bz - az), nx = (bz - az) / L, nz = -(bx - ax) / L;
-    for (const o of [-0.15, 0.15]) yl.push({ x: (ax + bx) / 2 + nx * o, y: 0.013, z: (az + bz) / 2 + nz * o, sx: 0.1, sz: L + 0.04, ry });
+    for (const o of [-0.15, 0.15]) for (let n = Math.max(1, Math.ceil(L / 2)), q = 0; q < n; q++) { const t = (q + 0.5) / n; yl.push(lay({ x: ax + (bx - ax) * t + nx * o, z: az + (bz - az) * t + nz * o, sx: 0.1, sz: L / n + 0.05, ry }, 0.9)); }
   }
   g.add(instanced(flat, yellow, yl, { shadow: false }));
   const stripes = [], posts = [], signs = [];
   for (const [x, z, a] of F.zebras) {
     const nx = Math.cos(a), nz = -Math.sin(a);
-    for (let k = -3; k <= 3; k++) stripes.push({ x: x + nx * k * 1.0, y: 0.014, z: z + nz * k * 1.0, sx: 0.5, sz: 2.6, ry: a });
+    for (let k = -3; k <= 3; k++) stripes.push(lay({ x: x + nx * k * 1.0, z: z + nz * k * 1.0, sx: 0.5, sz: 2.6, ry: a }, 1.1));
     for (const sd of [-1, 1]) { const px = x + nx * sd * 5.1 - Math.sin(a) * sd * 2, pz = z + nz * sd * 5.1 - Math.cos(a) * sd * 2; posts.push({ x: px, y: 1.3, z: pz }); signs.push({ x: px, y: 2.35, z: pz, ry: a + (sd > 0 ? Math.PI : 0) }); }
   }
   g.add(instanced(flat, white, stripes, { shadow: false }));
-  g.add(instanced(new T.CylinderGeometry(0.045, 0.045, 2.6, 6), MT.std('post:grey', { color: '#8d9399', rough: 0.5, metal: 0.6 }), posts));
+  g.add(settle(instanced(new T.CylinderGeometry(0.045, 0.045, 2.6, 6), MT.std('post:grey', { color: '#8d9399', rough: 0.5, metal: 0.6 }), posts), terrain));
   const st = document.createElement('canvas'); st.width = 64; st.height = 80; const x = st.getContext('2d');
   x.fillStyle = '#f4c419'; x.fillRect(0, 0, 64, 80); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(32, 6); x.lineTo(60, 54); x.lineTo(4, 54); x.closePath(); x.fill(); x.strokeStyle = '#d0202a'; x.lineWidth = 5; x.stroke();
   x.fillStyle = '#111'; x.fillRect(29, 24, 6, 14); x.beginPath(); x.arc(32, 20, 4, 0, 7); x.fill(); x.fillRect(25, 38, 4, 10); x.fillRect(35, 38, 4, 10);
   x.fillStyle = '#fff'; x.fillRect(6, 60, 52, 16); x.fillStyle = '#111'; x.font = '700 8px Arial'; x.textAlign = 'center'; x.fillText('Humped', 32, 67); x.fillText('crossing', 32, 75);
   const stex = new T.CanvasTexture(st); stex.encoding = T.sRGBEncoding;
-  g.add(instanced(new T.PlaneGeometry(0.7, 0.88), new T.MeshStandardMaterial({ map: stex, side: T.DoubleSide, roughness: 0.6 }), signs, { shadow: false }));
+  g.add(settle(instanced(new T.PlaneGeometry(0.7, 0.88), new T.MeshStandardMaterial({ map: stex, side: T.DoubleSide, roughness: 0.6 }), signs, { shadow: false }), terrain));
   return g;
 }

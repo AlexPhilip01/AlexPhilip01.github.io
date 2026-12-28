@@ -3,6 +3,7 @@
 import { T, Soup, instanced, mulberry32, hash2, lathe, mergeGeometries, pointInRing } from './util.js';
 import * as MT from './materials.js';
 import { CLS } from './ground.js';
+import { settle, wallRun } from './terrain.js';
 
 // ------------------------------------------------------------------ trees
 function blobCrown(seed, n, spread, detail = 0) {
@@ -57,7 +58,7 @@ export function treeOk(lc, founders, x, z) {
   for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; if (lc.at(x + Math.cos(a) * 2.2, z + Math.sin(a) * 2.2) === CLS.ROAD) return false; }
   return !(founders && pointInRing(x, z, founders.outline));
 }
-export function buildTrees(data, lc, founders, { phone = false } = {}) {
+export function buildTrees(data, lc, founders, terrain, { phone = false } = {}) {
   const group = new T.Group(); group.name = 'trees';
   const leaf = leafTexture();
   const crownM = new T.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, roughness: 0.95, metalness: 0, map: leaf.map, normalMap: leaf.normalMap, envMapIntensity: 0.3 });
@@ -85,20 +86,21 @@ export function buildTrees(data, lc, founders, { phone = false } = {}) {
     const h = hash2(x * 0.37, z * 0.71);
     // a few great cedars stand alone on the lawns round Founder's (original project, from the campus video)
     const dF = fc ? Math.hypot(x - fc.lanternTower[0], z - fc.lanternTower[1]) : 1e9;
-    if (dF < 200 && s > 1.1 && c === CLS.LAWN && cedarCount < 28 && cedars.every(q => Math.hypot(q[0] - x, q[1] - z) > 20)) { sp = 'cedar'; cedarCount++; cedars.push([x, z]); }
+    if (dF < 200 && s > 1.3 && c === CLS.LAWN && cedarCount < 28 && cedars.every(q => Math.hypot(q[0] - x, q[1] - z) > 20)) { sp = 'cedar'; cedarCount++; cedars.push([x, z]); }
     else if (c === CLS.WOOD) sp = h < 0.08 ? 'conifer' : h < 0.48 ? 'oak' : h < 0.56 ? 'birch' : 'broad';
     else sp = h < 0.1 ? 'birch' : h < 0.16 ? 'conifer' : h < 0.42 ? 'oak' : 'broad';
     const key = Math.floor(x / CH) + ',' + Math.floor(z / CH);
     if (!chunks.has(key)) chunks.set(key, {});
-    const ch = chunks.get(key); (ch[sp] = ch[sp] || []).push({ x, z, s: s * (0.85 + r() * 0.35), ry: r() * 6.28, col: species[sp].colors[(r() * species[sp].colors.length) | 0], v: 0.85 + r() * 0.3 });
+    const ch = chunks.get(key); const v = s * (0.92 + r() * 0.16); // height from the surface model; crowns widen more slowly than trees grow
+    (ch[sp] = ch[sp] || []).push({ x, z, y: terrain.surface(x, z), s: v, w: (sp === 'cedar' ? 0.75 : 1) * (0.5 + 0.42 * Math.min(v, 1.9)), ry: r() * 6.28, col: species[sp].colors[(r() * species[sp].colors.length) | 0], v: 0.85 + r() * 0.3 });
   });
   const lods = [];
   for (const [key, ch] of chunks) {
     const hi = new T.Group(), lo = new T.Group(); hi.name = lo.name = 'trees:' + key;
     for (const [sp, list] of Object.entries(ch)) {
       const S = species[sp];
-      const trunks = list.map(t => ({ x: t.x, z: t.z, sx: t.s * 1.3, sy: S.trunkH * t.s + 1.2, sz: t.s * 1.3 }));
-      const crowns = list.map(t => ({ x: t.x, y: S.crownY * t.s, z: t.z, sx: S.crownS[0] * t.s, sy: S.crownS[1] * t.s, sz: S.crownS[2] * t.s, ry: t.ry, color: new T.Color(t.col).multiplyScalar(t.v) }));
+      const trunks = list.map(t => ({ x: t.x, y: t.y - 0.25, z: t.z, sx: 0.5 + t.w * 0.9, sy: S.trunkH * t.s + 1.2, sz: 0.5 + t.w * 0.9 }));
+      const crowns = list.map(t => ({ x: t.x, y: t.y + S.crownY * t.s, z: t.z, sx: S.crownS[0] * t.w, sy: S.crownS[1] * t.s, sz: S.crownS[2] * t.w, ry: t.ry, color: new T.Color(t.col).multiplyScalar(t.v) }));
       const bark = S.bark ? MT.std('bark:' + sp, { color: S.bark, rough: 0.9 }) : barkM;
       hi.add(instanced(trunkGeo, bark, trunks, { shadow: true }));
       hi.add(instanced(S.crown, crownM, crowns, { shadow: true, color: true }));
@@ -117,7 +119,7 @@ export function buildTrees(data, lc, founders, { phone = false } = {}) {
 }
 
 // ------------------------------------------------------------------ furniture
-export function buildFurniture(data, lc, founders) {
+export function buildFurniture(data, lc, founders, terrain) {
   const g = new T.Group(); g.name = 'street furniture';
   const F = data.furniture;
   const fcen = founders ? founders.features.lanternTower : [0, 0];
@@ -146,14 +148,14 @@ export function buildFurniture(data, lc, founders) {
   const st = new T.CanvasTexture(stripe); st.encoding = T.sRGBEncoding;
   const armM = new T.MeshStandardMaterial({ map: st, roughness: 0.5 }), red = MT.std('barrier:red', { color: '#b5222b', rough: 0.5 });
   for (const [x, z, ry] of F.barriers) {
-    const b = new T.Group(); b.position.set(x, 0, z); b.rotation.y = ry; g.add(b);
+    const b = new T.Group(); b.userData.unit = true; b.position.set(x, 0, z); b.rotation.y = ry; g.add(b);
     const body = new T.Mesh(new T.BoxGeometry(0.42, 1.05, 0.42), red); body.position.y = 0.52; body.castShadow = true; b.add(body);
     const arm = new T.Mesh(new T.BoxGeometry(0.11, 4.6, 0.11), armM); arm.position.set(0, 3.4, 0.12); arm.rotation.z = 0.05; arm.castShadow = true; b.add(arm);
   }
   // canopies on the plazas (Union Plaza has a permanent canopy: official virtual tour). Shape and colour follow the original project.
   const canopyM = MT.std('canopy', { color: '#ee7a2c', rough: 0.7 }), white = MT.std('paint:white2', { color: '#ececea', rough: 0.5 });
   F.gazebos.forEach(([x, z], k) => {
-    const q = new T.Group(); q.position.set(x, 0, z); q.rotation.y = k * 0.7; g.add(q);
+    const q = new T.Group(); q.userData.unit = true; q.position.set(x, 0, z); q.rotation.y = k * 0.7; g.add(q);
     for (const [a, b] of [[-1.9, -1.9], [1.9, -1.9], [-1.9, 1.9], [1.9, 1.9]]) { const p = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 2.4, 6), white); p.position.set(a, 1.2, b); q.add(p); }
     const top = new T.Mesh(new T.ConeGeometry(3.0, 1.2, 4), canopyM); top.position.y = 3.0; top.rotation.y = Math.PI / 4; top.castShadow = true; q.add(top);
     const ed = new T.Mesh(new T.BoxGeometry(4.2, 0.3, 4.2), canopyM); ed.position.y = 2.4; q.add(ed);
@@ -162,12 +164,12 @@ export function buildFurniture(data, lc, founders) {
   const wl = [], cp = [];
   for (const run of F.a30wall) for (let k = 0; k < run.length - 1; k++) {
     const [ax, az] = run[k], [bx, bz] = run[k + 1], L = Math.hypot(bx - ax, bz - az); if (L < 0.2) continue;
-    const ry = Math.atan2(bx - ax, bz - az), x = (ax + bx) / 2, z = (az + bz) / 2;
-    wl.push({ x, y: 0.95, z, sx: 0.5, sy: 1.9, sz: L + 0.05, ry }); cp.push({ x, y: 1.96, z, sx: 0.66, sy: 0.12, sz: L + 0.05, ry });
+    wl.push(...wallRun(terrain, ax, az, bx, bz, { w: 0.5, h: 1.9, foot: 0.6 })); cp.push(...wallRun(terrain, ax, az, bx, bz, { w: 0.66, h: 0.12, foot: 0, y: 1.9 }));
   }
   const brickM = MT.std('wall:brick', { tex: MT.brick('boundary', { base: '#a24f38', tile: 0.9, size: 256 }), rough: 0.9 });
   const stoneM = MT.std('wall:coping', { tex: MT.stone('coping2', { base: '#ddd5c4' }), rough: 0.7 });
-  g.add(instanced(new T.BoxGeometry(1, 1, 1), brickM, wl)); g.add(instanced(new T.BoxGeometry(1, 1, 1), stoneM, cp));
+  const fixed = im => { im.userData.settled = true; return im; };
+  g.add(fixed(instanced(new T.BoxGeometry(1, 1, 1), brickM, wl))); g.add(fixed(instanced(new T.BoxGeometry(1, 1, 1), stoneM, cp)));
   // low brick wall and railings round the campus boundary, left open where roads and paths cross it
   const ow = [], rails = [];
   const o = data.outline;
@@ -175,10 +177,10 @@ export function buildFurniture(data, lc, founders) {
     const [ax, az] = o[i], [bx, bz] = o[(i + 1) % o.length], L = Math.hypot(bx - ax, bz - az); if (L < 0.5) continue;
     let open = false; for (let t = 0; t <= 1 && !open; t += 0.1) for (let ox = -8; ox <= 8 && !open; ox += 4) for (let oz = -8; oz <= 8 && !open; oz += 4) { const c = lc.at(ax + (bx - ax) * t + ox, az + (bz - az) * t + oz); if (c === CLS.ROAD || c === CLS.PATH) open = true; }
     if (open) continue;
-    ow.push({ x: (ax + bx) / 2, y: 0.4, z: (az + bz) / 2, sx: 0.4, sy: 0.8, sz: L, ry: Math.atan2(bx - ax, bz - az) });
+    ow.push(...wallRun(terrain, ax, az, bx, bz, { w: 0.4, h: 0.8, foot: 0.5 }));
     for (let t = 0; t < L; t += 2.4) rails.push({ x: ax + (bx - ax) * t / L, y: 1.35, z: az + (bz - az) * t / L });
   }
-  g.add(instanced(new T.BoxGeometry(1, 1, 1), brickM, ow));
+  g.add(fixed(instanced(new T.BoxGeometry(1, 1, 1), brickM, ow)));
   g.add(instanced(new T.BoxGeometry(0.06, 1.1, 0.06), black, rails));
   // benches on Founder's Square (official: paved areas and benches; positions estimated)
   if (founders) {
@@ -189,11 +191,12 @@ export function buildFurniture(data, lc, founders) {
     const bs = new Soup(); bs.box(0, 0.45, 0, 1.8, 0.08, 0.45, 0, 1); bs.box(0, 0.75, -0.2, 1.8, 0.4, 0.06, 0, 1); bs.box(-0.8, 0.22, 0, 0.08, 0.45, 0.45, 0, 1); bs.box(0.8, 0.22, 0, 0.08, 0.45, 0.45, 0, 1);
     g.add(instanced(bs.geometry(), MT.std('bench', { tex: MT.timber('bench', { base: '#8a6a4a', tile: 1 }), rough: 0.8 }), benches));
   }
+  settle(g, terrain);
   return g;
 }
 
 // ------------------------------------------------------------------ main entrance on Egham Hill (Historic England 1294234), lodge, footbridge
-export function buildEntrance(data, lc) {
+export function buildEntrance(data, lc, terrain) {
   const g0 = new T.Group(); g0.name = 'main entrance';
   const [ax, az] = data.routes.gate, [bx, bz] = data.routes.inner;
   const L = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / L, dz = (bz - az) / L;
@@ -230,7 +233,7 @@ export function buildEntrance(data, lc) {
   g.add(instanced(bal, stoneP, balList));
   // plain iron-bar gates with spear-head tips, standing open
   const leaf = (x, w, ang) => {
-    const lf = new T.Group(); lf.position.set(x, 0, 0.2); lf.rotation.y = ang; lf.userData.noCollide = true; g.add(lf);
+    const lf = new T.Group(); lf.position.set(x, 0, 0.2); lf.rotation.y = ang; lf.userData.noCollide = true; lf.userData.unit = true; g.add(lf);
     const n = Math.round(w / 0.16);
     for (let k = 0; k <= n; k++) { const bar = mk(new T.BoxGeometry(0.035, 2.6, 0.035), iron, 0, 1.4, 0, lf); bar.position.z = k * w / n * Math.sign(-x || 1) * -1; const tip = mk(new T.ConeGeometry(0.05, 0.16, 4), iron, 0, 2.78, bar.position.z, lf); void tip; }
     for (const y of [0.3, 1.0, 2.5]) mk(new T.BoxGeometry(0.05, 0.06, w), iron, 0, y, -Math.sign(-x || 1) * -w / 2, lf);
@@ -250,7 +253,8 @@ export function buildEntrance(data, lc) {
   mk(new T.BoxGeometry(2.7, 1.2, 0.3), stoneP, -14.5, 1.15, -0.15);
   // the lodge (NHLE: red brick with stone dressings, splayed bay window, tiled roof, stone eaves cornice, two chimney stacks)
   {
-    const lg = new T.Group(); lg.position.set(-17.5, 0, 7.0); g.add(lg);
+    const lg = new T.Group(); lg.userData.unit = true; lg.position.set(-17.5, 0, 7.0); g.add(lg);
+    mk(new T.BoxGeometry(12.2, 1.8, 8.2), brickM, 0, -0.85, 0, lg); // footing
     const wall = new T.BoxGeometry(12, 3.8, 8); mk(wall, brickM, 0, 1.9, 0, lg);
     mk(new T.BoxGeometry(12.5, 0.32, 8.5), stoneP, 0, 3.86, 0, lg);
     for (const [x, z] of [[-6, -4], [6, -4], [-6, 4], [6, 4]]) mk(new T.BoxGeometry(0.5, 3.8, 0.5), stoneP, x, 1.9, z, lg);
@@ -269,29 +273,29 @@ export function buildEntrance(data, lc) {
     const [p, q] = [A[best], A[best + 1]], tl = Math.hypot(q[0] - p[0], q[1] - p[1]), tx = (q[0] - p[0]) / tl, tz = (q[1] - p[1]) / tl;
     const side = Math.sign(-(dx * tz - dz * tx)) || 1;
     const fx = ax + tx * 29 * side, fz = az + tz * 29 * side;
-    const fb = new T.Group(); fb.position.set(fx, 0, fz); fb.rotation.y = Math.atan2(-tz, tx); g0.add(fb);
+    const fb = new T.Group(); fb.userData.unit = true; fb.position.set(fx, 0, fz); fb.rotation.y = Math.atan2(-tz, tx); g0.add(fb);
     const GRN = MT.std('bridge:green', { color: '#6f8f78', rough: 0.5, metal: 0.6 }), span = 26, H = 5.6;
     mk(new T.BoxGeometry(2.4, 0.3, span), GRN, 0, H, 0, fb);
     for (const x of [-1.15, 1.15]) { mk(new T.BoxGeometry(0.1, 0.1, span), GRN, x, H + 1.4, 0, fb); mk(new T.BoxGeometry(0.12, 0.12, span), GRN, x, H + 0.2, 0, fb); const bal = []; for (let z = -span / 2; z <= span / 2; z += 1.3) bal.push({ x, y: H + 0.85, z }); fb.add(instanced(new T.BoxGeometry(0.06, 1.3, 0.06), GRN, bal)); }
-    for (const z of [-span / 2, span / 2]) for (const x of [-1.1, 1.1]) mk(new T.BoxGeometry(0.4, H, 0.4), GRN, x, H / 2, z, fb);
+    for (const z of [-span / 2, span / 2]) for (const x of [-1.1, 1.1]) mk(new T.BoxGeometry(0.4, H + 2, 0.4), GRN, x, H / 2 - 1, z, fb);
     for (const e of [-1, 1]) {
       const stair = new T.Mesh(new T.BoxGeometry(1.6, 0.3, Math.hypot(9, H)), GRN); stair.position.set(1.4 + 4.5, H / 2, e * span / 2); stair.rotation.y = Math.PI / 2; stair.rotation.x = Math.atan2(H, 9) * 1; stair.castShadow = true;
       const pivot = new T.Group(); pivot.position.set(0, 0, 0); fb.add(pivot); pivot.add(stair);
     }
   }
-  g0.updateMatrixWorld(true);
+  settle(g0, terrain);
   return { group: g0, start: { x: ax + dx * 2.5, z: az + dz * 2.5, h }, gate: { x: gx, z: gz, h } };
 }
 
 // the second lodge and the tennis courts, placed in the original project from the campus video
-export function buildExtras(data) {
+export function buildExtras(data, terrain) {
   const g = new T.Group(); g.name = 'lodge and tennis courts';
   const [lx, lz, lr] = data.extras.lodge2;
   const brickM = MT.std('lodge2:brick', { tex: MT.brick('lodge2', { base: '#c0623f', tile: 0.9, size: 256 }), rough: 0.9 });
   const stoneM = MT.std('lodge2:stone', { color: '#e2d9c6', rough: 0.7 }), roofM = MT.std('lodge:roof2', { tex: MT.roofTiles('lodge2', { base: '#5a3a31', vary: 0.08 }), rough: 0.9, envI: 0.15 });
-  const lg = new T.Group(); lg.position.set(lx, 0, lz); lg.rotation.y = lr; g.add(lg);
+  const lg = new T.Group(); lg.userData.unit = true; lg.position.set(lx, 0, lz); lg.rotation.y = lr; g.add(lg);
   const mk = (geo, m, x, y, z, p = lg) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
-  mk(new T.BoxGeometry(11, 3.8, 7.5), brickM, 0, 1.9, 0);
+  mk(new T.BoxGeometry(11, 3.8, 7.5), brickM, 0, 1.9, 0); mk(new T.BoxGeometry(11.2, 1.8, 7.7), brickM, 0, -0.85, 0);
   for (const [x, z] of [[-5.5, -3.75], [5.5, -3.75], [-5.5, 3.75], [5.5, 3.75]]) mk(new T.BoxGeometry(0.55, 3.8, 0.55), stoneM, x, 1.9, z);
   mk(new T.BoxGeometry(11.6, 0.3, 8.1), stoneM, 0, 3.9, 0);
   const rf = mk(new T.ConeGeometry(1, 1, 4), roofM, 0, 5.4, 0); rf.rotation.y = Math.PI / 4; rf.scale.set(8.6, 3.0, 6.0);
@@ -300,7 +304,7 @@ export function buildExtras(data) {
   for (const x of [-3.2, 0, 3.2]) for (const sd of [-1, 1]) mk(new T.BoxGeometry(0.9, 1.5, 0.06), glassM, x, 2.0, sd * 3.79);
   // tennis courts: two courts in a fenced enclosure (official map lists tennis courts and car park P12 'Tennis Courts')
   const [tx, tz, tr] = data.extras.tennis;
-  const tc = new T.Group(); tc.position.set(tx, 0, tz); tc.rotation.y = tr; g.add(tc);
+  const tc = new T.Group(); tc.userData.unit = true; tc.position.set(tx, 0, tz); tc.rotation.y = tr; g.add(tc);
   const surf = new T.Mesh(new T.BoxGeometry(34, 0.04, 30), MT.std('court:surround', { color: '#9a4b45', rough: 0.8 })); surf.position.y = 0.03; surf.receiveShadow = true; tc.add(surf);
   const line = MT.std('court:line', { color: '#f2f2ee', rough: 0.6 }), net = MT.std('court:net', { color: '#1d1f22', rough: 0.8 });
   for (const z of [-7.2, 7.2]) {
@@ -316,5 +320,6 @@ export function buildExtras(data) {
     const posts = []; for (let k = -L / 2; k <= L / 2 + 0.01; k += 3.4) posts.push({ x: x + Math.cos(r) * k, y: 2.35, z: z - Math.sin(r) * k });
     tc.add(instanced(new T.BoxGeometry(0.1, 4.7, 0.1), MT.std('fence:post', { color: '#3b403d', rough: 0.6, metal: 0.4 }), posts));
   }
+  settle(g, terrain);
   return g;
 }
