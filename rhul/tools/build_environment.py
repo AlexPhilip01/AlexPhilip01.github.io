@@ -13,6 +13,7 @@ import numpy as np, cv2
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import build_terrain as B
 O = json.load(open(os.path.join(HERE, 'source/osm2026.json'))); C = json.load(open(os.path.join(HERE, '../data/campus.json')))
+Q = json.load(open(os.path.join(HERE, 'source/osm2026b.json')))   # Phase 4B: walls, paths, access tags, crossings
 DTM, DSM = B.load('dtm_1m.png'), B.load('dsm_1m.png'); X0 = B.CROP['e0'] - B.E_ORG; Z0 = B.N_ORG - B.CROP['n1']; ND = np.nan_to_num(DSM - DTM); HH, WW = ND.shape
 G = C['grid']; LC = cv2.imread(os.path.join(HERE, '../data/landcover.png'), 0); DET = G['a'] * G['e'] - G['b'] * G['d']
 
@@ -20,6 +21,19 @@ G = C['grid']; LC = cv2.imread(os.path.join(HERE, '../data/landcover.png'), 0); 
 def lc(x, z):
     X, Z = x - G['c'], z - G['f']; i, j = round((G['e'] * X - G['b'] * Z) / DET), round((-G['d'] * X + G['a'] * Z) / DET)
     return int(LC[j, i]) if 0 <= j < LC.shape[0] and 0 <= i < LC.shape[1] else 0
+
+
+# ---- Phase 4B: mapped footpaths missing from the campus map, painted into the land cover (class 7) over grass, wood and unmapped ground only
+def grid_ij(x, z): X, Z = x - G['c'], z - G['f']; return (G['e'] * X - G['b'] * Z) / DET, (-G['d'] * X + G['a'] * Z) / DET
+_m = np.zeros(LC.shape, np.uint8)
+for w in Q['paths']: cv2.polylines(_m, [np.round(np.array([grid_ij(*p) for p in w['p']]) * 16).astype(np.int32)], False, 1, 3, shift=4)
+LC[(_m > 0) & np.isin(LC, (0, 1, 2))] = 7
+# ---- and three mapped service roads the model did not have: 4.4 m wide (estimated), never over a building
+EXTRA = {'north-of-hub': 4.4, 'p6': 4.4, 'sports-d': 6.0}; _m = np.zeros(LC.shape, np.uint8); _b = np.zeros(LC.shape, np.uint8)
+for w in Q['roads']:
+    if w['id'] in EXTRA: cv2.polylines(_m, [np.round(np.array([grid_ij(*p) for p in w['p']]) * 16).astype(np.int32)], False, 1, max(1, round(EXTRA[w['id']] / G['cell_m'])), shift=4)
+for b in C['buildings']: cv2.fillPoly(_b, [np.round(np.array([grid_ij(*p) for p in b['o']]) * 16).astype(np.int32)], 1, shift=4)
+LC[(_m > 0) & (_b == 0)] = 3
 
 
 def poly(rings, shape=(HH, WW)):
@@ -40,6 +54,8 @@ for j in range(HH):
         if lc(X0 + i + .5, Z0 + j + .5) == 3: ROAD[j, i] = 1
 EDGE = np.zeros((HH, WW), np.uint8)                       # driven centre lines, widened: nothing may be put here
 for e in C['roads']['edges']: cv2.polylines(EDGE, [np.round((np.array(e[4]) - [X0, Z0]) * 16).astype(np.int32)], False, 1, 5, shift=4)
+for w in Q['roads']:
+    if w['id'] in EXTRA: cv2.polylines(EDGE, [np.round((np.array(w['p']) - [X0, Z0]) * 16).astype(np.int32)], False, 1, 4, shift=4)
 free = lambda x, z: not val(ROAD, x, z) and not val(BLD, x, z)
 
 
@@ -147,9 +163,50 @@ def height(line, lo, hi, d):
         n = max(1, int(math.hypot(bx - ax, bz - az)))
         for k in range(n): i, j = int(ax + (bx - ax) * k / n - X0), int(az + (bz - az) * k / n - Z0); h = ND[max(0, j - 1):j + 2, max(0, i - 1):i + 2].max(initial=0); (lo <= h <= hi) and v.append(float(h))
     return round(float(np.median(v)), 1) if len(v) > 5 else d
-out['walls'] = [dict(p=q, h=height(w['p'], .7, 2.8, 1.5), m=w['m']) for w in O['walls'] for q in pieces(w['p'])]
+# Phase 4B: the mapped boundary walls, whole. The model's roads are a metre or two off in places, so where a wall runs along a road it is moved to the
+# road's edge; it is left open only where a road really passes through it (within 45 degrees of square) or a building stands in the way.
+def road_dir(x, z):
+    best = (1e9, 0, 0)
+    for e in C['roads']['edges']:
+        for (ax, az), (bx, bz) in zip(e[4], e[4][1:]):
+            vx, vz = bx - ax, bz - az; L2 = vx * vx + vz * vz
+            if not L2: continue
+            t = max(0, min(1, ((x - ax) * vx + (z - az) * vz) / L2)); d = math.hypot(x - ax - vx * t, z - az - vz * t)
+            if d < best[0]: best = (d, vx / math.sqrt(L2), vz / math.sqrt(L2), ax + vx * t, az + vz * t)
+    return best
+clear_ = lambda x, z: free(x, z) and all(not val(ROAD, x + a, z + b) for a, b in ((.5, 0), (-.5, 0), (0, .5), (0, -.5)))
+def whole(line):
+    S = []
+    for (ax, az), (bx, bz) in zip(line, line[1:]):
+        L = math.hypot(bx - ax, bz - az); n = max(1, round(L)); S += [(ax + (bx - ax) * k / n, az + (bz - az) * k / n, (bx - ax) / L, (bz - az) / L) for k in range(n)]
+    S.append((*line[-1], *S[-1][2:])); off = []
+    for x, z, ux, uz in S:
+        if val(BLD, x, z): off.append(None); continue
+        if clear_(x, z): off.append(0.0); continue
+        d, rx, rz, *_ = road_dir(x, z)
+        if abs(ux * rx + uz * rz) < .7 and d < 7: off.append(None); continue
+        o = next((sg * t for t in np.arange(.5, 7.1, .25) for sg in (1, -1) if clear_(x - uz * sg * t, z + ux * sg * t)), None); off.append(o)
+    # smooth the shifts so that the wall runs true
+    sm = []
+    for k, o in enumerate(off):
+        if o is None: sm.append(None); continue
+        v = [q for q in off[max(0, k - 4):k + 5] if q is not None]; a = max(v, key=abs); sm.append(float(np.mean(v)) if clear_(S[k][0] - S[k][3] * np.mean(v), S[k][1] + S[k][2] * np.mean(v)) else a if clear_(S[k][0] - S[k][3] * a, S[k][1] + S[k][2] * a) else o)
+    runs, cur = [], []
+    for (x, z, ux, uz), o in zip(S, sm):
+        if o is None:
+            if cur: runs.append(cur); cur = []
+        else: cur.append([x - uz * o, z + ux * o])
+    if cur: runs.append(cur)
+    out_ = []
+    for r in runs:
+        if len(r) < 3: continue
+        a = cv2.approxPolyDP(np.array(r, np.float32).reshape(-1, 1, 2), .2, False).reshape(-1, 2); out_.append([[round(float(p[0]), 1), round(float(p[1]), 1)] for p in a])
+    return out_, len(S), sum(o is not None for o in sm), sum(bool(o) for o in sm if o is not None)
+out['walls'], WALLS = [], []
+for w in Q['walls']:
+    ps, n, k, m = whole(w['p']); h = height(w['p'], .7, 2.8, 1.5); out['walls'] += [dict(p=q, h=h, m=w['m'], id=w['id']) for q in ps]; WALLS.append((w['id'], n, k, m, len(ps), h))
 out['retaining'] = [q for l in O['retaining'] for q in pieces(l, .3)]
-out['fences'] = [q for l in O['fences'] for q in pieces(l)]
+out['fences'] = [q for l in Q['fences'] for q in pieces(l['p'])] + [q for l in Q['guard_rails'] for q in pieces(l, .2)]
 out['hedges'] = [dict(p=q, h=height(l, .8, 3, 1.4)) for l in O['hedges'] for q in pieces(l, .5)]
 out['steps'] = [s for s in O['steps'] if not any(val(EDGE, *p) for p in s['p'])]
 out['footbridge'], out['tennis'], out['pitches'] = O['footbridge'], O['tennis'], O['pitches']
@@ -161,6 +218,53 @@ for l in O['bedlines']:
     for (ax, az), (bx, bz) in zip(l, l[1:]):
         L = math.hypot(bx - ax, bz - az); nx, nz = (bz - az) / L * .8, -(bx - ax) / L * .8; out['beds'].append(dict(p=[[ax + nx, az + nz], [bx + nx, bz + nz], [bx - nx, bz - nz], [ax - nx, az - nz]], src='map'))
 out['specimens'] = dict(cypress=[[57.2, -157.4], [66, -157.2]], basis='photograph of the Bedford entrance; positions estimated')
+
+# ---- Phase 4B: footpath links, access register, crossings, give-way lines, speed humps and gates
+def prof(line):
+    v = [(ax + (bx - ax) * k / 4, az + (bz - az) * k / 4) for (ax, az), (bx, bz) in zip(line, line[1:]) for k in range(4)] + [tuple(line[-1])]
+    L = sum(math.dist(a, b) for a, b in zip(v, v[1:])); y = [float(DTM[int(z - Z0), int(x - X0)]) for x, z in v]; return round(L, 1), round(y[-1] - y[0], 1), y
+ends = [tuple(q['p'][i]) for q in Q['paths'] for i in (0, -1)]; links = []
+for w in Q['paths']:
+    cut = [0] + [k for k in range(1, len(w['p']) - 1) if tuple(w['p'][k]) in ends] + [len(w['p']) - 1]
+    for a, b in zip(cut, cut[1:]): links.append(dict(id=w['id'], k=w['k'], p=w['p'][a:b + 1]))
+out['paths'] = links
+for w in Q['paths']:
+    if w['id'].startswith('sports-link'): print('link', w['id'], 'length, rise', prof(w['p'])[:2])
+zone = lambda i: next(w['p'] for w in Q['paths'] if w['id'] == i)
+SRC4B = 'OpenStreetMap (read 29 December 2026)'
+out['service_roads'] = [dict(id=w['id'], w=EXTRA[w['id']], p=w['p']) for w in Q['roads'] if w['id'] in EXTRA]
+out['access'] = [
+    dict(id='north-of-hub', name='Service road north of The Hub', status='restricted', w=4, pts=next(w['p'] for w in Q['roads'] if w['id'] == 'north-of-hub')[1:], basis=f"{SRC4B}: private service road behind a lift gate marked for university permit holders. Width estimated."),
+    dict(id='p6a', name='Car park 6a road', status='open', w=0, pts=[], basis=f"{SRC4B}: permissive service road between The Hub and Tuke; AccessAble names it as the car park 6a access road. Width estimated."),
+    dict(id='sports-overflow', name='Sports Centre overflow car park', status='open', w=0, pts=[], basis=f"{SRC4B}; Royal Holloway Sport: a further gravel car park at the far end of the centre, for about 40 cars. Outline estimated."),
+    dict(id='sports', name='Main campus to the Sports Centre, by vehicle', status='open', w=0, pts=[], basis="By public road only: Egham Hill, Bakeham Lane and Prune Hill to car park 17, the route Royal Holloway Sport gives to drivers. A restricted Southern Link Road from the Runnymede car park was approved in December 2020, but neither OpenStreetMap nor the June 2026 campus map shows one, so none is modelled."),
+    dict(id='sports-link', name='Runnymede 1 to the Sports Centre car park', status='pedestrian', w=2.6, pts=zone('sports-link-step-free'), basis=f"{SRC4B}: tarmac footpath; AccessAble route guide: step free, about 90 m, steep, ending at a zebra crossing in the Sports Centre car park."),
+    dict(id='gowar-steps', name='Gowar to the Sports Centre road, by steps', status='pedestrian', w=2.6, pts=zone('sports-link-steps') + zone('sports-link-steps-end')[1:], basis=f"{SRC4B}: compacted path with ten steps, permissive."),
+    dict(id='gowar', name='Gowar and Wedderburn road', status='open', w=0, pts=[], basis=f"{SRC4B}: two-lane service road, permissive, from the Spine Road past the front of Gowar. The mapped gate beyond it is closed to motor vehicles."),
+    dict(id='runnymede', name='Runnymede roads and the road north of The Hub', status='open', w=0, pts=[], basis=f"{SRC4B}: private, that is for residents, permit holders and deliveries; a mapped lift gate stands on the northern one. Left open in the model so that the halls can be reached; the permit rule is noted, not enforced.")]
+def on_road(x, z, reach):
+    d, rx, rz, cx, cz = road_dir(x, z)
+    if d > reach: return None
+    w = [0, 0]
+    for i, sg in enumerate((1, -1)):
+        while w[i] < 9 and val(ROAD, cx - rz * sg * (w[i] + .25), cz + rx * sg * (w[i] + .25)): w[i] += .25
+    if sum(w) < 2.5: return None
+    m = (w[0] - w[1]) / 2; return [round(cx - rz * m, 1), round(cz + rx * m, 1), round(math.atan2(rx, rz), 2), round(min(sum(w), 14), 1)]
+out['crossings'], miss = [], []
+for c in Q['crossings']:
+    q = on_road(c['x'], c['z'], 9)
+    if q and all(math.dist(q[:2], o[:2]) > 5 for o in out['crossings']): out['crossings'].append([*q, c['c'], 1 if c['s'] == 'table' else 0])
+    else: miss.append((c['x'], c['z'], c['c']))
+deg = [0] * len(C['roads']['nodes'])
+for e in C['roads']['edges']: deg[e[0]] += 1; deg[e[1]] += 1
+J = [n for n, k in zip(C['roads']['nodes'], deg) if k > 2]; out['give_way'] = []
+for x, z in Q['give_way']:
+    q = on_road(x, z, 7)
+    if not q: miss.append((x, z, 'give way')); continue
+    n = min(J, key=lambda j: math.dist(j, q[:2])); f = (n[0] - q[0]) * math.sin(q[2]) + (n[1] - q[1]) * math.cos(q[2]); out['give_way'].append([q[0], q[1], round(q[2] if f > 0 else q[2] + math.pi, 2), q[3]])
+out['humps'] = [q for x, z in Q['humps'] for q in [on_road(x, z, 7)] if q]
+out['gates'] = [[g['x'], g['z'], g['t']] for g in Q['gates'] if g['t'] in ('swing_gate', 'cycle_barrier') and not val(EDGE, g['x'], g['z'])]
+print('walls: id, mapped m, built m, moved m, runs, height'); [print('  ', *w) for w in WALLS]; print('not placed', miss)
 
 # ---- car parks: signs beside their entrances, and an illustrative bay layout that keeps clear of the driven lines
 signs, bays = [], []
@@ -184,5 +288,6 @@ for cp in O['carparks']:
                 u = -w / 2 + k * 2.5; bays.append([round(cx + ux * u + vx * (v + 2.4), 1), round(cz + uz * u + vz * (v + 2.4), 1), round(math.atan2(vx, vz), 3)])
         v += 4.8 + (6.4 if row % 2 == 0 else 0); row += 1
 out['parking_signs'], out['bays'] = signs, bays
+cv2.imwrite(os.path.join(HERE, '../data/landcover.png'), LC)
 json.dump(out, open(os.path.join(HERE, '../data/environment.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
 print({k: len(v) for k, v in out.items() if hasattr(v, '__len__')}); print({k: len(v) for k, v in F.items()}, 'wall heights', sorted({w['h'] for w in out['walls']}), 'hedge', [h['h'] for h in out['hedges']])
