@@ -172,7 +172,7 @@ const PLAIN = {
 // collected; mergePlain() then draws them as two meshes, flat and brick, with the colour stored per vertex.
 const NEUTRAL = '#c9c0bb';
 function plainMaterial(arch) {
-  const col = PLAIN[arch], isBrick = /brick|buff|victorian|reid|runnymede|court|villa$|^su$|^arts|wilson|red_|wett_terrace|^emu|^williams|highfield|penrose|woodlands|ge_centre/.test(arch) && arch !== 'brick_banded', m = MT.std('plain:' + (isBrick ? 'b' : 'f') + col, { color: col, rough: isBrick ? 0.9 : 0.8 });
+  const col = PLAIN[arch], isBrick = /brick|buff|victorian|reid|runnymede|court|villa$|^su$|^arts|wilson|red_|wett_terrace|^emu|^williams|highfield|penrose|woodlands|ge_centre|boil_lodge|boil_range|chestnuts/.test(arch) && arch !== 'brick_banded', m = MT.std('plain:' + (isBrick ? 'b' : 'f') + col, { color: col, rough: isBrick ? 0.9 : 0.8 });
   m.userData.plain = { brick: isBrick, col }; return m;
 }
 function mergePlain(soups, group) {
@@ -248,7 +248,7 @@ export function buildBuildings(data, founders, terrain) {
   const glassRoof = MT.glass('rooflight', { color: '#5f7d8c', rough: 0.05 });
   const terraceDeck = MT.std('deck', { tex: MT.timber('deck', { base: '#8d6d4f', tile: 2 }), rough: 0.85 });
   const glassBal = MT.std('glass:balustrade', { color: '#9fb8c4', rough: 0.05, metal: 0.1, transparent: true, opacity: 0.35, envI: 1.4 });
-  const roofMats = { brown: MT.std('roof:brown', { tex: MT.roofTiles('brownroof', { base: '#5f4a3c', tile: 1.4 }), rough: 0.85, envI: 0.2 }), slate: roofSlate, tile: roofTile, green: MT.std('roof:green', { color: '#5d6b45', rough: 1, envI: 0.2 }), pale: MT.std('roof:pale', { tex: MT.leadRoof('paleroof', { base: '#b4b7b6' }), rough: 0.5, metal: 0.35, envI: 0.6 }), copper: MT.std('roof:copper', { tex: MT.leadRoof('copperroof', { base: '#7a5a48' }), rough: 0.5, metal: 0.4, envI: 0.6 }), metal: MT.std('roof:metal', { tex: MT.leadRoof('metalroof', { base: '#6d7072' }), rough: 0.5, metal: 0.4, envI: 0.6 }) };
+  const roofMats = { white: MT.std('roof:white', { tex: MT.leadRoof('whiteroof', { base: '#dedfdc' }), rough: 0.6, metal: 0.1, envI: 0.5 }), brown: MT.std('roof:brown', { tex: MT.roofTiles('brownroof', { base: '#5f4a3c', tile: 1.4 }), rough: 0.85, envI: 0.2 }), slate: roofSlate, tile: roofTile, green: MT.std('roof:green', { color: '#5d6b45', rough: 1, envI: 0.2 }), pale: MT.std('roof:pale', { tex: MT.leadRoof('paleroof', { base: '#b4b7b6' }), rough: 0.5, metal: 0.35, envI: 0.6 }), copper: MT.std('roof:copper', { tex: MT.leadRoof('copperroof', { base: '#7a5a48' }), rough: 0.5, metal: 0.4, envI: 0.6 }), metal: MT.std('roof:metal', { tex: MT.leadRoof('metalroof', { base: '#6d7072' }), rough: 0.5, metal: 0.4, envI: 0.6 }) };
   const plinthM = MT.std('plinth', { tex: MT.concrete('plinth', { base: '#8b8880', tile: 3 }), rough: 0.95, envI: 0.2 });
   const bronze = MT.std('bronze', { color: '#3f2a22', rough: 0.5, metal: 0.4, envI: 0.5 }), bigGlass = MT.glass('biggl', { color: '#31424a' });
   const fins = [];

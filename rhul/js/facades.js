@@ -13,7 +13,14 @@ export const ARCH2 = {
   render_blank: { bay: 4, sh: 4, parapet: 0.3, label: 'Rendered stair tower' },
   render_low: { bay: 6, sh: 4, parapet: 0.2, full: 1, label: 'Low white-rendered building with a grey panelled band' },
   render_grey: { bay: 5, sh: 3.4, parapet: 0.5, label: 'Flat-roofed block with pale grey walls' },
-  boil_brick: { bay: 3.8, sh: 4.5, parapet: 0.25, full: 1, roofMat: 'tile', label: 'Victorian boiler house and stables: red brick, tiled roofs and two tall chimneys, with a glazed pavilion' },
+  boil_brick: { bay: 3.8, sh: 4.5, parapet: 0.25, full: 1, roofMat: 'brown', label: 'Victorian boiler house and stables: red brick, brown tiled roofs with glazed tops, two tall octagonal chimneys and a copper-roofed glazed pavilion' },
+  boil_lodge: { bay: 5, sh: 3.6, parapet: 0, full: 1, roofMat: 'brown', label: "Engineer's Cottage" },
+  boil_range: { bay: 4.6, sh: 3, parapet: 0, full: 1, roofMat: 'brown', label: 'Former stables' },
+  boil_link: { bay: 5, sh: 4.5, parapet: 0, full: 1, label: 'Metal-clad link' },
+  boil_pav: { bay: 2.6, sh: 4.5, parapet: 0, full: 1, label: 'Glazed pavilion' },
+  boil_cover: { bay: 3, sh: 3, parapet: 0, full: 1, roofMat: 'white', label: 'Courtyard cover' },
+  chestnuts: { bay: 3.4, sh: 3.2, parapet: 0, roofMat: 'brown', label: 'Victorian house: red brick with dark diamond patterns, white stone window heads and brick gables, and a rear wing clad in larch' },
+  larch: { bay: 4.2, sh: 5.6, parapet: 0, full: 1, roofMat: 'brown', label: 'Larch-clad wing' },
   boil_glass: { bay: 2.6, sh: 4.5, parapet: 0.2, full: 1, label: 'Glazed timber-framed pavilion' },
   bourne: { bay: 6.4, sh: 3.4, parapet: 0.3, full: 3, label: 'Exposed concrete frame over an open ground floor, with bands of windows and pale blue panels' },
   bourne_low: { bay: 6.4, sh: 3.4, parapet: 0.3, full: 1, label: 'Glazed infill' },
@@ -64,6 +71,7 @@ export function painters({ brickArea, pane, cladPanel }) {
   const render = (a, rnd, c) => { fill(a, c, 0, 0, 512, 512); for (let i = 0; i < 2500; i++) fill(a, `rgba(${rnd() < 0.5 ? '0,0,0' : '255,255,255'},${0.05 * rnd()})`, rnd() * 512, rnd() * 512, 2, 2); };
   const RED = '#804235', BUFF = '#c9a470', DARK = '#23272c';
   const ge = (base, flat) => ({ a, h, r, rnd }) => { flat || base === 'render' ? render(a, rnd, flat ? base : '#d9d8d2') : brickArea(a, h, 0, 0, 256, 256, base, rnd, 7, 'rgba(240,225,200,0.3)'); const f = { frame: '#5d6368', fw: 5, mull: 1 }; pane(a, h, r, 40, 56, 72, 122, f); pane(a, h, r, 160, 46, 62, 132, f); };
+  const diaper = (a, cx, cy, w, hh) => { a.strokeStyle = 'rgba(38,26,26,0.75)'; a.lineWidth = 3; for (let y = cy - hh / 2; y < cy + hh / 2; y += w * 2) { a.beginPath(); a.moveTo(cx, y); a.lineTo(cx + w / 1.6, y + w); a.lineTo(cx, y + 2 * w); a.lineTo(cx - w / 1.6, y + w); a.closePath(); a.stroke(); } };
   const panels = (a, h, c, w, x0) => { fill(a, c, 0, 0, 512, 512); for (let x = x0; x < 512; x += w) { fill(a, 'rgba(0,0,0,0.22)', x, 0, 4, 512); fill(h, '#505050', x, 0, 4, 512); } };
   const clad = col => ({ a, h, r }) => { cladPanel(a, h, r, col); };
   return {
@@ -86,6 +94,20 @@ export function painters({ brickArea, pane, cladPanel }) {
       const arch = (c, col, g) => { c.fillStyle = col; c.beginPath(); c.moveTo(166 - g, 400); c.lineTo(166 - g, 190); c.arc(256, 190, 90 + g, Math.PI, 0); c.lineTo(346 + g, 400); c.fill(); }; arch(a, '#c7683f', 16); arch(a, '#e6e2d6', 0); arch(a, '#2c3740', -10); arch(h, '#383838', -8); arch(r, g8(28), -10);
       fill(a, '#e6e2d6', 252, 106, 7, 292); for (const y of [190, 290]) fill(a, '#e6e2d6', 176, y, 160, 6); fill(a, '#c5b293', 150, 400, 212, 14);
     },
+    boil_lodge: ({ a, h, r, rnd }) => { brickArea(a, h, 0, 0, 512, 512, '#8a4030', rnd, 9, 'rgba(230,200,175,0.32)'); fill(a, '#25272a', 0, 0, 512, 12); fill(a, '#c5b8a0', 150, 96, 212, 30); pane(a, h, r, 170, 126, 172, 230, { frame: '#f2f1ec', fw: 12, mull: 1, trans: 0.5 }); fill(a, '#e6e2d8', 150, 356, 212, 20); },
+    boil_range: ({ a, h, r, rnd }) => { brickArea(a, h, 0, 0, 512, 512, '#95493a', rnd, 11, 'rgba(230,200,175,0.32)'); fill(a, '#c5b8a0', 126, 84, 260, 24); pane(a, h, r, 146, 108, 220, 220, { frame: '#1d2022', fw: 12, mull: 1 }); fill(a, '#c5b8a0', 126, 328, 260, 14); },
+    boil_link: ({ a, h, r }) => { fill(a, '#3d2f30', 0, 0, 512, 512); for (let x = 0; x < 512; x += 42) { fill(a, 'rgba(0,0,0,0.4)', x, 0, 4, 320); fill(h, '#e8e8e8', x, 0, 6, 320); } fill(r, g8(110), 0, 0, 512, 320); pane(a, h, r, 0, 320, 512, 192, { frame: '#24272a', fw: 10, mull: 3, glass: '#33434a' }); },
+    boil_pav: ({ a, h, r }) => { pane(a, h, r, 0, 0, 512, 512, { frame: '#26231f', fw: 14, mull: 1, trans: 0.5, glass: '#3b4a50' }); for (let x = 6, k = 0; x < 512; x += 34, k++) { fill(a, ['#8d7437', '#3a302b', '#a58a46', '#5b4b3a'][k % 4], x, 0, 20, 250); fill(h, '#f0f0f0', x, 0, 20, 250); } },
+    boil_cover: ({ a }) => fill(a, '#e8e8e4', 0, 0, 512, 512),
+    chestnuts: ({ a, h, r, rnd }) => { brickArea(a, h, 0, 0, 256, 256, '#8c4530', rnd, 7, 'rgba(225,195,170,0.32)'); diaper(a, 20, 128, 24, 120); diaper(a, 236, 128, 24, 120); fill(a, '#eeebe3', 72, 42, 112, 20); pane(a, h, r, 82, 62, 92, 126, { frame: '#f3f2ee', fw: 9, mull: 1, trans: 0.3 }); fill(a, '#eeebe3', 72, 188, 112, 12); },
+    // the photographed entrance front, drawn as one wall: from the left a narrow window, a wide window, the arched doorway, the bay window
+    chest_front: ({ a, h, r, rnd }) => {
+      for (const q of [a, h, r]) { q.save(); q.translate(512, 0); q.scale(-1, 1); } // wall textures run right to left as seen from outside
+      brickArea(a, h, 0, 0, 512, 512, '#8c4530', rnd, 5, 'rgba(225,195,170,0.32)'); for (const x of [52, 112, 236, 330, 484]) for (const y of [150, 330]) diaper(a, x, y, 15, 110); const f = { frame: '#f3f2ee', fw: 6 };
+      const win = (x, y, w, hh, m) => { fill(a, '#eeebe3', x - 8, y - 14, w + 16, 14); pane(a, h, r, x, y, w, hh, { ...f, mull: m, trans: 0.3 }); fill(a, '#eeebe3', x - 8, y + hh, w + 16, 9); }; win(62, 88, 32, 92, 1); win(140, 78, 72, 104, 2); win(274, 84, 32, 98, 1); win(404, 88, 32, 94, 1); win(140, 306, 72, 140, 2);
+      fill(a, '#f0eee8', 254, 300, 72, 212); a.beginPath(); a.arc(290, 300, 36, Math.PI, 0); a.fill(); fill(a, '#d9d7d0', 268, 346, 44, 166); pane(a, h, r, 278, 366, 24, 70, f); fill(a, '#4c4542', 358, 268, 128, 30); pane(a, h, r, 366, 298, 112, 150, { ...f, mull: 4, trans: 0.35 }); fill(a, '#eeebe3', 360, 448, 124, 12); for (const q of [a, h, r]) q.restore();
+    },
+    larch: ({ a, h, r, rnd }) => { for (let x = 0; x < 512; x += 11) { const v = 0.82 + rnd() * 0.3; fill(a, `rgb(${168 * v | 0},${117 * v | 0},${72 * v | 0})`, x, 0, 10, 512); fill(a, 'rgba(40,24,12,0.6)', x + 9, 0, 2, 512); fill(h, '#404040', x + 9, 0, 2, 512); } fill(a, 'rgba(50,30,16,0.55)', 0, 256, 512, 5); pane(a, h, r, 190, 56, 110, 140, { frame: '#25282a', fw: 9 }); pane(a, h, r, 190, 320, 110, 192, { frame: '#25282a', fw: 9 }); },
     boil_glass: ({ a, h, r }) => { pane(a, h, r, 0, 0, 512, 512, { frame: '#8a6a48', fw: 22, mull: 3, trans: 0.36, glass: '#33444c' }); fill(h, '#cfcfcf', 0, 0, 22, 512); },
     bourne: ({ a, h, r, rnd }) => {
       fill(a, '#8f8a7e', 0, 0, 512, 512); for (let i = 0; i < 5000; i++) fill(a, `rgba(${rnd() < 0.6 ? '40,36,30' : '230,225,210'},${0.12 * rnd()})`, rnd() * 512, rnd() * 512, 2, 5);
@@ -155,9 +177,9 @@ export function painters({ brickArea, pane, cladPanel }) {
 export const PLAIN2 = {
   intl: '#5c483a', sports_hall: '#7f888e', sports_wing: '#3d444b', su: '#843d31', render_white: '#e2ddcf', render_blank: '#e2ddcf', render_low: '#6d6f78', render_grey: '#b9b9b3', boil_brick: '#844131', boil_glass: '#8a6a48', bourne: '#857f72', bourne_low: '#857f72',
   concrete_blank: '#857f72', annexe: '#edece7', arts: '#864131', arts_low: '#864131', tolansky: '#5a3a36', red_plain: '#7f3e30', wilson: '#863f31', reid: '#7d5342', runnymede: '#bd9d78', court: '#a37e5f', ge: '#823e31', hall_clad: '#d6d7d4', compc: '#dcdcd6',
-  villa_white: '#e6e2d8', depot: '#7c8386', brick_low: '#7c4d3f', compc_tower: '#6c4436', red_villa: '#803f31', villa: '#824738', packhorse: '#eeede8', pool: '#e8e6df', wett_terrace: '#904f3a', wett_annexe: '#4b3a34', theatre: '#523a3a', jbowyer: '#c3c6c6', munro: '#ecebe6', emu: '#666c71', glass_link: '#efeeea', omni: '#787d81', woodlands: '#7d3a2b', brick_cottage: '#80503f', sutherland: '#e6e5df', williams: '#88402f', highfield: '#a5633f', penrose: '#7f5642', penrose3: '#bf9f74', greenhouse: '#d3d6d4', ge_centre: '#823e31', yard_wall: '#8f8a80'
+  villa_white: '#e6e2d8', depot: '#7c8386', brick_low: '#7c4d3f', compc_tower: '#6c4436', red_villa: '#803f31', villa: '#824738', packhorse: '#eeede8', pool: '#e8e6df', wett_terrace: '#904f3a', wett_annexe: '#4b3a34', theatre: '#523a3a', boil_lodge: '#8a4030', boil_range: '#95493a', boil_link: '#3d2f30', boil_pav: '#26231f', boil_cover: '#e8e8e4', chestnuts: '#8c4530', larch: '#a87548', jbowyer: '#c3c6c6', munro: '#ecebe6', emu: '#666c71', glass_link: '#efeeea', omni: '#787d81', woodlands: '#7d3a2b', brick_cottage: '#80503f', sutherland: '#e6e5df', williams: '#88402f', highfield: '#a5633f', penrose: '#7f5642', penrose3: '#bf9f74', greenhouse: '#d3d6d4', ge_centre: '#823e31', yard_wall: '#8f8a80'
 };
-export const FULL512 = new Set(['theatre_win', ...Object.keys(ARCH2).filter(k => ARCH2[k].full)]);
+export const FULL512 = new Set(['theatre_win', 'chest_front', ...Object.keys(ARCH2).filter(k => ARCH2[k].full)]);
 // George Eliot blocks by letter: upper walls, ground floor, accent panels. Blocks missing here (A, H, Q, R, S) have no confirmed finish and
 // are drawn in one neutral colour rather than guessed.
 const GE = { B: ['red', 0, '#6e211d'], C: ['buff', 0, '#1f5a58'], E: ['red', 0, '#1f5a58'], F: ['buff', 0, '#6e211d', '#823e31'], G: ['red', 0, '#1c3d6b', 0, 'buff'], J: ['buff', 0, '#3d6430'], K: ['red', 0, '#1c3d6b'], L: ['render', 'red', '#8f3f5b'], M: ['render', 'red', '#46305c'],
@@ -190,6 +212,7 @@ export function wallPlan(arch, b, L, nx, nz, a, c, h, sh, unit = b.unit) {
     seq.forEach(([s0, k], i) => { const x0 = Math.max(lo, s0), x1 = Math.min(hi, i + 1 < seq.length ? seq[i + 1][0] : 1e9); if (x1 - x0 > 0.3) runs.push({ k, w: (x1 - x0) / (hi - lo) * L, ...(/strip|end/.test(k) ? { n: 1 } : {}) }); });
     return runs.length ? { runs: q > p ? runs : runs.reverse() } : { runs: [{ k: 'hall_plain', w: L }] };
   }
+  if (arch === 'chestnuts' && L > 11 && nx < -0.5 && nz > 0.4) return { runs: [{ k: 'chest_front', w: L, n: 1, full: true }] };
   if (arch === 'theatre') return { runs: [{ k: nz > 0.35 ? 'theatre_win' : 'theatre', w: L }] };
   if (arch === 'windsor' && nx * 0.7 - nz * 0.7 > 0.3) return { runs: [{ k: 'render_blank', w: L }] }; // white render on the side facing the Arts Building
   return null;
@@ -198,7 +221,7 @@ export function drawPlan(S, bay, plan, a, c, L, h, vs, sh, bayW) {
   const ux = (c[0] - a[0]) / L, uz = (c[1] - a[1]) / L, P = (t, o = 0) => [a[0] + ux * t + uz * o, a[1] + uz * t - ux * o], total = plan.runs.reduce((s, r) => s + r.w, 0); let t = 0;
   for (const r of plan.runs) {
     const w = r.w * L / total, q = t + w, ku = (r.n || Math.max(1, Math.round(w / (/^(clad|hall)/.test(r.k) ? 4.2 : bayW)))) / w;
-    if (r.g) S(bay(r.g)).wall(...P(t), ...P(q), 0, sh, 0, ku, vs); S(bay(r.k)).wall(...P(t), ...P(q), r.g ? sh : 0, h, 0, ku, vs); t = q;
+    if (r.g) S(bay(r.g)).wall(...P(t), ...P(q), 0, sh, 0, ku, vs); S(bay(r.k)).wall(...P(t), ...P(q), r.g ? sh : 0, h, 0, ku, r.full ? 1 / h : vs); t = q;
   }
   for (const o of plan.over || []) { const m = MT.std('plain:f' + o.c, { color: o.c, rough: 0.8 }); m.userData.plain = { brick: false, col: o.c }; S(m).wall(...P(o.t0, 0.05), ...P(o.t1, 0.05), o.y0, o.y1, 0, 1, 1); }
 }
@@ -231,19 +254,23 @@ export function buildMassing({ dormers, S, b, y0, gLo, plinthM, roofFlat, coping
   let top = 0; const edges = (r, f) => { for (let i = 0; i < r.length; i++) { const a = r[i], c = r[(i + 1) % r.length], L = Math.hypot(c[0] - a[0], c[1] - a[1]); if (L > 0.05) f(a, c, L, (c[1] - a[1]) / L, -(c[0] - a[0]) / L); } };
   for (const p of b.parts) {
     const A = ARCH2[p.style], r = p.o, pm = plain(p.style), flat = p.roof === 'flat', H = Math.max(0.8, p.top - y0), par = flat ? A.parapet : 0, h = Math.max(0.5, H - par), n = A.full ? 1 : Math.max(1, Math.round(h / A.sh));
-    edges(r, (a, c, L) => S(plinthM).wall(...a, ...c, gLo - y0 - 0.6, 0, 0, 1 / 3, 1 / 3));
+    if (!p.open) edges(r, (a, c, L) => S(plinthM).wall(...a, ...c, gLo - y0 - 0.6, 0, 0, 1 / 3, 1 / 3));
     if (p.roof === 'saddle') { // a curved roof hung between four corners at surveyed heights, glazed below
       const C = p.corners.map(v => v - y0), Q = (u, v, k = 1) => { const m = [(1 - u) * (1 - v), u * (1 - v), u * v, (1 - u) * v], cx = r.reduce((s, q) => s + q[0], 0) / 4, cz = r.reduce((s, q) => s + q[1], 0) / 4; let x = 0, z = 0, y = 0; for (let i = 0; i < 4; i++) { x += m[i] * r[i][0]; z += m[i] * r[i][1]; y += m[i] * C[i]; } return [cx + (x - cx) * k, y, cz + (z - cz) * k]; };
-      const rm = S(roofMats.copper), N = 10; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const q = [Q(i / N, j / N, 1.1), Q(i / N, (j + 1) / N, 1.1), Q((i + 1) / N, (j + 1) / N, 1.1), Q((i + 1) / N, j / N, 1.1)]; for (const [k, dy] of [[0, 0.25], [1, 0]]) { const w = q.map(v => [v[0], v[1] + dy, v[2]]); const ord = (w[1][0] - w[0][0]) * (w[3][2] - w[0][2]) - (w[1][2] - w[0][2]) * (w[3][0] - w[0][0]) < 0; (ord !== !!k) ? rm.quad(w[0], w[1], w[2], w[3], [i, j], [i, j + 1], [i + 1, j + 1], [i + 1, j]) : rm.quad(w[3], w[2], w[1], w[0], [i + 1, j], [i + 1, j + 1], [i, j + 1], [i, j]); } }
+      const rm = S(roofMats[p.mat || 'copper']), N = 10; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const q = [Q(i / N, j / N, 1.1), Q(i / N, (j + 1) / N, 1.1), Q((i + 1) / N, (j + 1) / N, 1.1), Q((i + 1) / N, j / N, 1.1)]; for (const [k, dy] of [[0, 0.25], [1, 0]]) { const w = q.map(v => [v[0], v[1] + dy, v[2]]); const ord = (w[1][0] - w[0][0]) * (w[3][2] - w[0][2]) - (w[1][2] - w[0][2]) * (w[3][0] - w[0][0]) < 0; (ord !== !!k) ? rm.quad(w[0], w[1], w[2], w[3], [i, j], [i, j + 1], [i + 1, j + 1], [i + 1, j]) : rm.quad(w[3], w[2], w[1], w[0], [i + 1, j], [i + 1, j + 1], [i, j + 1], [i, j]); } }
       r.forEach((a, i) => { const c = r[(i + 1) % 4], ya = C[i], yc = C[(i + 1) % 4], L = Math.hypot(c[0] - a[0], c[1] - a[1]), m = Math.max(2, Math.round(L / A.bay)), g = S(bay(p.style)); for (let k = 0; k < m; k++) { const t0 = k / m, t1 = (k + 1) / m, X = t => a[0] + (c[0] - a[0]) * t, Z = t => a[1] + (c[1] - a[1]) * t, Y = t => ya + (yc - ya) * t; g.quad([X(t0), 0, Z(t0)], [X(t0), Y(t0), Z(t0)], [X(t1), Y(t1), Z(t1)], [X(t1), 0, Z(t1)], [0, 0], [0, 1], [1, 1], [1, 0]); } });
       top = Math.max(top, ...C); continue;
     }
-    edges(r, (a, c, L, nx, nz) => { const w = wallPlan(p.style, b, L, nx, nz, a, c, h, h / n, p.unit); w ? drawPlan(S, bay, w, a, c, L, h, n / h, h / n, A.bay) : S(bay(p.style)).wall(...a, ...c, 0, h, 0, Math.max(1, Math.round(L / A.bay)) / L, n / h); });
+    if (p.open) for (const [x, z] of r) S(pm).box(x, h / 2, z, 0.15, h, 0.15, 0, 1); // a cover on posts, without walls
+    else edges(r, (a, c, L, nx, nz) => { const w = wallPlan(p.style, b, L, nx, nz, a, c, h, h / n, p.unit); w ? drawPlan(S, bay, w, a, c, L, h, n / h, h / n, A.bay) : S(bay(p.style)).wall(...a, ...c, 0, h, 0, Math.max(1, Math.round(L / A.bay)) / L, n / h); });
     if (flat) {
       if (par > 0) edges(r, (a, c) => S(pm).wall(...a, ...c, h, h + par, 0, 1 / 1.2, 1 / 1.2));
-      const inn = offsetRing(r, -0.3); S(p.green ? roofMats.green : roofFlat).cap(inn, h + par - (par > 0.1 ? 0.25 : 0.02), [], false, 1 / 4); S(coping).cap(r, h + par, [inn], false, 1); if (par > 0.1) edges(inn, (a, c) => S(pm).wall(...c, ...a, h + par - 0.26, h + par, 0, 1, 1)); top = Math.max(top, h + par);
+      const inn = offsetRing(r, -0.3); S(p.green ? roofMats.green : p.mat ? roofMats[p.mat] : roofFlat).cap(inn, h + par - (par > 0.1 ? 0.25 : 0.02), [], false, 1 / 4); S(coping).cap(r, h + par, [inn], false, 1); if (par > 0.1) edges(inn, (a, c) => S(pm).wall(...c, ...a, h + par - 0.26, h + par, 0, 1, 1)); top = Math.max(top, h + par);
     } else {
-      const rh = Math.max(h + 0.8, p.ridge - y0); S(roofFlat).cap(r, h - 0.03, [], false, 1 / 4); boxRoof({ S, mat: p.glass ? glassRoof : roofMats[A.roofMat || (p.roof === 'mansard' ? 'slate' : 'tile')], gableMat: pm, soffit: bronze }, r, h, rh, { gable: p.roof === 'gable', mansard: p.roof === 'mansard' ? 2.4 : null }, dormers); top = Math.max(top, rh);
+      const rh = Math.max(h + 0.8, p.ridge - y0); if (!p.glass && !p.open) S(roofFlat).cap(r, h - 0.03, [], false, 1 / 4); boxRoof({ S, mat: p.glass ? glassRoof : roofMats[A.roofMat || (p.roof === 'mansard' ? 'slate' : 'tile')], gableMat: pm, soffit: bronze }, r, h, rh, { gable: p.roof === 'gable', mansard: p.roof === 'mansard' ? 2.4 : null }, dormers); top = Math.max(top, rh);
+      if (p.cap) { // a glazed top flush with the slopes (p.cap = half width)
+        const o = obb(r), w = p.cap, l = o.L / 2 - o.W / 2 + w, q = [[-l, -w], [l, -w], [l, w], [-l, w]].map(([u, v]) => [o.cx + o.dx * u - o.dz * v, o.cz + o.dz * u + o.dx * v]); boxRoof({ S, mat: glassRoof, gableMat: pm, soffit: bronze }, q, rh - (rh - h) * w / (o.W / 2) + 0.1, rh + 0.12, { over: 0.02 }); }
+      if (p.stackAt) for (const [x, z] of p.stackAt) { const ry = Math.atan2(-obb(r).dz, obb(r).dx), k = p.stackH || 2.6; S(pm).box(x, rh, z, 0.8, k, 0.8, ry, 1); S(coping).box(x, rh + k / 2, z, 1.1, 0.25, 1.1, ry, 1); S(pm).box(x, rh + k / 2 + 0.35, z, 0.5, 0.5, 0.5, ry, 1); top = Math.max(top, rh + k / 2 + 0.6); }
       if (p.lantern) { const o = obb(r), g = S(glassRoof), y = rh - 0.9, w = 2.2, P = (u, v, yy) => [o.cx + o.dx * u - o.dz * v, yy, o.cz + o.dz * u + o.dx * v], q = [[-w, -w], [w, -w], [w, w], [-w, w]]; S(coping).box(o.cx, y, o.cz, 2 * w + 0.3, 0.7, 2 * w + 0.3, Math.atan2(-o.dz, o.dx), 1); for (let i = 0; i < 4; i++) { const a = q[i], c = q[(i + 1) % 4]; g.tri(P(...c, y + 0.35), P(...a, y + 0.35), P(0, 0, y + 2.6), [0, 0], [1, 0], [0.5, 1]); g.tri(P(...a, y + 0.35), P(...c, y + 0.35), P(0, 0, y + 2.6), [0, 0], [1, 0], [0.5, 1]); } top = Math.max(top, rh + 1.7); }
       if (p.dormers) { const o = obb(r); for (const s of [1, -1]) for (let k = 0; k < p.dormers; k++) { const u = -o.L / 2 + (k + 0.5) * o.L / p.dormers, v = s * (o.W / 2 - 1.1); dormers.push({ x: o.cx + o.dx * u - o.dz * v, y: h + 1.1, z: o.cz + o.dz * u + o.dx * v, ry: Math.atan2(-o.dz * s, o.dx * s), sx: 0.85, sy: 0.85, sz: 1 }); } }
       if (p.stacks) { const o = obb(r); for (const u of [-o.L / 2 + 0.6, 0, o.L / 2 - 0.6]) S(pm).box(o.cx + o.dx * u, rh + 0.3, o.cz + o.dz * u, 0.8, 3, 1.5, Math.atan2(-o.dz, o.dx), 1); top = Math.max(top, rh + 1.8); }
@@ -259,12 +286,15 @@ export function buildMassing({ dormers, S, b, y0, gLo, plinthM, roofFlat, coping
 // ------------------------------------------------------------------ separate features: chimneys, canopy, dormers
 export function features(group, data, terrain, dormers) {
   const brickUV = (g, u, v) => { const t = g.attributes.uv; for (let i = 0; i < t.count; i++) t.setXY(i, t.getX(i) * u, t.getY(i) * v); return g; };
-  const box = new T.BoxGeometry(1, 1, 1), red = MT.std('bay:chimney', { tex: MT.brick('chimneybrick', { base: '#84402f', tile: 1.1 }), rough: 0.9 }), pale = MT.std('coping', { color: '#d5d0c6', rough: 0.7 }), white = MT.std('white', { color: '#eeede8', rough: 0.8 });
+  const box = new T.BoxGeometry(1, 1, 1), red = MT.std('bay:chimney', { tex: MT.brick('chimneybrick', { base: '#84402f', tile: 1.1 }), rough: 0.9 }), pale = MT.std('coping', { color: '#d5d0c6', rough: 0.7 }), white = MT.std('white', { color: '#eeede8', rough: 0.8 }), dark = MT.std('dormer', { color: '#191d21', rough: 0.95, envI: 0.12 });
   const small = new T.Group(); small.name = 'chimneys'; group.add(small);
   const out = [], byId = id => data.buildings.find(b => b.id === id);
   for (const c of (byId('boilerhouse') || {}).chimneys || []) {
-    const y = terrain.sample(c.x, c.z), sh = brickUV(new T.CylinderGeometry(0.95, 1.35, c.h - 1.6, 8), 6, c.h), m = new T.Mesh(sh, red); m.position.set(c.x, y + (c.h - 1.6) / 2, c.z); m.castShadow = true; small.add(m); out.push({ x: c.x, z: c.z, r: 1.4 });
-    for (const [r, h, yy, mt] of [[1.7, 3, 1.5, red], [1.25, 0.5, c.h - 1.4, pale], [1.1, 0.8, c.h - 0.8, red], [1.3, 0.4, c.h - 0.2, pale]]) { const q = new T.Mesh(new T.CylinderGeometry(r, r, h, 8), mt); q.position.set(c.x, y + yy, c.z); q.castShadow = true; small.add(q); }
+    // square brick base with stone quoins and cornice, octagonal tapering shaft with iron bands, pale stone cap
+    const y = terrain.sample(c.x, c.z), hb = 5.4, ry = Math.PI / 4, mk = (g, m, yy, rot = 0) => { const q = new T.Mesh(g, m); q.position.set(c.x, y + yy, c.z); q.rotation.y = rot; q.castShadow = true; small.add(q); }; out.push({ x: c.x, z: c.z, r: 1.7 });
+    mk(brickUV(new T.BoxGeometry(2.7, hb + 0.6, 2.7), 2.4, 5), red, hb / 2 - 0.3, ry); mk(new T.BoxGeometry(3.1, 0.7, 3.1), pale, 0.3, ry); mk(new T.BoxGeometry(3.2, 0.45, 3.2), pale, hb - 0.1, ry); mk(new T.CylinderGeometry(1.25, 1.55, 0.6, 8), pale, hb + 0.4, Math.PI / 8 + ry);
+    for (let k = 0; k < 6; k++) { const w = k % 2 ? 0.45 : 0.7; for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const u = a * (1.38 - w / 2), v = b * (1.38 - w / 2), q = new T.Mesh(new T.BoxGeometry(w, 0.42, w), pale); q.position.set(c.x + (u + v) * Math.SQRT1_2, y + 1 + k * 0.72, c.z + (v - u) * Math.SQRT1_2); q.rotation.y = ry; small.add(q); } }
+    mk(brickUV(new T.CylinderGeometry(0.88, 1.2, c.h - hb - 1.3, 8), 5, c.h - hb), red, hb + 0.6 + (c.h - hb - 1.3) / 2, Math.PI / 8 + ry); mk(new T.CylinderGeometry(1.05, 0.92, 0.8, 8), pale, c.h - 0.4, Math.PI / 8 + ry); for (const d of [2.2, 4.2]) mk(new T.CylinderGeometry(0.95, 0.95, 0.12, 8), dark, c.h - d, Math.PI / 8 + ry);
   }
   const cv = (byId('union') || {}).canopy;
   if (cv) { // the tensile canopy outside the Students' Union: four low points on masts and a raised centre
