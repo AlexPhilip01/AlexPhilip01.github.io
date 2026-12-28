@@ -61,6 +61,7 @@ On touch screens the page shows on-screen pedals and steering. The toolbar folds
 | `js/terrain.js` | Ground heights: loading, sampling, the terrain mesh, and helpers that seat objects on it. |
 | `js/founders.js` | Parametric Founder's Building (section 6). |
 | `js/buildings.js` | All other buildings, extruded from surveyed footprints and dressed by architectural archetype. |
+| `js/facades.js` | Façades from Phase 3B, pitched and mansard roofs, buildings made of surveyed parts, chimneys and dormers. |
 | `js/materials.js` | Procedurally painted PBR textures (brick, stone, roof tiles, lead, asphalt, paving, grass and others). Colour, normal and roughness maps. |
 | `js/ground.js` | Land-cover raster, splat-shaded ground, kerbs, road markings. |
 | `js/landscape.js` | Trees (five species, level of detail), lamps, bollards, barriers, benches, boundary walls, entrance gates, lodges, footbridge, tennis courts. |
@@ -73,6 +74,7 @@ On touch screens the page shows on-screen pedals and steering. The toolbar folds
 | `js/info.js` | Information-panel text with confidence levels and source links. |
 | `js/traffic.js` | A30 buses and cars, and pedestrians on the footpath network. |
 | `tools/build_data.py` | Data pipeline (section 5). |
+| `tools/building_parts.py` | Surveyed outlines, building parts, and the evidence class of each façade. |
 | `tools/build_terrain.py` | Terrain pipeline ([`PHASE3_TERRAIN_DATA.md`](PHASE3_TERRAIN_DATA.md)). |
 | `tools/source/` | The original project's traced map data, the 2026 map tracing, survey control points and the laser-survey crops. |
 
@@ -117,7 +119,7 @@ about 2.2 times the traced road area. The pipeline now starts from the first tra
 
 * **Roads.** Original widths restored. Gaps in the trace are closed only where the 2026 map shows a through road
   (the `roads` list in `map2026.json`, each with its source; their widths are estimates). The boundary wall on Egham Hill is closed
-  to cars except at the gates. The Sports Centre road is separate, because the map shows no vehicle road joining it to the main campus.
+  to cars except at the gates. The Sports Centre is reached by public road (Bakeham Lane and Prune Hill, from OpenStreetMap); no vehicle road joins it directly to the campus.
 * **Buildings.** 83 outlines traced from the 2026 map replace the older merged or changed ones; 23 older outlines are kept.
   Six older "buildings" were map symbols and are removed (B22, B24, B34, B51, B53, B65).
 * **Fitting the 2026 map.** A cubic fit to the older footprints plus a smooth local correction, holding the quads and the 1893 pool at their
@@ -166,7 +168,7 @@ list description (entry **1028946**, Grade I) and fitted to the surveyed positio
 | Overall size with turrets and bays | 155.4 m × 110.4 m | **Measured** on the built model; target 155.5 m × 110 m |
 | Ridge, pavilion, tower and lantern heights | in `founders.js`, `DIM` | **Measured** on the 2023 surface model |
 | Floor lines, parapets and mouldings | | **Estimated** from photographs between those heights |
-| Window spacing on the long fronts | about 2.4 m | **Approximated**: chosen with the listing's figure of 65 windows per floor in mind, but not matched window for window |
+| Windows on the long fronts | 59 per floor | **Counted** where photographs and the listing allow; the listing gives 65, and six are unexplained. Exact spacing is approximated |
 | Roof, brick and stone colours | | **Estimated** from photographs |
 | Interiors (chapel, picture gallery, dining hall) | | **Not modelled**: exterior only |
 
@@ -176,8 +178,9 @@ Names come from the June 2026 campus map and are shown as "Named on the campus m
 Earlier versions had two wrong names: "Shilling Building" was on the John Bowyer Building, and "Students' Union" was on a
 footprint near car park 3.
 
-Heights come from the 2023 laser survey for 95 of the 106 buildings. Façades follow photographs, simplified, for Davison, Shilling, Windsor, McCrea, Queen's, Moore,
-Bedford, Horton, Wolfson, Gowar and Wedderburn. **All other façades are generic estimates.**
+Outlines of 59 blocks and heights of 107 come from the 2023 laser survey. Buildings with several roof levels are described part by part in
+`tools/building_parts.py`. Façades rest on photographs for 46 of the 106 buildings, on an aerial photograph or published description for 27, and **are estimated for 33**. The information panel
+says which. Lists, sources and remaining assumptions are in [`PHASE3_REPORT.md`](PHASE3_REPORT.md), section 3B.
 
 ## 8. Driving, collisions, cameras, map, tour and info panels
 
@@ -293,9 +296,9 @@ Two bugs found during testing have been fixed:
 
 ## 12. Known differences from the real campus
 
-1. Most façades are generic (section 7), and the photo-based ones are simplified.
+1. 33 façades are estimates (section 7), and the photo-based ones are simplified.
 2. Positions are typically within 1–3 m; a few small buildings may be further out.
-3. One corner of Bourne Annexe sits slightly below the bank beside it.
+3. The widths of roads added from OpenStreetMap are estimates.
 4. The sports pitches are not modelled, and some minor footpaths on the 2026 map are missing.
 5. The George Eliot service road is shown as hard standing and is not drivable.
 6. Tree species, lamps, bollards, traffic and pedestrians are illustrative. Tree heights are surveyed where a canopy was found.
@@ -303,4 +306,4 @@ Two bugs found during testing have been fixed:
 
 ## 13. Next implementation task
 
-Photographs for the generic façades, starting with the International Building and the Sports Centre. The full list is in `PHASE3_REPORT.md`, section 11.
+Photographs for the 33 estimated façades, and a test on a real phone. The full list is in `PHASE3_REPORT.md`, section 11.

@@ -3,7 +3,10 @@
 **Status: approved to proceed.** Phase 3 work is isolated on `rhul-phase3-architecture`, branched from Phase 2 commit `0f9f860640dbd6e83daaa487aa62496237221d4d`. The live `main` branch is not changed.
 
 **Progress, 28 December 2026.** Terrain, layout realignment, access rules, Founder's Building and eleven photo-based buildings are built and tested.
-International, the Sports Centre façade and the generic façades are outstanding. See [`PHASE3_REPORT.md`](PHASE3_REPORT.md).
+
+**Phase 3B, 28 December 2026** (branch `rhul-phase3b-architectural-completion`). All eight priority groups are modelled from surveyed outlines; the Boilerhouse walls are only partly evidenced.
+Founder's window rhythm, the Bourne Annexe clash, the Sports Centre road and the long *Drive there* distances are dealt with. **Outstanding:** 33 estimated façades, six
+unexplained windows per floor at Founder's, and testing on a real phone. See [`PHASE3_REPORT.md`](PHASE3_REPORT.md).
 
 Two things differ from the plan below:
 
