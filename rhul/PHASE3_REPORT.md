@@ -132,12 +132,14 @@ Headless Chrome with software rendering, on the final code and data, driven thro
 | Road gradient | Median 1.8%, 95th percentile 8.8%, steepest 17.2% |
 | Road cross-fall | Median 0.9%, 95th percentile 6.8%, steepest 18.7% (a few edges on slopes) |
 | Cameras (chase, driver, drone, orbit) | None below ground or in a building |
+| Tour views against tree crowns | All 17 stops clear; 1% of driving time has a crown between camera and car |
 | Map search | 55 of 55 names open the right panel |
 | Desktop, 1366 × 768 | W key drives (20.6 m in 4 s); map, help, Escape and tour keys work; nothing off screen |
 | Phone, 390 × 844, touch emulated | Touch pedal drives (20.6 m); menu and tour work; nothing off screen. Two long map labels are cut at the edge |
 
 Problems found and fixed during testing: two car parks cut off from the road network, the tour getting stuck near stop 8, the road dropping into the
-stream, and several roads lying 3–5 m from their surveyed line.
+stream, several roads lying 3–5 m from their surveyed line, and tree crowns
+hiding some tour views (found in desktop Chrome).
 
 ## 9. Performance
 
@@ -150,7 +152,11 @@ stream, and several roads lying 3–5 m from their surveyed line.
 
 Close views of the campus use 218–354 draw calls and up to 2.35 million triangles. Before Phase 3 they used 219–309 and up to 1.9 million, so the scene is
 somewhat heavier. Windows, columns, balusters and trees are instanced, distant trees and Founder's details simplify, and resolution drops if frames are slow.
-**These runs had no graphics card, so they do not show real frame rates.**
+These figures come from runs without a graphics card.
+
+**On a real graphics card:** the branch preview, opened in desktop Chrome on an Apple M4 Pro (1728 × 962 at double resolution), ran at 119 frames per
+second standing still and during the tour's opening shot, with a slowest frame of 25 ms and no console errors. That was commit `13e734c`, before the tour-camera fix.
+**No phone or slower computer has been measured.**
 
 ## 10. Known limitations
 
