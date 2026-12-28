@@ -427,7 +427,7 @@ for b in M26['buildings']:
 # what each part of a building record rests on
 for b in buildings_out:
     new = b['outline'] == 'map2026'
-    b['evidence'] = dict(position='verified: Historic England grid reference' if b['id'] in ('B25', 'B28') else 'read off the June 2026 campus map, good to a few metres' if new else 'older trace of the campus map (f45b8b8), good to a few metres',
+    b['evidence'] = dict(position='verified: Historic England grid reference' if b['id'] in ('B25', 'B28') else 'read off the June 2026 campus map, position on a schematic map; see PHASE2_REPORT.md for its error' if new else 'older trace of the campus map (f45b8b8), position on a schematic map; see PHASE2_REPORT.md for its error',
                          name={'verified': 'verified: Historic England', 'verified-position': 'verified: Historic England', 'map': 'June 2026 campus map'}.get(b.get('conf'), 'not named on the map'),
                          height='estimated', storeys='estimated', facade='estimated')
 
@@ -439,13 +439,12 @@ fc = [((sn['E'] + ss['E']) / 2) - E0, N0 - (sn['N'] + ss['N']) / 2]
 ax_e, ax_n = ss['E'] - sn['E'], ss['N'] - sn['N']
 quad_spacing = math.hypot(ax_e, ax_n)
 axis = [ax_e / quad_spacing, -ax_n / quad_spacing]  # unit vector north-quad -> south-quad in scene (x, z)
-# Model dimensions (estimates). The building, including its corner bays (~4.8 m beyond the main walls), is kept inside
-# the traced outline: the trace reaches 85.5/86.4 m either side of the centre along the axis and 66.5 m to the
-# south-west (its north-east edge, at 82 m, takes in adjoining hard landscaping and is not used).
+# Main-wall dimensions, measured (see PHASE2_REPORT.md). They replace an earlier estimate of 158 x 120 m taken from the campus-map trace.
 FOUNDERS = dict(centre=[round(fc[0], 2), round(fc[1], 2)], axis=[round(axis[0], 5), round(axis[1], 5)],
                 quad_spacing=round(quad_spacing, 2), bearing_deg=round(math.degrees(math.atan2(ax_e, ax_n)) % 360, 1),
-                dims=dict(L=158.0, W=120.0, Q=48.0, WQ=78.0, bays=4.8,
-                          note='Overall length and width are estimates constrained by the traced outline; quad centres are surveyed (statue grid references).'))
+                dims=dict(L=150.0, W=105.0, Q=51.0, WQ=76.0, bays=2.8,
+                          overall=[155.5, 110.0], tolerance_m=1.5,
+                          note='Main walls, measured on OpenStreetMap and confirmed on the Environment Agency 1 m laser survey (about 151 x 107 m there). Overall size includes bays and corner turrets. Heights are still estimates.'))
 print('founders', FOUNDERS)
 
 # reclassify the old Founder's blob: paving towards the entrance (NW) and Founder's Square (NE), lawn elsewhere
@@ -482,6 +481,14 @@ for gy, gx in zip(gy_idx, gx_idx):
         cls[gy, gx] = 5; sq_cells += 1
 print("Founder's Square: %d cells made pedestrian paving" % sq_cells)
 
+# access register: pedestrian routes are not carriageway; restricted roads are kept but flagged
+def zone_mask(r):
+    m = np.zeros(cls.shape, np.uint8)
+    if r['g']: cv2.polylines(m, [(np.array(r['g'], float) * 16).round().astype(np.int32)], False, 1, max(1, int(round(r['w'] / CELL_M))), cv2.LINE_8, 4)
+    return m > 0
+for r in M26['access']:
+    if r['status'] == 'pedestrian': cls[zone_mask(r) & (cls == 3)] = 5
+access = [dict({k: r[k] for k in ('id', 'name', 'status', 'basis', 'w')}, pts=[[round(v, 1) for v in grid_to_new(*p)] for p in r['g']]) for r in M26['access']]
 # leftovers cut off from every road are hard standing, not carriageway
 road = ndimage.binary_opening(cls == 3, iterations=1)
 cls[(cls == 3) & ~road] = 5
@@ -720,7 +727,7 @@ campus = dict(
     grid=dict(GRID, cell_m=round(CELL_M, 4), classes={'0': 'outside campus', '1': 'lawn', '2': 'woodland', '3': 'road/car park',
                                                      '5': 'paving/hardstanding', '7': 'footpath'}),
     removed_map_symbols=removed_symbols,
-    founders=dict(FOUNDERS, square=SQUARE), outline=outline, buildings=buildings_out, trees=trees, routes=routes, furniture=furn, ponds=M26['ponds'], sources=dict(map=M26['source'], method=M26['method'], road_links=[dict(name=r['name'], width_m=r['w'], width='estimated', basis=r['basis']) for r in M26['roads'] + M26['paths']]),
+    founders=dict(FOUNDERS, square=SQUARE), outline=outline, buildings=buildings_out, trees=trees, routes=routes, furniture=furn, ponds=M26['ponds'], access=access, sources=dict(map=M26['source'], method=M26['method'], road_links=[dict(name=r['name'], width_m=r['w'], width='estimated', basis=r['basis']) for r in M26['roads'] + M26['paths']]),
     places=places, roads=roads, paths=paths, road_edges=road_edges, extras=extras)
 os.makedirs(OUT, exist_ok=True)
 json.dump(campus, open(os.path.join(OUT, 'campus.json'), 'w'), separators=(',', ':'))

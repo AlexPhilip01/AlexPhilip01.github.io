@@ -2,8 +2,11 @@
 import { distToSegment, clamp } from './util.js';
 
 export class Router {
-  constructor(roads) {
-    this.nodes = roads.nodes; this.edges = roads.edges;
+  // access: roads marked 'restricted' are never used for automatic routes
+  constructor(roads, access = []) {
+    const shut = access.filter(a => a.status === 'restricted' && a.pts.length > 1);
+    const inside = (x, z) => shut.some(a => { for (let i = 0; i < a.pts.length - 1; i++) if (distToSegment(x, z, a.pts[i][0], a.pts[i][1], a.pts[i + 1][0], a.pts[i + 1][1]) < a.w / 2) return true; return false; });
+    this.nodes = roads.nodes; this.edges = roads.edges.filter(e => { const p = e[4]; let n = 0, k = 0; for (let i = 0; i < p.length - 1; i++) for (let t = 0; t < 1; t += 0.25) { n++; if (inside(p[i][0] + (p[i + 1][0] - p[i][0]) * t, p[i][1] + (p[i + 1][1] - p[i][1]) * t)) k++; } return k < n * 0.6; });
     this.adj = this.nodes.map(() => []);
     this.edges.forEach((e, i) => { this.adj[e[0]].push(i); this.adj[e[1]].push(i); });
     // connected parts of the network (the Sports Centre road is reached from outside the campus only)

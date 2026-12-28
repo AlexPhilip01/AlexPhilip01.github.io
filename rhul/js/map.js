@@ -72,6 +72,10 @@ export class CampusMap {
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.strokeStyle = 'rgba(150,118,66,0.85)'; ctx.lineWidth = Math.max(0.9, 1.4 / kk * (big ? 1.2 : 1)); ctx.setLineDash([3 / kk, 3 / kk]); ctx.stroke(this.footPath); ctx.setLineDash([]);
     ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1 / kk; ctx.stroke(this.roadPath);
+    // roads with restricted access
+    ctx.strokeStyle = '#d98a2b'; ctx.lineWidth = 3 / kk; ctx.setLineDash([6 / kk, 5 / kk]);
+    for (const a of this.data.access || []) if (a.status === 'restricted' && a.pts.length > 1) { ctx.beginPath(); a.pts.forEach(([x, z], i) => i ? ctx.lineTo(x, z) : ctx.moveTo(x, z)); ctx.stroke(); }
+    ctx.setLineDash([]);
     // ponds
     ctx.fillStyle = '#8fc3de'; for (const p of this.data.ponds || []) { ctx.beginPath(); p.o.forEach(([x, z], i) => i ? ctx.lineTo(x, z) : ctx.moveTo(x, z)); ctx.closePath(); ctx.fill(); }
     // buildings

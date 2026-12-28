@@ -21,7 +21,7 @@ import * as MT from './materials.js';
 
 // ------------------------------------------------------------------ dimensions (metres; estimates unless noted)
 export const DIM = {
-  L: 158, W: 120,            // overall length (NW-SE) and width (NE-SW) of the main ranges, excluding projections (data.founders.dims overrides)
+  L: 150, W: 105,            // overall length (NW-SE) and width (NE-SW) of the main ranges, excluding projections (data.founders.dims overrides)
   Q: 48, WQ: 78,             // courtyard size along and across the building
   COL: 3.0,                  // colonnade depth along the courtyard sides of the wings
   floors: [0, 5.0, 9.2, 13.2], eaves: 17.6, cornice: 1.0,

@@ -114,8 +114,9 @@ about 2.2 times the traced road area. The pipeline now starts from the first tra
   to cars except at the gates. The Sports Centre road is separate, because the map shows no vehicle road joining it to the main campus.
 * **Buildings.** 83 outlines traced from the 2026 map replace the older merged or changed ones; 23 older outlines are kept.
   Six older "buildings" were map symbols and are removed (B22, B24, B34, B51, B53, B65).
-* **Fitting the 2026 map.** A cubic fit to the older footprints plus a smooth local correction, holding the quads and the
-  1893 pool at their listed grid references. The two map editions disagree by 2.8 m (median), 5.7 m (75th percentile) and 12.8 m (95th percentile), so treat positions as good to a few metres, not as a survey.
+* **Fitting the 2026 map.** A cubic fit to the older footprints plus a smooth local correction, holding the quads and the 1893 pool at their
+  listed grid references. The campus map is a drawing, not a survey: against OpenStreetMap and the Environment Agency laser survey, buildings are about 15 m
+  out near Founder's and up to 69 m out at the far end of the campus. See `PHASE2_REPORT.md` for the measurements and the proposed fix.
 * **By-eye adjustments.** One service building beside Queen's was moved about 14 m to stand clear of the road, and the ends of
   several links were placed by eye.
 * **Ponds** from the 2026 map: Founder's Pond, Canada Copse Pond, one by Ripley Springs and one at Woodlands.
@@ -153,8 +154,8 @@ list description (entry **1028946**, Grade I) and fitted to the surveyed positio
 | Quad centres (statues) | see section 4 | **Measured** (grid references; 0.3–0.4 m fit residual) |
 | Long-axis bearing (North Quad to South Quad) | 136.2° | **Measured** from the two statues |
 | Quad centre spacing | 67.9 m | **Measured** |
-| Overall length × width | 158 m × 120 m | **Estimated**, constrained by the rescaled trace (traced extents: 66.5 m from the centre line to the south-west edge, 85.5–86.4 m either way along the axis) |
-| Courtyard size | 48 m × 78 m | **Estimated** |
+| Main walls, length × width | 150 m × 105 m | **Measured** on OpenStreetMap, confirmed on the Environment Agency 1 m laser survey; within about 1.5 m |
+| Courtyard size | 51 m × 76 m | **Measured** for the North Quad; the South Quad is assumed to match |
 | Floor heights, eaves 17.6 m, roof pitch | | **Estimated** from typical proportions; no drawings or measured heights were accessible |
 | Clock Tower height 30 m, Lantern Tower, Dragon Tower turrets | | **Estimated** |
 | Window spacing on the long fronts | about 2.4 m | **Approximated**: chosen with the listing's figure of 65 windows per floor in mind, but not matched window for window |
@@ -229,7 +230,7 @@ It was also opened in desktop Chrome on a real GPU (Apple M4 Pro), through the r
 loaded with no console errors, ran at 120 frames per second, and the guided tour drove off from the gates.
 **No testing was done on a real phone**, so phone frame rates are not known.
 
-**Geography update (December 2026), same software-rendered setup:** no script errors; the tour finished all 17 stops in 15.3
+**Geography update (December 2026), same software-rendered setup:** no script errors; the tour finished all 17 stops in 11.2
 simulated minutes with no jumps and no time inside a building; *Drive there* arrived for all 104 map items. Full results are in
 [`PHASE2_REPORT.md`](PHASE2_REPORT.md); views use 219 to 309 draw calls
 and 1.2M to 1.9M triangles. Mobile layout was not re-tested.
@@ -278,9 +279,9 @@ Two bugs found during testing have been fixed:
 
 ## 12. Known differences from the real campus
 
-1. Heights and façades of every building except Founder's are generic estimates. Founder's overall size and tower heights are estimates too.
+1. Heights and façades of every building except Founder's are generic estimates. Founder's heights are estimates too; its footprint is measured.
 2. The ground is flat. The real campus is on a slope; this needs elevation data (Environment Agency LIDAR or OS Terrain 50).
-3. Positions are good to a few metres (section 5). OpenStreetMap or OS footprints would improve this.
+3. Positions are typically 35 m out away from Founder's (section 5); a realignment is proposed in `PHASE2_REPORT.md`.
 4. The sports pitches are not modelled, and some minor footpaths on the 2026 map are missing.
 5. The George Eliot service road is shown as hard standing and is not drivable.
 6. Tree species, lamps, bollards, traffic and pedestrians are illustrative.

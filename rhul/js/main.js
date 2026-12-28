@@ -152,7 +152,7 @@ async function main() {
 
   // ---------------------------------------------------------------- car, traffic, people
   const car = buildCar(); flatten(car.body, { keep: o => car.wheels.some(w => w.hub === o) }); scene.add(car.root);
-  const router = new Router(data.roads);
+  const router = new Router(data.roads, data.access);
   const driver = new Driver({ grid, lc, a30: data.routes.A30, roadEdges: data.roads.edges });
   driver.place(entrance.start.x, entrance.start.z, entrance.start.h);
   const traffic = buildTraffic(data, scene);
