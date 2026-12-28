@@ -19,6 +19,7 @@ The images are screenshots of the model from the same camera positions in both v
 | Furniture | 36 benches, 57 bins, 13 groups of cycle stands, 8 picnic tables, 7 finger posts, 6 map boards, 4 building signs, 7 grit bins, a post box, 26 more lamps, 7 more bollards, 4 lift gates. |
 | Bus stops and signs | 4 stops with their mapped names (3 with shelters); 10 car-park number signs. |
 | Boundaries and level changes | Mapped walls, retaining walls and railings replace the generic boundary wall. Outdoor steps follow the surveyed ground, with handrails where mapped. |
+| Main entrance | The name board now sits flat against the balustrade where it can be read; the gate leaves, whose rails were on the wrong side, are repaired. Mapped walls within 18 m of the gates are left out, because the entrance is modelled with its own. |
 | Moved | The footbridge and tennis courts now stand where they are mapped, instead of at guessed positions. |
 | Roads | Bay lines in the mapped car parks. Crossings, centre lines and access rules are unchanged. |
 | Surroundings | 858 neighbouring buildings and 45 stretches of public road. |
@@ -49,14 +50,16 @@ Photographs were only looked at. None is stored in the repository or used as a t
 
 ## 4. Test results
 
-**Real computer** (Chrome on the owner's Apple M4 Pro, 1728 × 962 at double resolution, hosted preview of commit `6cf0885`):
+**Real computer** (Chrome on the owner's Apple M4 Pro, 1728 × 962 at double resolution, hosted preview of commit `e4adcb7`):
 
 | | Phase 3C | Phase 4 |
 |---|---|---|
-| Frames per second | 113 to 120 | 102 to 112 (106 in the evening setting) |
-| Longest frame while driving views were measured | – | 17 to 25 ms |
+| Frames per second, daytime driving views | 113 to 120 | 101 to 117 |
+| Frames per second, evening | – | 100 |
+| Longest single frame | not recorded | 25 ms in steady driving, 50 ms on first arriving somewhere new |
+| Page errors | none | none |
 
-This is a small slowdown of roughly 7 to 10%. Changing the light setting causes one pause of about 0.16 s. Later changes to leaf shading, trunk width and distant cedars were not re-timed on that computer.
+This is a small slowdown, up to about 10% in the busiest view. An earlier Phase 4 build paused for up to 0.16 s in new areas. The page now prepares its shaders and textures while loading, which removed those pauses and added about a second to the load.
 
 **Emulated** (headless Chrome with software rendering; this checks behaviour and workload, not real frame rates, and the "phone" is only a phone-sized window):
 
@@ -77,7 +80,7 @@ This is a small slowdown of roughly 7 to 10%. Changing the light setting causes 
 | Draw calls, desktop | 232 to 452 | 312 to 569 |
 | Triangles per frame, phone layout | 0.82 to 0.84 million | 0.85 to 0.87 million |
 | Draw calls, phone layout | 304 to 377 | 360 to 452 |
-| Load time (local) | 2.5 to 2.9 s | 3.4 to 4.4 s |
+| Load time (local) | 2.5 to 2.9 s | 4.5 to 5.1 s |
 
 The one destination that changed is the 1893 swimming pool, where the car now stops 6 m further away.
 
