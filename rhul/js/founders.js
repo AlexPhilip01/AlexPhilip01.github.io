@@ -10,7 +10,10 @@
 //   south-east range; two matching gatehouse blocks with round turrets, each carrying a square tower with a stone crown
 //   (clocks on the north-west one, louvres on the south-east one); the low range between the courts with its glazed
 //   cloister, pedimented windows and octagonal lantern tower; pedimented centrepieces on the wings' court fronts.
-// COUNTED: windows per floor on the long fronts (three, a splayed bay, three each side of a doorway; two, three, two in a pavilion).
+// COUNTED on photographs of the south-west front: from a corner pavilion inwards three windows, a splayed bay (three), three windows, the
+//   doorway bay (no sash windows), two windows, a splayed bay, three windows, the middle pavilion; each pavilion has two in each turret and
+//   four between them. That is 58 sash windows on each upper floor. The list entry gives 65; see PHASE3_REPORT.md, section 3C.3.
+// INFERRED: the other half of each front, and the north-east front, repeat the photographed half in mirror image.
 // ESTIMATED: exact window sizes and spacing, the windows of the court fronts, chimney positions, storey heights within the measured total, small ornament.
 import { T, Soup, instanced, mulberry32, lathe } from './util.js';
 import * as MT from './materials.js';
@@ -240,18 +243,18 @@ export function buildFounders(data, terrain) {
   // four rows of sash windows along a wall, pilaster strips between, leaving out the zones in `skip`
   const ROWS = [['ground', fl[0] + 2.2], ['main', fl[1] + 2.05], ['main', fl[2] + 2.05], ['main', fl[3] + 1.95]];
   const rowsAt = (x, z, rot, rows = ROWS) => { for (const [k, y] of rows) K[k].add(x, y, z, rot); };
-  // the same rows at given distances either side of a centre line, with pilaster strips midway between neighbours
-  function windowsAt(x, zc, nx, offs) {
-    const rot = faceRy(nx, 0); for (const e of [-1, 1]) offs.forEach((o, i) => { rowsAt(x + nx * 0.02, zc + e * o, rot); const q = offs[i + 1]; if (q && q - o < 3.2) K.pil.add(x + nx * 0.02, fl[1] + 0.4, zc + e * (o + q) / 2, rot, { sy: fl[3] + 3.6 - fl[1] }); });
+  // the same rows at the given places along the wall, with pilaster strips midway between neighbours
+  function windowsAt(x, nx, zs) {
+    const rot = faceRy(nx, 0), q = [...zs].sort((a, b) => a - b); q.forEach((z, i) => { rowsAt(x + nx * 0.02, z, rot); if (i + 1 < q.length && q[i + 1] - z < 3.2) K.pil.add(x + nx * 0.02, fl[1] + 0.4, (z + q[i + 1]) / 2, rot, { sy: fl[3] + 3.6 - fl[1] }); });
   }
   // a canted (three-sided) bay running the full height, with round windows over its sashes
-  function canted(x, z, nx, nz) {
-    const w = 2.6, s = 1.15, d = 1.05, tx = -nz, tz = nx, P = (a, b) => [x + tx * a + nx * b, z + tz * a + nz * b], pts = [P(-w / 2 - s, 0), P(-w / 2, d), P(w / 2, d), P(w / 2 + s, 0)], ccw = tx * nz - tz * nx > 0 ? 1 : -1;
+  function canted(x, z, nx, nz, w = 2.2, s = 1.05, d = 1.05) {
+    const tx = -nz, tz = nx, P = (a, b) => [x + tx * a + nx * b, z + tz * a + nz * b], pts = [P(-w / 2 - s, 0), P(-w / 2, d), P(w / 2, d), P(w / 2 + s, 0)], ccw = tx * nz - tz * nx > 0 ? 1 : -1;
     for (let k = 0; k < 3; k++) {
       const [a, b] = ccw > 0 ? [pts[k], pts[k + 1]] : [pts[k + 1], pts[k]]; for (const [q, r] of [[a, b], [b, a]]) brick.wall(q[0], q[1], r[0], r[1], -FOOT, D.wing, 0, bt, bt);
       const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2, len = Math.hypot(b[0] - a[0], b[1] - a[1]), rot = Math.atan2(b[0] - a[0], b[1] - a[1]), fr = k === 1 ? faceRy(nx, nz) : faceRy(nx * 0.75 + tx * (k - 1) * 0.66, nz * 0.75 + tz * (k - 1) * 0.66);
       for (const y of [...fl.slice(1), D.wing - 0.42]) stone.box(mx, y - 0.1, mz, 0.24, 0.3, len + 0.12, rot, stt); stone.box(mx, D.wing + 0.02, mz, 0.7, 0.22, len + 0.2, rot, stt);
-      const sm = k !== 1; for (const [kit, y] of ROWS) K[kit].add(mx + Math.sin(fr) * 0.02, y - 0.1, mz + Math.cos(fr) * 0.02, fr, sm ? { sx: 0.62, sy: 0.9, sz: 1 } : { sx: 0.95, sy: 0.9, sz: 1 }); for (const y of [fl[1] + 3.45, fl[2] + 3.4]) if (!sm) K.small.add(mx + nx * 0.02, y, mz + nz * 0.02, fr);
+      const sm = k !== 1; for (const [kit, y] of ROWS) K[kit].add(mx + Math.sin(fr) * 0.02, y - 0.1, mz + Math.cos(fr) * 0.02, fr, sm ? { sx: 0.62, sy: 0.9, sz: 1 } : { sx: 0.95, sy: 0.9, sz: 1 }); for (const y of [fl[1] + 3.45, fl[2] + 3.4]) K.small.add(mx + Math.sin(fr) * 0.02, y, mz + Math.cos(fr) * 0.02, fr, sm ? { sx: 0.8, sy: 0.9, sz: 1 } : {});
     }
     const top = P(0, d / 2); stone.box(top[0], D.wing + 0.1, top[1], nx ? d : w + s, 0.1, nx ? w + s : d, 0, stt);
     balustrade(...P(-w / 2, d), ...P(w / 2, d), D.wing + 0.12); balustrade(...P(-w / 2 - s, 0), ...P(-w / 2, d), D.wing + 0.12); balustrade(...P(w / 2, d), ...P(w / 2 + s, 0), D.wing + 0.12);
@@ -283,12 +286,13 @@ export function buildFounders(data, terrain) {
       if (open.length === 2) open.push(dir); else if (open.length) open.splice(0, 1, open[0] - 0.42, open[0] + 0.42); if (open.length) turret(px, pz, open);
     }
     for (const [nx, nz] of faces) {
-      const half = nx ? sz / 2 : sx / 2, fx = cx + nx * sx / 2, fz = cz + nz * sz / 2, tx = -nz, tz = nx, rot = faceRy(nx, nz), d = 0.9, bw = 6.4;
-      // projecting flat bay with three windows; with two in each turret that gives the seven of the list entry
+      const half = nx ? sz / 2 : sx / 2, fx = cx + nx * sx / 2, fz = cz + nz * sz / 2, tx = -nz, tz = nx, rot = faceRy(nx, nz), d = 0.9, bw = 5.2;
+      // projecting flat bay with two windows, a narrower window either side of it (round-arched on alternate floors)
       const bx = nx ? d : bw, bz = nx ? bw : d, gx = fx + nx * d / 2, gz = fz + nz * d / 2;
       brick.box(gx, (D.pavEaves - FOOT) / 2, gz, bx, D.pavEaves + FOOT, bz, 0, bt);
       for (const y of [...fl.slice(1), D.wing - 0.3, D.pavEaves - 0.3]) stone.box(gx, y, gz, bx + 0.26, 0.34, bz + 0.26, 0, stt);
-      for (const o of [-1.95, 0, 1.95]) { rowsAt(fx + nx * (d + 0.02) + tx * o, fz + nz * (d + 0.02) + tz * o, rot); K.top.add(fx + nx * (d + 0.02) + tx * o, D.wing + 2.0, fz + nz * (d + 0.02) + tz * o, rot, { sy: 0.85 }); }
+      const side = (bw / 2 + half - 0.75 - tR) / 2 + 0.05; for (const o of [-side, side]) for (const [k, y] of [['arch', fl[0] + 1.8], ['main', fl[1] + 2.05], ['arch', fl[2] + 1.8], ['main', fl[3] + 1.95]]) K[k].add(fx + nx * 0.02 + tx * o, y, fz + nz * 0.02 + tz * o, rot, { sx: 0.8, sy: 0.9, sz: 1 });
+      for (const o of [-1.25, 1.25]) { rowsAt(fx + nx * (d + 0.02) + tx * o, fz + nz * (d + 0.02) + tz * o, rot); K.top.add(fx + nx * (d + 0.02) + tx * o, D.wing + 2.0, fz + nz * (d + 0.02) + tz * o, rot, { sy: 0.85 }); }
       const e = half - 0.75 - tR; balustrade(fx + nx * 0.35 - tx * e, fz + nz * 0.35 - tz * e, fx + nx * 0.35 - tx * bw / 2, fz + nz * 0.35 - tz * bw / 2, D.wing + 0.1); balustrade(fx + nx * 0.35 + tx * bw / 2, fz + nz * 0.35 + tz * bw / 2, fx + nx * 0.35 + tx * e, fz + nz * 0.35 + tz * e, D.wing + 0.1);
       balustrade(fx + nx * (d + 0.3) - tx * bw / 2, fz + nz * (d + 0.3) - tz * bw / 2, fx + nx * (d + 0.3) + tx * bw / 2, fz + nz * (d + 0.3) + tz * bw / 2, D.wing + 0.1);
       // the gable: a brick and stone aedicule with an arched niche each side of a tall window
@@ -305,36 +309,51 @@ export function buildFounders(data, terrain) {
   // ================= massing
   const Pv = 16.2, o1 = 0.55, wo = HW - 0.4, eo = HL - 0.8, ei = qz1 + 3.35, mc = -0.4, mh = 5.7; // main wall lines of wings, end ranges and middle range
                                             // pavilion size; how far its walls stand out from the main walls
-  const OUT = [4.9, 7.5, 10.05, 17.5, 20.1, 22.7], COURT = [6.3, 8.85, 16.7, 19.25, 21.8]; // window positions either side of the doorway (outer front) and the centrepiece (court front)
+  // outer front of a wing, measured from its centre towards the corner pavilion: windows, splayed bays, centre of the doorway bay
+  const OUT = [-22.41, -19.43, -16.45, -9.17, -6.19, 3.39, 6.37, 9.35, 16.63, 19.61, 22.59], BAY = [-12.81, 12.99], DOOR = -1.4;
+  const COURT = [6.99, 9.36, 11.73, 17.7, 20.07, 22.44], CB = 14.7; // court front, either side of its centrepiece
   const zP = HL + o1 - Pv, xP = HW + o1 - Pv, zC = Pv / 2;              // inner edges of the corner pavilions; half length of the middle ones
   for (const sx of [1, -1]) {
     const x0 = sx > 0 ? qx : -wo, x1 = sx > 0 ? wo : -qx;
     for (const sz of [1, -1]) { // wing between a corner and a middle pavilion
       const a = sz > 0 ? zC : -zP, b = sz > 0 ? zP : -zC, zc = (a + b) / 2; block(x0, x1, a, b, D.wing); pitched(x0 + 1.1, x1 - 1.1, a, b, D.wing + 0.1, D.wingRidge, false);
       const X0 = sx * wo, len = b - a;
-      // counted on the south-west front (Wikimedia Commons) and in the list entry: from the doorway bay outwards three windows, a
-      // full-height splayed bay, three windows, then the pavilion's turret
-      windowsAt(X0, zc, sx, OUT); canted(X0, zc - 13.8, sx, 0); canted(X0, zc + 13.8, sx, 0);
-      balustrade(X0 + sx * 0.35, a, X0 + sx * 0.35, zc - 16.2, D.wing + 0.1); balustrade(X0 + sx * 0.35, zc - 11.4, X0 + sx * 0.35, zc + 11.4, D.wing + 0.1); balustrade(X0 + sx * 0.35, zc + 16.2, X0 + sx * 0.35, b, D.wing + 0.1);
-      // the columned doorway bay: quoins, paired columns on three floors, a triple chimney above
-      { const w = 6.4, d = 0.7; brick.box(X0 + sx * d / 2, (D.wing - FOOT) / 2, zc, d, D.wing + FOOT, w, 0, bt); for (const y of [...fl.slice(1), D.wing - 0.3]) stone.box(X0 + sx * d / 2, y, zc, d + 0.5, 0.36, w + 0.5, 0, stt);
-        for (let k = 0; k * 0.9 < D.wing - 1; k++) for (const e of [-1, 1]) stone.box(X0 + sx * d, 0.6 + k * 0.9, zc + e * (w / 2 - 0.3), 0.14, 0.5, k % 2 ? 0.55 : 0.85, 0, stt);
-        for (const [y, k] of [[fl[1] + 0.2, 'main'], [fl[2] + 0.2, 'main'], [fl[3] + 0.2, 'main']]) { for (const e of [-1.75, 1.75]) K.col.add(X0 + sx * (d + 0.35), y, zc + e, 0, { sx: 0.8, sy: (D.wing * 0.25 - 0.55) / 4, sz: 0.8 }); K[k].add(X0 + sx * (d + 0.02), y + 1.85, zc, faceRy(sx, 0)); }
-        { const g0 = Math.max(lvl(X0 + sx * 3, zc), -2.2) + 0.45; dark.box(X0 + sx * (d + 0.03), g0 + 1.3, zc, 0.06, 2.6, 1.5); stone.box(X0 + sx * (d + 0.3), g0 + 2.85, zc, 0.8, 0.4, 3.2, 0, stt); for (const e of [-1.2, 1.2]) K.col.add(X0 + sx * (d + 0.45), g0, zc + e, 0, { sx: 0.8, sy: 0.67, sz: 0.8 }); for (let k = 0; k < 4; k++) stone.box(X0 + sx * (d + 0.9 + k * 0.32), g0 - 0.12 - k * 0.15, zc, 0.34, 0.2, 3.4, 0, stt); } }
+      // counted on photographs of the south-west front (see the head of this file); u runs towards the corner pavilion
+      const at = u => zc + sz * u, X1 = X0 + sx * 0.35, rail = (u0, u1) => balustrade(X1, at(u0), X1, at(u1), D.wing + 0.1);
+      windowsAt(X0, sx, OUT.map(at)); for (const u of BAY) canted(X0, at(u), sx, 0);
+      rail(-len / 2, BAY[0] - 2.15); rail(BAY[0] + 2.15, DOOR - 3.3); rail(DOOR + 3.3, BAY[1] - 2.15); rail(BAY[1] + 2.15, len / 2);
+      // the doorway bay: two quoined brick piers, each with a small oval opening on every floor; between them an open recess with paired
+      // columns, a balustrade and a statue in a niche (no sash window); two brick turret-piers and an attic above the parapet
+      { const zd = at(DOOR), w = 6.6, d = 0.7, pw = 1.75, po = (w - pw) / 2, g0 = Math.max(lvl(X0 + sx * 3, zd), -2.2) + 0.45, rot = faceRy(sx, 0);
+        for (const e of [-1, 1]) {
+          brick.box(X0 + sx * d / 2, (D.wing - FOOT) / 2, zd + e * po, d, D.wing + FOOT, pw, 0, bt);
+          for (let k = 0; k * 0.9 < D.wing - 1; k++) for (const q of [-1, 1]) stone.box(X0 + sx * d, 0.6 + k * 0.9, zd + e * po + q * (pw / 2 - 0.2), 0.14, 0.5, k % 2 ? 0.35 : 0.55, 0, stt);
+          for (const f of [1, 2, 3]) K.small.add(X0 + sx * (d + 0.02), fl[f] + 1.95, zd + e * po, rot, { sx: 0.75, sy: 1.25, sz: 1 });
+          const tb = D.wing + 0.1, th = 5.3; brick.box(X0 - sx * 0.1, tb + th / 2, zd + e * po, 1.5, th, 1.5, 0, bt); for (const y of [tb + 0.2, tb + 2.3, tb + th - 0.9, tb + th]) stone.box(X0 - sx * 0.1, y, zd + e * po, 1.8, 0.24, 1.8, 0, stt);
+          const lz = new T.CylinderGeometry(0.42, 0.42, 0.14, 4); lz.rotateZ(Math.PI / 2); lz.translate(X0 + sx * 0.68, tb + 3.3, zd + e * po); X.stone.push(lz); const sh = new T.CylinderGeometry(0.8, 0.8, 0.9, 12, 1, false, 0, Math.PI); sh.rotateZ(Math.PI / 2); sh.translate(X0 - sx * 0.1, tb + th + 0.1, zd + e * po); X.stone.push(sh);
+        }
+        brick.box(X0 - sx * 0.4, D.wing + 1.7, zd, 0.9, 3.4, w - 2 * pw, 0, bt); stone.box(X0 - sx * 0.4, D.wing + 3.45, zd, 1.2, 0.24, w - 2 * pw, 0, stt); K.top.add(X0 + sx * 0.07, D.wing + 1.9, zd - 0.75, rot, { sx: 0.8, sy: 0.85, sz: 1 }); K.arch.add(X0 + sx * 0.07, D.wing + 1.7, zd + 0.75, rot, { sx: 0.75, sy: 0.75, sz: 1 });
+        for (const y of [...fl.slice(1), D.wing - 0.3]) stone.box(X0 + sx * d / 2, y, zd, d + 0.5, 0.36, w + 0.5, 0, stt);
+        for (const f of [1, 2, 3]) if (fl[f] > g0 + 2.2) {
+          const y = fl[f] + 0.2, h = 3.4; for (const e of [-1.2, 1.2]) K.col.add(X0 + sx * (d - 0.05), y, zd + e, 0, { sx: 0.8, sy: h / 4, sz: 0.8 }); balustrade(X0 + sx * (d - 0.1), zd - 1, X0 + sx * (d - 0.1), zd + 1, y);
+          if (f < 2) continue; // the statues are photographed on the upper two floors only
+          stone.box(X0 + sx * 0.04, y + 1.75, zd, 0.08, 2.9, 1.7, 0, stt); dark.box(X0 + sx * 0.09, y + 1.75, zd, 0.04, 2.4, 1.05); const fig = lathe([[0, 0], [0.3, 0], [0.26, 0.5], [0.2, 0.95], [0.25, 1.35], [0.09, 1.5], [0.13, 1.65], [0, 1.82]], 8); fig.translate(X0 + sx * 0.3, y + 0.75, zd); X.stone.push(fig); stone.box(X0 + sx * 0.3, y + 0.4, zd, 0.6, 0.7, 0.7, 0, stt);
+        }
+        dark.box(X0 + sx * 0.04, g0 + 1.3, zd, 0.06, 2.6, 1.5); stone.box(X0 + sx * (d + 0.1), g0 + 2.85, zd, 1.2, 0.4, 3.2, 0, stt); for (const e of [-1.2, 1.2]) K.col.add(X0 + sx * (d + 0.35), g0, zd + e, 0, { sx: 0.8, sy: 0.67, sz: 0.8 }); for (let k = 0; k < 4; k++) stone.box(X0 + sx * (d + 0.8 + k * 0.32), g0 - 0.12 - k * 0.15, zd, 0.34, 0.2, 3.4, 0, stt); }
       // dormers behind the balustrade and chimneys on both slopes
-      for (const e of [-1, 1]) { for (const o of [...OUT, 13.8]) K.dormer.add(X0 - sx * 1.55, D.wing + 1.25, zc + e * o, faceRy(sx, 0)); for (const o of [...COURT, 12.7]) K.dormer.add(sx * qx + sx * 1.55, D.wing + 1.25, sz * QC + e * o, faceRy(-sx, 0)); }
+      for (const u of [...OUT, ...BAY]) K.dormer.add(X0 - sx * 1.55, D.wing + 1.25, at(u), faceRy(sx, 0)); for (const e of [-1, 1]) { for (const o of [...COURT, CB]) K.dormer.add(sx * qx + sx * 1.55, D.wing + 1.25, sz * QC + e * o, faceRy(-sx, 0)); }
       // stacks where the survey shows them: eight pairs to each half wing
       for (const q of [-23.3, -16.2, -9.3, -2.5, 2.5, 9.6, 16.7, 23.5]) for (const x of [49.0, 41.5]) K.chim.add(sx * x, D.chimney - chimH - 1.6, sz * QC + q, 0);
       // court front: centrepiece with triple arched windows on three floors under a segmental pediment, canted bays either side
-      const xq = sx * qx, zq = sz * QC, n = -sx, w = 9.2, d = 0.8, lq = Q - 1;
-      windowsAt(xq, zq, n, COURT);
-      canted(xq, zq - 12.7, n, 0); canted(xq, zq + 12.7, n, 0);
+      const xq = sx * qx, zq = sz * QC, n = -sx, w = 11.2, d = 0.8, lq = Q - 1;
+      for (const e of [-1, 1]) windowsAt(xq, n, COURT.map(o => zq + e * o));
+      for (const e of [-1, 1]) canted(xq, zq + e * CB, n, 0, 1.8, 0.9);
       brick.box(xq + n * d / 2, (D.wing - FOOT) / 2, zq, d, D.wing + FOOT, w, 0, bt); for (const y of [...fl.slice(1), D.wing - 0.35]) stone.box(xq + n * d / 2, y, zq, d + 0.4, 0.4, w + 0.4, 0, stt);
-      for (const f of [1, 2, 3]) for (const o of [-1.55, 0, 1.55]) K.arch.add(xq + n * (d + 0.02), fl[f] + 1.7, zq + o, faceRy(n, 0)); for (const o of [-1.55, 0, 1.55]) K.small.add(xq + n * (d + 0.02), D.wing - 0.95, zq + o, faceRy(n, 0)); for (const f of [1, 2, 3]) for (const e of [-3.3, 3.3]) K.small.add(xq + n * (d + 0.02), fl[f] + 1.9, zq + e, faceRy(n, 0));
+      for (const f of [1, 2, 3]) for (const o of [-1.55, 0, 1.55]) K.arch.add(xq + n * (d + 0.02), fl[f] + 1.7, zq + o, faceRy(n, 0)); for (const o of [-1.55, 0, 1.55]) K.small.add(xq + n * (d + 0.02), D.wing - 0.95, zq + o, faceRy(n, 0)); for (const f of [1, 2, 3]) for (const e of [-4.5, 4.5]) K.small.add(xq + n * (d + 0.02), fl[f] + 1.9, zq + e, faceRy(n, 0), { sx: 0.75, sy: 1.25, sz: 1 });
       { const g0 = lvl(xq + n * 2, zq); dark.box(xq + n * (d + 0.03), g0 + 1.2, zq + 0.9, 0.06, 2.4, 1.3); if (g0 < -1) K.ground.add(xq + n * (d + 0.02), g0 + 1.9, zq - 1.0, faceRy(n, 0)); }
-      { const pw = w / 2 + 0.2, ph = 3.2, sh = new T.Shape(); sh.moveTo(-pw, 0); sh.lineTo(pw, 0); sh.absellipse(0, 0, pw, ph, 0, Math.PI, false); const geo = new T.ExtrudeGeometry(sh, { depth: 1.0, bevelEnabled: false, curveSegments: 18 }); geo.rotateY(faceRy(n, 0)); geo.translate(xq + n * (d - 0.8), D.wing + 1.3, zq); X.stone.push(geo.index ? geo.toNonIndexed() : geo);
+      { const w = 9.2, pw = w / 2 + 0.2, ph = 3.2, sh = new T.Shape(); sh.moveTo(-pw, 0); sh.lineTo(pw, 0); sh.absellipse(0, 0, pw, ph, 0, Math.PI, false); const geo = new T.ExtrudeGeometry(sh, { depth: 1.0, bevelEnabled: false, curveSegments: 18 }); geo.rotateY(faceRy(n, 0)); geo.translate(xq + n * (d - 0.8), D.wing + 1.3, zq); X.stone.push(geo.index ? geo.toNonIndexed() : geo);
         brick.box(xq + n * (d - 0.4), D.wing + 0.7, zq, 0.9, 1.3, w, 0, bt); for (const o of [-1.4, 0, 1.4]) K.small.add(xq + n * (d + 0.07), D.wing + 0.75, zq + o, faceRy(n, 0)); const rim = new T.TorusGeometry(1, 0.06, 5, 20, Math.PI); rim.scale(pw, ph, 3); rim.rotateY(faceRy(n, 0)); rim.translate(xq + n * (d + 0.25), D.wing + 1.35, zq); X.stone.push(rim); }
-      const c = xq + n * 0.35; balustrade(c, zq - lq / 2 + 2.6, c, zq - 15.1, D.wing + 0.1); balustrade(c, zq - 10.3, c, zq - w / 2, D.wing + 0.1); balustrade(c, zq + w / 2, c, zq + 10.3, D.wing + 0.1); balustrade(c, zq + 15.1, c, zq + lq / 2 - 2.6, D.wing + 0.1);
+      const c = xq + n * 0.35; for (const e of [-1, 1]) for (const [p, q] of [[w / 2, CB - 1.8], [CB + 1.8, lq / 2 - 2.6]]) balustrade(c, zq + e * p, c, zq + e * q, D.wing + 0.1);
     }
     for (const sz of [1, -1]) pavilion(...(sx > 0 ? [xP, HW + o1] : [-HW - o1, -xP]), ...(sz > 0 ? [zP, HL + o1] : [-HL - o1, -zP]), [[sx, 0], [0, sz], [-sx, 0], [0, -sz]].filter((f, i) => i < 2));
     pavilion(...(sx > 0 ? [xP, HW + o1] : [-HW - o1, -xP]), -zC, zC, [[sx, 0]]);
