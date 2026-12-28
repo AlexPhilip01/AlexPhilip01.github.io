@@ -14,6 +14,9 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import build_terrain as B
 O = json.load(open(os.path.join(HERE, 'source/osm2026.json'))); C = json.load(open(os.path.join(HERE, '../data/campus.json')))
 Q = json.load(open(os.path.join(HERE, 'source/osm2026b.json')))   # Phase 4B: walls, paths, access tags, crossings
+Q3 = json.load(open(os.path.join(HERE, 'source/osm2026c.json')))  # Phase 4C: one-way system, gates, signs, signals
+Q['roads'] += [dict(id='bakeham-exit', a='permissive; one way out', p=[p for p in Q3['bakeham_exit']['p'][3:]]), dict(id='estates', a='permissive to a locked gate', p=[[203, -410], [206, -410], [207, -411], [218, -415.5]]),
+               dict(id='runnymede-2-gap', a='private', p=[[304.2, -59], [304.6, -52], [304.8, -46], [304.4, -40]])]   # the last widens a road the model had at 2.0 m to the 3.4 m the 2023 survey shows clear between the buildings
 DTM, DSM = B.load('dtm_1m.png'), B.load('dsm_1m.png'); X0 = B.CROP['e0'] - B.E_ORG; Z0 = B.N_ORG - B.CROP['n1']; ND = np.nan_to_num(DSM - DTM); HH, WW = ND.shape
 G = C['grid']; LC = cv2.imread(os.path.join(HERE, '../data/landcover.png'), 0); DET = G['a'] * G['e'] - G['b'] * G['d']
 
@@ -29,7 +32,7 @@ _m = np.zeros(LC.shape, np.uint8)
 for w in Q['paths']: cv2.polylines(_m, [np.round(np.array([grid_ij(*p) for p in w['p']]) * 16).astype(np.int32)], False, 1, 3, shift=4)
 LC[(_m > 0) & np.isin(LC, (0, 1, 2))] = 7
 # ---- and three mapped service roads the model did not have: 4.4 m wide (estimated), never over a building
-EXTRA = {'north-of-hub': 4.4, 'p6': 4.4, 'sports-d': 6.0}; _m = np.zeros(LC.shape, np.uint8); _b = np.zeros(LC.shape, np.uint8)
+EXTRA = {'north-of-hub': 4.4, 'p6': 4.4, 'sports-d': 6.0, 'bakeham-exit': 6.0, 'estates': 4.4, 'runnymede-2-gap': 3.4}; _m = np.zeros(LC.shape, np.uint8); _b = np.zeros(LC.shape, np.uint8)
 for w in Q['roads']:
     if w['id'] in EXTRA: cv2.polylines(_m, [np.round(np.array([grid_ij(*p) for p in w['p']]) * 16).astype(np.int32)], False, 1, max(1, round(EXTRA[w['id']] / G['cell_m'])), shift=4)
 for b in C['buildings']: cv2.fillPoly(_b, [np.round(np.array([grid_ij(*p) for p in b['o']]) * 16).astype(np.int32)], 1, shift=4)
@@ -56,6 +59,8 @@ EDGE = np.zeros((HH, WW), np.uint8)                       # driven centre lines,
 for e in C['roads']['edges']: cv2.polylines(EDGE, [np.round((np.array(e[4]) - [X0, Z0]) * 16).astype(np.int32)], False, 1, 5, shift=4)
 for w in Q['roads']:
     if w['id'] in EXTRA: cv2.polylines(EDGE, [np.round((np.array(w['p']) - [X0, Z0]) * 16).astype(np.int32)], False, 1, 4, shift=4)
+# the walls are measured against the roads without the new exit, whose mapped gap they already leave
+_l = np.zeros((HH, WW), np.uint8); cv2.polylines(_l, [np.round((np.array(next(w['p'] for w in Q['roads'] if w['id'] == 'bakeham-exit')) - [X0, Z0]) * 16).astype(np.int32)], False, 1, 8, shift=4)
 free = lambda x, z: not val(ROAD, x, z) and not val(BLD, x, z)
 
 
@@ -174,7 +179,8 @@ def road_dir(x, z):
             t = max(0, min(1, ((x - ax) * vx + (z - az) * vz) / L2)); d = math.hypot(x - ax - vx * t, z - az - vz * t)
             if d < best[0]: best = (d, vx / math.sqrt(L2), vz / math.sqrt(L2), ax + vx * t, az + vz * t)
     return best
-clear_ = lambda x, z: free(x, z) and all(not val(ROAD, x + a, z + b) for a, b in ((.5, 0), (-.5, 0), (0, .5), (0, -.5)))
+road_ = lambda x, z: val(ROAD, x, z) and not val(_l, x, z)
+clear_ = lambda x, z: not val(BLD, x, z) and all(not road_(x + a, z + b) for a, b in ((0, 0), (.5, 0), (-.5, 0), (0, .5), (0, -.5)))
 def whole(line):
     S = []
     for (ax, az), (bx, bz) in zip(line, line[1:]):
@@ -244,6 +250,10 @@ out['access'] = [
     dict(id='sports-link', name='Runnymede 1 to the Sports Centre car park', status='pedestrian', w=2.6, pts=zone('sports-link-step-free'), basis=f"{SRC4B}: tarmac footpath; AccessAble route guide: step free, about 90 m, steep, ending at a zebra crossing in the Sports Centre car park."),
     dict(id='gowar-steps', name='Gowar to the Sports Centre road, by steps', status='pedestrian', w=2.6, pts=zone('sports-link-steps') + zone('sports-link-steps-end')[1:], basis=f"{SRC4B}: compacted path with ten steps, permissive."),
     dict(id='gowar', name='Gowar and Wedderburn road', status='open', w=0, pts=[], basis=f"{SRC4B}: two-lane service road, permissive, from the Spine Road past the front of Gowar. The mapped gate beyond it is closed to motor vehicles."),
+    dict(id='piggery', name='Piggery Gate', status='closed', w=9, pts=[[194, -436], [204, -420]], basis=f"{SRC4B}: rising bollards, named Piggery Gate, across the road (mapped August 2026). Royal Holloway's estate plan: closed to vehicles for over ten years; its travel plan counts vehicles entering only at the main gate and leaving only by Bakeham Lane (May 2024). Opened for a Spine Road closure in May 2025, so it can be opened when authorised. Pedestrians pass."),
+    dict(id='main-gate', name='Main gate', status='oneway', w=0, pts=[], basis=f"{SRC4B}: one way in, with one-way signs mapped on both sides; the travel plan counted 2,155 vehicles entering here on a day in May 2024."),
+    dict(id='bakeham-exit', name='Bakeham Lane exit', status='oneway', w=0, pts=[], basis=f"{SRC4B}: two lanes, one way out. June 2026 campus map: 'Exit only for vehicles'. Travel plan: 2,158 vehicles leaving here on a day in May 2024. 'No entry' signs on both sides in a 2009 photograph (Geograph 1362395)."),
+    dict(id='lift-gate-davison', name='Lift gate by the Davison Building', status='permit', w=0, pts=[], basis=f"{SRC4B}: locked lift gate, motor vehicles by exceptional permit (October 2026). Not used as a through route; deliveries and permit holders may pass."),
     dict(id='runnymede', name='Runnymede roads and the road north of The Hub', status='open', w=0, pts=[], basis=f"{SRC4B}: private, that is for residents, permit holders and deliveries; a mapped lift gate stands on the northern one. Left open in the model so that the halls can be reached; the permit rule is noted, not enforced.")]
 def on_road(x, z, reach):
     d, rx, rz, cx, cz = road_dir(x, z)
@@ -256,17 +266,46 @@ def on_road(x, z, reach):
 out['crossings'], miss = [], []
 for c in Q['crossings']:
     q = on_road(c['x'], c['z'], 9)
-    if q and all(math.dist(q[:2], o[:2]) > 5 for o in out['crossings']): out['crossings'].append([*q, c['c'], 1 if c['s'] == 'table' else 0])
+    if q and all(math.dist(q[:2], o[:2]) > 5 for o in out['crossings']): out['crossings'].append([*q, c['c'], 1 if c['s'] == 'table' else 0, 1 if any(math.dist((c['x'], c['z']), t) < 1 for t in Q3['tactile']) else 0])
     else: miss.append((c['x'], c['z'], c['c']))
 deg = [0] * len(C['roads']['nodes'])
 for e in C['roads']['edges']: deg[e[0]] += 1; deg[e[1]] += 1
 J = [n for n, k in zip(C['roads']['nodes'], deg) if k > 2]; out['give_way'] = []
 for x, z in Q['give_way']:
+    if math.dist((x, z), (-378.5, 86)) < 2: continue   # the Bakeham Lane exit, placed below from its photograph
     q = on_road(x, z, 7)
     if not q: miss.append((x, z, 'give way')); continue
     n = min(J, key=lambda j: math.dist(j, q[:2])); f = (n[0] - q[0]) * math.sin(q[2]) + (n[1] - q[1]) * math.cos(q[2]); out['give_way'].append([q[0], q[1], round(q[2] if f > 0 else q[2] + math.pi, 2), q[3]])
 out['humps'] = [q for x, z in Q['humps'] for q in [on_road(x, z, 7)] if q]
 out['gates'] = [[g['x'], g['z'], g['t']] for g in Q['gates'] if g['t'] in ('swing_gate', 'cycle_barrier') and not val(EDGE, g['x'], g['z'])]
+# ---- Phase 4C: the one-way system, the exit to Bakeham Lane, closed and permit gates, signals and signs
+ex = next(w['p'] for w in Q['roads'] if w['id'] == 'bakeham-exit'); a_ = math.atan2(ex[-1][0] - ex[-2][0], ex[-1][1] - ex[-2][1])
+out['give_way'].append([round(ex[-2][0] + math.sin(a_) * 1.2, 1), round(ex[-2][1] + math.cos(a_) * 1.2, 1), round(a_, 2), 6.0, 1])
+out['road_links'] = [dict(id='bakeham-exit', p=ex, w=6.0)]
+out['oneway'] = [dict(id=o['id'], p=o['p'], basis=o['basis']) for o in Q3['oneway']]
+# lines a car may cross one way only: [x, z, half width, allowed direction x, z, what the driver is told]
+out['no_entry'] = [[-250.6, -109.6, 8, .66, .75, 'Entry only. Leave campus by the Bakeham Lane exit, past car park 12.'], [ex[-3][0], ex[-3][1], 6, math.sin(a_), math.cos(a_), 'No entry. This is the way out of campus; come in by the main gate.']]
+out['no_entry'] = [[round(v, 3) if isinstance(v, float) else v for v in n] for n in out['no_entry']]
+out['closed'] = [dict(id='piggery', kind='rising bollards', p=Q3['bollards_piggery'])]
+out['permit_gates'] = [dict(x=g[0], z=g[1], t=g[2]) for g in Q3['permit_gates'] if 'motor vehicles by' in g[2]]
+wn = {w['id']: w['p'] for w in Q['walls']}
+out['piers'] = [dict(x=wn['egham-hill-west'][0][0], z=wn['egham-hill-west'][0][1]), dict(x=wn['bakeham-prune-hill'][0][0], z=wn['bakeham-prune-hill'][0][1])]
+out['signals'] = []
+for x, z, t in Q3['signals']:
+    q = on_road(x, z, 7)
+    if not q: miss.append((x, z, 'traffic signal')); continue
+    cen = (-430, 0) if t == 'junction' else (q[0] + (1 if x < -130 else -1) * 5, q[1] - (1 if x < -130 else -1) * 5)   # towards the junction, or across the crossing
+    f = (cen[0] - q[0]) * math.sin(q[2]) + (cen[1] - q[1]) * math.cos(q[2]); h = q[2] if f > 0 else q[2] + math.pi; off = q[3] / 2 + .7
+    out['signals'].append([round(q[0] + math.cos(h) * off, 1), round(q[1] - math.sin(h) * off, 1), round(h + math.pi, 2)])   # on the left of the approach, facing it
+out['signs'] = []
+for x, z, c, d in Q3['signs']:
+    q = seat(x, z, 4); b = math.radians(d); q and out['signs'].append([float(q[0]), float(q[1]), round(math.atan2(math.sin(b), -math.cos(b)), 2), c])
+for p, s in zip(out['piers'], (-1, 1)):   # 'no entry' either side of the exit, facing Bakeham Lane (photograph, 2009)
+    out['signs'].append([round(p['x'] + math.sin(a_) * .9 + (0 if s < 0 else .3), 1), round(p['z'] + math.cos(a_) * .9 + (-.6 if s < 0 else .6), 1), round(a_, 2), '616'])
+k = [[80, -182.6], [83, -182.6], [83, -179.4], [80, -179.4]]; m_ = poly([k]) > 0;   # where the survey shows it, 2 m west of the map's outline
+out['small_buildings'] = [dict(p=k, top=round(float(np.percentile(DSM[m_], 75)), 1), base=round(float(np.median(DTM[m_])), 1), basis='OpenStreetMap building, no name or use; height from the 2023 survey')]
+out['fence_kind'] = [next((f['id'] for f in Q['fences'] if math.dist(f['p'][0], q[0]) < 60 and any(math.dist(p, v) < 3 for p in f['p'] for v in q)), '') for q in out['fences']]
+print('one-way', len(out['oneway']), 'signals', out['signals'], 'signs', out['signs'], 'kiosk', out['small_buildings'])
 print('walls: id, mapped m, built m, moved m, runs, height'); [print('  ', *w) for w in WALLS]; print('not placed', miss)
 
 # ---- car parks: signs beside their entrances, and an illustrative bay layout that keeps clear of the driven lines

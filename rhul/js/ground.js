@@ -174,21 +174,26 @@ export function buildMarkings(data, terrain, env) {
   g.add(instanced(flat, yellow, yl, { shadow: false }));
   // crossings at their mapped positions (tools/build_environment.py): [x, z, road direction, road width, kind, raised table]
   //   zebra: mapped as zebra; marked: mapped as marked, drawn as a zebra because that is the only marking recorded on campus
-  //   courtesy: tactile paving and, where mapped, a raised table, without stripes; signals: studded crossing on the public road
+  //   courtesy: a raised table where mapped, without stripes; tactile paving only where it is mapped or in AccessAble's guide; signals: studded crossing on the public road
   const stripes = [], studs = [], posts = [], signs = [], tact = [], tables = [], black = [];
-  for (const [x, z, a, w, kind, table] of env.crossings) {
+  for (const [x, z, a, w, kind, table, tactile] of env.crossings) {
     const nx = Math.cos(a), nz = -Math.sin(a), at = (u, v) => ({ x: x + nx * u + Math.sin(a) * v, z: z + nz * u + Math.cos(a) * v, ry: a });
     if (kind === 'zebra' || kind === 'marked') { const n = Math.max(2, Math.floor((w - 0.6) / 1.2)); for (let k = 0; k < n; k++) stripes.push(lay({ ...at((k - (n - 1) / 2) * 1.2, 0), sx: 0.6, sz: 2.6 }, 1.1)); }
     if (kind === 'signals') for (let k = 0; k * 0.5 < w; k++) for (const v of [-1.4, 1.4]) studs.push(lay({ ...at(-w / 2 + 0.25 + k * 0.5, v), sx: 0.12, sz: 0.12 }, 0.6));
     if (table) for (const v of [-2.6, 2.6]) for (let k = 0; k < 3; k++) tables.push(lay({ ...at((k - 1) * w / 3.4, v), sx: 0.5, sz: 0.9 }, 0.8));
-    for (const sd of [-1, 1]) tact.push(lay({ ...at(sd * (w / 2 + 0.75), 0), sx: 0.8, sz: 2.4, up: 0.09 }, 0.8));
+    if (tactile) for (const sd of [-1, 1]) tact.push(lay({ ...at(sd * (w / 2 + 0.75), 0), sx: 0.8, sz: 2.4, up: 0.09 }, 0.8));
     if (table && kind !== 'signals') for (const sd of [-1, 1]) { const q = at(sd * (w / 2 + 0.9), sd * 5); posts.push({ x: q.x, y: 1.3, z: q.z }); signs.push({ x: q.x, y: 2.35, z: q.z, ry: a + (sd > 0 ? Math.PI : 0) }); }
   }
   for (const t of tact) t.y += t.up;
   g.add(instanced(flat, white, stripes, { shadow: false })); g.add(instanced(flat, white, studs, { shadow: false })); g.add(instanced(flat, white, tables, { shadow: false }));
   g.add(instanced(flat, MT.std('tactile', { tex: MT.painted('tactile', 128, ({ a, h, r, w }) => { a.fillStyle = '#b79a72'; a.fillRect(0, 0, w, w); h.fillStyle = '#404040'; h.fillRect(0, 0, w, w); r.fillStyle = '#d8d8d8'; r.fillRect(0, 0, w, w); for (let i = 0; i < 6; i++) for (let j = 0; j < 12; j++) { const X = (i + 0.5) * w / 6, Y = (j + 0.5) * w / 12; a.fillStyle = '#c6aa82'; a.beginPath(); a.ellipse(X, Y, w / 20, w / 40, 0, 0, 7); a.fill(); h.fillStyle = '#d0d0d0'; h.beginPath(); h.ellipse(X, Y, w / 20, w / 40, 0, 0, 7); h.fill(); } }), rough: 0.85 }), tact, { shadow: false }));
   // give-way lines on the left half of the road, facing the junction, at mapped points
-  const gw = []; for (const [x, z, a, w] of env.give_way) { const nx = Math.cos(a), nz = -Math.sin(a), half = w / 2, n = Math.max(2, Math.round(half / 0.9)); for (const v of [0, 0.35]) for (let k = 0; k < n; k++) { const u = (k + 0.5) * half / n; gw.push(lay({ x: x + nx * u + Math.sin(a) * v, z: z + nz * u + Math.cos(a) * v, ry: a, sx: half / n * 0.66, sz: 0.2 }, 0.8)); } } g.add(instanced(flat, white, gw, { shadow: false }));
+  const gw = []; for (const [x, z, a, w, full] of env.give_way) { const nx = Math.cos(a), nz = -Math.sin(a), half = full ? w - 0.5 : w / 2, n = Math.max(2, Math.round(half / 0.9)), u0 = full ? -half / 2 : 0;
+    if (full) { // a one-way exit gives way across its whole mouth, with a triangle in each of its two lanes and a line between them (photograph of the Bakeham Lane exit)
+      const at = (u, v) => ({ x: x + nx * u + Math.sin(a) * v, z: z + nz * u + Math.cos(a) * v }), seg = (p, q) => { const A = at(...p), B = at(...q); gw.push(lay({ x: (A.x + B.x) / 2, z: (A.z + B.z) / 2, ry: Math.atan2(B.x - A.x, B.z - A.z), sx: 0.15, sz: Math.hypot(B.x - A.x, B.z - A.z) }, 0.6)); };
+      for (const c of [-half / 4, half / 4]) { seg([c - 0.62, -3.2], [c + 0.62, -3.2]); seg([c - 0.62, -3.2], [c, -1.4]); seg([c + 0.62, -3.2], [c, -1.4]); } seg([0, -4.2], [0, -0.5]);
+    }
+    for (const v of [0, 0.35]) for (let k = 0; k < n; k++) { const u = u0 + (k + 0.5) * half / n; gw.push(lay({ x: x + nx * u + Math.sin(a) * v, z: z + nz * u + Math.cos(a) * v, ry: a, sx: half / n * 0.66, sz: 0.2 }, 0.8)); } } g.add(instanced(flat, white, gw, { shadow: false }));
   // speed humps at mapped points: a low dark ramp with white arrowheads (appearance only; the car is not lifted)
   const arrows = []; for (const [x, z, a, w] of env.humps) { for (let n = Math.ceil((w - 0.4) / 0.8), k = 0; k < n; k++) { const u = (k + 0.5) / n * (w - 0.4) - (w - 0.4) / 2; for (const v of [-0.4, 0.4]) black.push(lay({ x: x + Math.cos(a) * u + Math.sin(a) * v, z: z - Math.sin(a) * u + Math.cos(a) * v, ry: a, sx: (w - 0.4) / n + 0.03, sz: 0.82 }, 0.4)); } for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) { const u = sd * w / 4, v = -sd * (0.55 - k * 0.3); arrows.push(lay({ x: x + Math.cos(a) * u + Math.sin(a) * v, z: z - Math.sin(a) * u + Math.cos(a) * v, ry: a, sx: 0.9 - k * 0.3, sz: 0.16 }, 0.8)); } }
   for (const o of arrows) o.y += 0.025; g.add(instanced(flat, MT.std('hump', { color: '#17171a', rough: 0.95, envI: 0.3 }), black.map(o => ({ ...o, y: o.y + 0.01 })), { shadow: false })); g.add(instanced(flat, white, arrows, { shadow: false }));

@@ -26,7 +26,7 @@ const coarse = matchMedia('(pointer: coarse)').matches;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const BASE = new URL('../', import.meta.url).href; // rhul/
 
-function progress(label, f) { const el = $('loadingBar'); if (el) el.style.width = Math.round(f * 100) + '%'; const t = $('loadingText'); if (t) t.textContent = label; }
+function progress(label, f) { performance.mark('rhul:' + label); const el = $('loadingBar'); if (el) el.style.width = Math.round(f * 100) + '%'; const t = $('loadingText'); if (t) t.textContent = label; }
 // The land-cover image is read back pixel by pixel, so it must not taint the canvas. Some hosts (for example preview
 // services) redirect images to another origin; fetching the bytes and decoding them from a local blob URL keeps the
 // image same-origin wherever it is served from.
@@ -48,6 +48,17 @@ async function main() {
   data.access = (data.access || []).filter(a => !env.access.some(b => b.id === a.id)).concat(env.access);
   { const N = data.paths.nodes, node = ([x, z]) => { let k = N.findIndex(n => Math.hypot(n[0] - x, n[1] - z) < 4); if (k < 0) { k = N.length; N.push([x, z]); } return k; };
     for (const w of env.paths) { const p = w.p.map(q => q.slice()), L = p.reduce((s, q, i) => i ? s + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0, 0); data.paths.edges.push([node(p[0]), node(p[p.length - 1]), L, 1.8, p]); } }
+
+  // Phase 4C: roads missing from the graph (the exit to Bakeham Lane) join it at a node, or part-way along a road, which is then split there
+  for (const l of env.road_links) {
+    const N = data.roads.nodes, E = data.roads.edges, len = p => p.reduce((s, q, i) => i ? s + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0, 0);
+    const join = ([x, z]) => {
+      const n = N.findIndex(q => Math.hypot(q[0] - x, q[1] - z) < 6); if (n >= 0) return n; let b = [1e9];
+      E.forEach((e, i) => { for (let k = 0; k + 1 < e[4].length; k++) { const [a, c] = [e[4][k], e[4][k + 1]], dx = c[0] - a[0], dz = c[1] - a[1], t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1), q = [a[0] + dx * t, a[1] + dz * t], d = Math.hypot(q[0] - x, q[1] - z); if (d < b[0]) b = [d, i, k, q]; } });
+      const [, i, k, q] = b, e = E[i], m = N.length; N.push(q); const p1 = [...e[4].slice(0, k + 1), q], p2 = [q, ...e[4].slice(k + 1)]; E.push([m, e[1], len(p2), e[3], p2]); E[i] = [e[0], m, len(p1), e[3], p1]; return m;
+    };
+    const a = join(l.p[0]), z = join(l.p[l.p.length - 1]), p = [N[a], ...l.p.slice(1, -1), N[z]]; E.push([a, z, len(p), l.w, p]);
+  }
 
   // ---------------------------------------------------------------- renderer and scene
   const canvas = $('scene');
@@ -142,14 +153,14 @@ async function main() {
 
   // ---------------------------------------------------------------- car, traffic, people
   const car = buildCar(); flatten(car.body, { keep: o => car.wheels.some(w => w.hub === o) }); scene.add(car.root);
-  const router = new Router(data.roads, data.access);
+  const router = new Router(data.roads, data.access, { oneway: env.oneway, permit: env.permit_gates });
   // pedestrian-only zones (campus.json, access register) are closed to the car in every mode, and so are the two quads
   const walkOnly = (data.access || []).filter(a => a.status === 'pedestrian' && a.pts.length > 1);
   const noEntry = (x, z) => {
     for (const a of walkOnly) for (let i = 0; i < a.pts.length - 1; i++) if (distToSegment(x, z, a.pts[i][0], a.pts[i][1], a.pts[i + 1][0], a.pts[i + 1][1]) < a.w / 2) return lc.at(x, z) !== CLS.ROAD;
     return founders.quads.some(q => pointInPoly(x, z, q));
   };
-  const driver = new Driver({ grid, lc, a30: data.routes.A30, roadEdges: data.roads.edges, terrain, noEntry });
+  const driver = new Driver({ grid, lc, a30: data.routes.A30, roadEdges: data.roads.edges, terrain, noEntry, noEntryLines: env.no_entry });
   driver.place(entrance.start.x, entrance.start.z, entrance.start.h);
   const traffic = buildTraffic(data, scene, terrain);
   const walkers = buildWalkers(data, scene, terrain, isPhone ? 14 : 34);
@@ -323,7 +334,7 @@ async function main() {
     if (!on) { setCamButton(); }
   }
   // tell the driver why the car stops at a pedestrian zone
-  let lastZone = 0; const zoneNote = () => { if (driver.atNoEntry) { driver.atNoEntry = false; if (performance.now() - lastZone > 8000 && !tour.active && !tour.autopilot) toast('Pedestrians only beyond this point.'); lastZone = performance.now(); } };
+  let lastZone = 0; const zoneNote = () => { if (driver.atNoEntry) { driver.atNoEntry = false; if (performance.now() - lastZone > 8000 && !tour.active && !tour.autopilot) toast(driver.noEntryText || 'Pedestrians only beyond this point.'); driver.noEntryText = null; lastZone = performance.now(); } };
   $('mapBtn').addEventListener('click', () => { map.setOpen(!map.open); started(); });
   $('mapClose').addEventListener('click', () => map.setOpen(false));
   $('mapFit').addEventListener('click', () => map.fitCampus());
@@ -383,6 +394,9 @@ async function main() {
   cardBody.innerHTML = $('tpl-start').innerHTML; card.classList.add('on'); shownKey = 'start';
   // proximity: show the card for the nearest landmark you drive up to (as in the original project)
   const prox = ENTRIES.filter(e => e.tour || e.ref.building).map(e => { const p = entryPos(e); const it = e.ref.building ? itemFor(e.ref.building) : null; const rad = it ? Math.sqrt(Math.abs(ringArea(it.rings[0]))) * 0.75 + 18 : e.ref.place ? ((data.places.find(q => q.id === e.ref.place) || {}).r || 60) : 40; return p ? { e, p, rad, it } : null; }).filter(Boolean);
+  // a word when the visitor drives past a permit gate or on to a private road; these are not blocked, so that authorised use stays possible
+  const notices = [...env.permit_gates.map(g => ({ near: (x, z) => Math.hypot(g.x - x, g.z - z) < 7, text: 'Permit holders and deliveries only beyond this gate.' })), ...data.access.filter(a => a.status === 'restricted' && a.pts.length > 1).map(a => ({ near: (x, z) => a.pts.some((q, i) => i && distToSegment(x, z, ...a.pts[i - 1], ...q) < a.w / 2), text: 'Private road: authorised vehicles only.' }))]; let inNotice = null;
+  function permitNote() { const n = tour.active || tour.autopilot ? null : notices.find(q => q.near(driver.x, driver.z)) || null; if (n && n !== inNotice) toast(n.text); inNotice = n; }
   let proxCheck = 0;
   function proximity() {
     if (!hasStarted || tour.active || map.open || selected) return;
@@ -416,7 +430,7 @@ async function main() {
     const texel = (2 * SHR) / SH; focus.x = Math.round(focus.x / texel) * texel; focus.z = Math.round(focus.z / texel) * texel;
     fsun.copy(sunDir).multiplyScalar(300).add(focus); sun.position.copy(fsun); sun.target.position.copy(focus); sun.target.updateMatrixWorld();
     sky.sky.position.copy(camera.position);
-    if (now - proxCheck > 250) { proxCheck = now; proximity(); }
+    if (now - proxCheck > 250) { proxCheck = now; proximity(); permitNote(); }
     map.draw(); engineSound(); zoneNote();
     speedEl.textContent = Math.round(Math.abs(driver.v) * 2.237) + ' mph';
     if (tour.active || tour.autopilot) $('tourDist').textContent = tour.phase === 'drive' ? tour.remainingLabel() : 'Looking around';

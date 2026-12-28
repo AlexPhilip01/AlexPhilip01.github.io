@@ -62,7 +62,7 @@ export const ARCH2 = {
   penrose3: { bay: 3.4, sh: 2.8, parapet: 0, full: 3, roofMat: 'brown', gable: true, label: 'Three-storey hall: brown-brick ground floor, buff brick above, brown tiled roof' },
   greenhouse: { bay: 3, sh: 3.6, parapet: 0, full: 1, label: 'Greenhouses; outline and height surveyed, glazing pattern estimated' },
   ge_centre: { bay: 3.4, sh: 2.8, parapet: 0, roofMat: 'slate', label: 'Two-storey red-brick building with pitched roofs, joined to the taller Block E' },
-  yard_wall: { bay: 4, sh: 1.6, parapet: 0, label: 'Low structure, about 1.3 to 1.9 m high in the 2023 survey; its use is not known' }
+  yard_wall: { bay: 4, sh: 1.6, parapet: 0, label: 'Low flat-roofed service building; its use is not known' }
 };
 
 const g8 = v => `rgb(${v},${v},${v})`;

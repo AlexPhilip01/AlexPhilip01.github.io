@@ -507,7 +507,6 @@ for b in buildings_out:
     if b['arch'] == 'founders': continue
     if b['id'] in BP.HEIGHT: b['published_height'] = BP.HEIGHT[b['id']]['m']; b['storeys'] = 1
     if b['id'] in BP.SURVEY_TOP: b['low_top'] = BP.SURVEY_TOP[b['id']]
-    if b['id'] == 'service-6': k = 1 - 0.8 / min(b['obb']); b['h'] = [[[round(b['c'][0] + (x - b['c'][0]) * k, 2), round(b['c'][1] + (z - b['c'][1]) * k, 2)] for x, z in b['o'][::-1]]]
     r = roof_reading(b)
     if r:
         b['roof'] = r; per = dict(clad_hall=3.0, buff_hall=2.9, shingle_hall=2.8, kiosk=3.0, hall_clad=2.8, ge=2.75, reid=2.8, runnymede=2.8, court=2.7).get(b['arch'], 3.7)

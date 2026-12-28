@@ -207,7 +207,7 @@ EVIDENCE = {
 }
 EVIDENCE.update({
     'service-2': ('estimated', None, 'that this building exists: the 2023 survey shows level open ground here, OpenStreetMap has no building, and trees hide the spot in the 2025 aerial view'),
-    'service-5': ('estimated', None, 'what this is: the survey shows something only about 1.9 m high'), 'service-6': ('estimated', None, 'what this is: the survey shows walls about 1.3 m high round an open yard'),
+    'service-5': ('estimated', None, 'what this is: the 2023 survey shows a flat roof at 55.0 m, 2.0 m above the yard; OpenStreetMap has a building here with no name or use'), 'service-6': ('estimated', None, 'what this is: the 2023 survey shows a flat roof at 55.0 m with a low rim, cut into the slope (2.2 m above the ground to the east, 0.9 m to the west); OpenStreetMap has a building here with no name or use'),
     'B26': ('estimated', None, "that this is a building: it is a statue base in a Founder's court, so it is not drawn as one"), 'B27': ('estimated', None, "that this is a building: it is a statue base in a Founder's court, so it is not drawn as one"),})
 EVIDENCE.update({k: ('photographs', C26, 'sides not photographed repeat the others') for k in ('mccrea', 'queens', 'wolfson', 'bedford', 'moore', 'windsor', 'horton', 'shilling', 'B64', 'B66')})
 EVIDENCE['davison'] = ('photographs', 'Geograph 7408825; Commons "Royal Holloway Library"; Associated Architects; Proteus', 'lower wing')
@@ -229,6 +229,6 @@ STYLE = {'international': 'intl', 'union': 'su', 'wilson': 'wilson', 'hub-south'
          'futures': 'brick_low', 'omnidrome': 'omni', 'service-3': 'brick_low', 'service-1': 'brick_low', 'community-garden': 'brick_low', 'service-5': 'yard_wall', 'service-6': 'yard_wall'}
 STYLE.update({'reid-%d' % i: 'reid' for i in (1, 2, 3)}); STYLE.update({'runnymede-%d' % i: 'runnymede' for i in range(1, 9)}); STYLE.update({k: 'ge' for k in UNIT})
 HEIGHT = {'omnidrome': dict(m=10.0, basis='published by Royal Holloway: 10 m')}     # used where the 2023 survey has no roof
-SURVEY_TOP = {'service-5': 1.9, 'service-6': 1.3}     # (service-6 is a low wall round an open yard) structures the survey shows to be much lower than a storey
+SURVEY_TOP = {'service-5': 2.0, 'service-6': 1.3}     # height above the middle of the ground round them; both roofs are at 55.0 m (Phase 4C)
 EXTRA = {'boilerhouse': dict(chimneys=[dict(x=-24.7, z=-278.7, h=23.8, basis='surveyed'), dict(x=-16.7, z=-270.6, h=23.8, basis='position from its surveyed base and photographs; height assumed equal to the other, as they look the same height')]),
          'union': dict(canopy=dict(x=78.6, z=-291.6, w=8.5, h=4.9, ry=0.785, basis='surveyed position and height; shape from photographs'))}

@@ -63,7 +63,8 @@ export function buildCar() {
 // A kinematic bicycle model with frame-rate independent sub-stepping. Collisions sample the car's outline against
 // the occupancy grid; on contact the car slides along the obstacle instead of stopping dead or passing through.
 export class Driver {
-  constructor({ grid, lc, a30, roadNodes, roadEdges, terrain, noEntry = null }) {
+  constructor({ grid, lc, a30, roadNodes, roadEdges, terrain, noEntry = null, noEntryLines = [] }) {
+    this.lines = noEntryLines; // lines that may be crossed one way only: [x, z, half width, allowed x, allowed z, message]
     this.terrain = terrain; this.noEntry = noEntry; // noEntry(x, z): pedestrian zones closed to vehicles in every mode
     this.grid = grid; this.lc = lc; this.a30 = a30; this.roadNodes = roadNodes; this.roadEdges = roadEdges;
     this.x = 0; this.z = 0; this.h = 0; this.v = 0; this.steer = 0; this.roadRules = true; this.wheelRot = 0;
@@ -86,6 +87,14 @@ export class Driver {
     if (c === CLS.ROAD) return this._a30 ? 17.9 : 9.0;
     if (c === CLS.PAVING || c === CLS.PATH) return 4.5;
     return 4.0;
+  }
+  // would moving from one place to another take a bumper across a no-entry line the wrong way?
+  wrongWay(x0, z0, h0, x1, z1, h1) {
+    for (const [lx, lz, w, ax, az, msg] of this.lines) for (const f of [this.len / 2, -this.len / 2]) {
+      const p = [x0 + Math.sin(h0) * f - lx, z0 + Math.cos(h0) * f - lz], q = [x1 + Math.sin(h1) * f - lx, z1 + Math.cos(h1) * f - lz];
+      if (p[0] * ax + p[1] * az >= 0 && q[0] * ax + q[1] * az < 0 && Math.abs(q[0] * az - q[1] * ax) < w) { this.atNoEntry = true; this.noEntryText = msg; return true; }
+    }
+    return false;
   }
   blockedAt(x, z, h) {
     const c = Math.cos(h), s = Math.sin(h), hl = this.len / 2, hw = this.wid / 2;
@@ -131,6 +140,7 @@ export class Driver {
     const nh = this.h + yaw * dt;
     const nrx = rx + Math.sin(this.h + yaw * dt / 2) * this.v * dt, nrz = rz + Math.cos(this.h + yaw * dt / 2) * this.v * dt;
     const nx = nrx + Math.sin(nh) * ra, nz = nrz + Math.cos(nh) * ra;
+    if (!this.autopilot && this.lines.length && this.wrongWay(this.x, this.z, this.h, nx, nz, nh)) { this.v = 0; this.lastHit = performance.now(); return; }
     const now = this.blockedAt(this.x, this.z, this.h);
     const tryMove = (x, z, hh) => { const b = this.blockedAt(x, z, hh); return b === 0 || b < now; };
     if (tryMove(nx, nz, nh)) { this.x = nx; this.z = nz; this.h = nh; return; }

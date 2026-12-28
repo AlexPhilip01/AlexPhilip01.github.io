@@ -74,7 +74,7 @@ export class CampusMap {
     ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1 / kk; ctx.stroke(this.roadPath);
     // roads with restricted access
     ctx.strokeStyle = '#d98a2b'; ctx.lineWidth = 3 / kk; ctx.setLineDash([6 / kk, 5 / kk]);
-    for (const a of this.data.access || []) if (a.status === 'restricted' && a.pts.length > 1) { ctx.beginPath(); a.pts.forEach(([x, z], i) => i ? ctx.lineTo(x, z) : ctx.moveTo(x, z)); ctx.stroke(); }
+    for (const a of this.data.access || []) if ((a.status === 'restricted' || a.status === 'closed') && a.pts.length > 1) { ctx.beginPath(); a.pts.forEach(([x, z], i) => i ? ctx.lineTo(x, z) : ctx.moveTo(x, z)); ctx.stroke(); }
     ctx.setLineDash([]);
     // ponds
     ctx.fillStyle = '#8fc3de'; for (const p of this.data.ponds || []) { ctx.beginPath(); p.o.forEach(([x, z], i) => i ? ctx.lineTo(x, z) : ctx.moveTo(x, z)); ctx.closePath(); ctx.fill(); }
