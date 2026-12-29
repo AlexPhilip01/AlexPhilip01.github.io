@@ -46,6 +46,8 @@ export function buildTraffic(data, scene, terrain, { env, junction, router, lc, 
   function density(n) { level = n; want = Math.min(max + 2, phone ? Math.ceil(DENSITY[n] * 0.45) : DENSITY[n]); }
   density('normal');
   { let n = 0; for (const a of vehicles) { if (a.order >= want) continue; for (let t = 0; t < 30; t++) { const r = a.model.bus ? move(n % 2 ? 'EW' : 'WE', true) : pick(), s = rnd() * r.path.L * 0.95, [x, z] = r.path.at(s); if (Math.hypot(x - J.centre[0], z - J.centre[1]) < 45 || Math.hypot(x + 252, z + 100) < 40) continue; if (clearAt(x, z, vehicles, 16)) { assign(a, r, s); break; } } n++; } } // already under way when the scene opens
+  const later = [...WEIGHT.flatMap(([k]) => k === 'campus' ? [...'NEW'].map(b => () => campus(b)) : [() => move(k)]), () => move('EW', true), () => move('WE', true)]; // the remaining journeys are worked out one at a time after loading, so that no frame waits for one
+  const prepare = () => { if (!later.length) return false; const r = later.pop()(); r.gives = r.gives || giveWays(r.path); return true; };
   function step(dt, others) {
     const all = others.concat(vehicles.filter(a => a.mode !== 'away')), foot = junction.walkers().map(p => ({ x: p.x, z: p.z, h: p.h, v: 0, len: 0.8, wid: 0.8 })), world = all.concat(foot);
     for (const a of vehicles) {
@@ -60,7 +62,7 @@ export function buildTraffic(data, scene, terrain, { env, junction, router, lc, 
   }
   function update(dt, car, camera, others = []) { let t = Math.min(dt, 0.25); while (t > 1e-5) { const h = Math.min(t, 0.05); step(h, [car, ...others.filter(o => o.mode !== 'away')]); t -= h; } if (camera) show(camera); }
   function show(camera) { const R = phone ? 260 : 560; for (const s of sets) s.sync(camera, R); for (const b of buses) b.root.visible = b.shown && camera.position.distanceTo(b.root.position) < R && (camera.position.y - b.root.position.y > 6 || camera.position.distanceTo(b.root.position) > 9); }
-  void lc; void MT; return { vehicles, update, step, show, density, stats, paths, move, campus, get level() { return level; }, setNight: n => sets.forEach(s => s.setNight(n)) };
+  void lc; void MT; return { vehicles, prepare, update, step, show, density, stats, paths, move, campus, get level() { return level; }, setNight: n => sets.forEach(s => s.setNight(n)) };
 }
 
 // pedestrians: random walks along the footpath graph extracted from the campus map.

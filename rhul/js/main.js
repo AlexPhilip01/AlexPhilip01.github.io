@@ -478,7 +478,7 @@ async function main() {
     trees.update(camera.position); founders.update(camera.position); look.warm(camera); const seen = new Set(); scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'normalMap', 'roughnessMap']) if (m[k] && m[k].image && !seen.has(m[k])) { seen.add(m[k]); renderer.initTexture(m[k]); } });
   }
   progress('Ready', 1);
-  $('loading').classList.add('done'); setTimeout(() => { $('loading').hidden = true; }, 600);
+  $('loading').classList.add('done'); setTimeout(() => { $('loading').hidden = true; }, 600); const warm = () => { if (traffic.prepare()) setTimeout(warm, 120); }; setTimeout(warm, 300);
   const readyAt = performance.now();
   requestAnimationFrame(frame);
   if (coarse) document.body.classList.add('touch');
