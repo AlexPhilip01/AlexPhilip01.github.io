@@ -124,3 +124,21 @@ Chrome on the owner's Mac (Apple M4 Pro). Milliseconds of work per frame, median
 4. If you park on the one-way road by car park 12, the shuttle waits behind you.
 5. With reduced motion switched on, vehicles and people stand still.
 6. No phone, tablet or touchscreen was tested.
+
+## 10. Contribution Wall
+
+Done on its own branch, `rhul-contribution-wall`. The brief's "Contribution Wall" is taken to be the stone plaque reading "Campus Drive by Alex Philip", the only such object in the model.
+
+| | |
+|---|---|
+| Before | Right of the main gate, on the grass by the lodge |
+| Now | On the coping of the small white wall left of the drive, centred on its open length and turned with it |
+| Unchanged | Size (2.7 by 1.2 by 0.3 m), wording, colours and stone; the white wall, signs, trees, roads and paths |
+
+* It is stood level on the coping, whose full depth carries it. Nothing overhangs.
+* It faces people coming in from Egham Hill and is readable from the starting position. Before, it was out of view there.
+* The first stop of the guided tour looks at it from the front throughout.
+* The old plaque is gone; there is one copy. It never had a click action.
+* Vehicles still pass the gate, and the footpath test is unchanged.
+
+![Before and after](docs/contribution-wall.jpg)

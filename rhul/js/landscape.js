@@ -113,8 +113,10 @@ export function buildEntrance(data, lc, terrain) {
   px.fillStyle = '#e2dccb'; px.fillRect(0, 0, 512, 200); px.strokeStyle = '#8a7a5a'; px.lineWidth = 8; px.strokeRect(10, 10, 492, 180);
   px.fillStyle = '#3a3226'; px.textAlign = 'center'; px.font = '600 26px Georgia, serif'; px.fillText('CAMPUS DRIVE BY', 256, 62); px.font = '700 60px Georgia, serif'; px.fillText('ALEX PHILIP', 256, 128); px.font = '500 20px Georgia, serif'; px.fillText('MSc Information Security 2022–2024', 256, 168);
   const pt = new T.CanvasTexture(pl); pt.encoding = T.sRGBEncoding;
-  const plaque = new T.Mesh(new T.PlaneGeometry(2.4, 0.94), new T.MeshStandardMaterial({ map: pt, roughness: 0.7 })); plaque.position.set(-14.5, 1.15, -0.32); plaque.rotation.y = Math.PI; g.add(plaque);
-  mk(new T.BoxGeometry(2.7, 1.2, 0.3), stoneP, -14.5, 1.15, -0.15);
+  // it stands on the coping of the low white wall left of the drive, turned with that wall so that it faces people arriving from Egham Hill
+  const cw = new T.Group(); cw.name = 'contribution wall'; cw.userData.unit = true; cw.position.set(9.15, 1.475, -1.22); cw.rotation.y = Math.atan2(-2.2, -4.6); g.add(cw);
+  const plaque = new T.Mesh(new T.PlaneGeometry(2.4, 0.94), new T.MeshStandardMaterial({ map: pt, roughness: 0.7 })); plaque.position.set(0, 0.6, 0.17); cw.add(plaque);
+  mk(new T.BoxGeometry(2.7, 1.2, 0.3), stoneP, 0, 0.6, 0, cw);
   // the lodge (NHLE: red brick with stone dressings, splayed bay window, tiled roof, stone eaves cornice, two chimney stacks)
   {
     const lg = new T.Group(); lg.userData.unit = true; lg.position.set(-17.5, 0, 7.0); g.add(lg);
