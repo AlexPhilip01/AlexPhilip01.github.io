@@ -143,7 +143,7 @@ export function buildFleet({ data, env, scene, terrain, router, lc, grid, phone 
     while (t > 1e-5) { const h = Math.min(t, 0.05); shuttle(h, all); for (const a of cars) patrol(a, h, all); people.update(h, B); t -= h; }
     if (camera) show(camera);
   }
-  function show(camera) { for (const a of agents) a.model.root.visible = a.mode !== 'away' && camera.position.distanceTo(a.model.root.position) < (phone ? 260 : 520); people.pose(camera, { rx: B.pitch, rz: B.roll }); }
+  function show(camera) { for (const a of agents) a.model.root.visible = a.mode !== 'away' && camera.position.distanceTo(a.model.root.position) < (phone ? 220 : a === B ? 520 : 340); people.pose(camera, { rx: B.pitch, rz: B.roll }); }
   // solid for the visitor's car; [x, z] inside any vehicle
   const hits = (x, z) => { for (const a of agents) { if (a.mode === 'away') continue; const dx = x - a.x, dz = z - a.z; if (dx * dx + dz * dz > 30) continue; const s = Math.sin(a.h), c = Math.cos(a.h); if (Math.abs(dx * s + dz * c) < a.len / 2 && Math.abs(dx * c - dz * s) < a.wid / 2) return true; } return false; };
   // when the scene drives the visitor's car: metres to a vehicle ahead that goes the same way, or stands still in the lane
