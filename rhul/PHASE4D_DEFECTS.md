@@ -1,6 +1,6 @@
 # Phase 4D defect register
 
-Made by `tools/audit_connectivity.py` from the Phase 4C data, then checked again on Phase 4D. 548 separate findings are grouped into 434 entries, by the feature affected. Rows after D434 were found by driving, walking and looking. Rows marked U are still open.
+Made by `tools/audit_connectivity.py` from the Phase 4C data, then checked again on Phase 4D. 548 separate findings are grouped into 434 entries, by the feature affected. Rows after D434 were found by driving, walking and looking, or reported by the owner. Rows marked U are still open.
 
 Location is in scene metres: x = Easting − 499900, z = 170500 − Northing. It marks the longest part of each entry. "Way" numbers are lines of `tools/source/osm2026d.txt.gz` (OpenStreetMap, read 29 December 2026, © OpenStreetMap contributors, ODbL).
 
@@ -461,6 +461,14 @@ Location is in scene metres: x = Easting − 499900, z = 170500 − Northing. It
 | D451 | (-190, -80) and (-225, -45) | Front of Founder's and the path beside the road | Paving drawn where there is lawn and verge | Ground and aerial photographs | Grass restored | Seen in the model | High |
 | D452 | (-209, -65) | Drive There | Could park on a roundabout | Found while testing | Stopping points keep off roundabouts | 117 of 117 destinations pass | High |
 | D453 | Screen | Help button | 35 by 35 px | Owner's desktop test | 48 by 48 px | Measured in Chrome on the owner's Mac; no overlap on five emulated screens | High |
+| D454 | (184, 126) to (280, 190) | Car Park 9 (Gowar) | Missing. Gowar's ground floor was a solid wall there | OpenStreetMap relation 20173407, 7 February 2026; university car park map; AccessAble photographs | Built as a surface car park at the back of Gowar, open to the road, with four Blue Badge bays | 33 of 33 bays entered and left by car; 0 collisions on the 1,034 m from the main gate | High for position. Medium for bay depth and headroom |
+| D455 | (212, 140) | Back wall of Gowar, and the road behind it | Shingles down to a white ground floor; no road markings | AccessAble photographs; aerial photograph | Pale render, broken centre line, double yellow lines on both sides | Seen in the model | Medium |
+| D456 | 41 buildings | Building names | Outdated, generic or shared labels, such as "Victorian swimming pool (1893)" | Three university maps, accommodation pages, OpenStreetMap | Official names used; see `BUILDING_NAME_REGISTER.md` | Search finds every name that was tried | As the register says, name by name |
+| D457 | (156, -83), (-170, -216), (157, -462) | Three objects that hold two buildings each | One joint label for two buildings | The same maps | Each building has its own label and search entry | Search finds all six | High |
+| D458 | (209, 157) and (219, 201) | Gowar Hall and Wedderburn Hall | One shared label | The same maps | Separate labels | Search finds both | High |
+| D459 | Campus map | Car parks 9 and 17 | Could not be found by name | – | Both on the map and in the search, as separate entries | 191 m apart in a straight line, 2,097 m by road | High |
+| D460 | (436, 108) | Nobles Field, western football pitch | Empty grass | Aerial photograph with faint markings; university maps | Markings, goals and nets at the traced position, and a match | Seen from the air, the ground and the Sports Centre | High for position, about ± 2 m. The match is invented |
+| D461 | Main gate | Frame rate | The first build of the match and car park cost 5 to 8%, even out of sight | Chrome on the owner's Mac | Drawn only when near and in view | See section 9 of the report | High (measured) |
 | U01 | (358, 240) | Fence beside car park 17 | 1 m of the fence touches the car park surface | Mapped fence and car park outline overlap | None | Open, no effect on driving | Unresolved |
 | U02 | (138, -463) | Service road north of Egham Hill | Last 7 m not drawn; it ends inside a building outline | Mapped 2024 | None | Open | Unresolved |
 | U03 | (231, -428) | Estates yard | 26 m drawn as hard standing, not road | Mapped, behind a locked gate | None | Open, not reachable by the public | Unresolved |
@@ -475,3 +483,10 @@ Location is in scene metres: x = Easting − 499900, z = 170500 − Northing. It
 | U12 | (-227, -125) | Footbridge steps and the Egham Hill wall | The mapped steps meet the wall for 1 m, and no opening is mapped | OpenStreetMap | None: how the steps pass the wall is not recorded | Open | Unresolved |
 | U13 | (-240, -100) | A second road for vehicles on the left of the main gate | Reported by the owner. No source shows one; two footpaths are there | Section 2 of the evidence register | None: not invented | **Open**, needs a photograph or a marked map | Unresolved |
 | U14 | (288, 58) and (347, 142) | Turning circles at Gowar and the Sports Centre | Mapped as points; size hidden by tree shade | OpenStreetMap, aerial photograph | None | Open | Unresolved |
+| U15 | (212, 145) | Ordinary bays of Car Park 9 | No source gives the number | University pages, AccessAble, OpenStreetMap | Bay lines at 2.5 m, two between piers, **illustrative** | Open, needs a count on site | Unresolved |
+| U16 | (159, 122) | Strip north of Gowar, 16 by 5 m | OpenStreetMap maps parking; the university's map draws a small grey structure; the 2023 laser survey shows open ground | The three sources disagree | Laid as hard standing without bays | Open | Unresolved |
+| U17 | 18 places | Buildings without a reliable name | No source names 16 buildings, the small house at Bakeham Lane and one kiosk | All sources of the name register | IDs kept, shown as "Name unverified" | Open | Unresolved |
+| U18 | Williams Building | Williams Annexe | Printed on the maps, but not clear which part of the range it is | University maps | No label | Open | Unresolved |
+| U19 | (544, 146) | Eastern pitch on Nobles Field | One touchline cannot be seen, and it may be laid out for rugby | Aerial photograph; university masterplan | Football markings, width assumed equal to the western pitch | Open | Low |
+| U20 | (-347, 22) to (-357, 31) | Exit drive to Bakeham Lane | At speed, automatic driving brushes the edge on the bend. It still arrives. Already there before this change | Drive test, 60 touches before and 56 after | None in this change | Open | Unresolved |
+| U21 | Whole scene | Effects setting | When Chrome limits pages to 30 frames a second, as it did on the owner's Mac during testing, the scene takes that for a slow computer and turns the effects off | Seen in both the old and the new build | None in this change. The Effects button turns them on again | Open | High (measured) |

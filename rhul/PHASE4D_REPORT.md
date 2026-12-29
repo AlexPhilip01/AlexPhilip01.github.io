@@ -1,4 +1,4 @@
-# Phase 4D report: entrance, roundabout, roads, walls and connectivity
+# Phase 4D report: entrance, roundabout, roads, walls, Car Park 9, names and football pitch
 
 ## 1. Executive summary
 
@@ -8,6 +8,9 @@
 * **The Sports Centre road was blocked by a wall, and earlier tests missed it.** Phase 4C switched walls off wherever they met tarmac, so a wall across the road at (301, 266) and (322, 262) could be seen but not felt. Walls are now solid everywhere.
 * **The whole network was rebuilt from mapped lines.** Many roads had been traced from the illustrated campus map and lay 3 to 11 m out of place.
 * **Every permitted route passes by car:** 273 of 273 road runs, 370 of 370 turns, and journeys to and from all 117 buildings, with no collision and no wrong-way driving.
+* **Car Park 9 behind Gowar was missing and is now built** as a surface car park, with four Blue Badge bays (section 13). No source gives the number of ordinary bays, so those lines are illustrative.
+* **Every building name was checked.** 41 labels changed, and 18 places are marked as unverified (section 14).
+* **The empty grass by the Sports Centre is now a football pitch**, traced from an aerial photograph, with two teams of 11 (section 15).
 * **About 940 m of the eastern boundary is still unresolved.** Nothing was added there.
 
 This corrects the Phase 4C report, which said that the wall openings had been checked and were right. They were not.
@@ -15,11 +18,12 @@ This corrects the Phase 4C report, which said that the wall openings had been ch
 | Commit | |
 |---|---|
 | Starting commit | `c75de313ecdcb15d3e57c61285ca6807eb4f7b40` (Phase 4C) |
-| Final code commit | `39c25d4f690c24ec2748b12140e1f012d8efa9a9` |
+| Entrance and roundabouts | `39c25d4f690c24ec2748b12140e1f012d8efa9a9` |
+| Final code commit (car park, names, pitch) | `4c8c8b7c3572f8cab912faf680a8ffb99b6090c8` |
 | Branch | `rhul-phase4d-campus-connectivity`. Its latest commit adds this report |
 | Untouched | `main`, and the branches of every earlier phase |
 
-Registers: [evidence](PHASE4D_EVIDENCE.md), [defects](PHASE4D_DEFECTS.md), [every road, wall and gate](PHASE4D_NETWORK.md).
+Registers: [evidence](PHASE4D_EVIDENCE.md), [defects](PHASE4D_DEFECTS.md), [building names](BUILDING_NAME_REGISTER.md), [every road, wall and gate](PHASE4D_NETWORK.md).
 
 ## 2. Main entrance
 
@@ -67,11 +71,11 @@ Neighbouring corrections: grass along the front of Founder's instead of paving, 
 |---|---|
 | Road segments | 117 mapped roads, 186 segments in the model, 8.4 km (Phase 4C had 6.2 km) |
 | Junctions | 99, including the entries and exits of two roundabouts |
-| Defects logged | 453: 434 grouped from 548 automated findings, and 19 found by driving, looking and comparing with photographs |
-| Corrected | 450 |
+| Defects logged | 461: 434 grouped from 548 automated findings, and 27 found by driving, looking and comparing with photographs, or reported by the owner |
+| Corrected | 458 |
 | Needed no change | 1 (D434, a steep ramp that the laser survey confirms) |
 | Partly corrected | 2 (D079, D089) |
-| Open items | 14 (U01 to U14), including the 2 partly corrected |
+| Open items | 21 (U01 to U21), including the 2 partly corrected |
 | Automated findings now | 5, down from 548 |
 
 * Positions, junctions, one-way directions and access come from the map. Elevations come from the 2023 laser survey.
@@ -157,7 +161,7 @@ Five more gates are on footpaths only. Where the gate's design is not known, a p
 
 ## 8. Navigation and accessibility tests
 
-Run on the final code commit in an emulated browser.
+Run in an emulated browser on a build with the car park, names and pitch. The final commit after it changes only what is drawn from far away. The car park and match tests were run again on the final commit in Chrome on the owner's Mac.
 
 | Roundabouts and entrance | Result |
 |---|---|
@@ -201,6 +205,24 @@ On the owner's Mac (Apple M4 Pro, Chrome, full effects):
 
 Each figure is one measurement. The roundabouts and paving are drawn by the ground material itself, so they add one draw call and about 600 triangles at the main gate. All Phase 4B effects and the Full, Light and Off settings are unchanged.
 
+### Before and after the car park and the match
+
+Same Mac, full effects, 1728 by 962. Milliseconds of work per frame, median of 60 frames; lower is better. The old build was timed four times and the new one twice, in turn.
+
+| | Before (`496f2ef`) | After (`4c8c8b7`) |
+|---|---|---|
+| Main gate | 19.6 | 20.0 |
+| Founder's Square | 18.4 | 18.9 |
+| Car Park 9 | 17.5 | 18.6 |
+| Pitch, from the Sports Centre | 15.9 | 17.1 |
+| Pitch, from the north | 16.6 | 16.4 |
+
+* The cost is about 1 ms at the car park and beside the pitch. Elsewhere the difference is within the spread of the measurements.
+* These times include waiting for the graphics chip, and the Mac was limiting its speed. They compare the two builds; they are not frame rates.
+* Before that limit began, the old build ran at 93 to 119 frames a second. An earlier build of this work, which drew both features from everywhere, ran at 93 to 112. The final one gave 99 at the main gate and 86 in Founder's Square, once each.
+* Chrome then held **both** builds at 30 frames a second. The scene reads that as a slow computer and turns its effects off (U21).
+* The match takes 0.15 ms per frame and 15 draw calls.
+
 ## 10. Remaining inaccuracies and limitations
 
 1. No second vehicle road on the left of the gate could be found (U13).
@@ -210,13 +232,16 @@ Each figure is one measurement. The roundabouts and paving are drawn by the grou
 5. Three hairpin turns are too tight for the car to stay wholly on the tarmac (U11).
 6. It is not known how the footbridge steps pass the Egham Hill wall (U12).
 7. Two turning circles could not be measured (U14).
-8. Small overlaps or stubs where sources disagree (U01, U02, U03, U05, U06), and one 18% ramp (U04).
-9. **No phone, tablet or touchscreen was tested.** None was available.
-10. Nothing has been checked on site. "Without steps" does not mean accessible.
+8. The number of ordinary bays in Car Park 9 (U15), the strip north of it (U16), 18 names (U17, U18) and the eastern pitch's width and use (U19).
+9. Players are not solid: in free roam a car passes through them. "Roads only" keeps cars off the pitch.
+10. The exit drive bend (U20) and the effects setting at 30 frames a second (U21).
+11. Small overlaps or stubs where sources disagree (U01, U02, U03, U05, U06), and one 18% ramp (U04).
+12. **No phone, tablet or touchscreen was tested.** None was available.
+13. Nothing has been checked on site. "Without steps" does not mean accessible.
 
 ## 11. Before and after
 
-[Entrance](docs/phase4d-entrance.jpg) · [roundabouts](docs/phase4d-roundabouts.jpg) · [Sports Centre](docs/phase4d-sports.jpg) · [Gowar and Runnymede](docs/phase4d-gowar-runnymede.jpg) · [roads](docs/phase4d-roads.jpg) · [walls](docs/phase4d-walls.jpg) · [wall clash](docs/phase4d-wall-clash.jpg) · [eastern boundary](docs/phase4d-east.jpg) · [defects](docs/phase4d-defects.jpg)
+[Entrance](docs/phase4d-entrance.jpg) · [roundabouts](docs/phase4d-roundabouts.jpg) · [Sports Centre](docs/phase4d-sports.jpg) · [Gowar and Runnymede](docs/phase4d-gowar-runnymede.jpg) · [roads](docs/phase4d-roads.jpg) · [walls](docs/phase4d-walls.jpg) · [wall clash](docs/phase4d-wall-clash.jpg) · [eastern boundary](docs/phase4d-east.jpg) · [defects](docs/phase4d-defects.jpg) · [Car Park 9](docs/phase4d-carpark9.jpg) · [football pitch](docs/phase4d-football.jpg)
 
 ## 12. Final validation
 
@@ -232,10 +257,71 @@ Each figure is one measurement. The roundabouts and paving are drawn by the grou
 | 17 tour stops | Met, 17 of 17 |
 | Sports Centre connectivity | Met |
 | Corrections documented with evidence and confidence | Met |
-| Search and information cards | No mismatch |
+| Car Park 9 | Met, except the number of ordinary bays, which no source gives |
+| Four Blue Badge bays | Met |
+| Building names | Met: 101 verified, 6 from a secondary source, 18 marked unverified |
+| Football pitch, goals and two teams of 11 | Met. The eastern pitch is partly assumed |
+| Search and information cards | Every building name found |
 | Random driving, 10 minutes | Never inside a building or off the road |
 | Script errors | None, emulated or on the owner's Mac |
 | Layouts | No overlap on five emulated screens, 320 to 1180 px wide. The Help button is 48 by 48 px |
+
+## 13. Car Park 9 (Gowar)
+
+Car Park 9 lies along the back of Gowar, on the road down from The Hub. It is a surface car park. Three of its four mapped strips are at road level under the building's overhang, open to the road; the fourth is in the open at the eastern end. It is not underground, and it is not Car Park 17, which is at the Sports Centre.
+
+| Check | Result |
+|---|---|
+| Main gate to the car park | Arrives, 1,034 m, no collision |
+| Every bay, in and out by car, on hard surfaces only | 33 of 33 positions: 4 Blue Badge, 26 under the building, 3 in the open |
+| Turning at the end of the road | Turns round in 8 seconds |
+| Headroom | 2.2 to 2.5 m, estimated |
+| Back walls | Solid along their whole length |
+| On foot | The mapped footway passes the bays and goes round to the courtyard. Nothing blocks it |
+| Car Park 17 | 191 m away in a straight line, 2,097 m by road. One sign and one map entry each |
+| Car park to the exit | Arrives. It brushes the edge of the Bakeham Lane exit drive on the way (U20) |
+
+* **The 33 positions are not a count of real bays.** They test the illustrative lines.
+* AccessAble describes a step-free entrance to Block E from the car park, with a key fob. The doors are not modelled.
+
+![Car Park 9, before and after](docs/phase4d-carpark9.jpg)
+
+## 14. Building names
+
+[`BUILDING_NAME_REGISTER.md`](BUILDING_NAME_REGISTER.md) lists 125 entries with model ID, old and current label, official name, source, coordinates and status.
+
+| Status | Entries |
+|---|---|
+| Verified on a university map or page | 101 |
+| Secondary source only | 6 |
+| Unverified: ID kept, no name shown | 18 |
+
+* 41 of 119 buildings changed label. Examples: "Victorian swimming pool (1893)" is Jane Holloway Hall, and "Medicine building" is Medicine.
+* Gowar Hall and Wedderburn Hall no longer share a label. Three objects that hold two buildings each now show both names separately.
+* Block letters of the halls come from OpenStreetMap; the university's maps print only the hall.
+
+## 15. Football pitch on Nobles Field
+
+The western pitch is where faint markings show on an aerial photograph: centre (436.5, 108.2), 101 by 67 m, 19° east of north. Its markings and goals follow the Laws of the Game. The ground was not levelled or moved. A second pitch to the east has markings and goals but no match, and its width is assumed.
+
+Ten simulated minutes of the match:
+
+| Check | Emulated | Chrome on the owner's Mac |
+|---|---|---|
+| Players | 11 and 11, one goalkeeper each | The same |
+| Passes, shots, goals | 174, 25, 5–2 | 173, 30, 4–3 |
+| Ball moving | 91% of the time | 92% |
+| Players or ball out of bounds | 0 | 0 |
+| Goalkeeper outside the goal area | 0 | 0 |
+| Fastest player and ball | 6.8 and 23 m/s | The same |
+| Ball above the ground when rolling | 0.11 m, its own radius | The same |
+
+* Red shirts play blue; the goalkeepers wear yellow and green. The teams and the match are invented and stand for no real side.
+* The match keeps clear of every road and path.
+* Players are simple jointed figures, not detailed characters.
+* It stops when it is far away or out of view, and for people whose device asks for reduced motion.
+
+![Football pitch, before and after](docs/phase4d-football.jpg)
 
 To repeat the checks, see [`tools/tests/`](tools/tests/README.md) and `tools/audit_connectivity.py`.
 
