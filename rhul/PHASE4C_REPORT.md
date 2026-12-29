@@ -157,7 +157,7 @@ The same version ran at 111 and then 66 at the main gate, so the Mac's own state
 
 ## 10. Regression
 
-Run in emulated Chrome on the final code. The hosted final version was also opened in real Chrome, where it loaded and completed a drive.
+Run in emulated Chrome on the final code. The hosted final version was also opened in real Chrome, where it loaded and drove part of a Drive There route.
 
 | Test | Result |
 |---|---|
