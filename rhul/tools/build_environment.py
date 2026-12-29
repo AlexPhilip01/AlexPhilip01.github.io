@@ -15,8 +15,8 @@ import build_terrain as B
 O = json.load(open(os.path.join(HERE, 'source/osm2026.json'))); C = json.load(open(os.path.join(HERE, '../data/campus.json')))
 Q = json.load(open(os.path.join(HERE, 'source/osm2026b.json')))   # Phase 4B: walls, paths, access tags, crossings
 Q3 = json.load(open(os.path.join(HERE, 'source/osm2026c.json')))  # Phase 4C: one-way system, gates, signs, signals
-Q['roads'] += [dict(id='bakeham-exit', a='permissive; one way out', p=[p for p in Q3['bakeham_exit']['p'][3:]]), dict(id='estates', a='permissive to a locked gate', p=[[203, -410], [206, -410], [207, -411], [218, -415.5]]),
-               dict(id='runnymede-2-gap', a='private', p=[[304.2, -59], [304.6, -52], [304.8, -46], [304.4, -40]])]   # the last widens a road the model had at 2.0 m to the 3.4 m the 2023 survey shows clear between the buildings
+import road_network as RN   # Phase 4D: every mapped road, footpath and barrier
+RN.widths_used.update({r['way']: (r['width'], r['basis']) for r in C['road_register']}); way = lambda i: [list(q) for q in RN.WAYS[i]['p']]
 DTM, DSM = B.load('dtm_1m.png'), B.load('dsm_1m.png'); X0 = B.CROP['e0'] - B.E_ORG; Z0 = B.N_ORG - B.CROP['n1']; ND = np.nan_to_num(DSM - DTM); HH, WW = ND.shape
 G = C['grid']; LC = cv2.imread(os.path.join(HERE, '../data/landcover.png'), 0); DET = G['a'] * G['e'] - G['b'] * G['d']
 
@@ -24,19 +24,6 @@ G = C['grid']; LC = cv2.imread(os.path.join(HERE, '../data/landcover.png'), 0); 
 def lc(x, z):
     X, Z = x - G['c'], z - G['f']; i, j = round((G['e'] * X - G['b'] * Z) / DET), round((-G['d'] * X + G['a'] * Z) / DET)
     return int(LC[j, i]) if 0 <= j < LC.shape[0] and 0 <= i < LC.shape[1] else 0
-
-
-# ---- Phase 4B: mapped footpaths missing from the campus map, painted into the land cover (class 7) over grass, wood and unmapped ground only
-def grid_ij(x, z): X, Z = x - G['c'], z - G['f']; return (G['e'] * X - G['b'] * Z) / DET, (-G['d'] * X + G['a'] * Z) / DET
-_m = np.zeros(LC.shape, np.uint8)
-for w in Q['paths']: cv2.polylines(_m, [np.round(np.array([grid_ij(*p) for p in w['p']]) * 16).astype(np.int32)], False, 1, 3, shift=4)
-LC[(_m > 0) & np.isin(LC, (0, 1, 2))] = 7
-# ---- and three mapped service roads the model did not have: 4.4 m wide (estimated), never over a building
-EXTRA = {'north-of-hub': 4.4, 'p6': 4.4, 'sports-d': 6.0, 'bakeham-exit': 6.0, 'estates': 3.4, 'runnymede-2-gap': 3.4}; _m = np.zeros(LC.shape, np.uint8); _b = np.zeros(LC.shape, np.uint8)
-for w in Q['roads']:
-    if w['id'] in EXTRA: cv2.polylines(_m, [np.round(np.array([grid_ij(*p) for p in w['p']]) * 16).astype(np.int32)], False, 1, max(1, round(EXTRA[w['id']] / G['cell_m'])), shift=4)
-for b in C['buildings']: cv2.fillPoly(_b, [np.round(np.array([grid_ij(*p) for p in b['o']]) * 16).astype(np.int32)], 1, shift=4)
-LC[(_m > 0) & (_b == 0)] = 3
 
 
 def poly(rings, shape=(HH, WW)):
@@ -57,11 +44,8 @@ for j in range(HH):
         if lc(X0 + i + .5, Z0 + j + .5) == 3: ROAD[j, i] = 1
 EDGE = np.zeros((HH, WW), np.uint8)                       # driven centre lines, widened: nothing may be put here
 for e in C['roads']['edges']: cv2.polylines(EDGE, [np.round((np.array(e[4]) - [X0, Z0]) * 16).astype(np.int32)], False, 1, 5, shift=4)
-for w in Q['roads']:
-    if w['id'] in EXTRA: cv2.polylines(EDGE, [np.round((np.array(w['p']) - [X0, Z0]) * 16).astype(np.int32)], False, 1, 4, shift=4)
-# the walls are measured against the roads without the new exit, whose mapped gap they already leave
-_l = np.zeros((HH, WW), np.uint8); cv2.polylines(_l, [np.round((np.array(next(w['p'] for w in Q['roads'] if w['id'] == 'bakeham-exit')) - [X0, Z0]) * 16).astype(np.int32)], False, 1, 8, shift=4)
-free = lambda x, z: not val(ROAD, x, z) and not val(BLD, x, z)
+PATH = np.array([[lc(X0 + i + .5, Z0 + j + .5) == 7 for i in range(WW)] for j in range(HH)], np.uint8)
+free = lambda x, z: not val(ROAD, x, z) and not val(BLD, x, z) and not val(PATH, x, z)
 
 
 def seat(x, z, reach=3.0):
@@ -142,7 +126,7 @@ F['bus'] = []
 for x, z, n, s in O['bus']:
     q = seat(x, z, 5)
     if q: F['bus'].append([*q, round(toward_road(*q)[1], 2), n, s])
-F['liftgates'] = [[x, z] for x, z in O['liftgates'] if far((x, z), C['furniture']['barriers'], 14)]
+F['liftgates'] = []   # Phase 4D: see lift_gates
 out['furniture'] = F
 
 # ---- walls, railings, hedges: cut where they would cross a road, a building or a driven line. Heights are read off the survey where it shows one.
@@ -168,8 +152,6 @@ def height(line, lo, hi, d):
         n = max(1, int(math.hypot(bx - ax, bz - az)))
         for k in range(n): i, j = int(ax + (bx - ax) * k / n - X0), int(az + (bz - az) * k / n - Z0); h = ND[max(0, j - 1):j + 2, max(0, i - 1):i + 2].max(initial=0); (lo <= h <= hi) and v.append(float(h))
     return round(float(np.median(v)), 1) if len(v) > 5 else d
-# Phase 4B: the mapped boundary walls, whole. The model's roads are a metre or two off in places, so where a wall runs along a road it is moved to the
-# road's edge; it is left open only where a road really passes through it (within 45 degrees of square) or a building stands in the way.
 def road_dir(x, z):
     best = (1e9, 0, 0)
     for e in C['roads']['edges']:
@@ -179,45 +161,48 @@ def road_dir(x, z):
             t = max(0, min(1, ((x - ax) * vx + (z - az) * vz) / L2)); d = math.hypot(x - ax - vx * t, z - az - vz * t)
             if d < best[0]: best = (d, vx / math.sqrt(L2), vz / math.sqrt(L2), ax + vx * t, az + vz * t)
     return best
-road_ = lambda x, z: val(ROAD, x, z) and not val(_l, x, z)
-clear_ = lambda x, z: not val(BLD, x, z) and all(not road_(x + a, z + b) for a, b in ((0, 0), (.5, 0), (-.5, 0), (0, .5), (0, -.5)))
-def whole(line):
-    S = []
-    for (ax, az), (bx, bz) in zip(line, line[1:]):
-        L = math.hypot(bx - ax, bz - az); n = max(1, round(L)); S += [(ax + (bx - ax) * k / n, az + (bz - az) * k / n, (bx - ax) / L, (bz - az) / L) for k in range(n)]
-    S.append((*line[-1], *S[-1][2:])); off = []
-    for x, z, ux, uz in S:
-        if val(BLD, x, z): off.append(None); continue
-        if clear_(x, z): off.append(0.0); continue
-        d, rx, rz, *_ = road_dir(x, z)
-        if abs(ux * rx + uz * rz) < .7 and d < 7: off.append(None); continue
-        o = next((sg * t for t in np.arange(.5, 7.1, .25) for sg in (1, -1) if clear_(x - uz * sg * t, z + ux * sg * t)), None); off.append(o)
-    # ease the shifts so that the wall runs true: widest shift within 12 m, then a running mean of the same width (never less than needed)
-    sm = []; W = 12
-    for k, o in enumerate(off):
-        if o is None: sm.append(None); continue
-        def wide(c):
-            v = [q for q in off[max(0, c - W):c + W + 1] if q is not None]; return max(v, key=abs) if v else 0.0
-        a = float(np.mean([wide(c) for c in range(max(0, k - W), min(len(off), k + W + 1))])); at = lambda t: (S[k][0] - S[k][3] * t, S[k][1] + S[k][2] * t)
-        sm.append(a if clear_(*at(a)) else o)
-    runs, cur = [], []
-    for (x, z, ux, uz), o in zip(S, sm):
-        if o is None:
-            if cur: runs.append(cur); cur = []
-        else: cur.append([x - uz * o, z + ux * o])
-    if cur: runs.append(cur)
-    out_ = []
-    for r in runs:
-        if len(r) < 3: continue
-        a = cv2.approxPolyDP(np.array(r, np.float32).reshape(-1, 1, 2), .2, False).reshape(-1, 2); out_.append([[round(float(p[0]), 1), round(float(p[1]), 1)] for p in a])
-    return out_, len(S), sum(o is not None for o in sm), sum(bool(o) for o in sm if o is not None)
-out['walls'], WALLS = [], []
-for w in Q['walls']:
-    ps, n, k, m = whole(w['p']); h = height(w['p'], .7, 1.9, 1.5); out['walls'] += [dict(p=q, h=h, m=w['m'], id=w['id']) for q in ps]; WALLS.append((w['id'], n, k, m, len(ps), h))
-out['retaining'] = [q for l in O['retaining'] for q in pieces(l, .3)]
-out['fences'] = [q for l in Q['fences'] for q in pieces(l['p'])] + [q for l in Q['guard_rails'] for q in pieces(l, .2)]
-out['hedges'] = [dict(p=q, h=height(l, .8, 3, 1.4)) for l in O['hedges'] for q in pieces(l, .5)]
-out['steps'] = [s for s in O['steps'] if not any(val(EDGE, *p) for p in s['p'])]
+BAR = RN.barriers(); near_c = lambda b: any(val(CAMPUS, x, z) or cv2.pointPolygonTest(np.array(C['outline'], np.float32).reshape(-1, 1, 2), (float(x), float(z)), True) > -25 for x, z in b['p'])
+from shapely.geometry import LineString, Polygon
+from shapely.ops import unary_union
+_solid = unary_union([Polygon(b['o']).buffer(-.2) for b in C['buildings'] if len(b['o']) > 3 and b['id'] != 'B25'] )
+def built(b):
+    """the parts of a mapped barrier, less what lies inside a building"""
+    res = []
+    for q in b['parts']:
+        g = LineString(q).difference(_solid)
+        res += [[[round(x, 1), round(z, 1)] for x, z in h.coords] for h in getattr(g, 'geoms', [g]) if h.length > .8]
+    return res
+WALL_ID = {29: 'egham-hill-west', 495: 'egham-hill-centre', 133: 'egham-hill-east', 171: 'bakeham-prune-hill', 408: 'north-side-south', 409: 'north-side-west', 410: 'harvest-road', 432: 'packhorse', 860: 'piggery-west', 861: 'piggery-north', 905: 'estates', 766: 'hub-a', 767: 'hub-b'}
+out['walls'], out['fences'], out['fence_kind'], out['hedges'], out['retaining'], out['openings'], WALLS = [], [], [], [], [], [], []
+for b in BAR:
+    if not near_c(b): continue
+    ps = built(b); L = RN.seglen(b['p']); m = b['t'].get('material') or ('brick' if b['t'].get('wall') == 'brick' else ''); k = b['k']
+    for o in b['open']: out['openings'].append([*o, k, b['i']])
+    if k == 'wall':
+        h = height(b['p'], .7, 1.9, 1.5 if L > 12 else .9); out['walls'] += [dict(p=q, h=h, m=m, id=WALL_ID.get(b['i'], 'wall-%d' % b['i'])) for q in ps]
+    elif k in ('fence', 'guard_rail'):
+        kind = 'sports-east' if b['i'] == 650 else {'knee_rail': 'knee', 'paling': 'knee', 'slatted': 'knee'}.get(b['t'].get('fence_type'), 'rail'); h = 0; out['fences'] += ps; out['fence_kind'] += [kind] * len(ps)
+    elif k == 'hedge': h = height(b['p'], .8, 3, 1.4); out['hedges'] += [dict(p=q, h=h) for q in ps]
+    else: h = 0; out['retaining'] += ps
+    WALLS.append((b['i'], k, WALL_ID.get(b['i'], ''), round(L, 1), round(sum(RN.seglen(q) for q in ps), 1), len(ps), h, m, b['d'], len(b['open'])))
+gate_ = RN.WAYS[901]['p']; out['fences'].append([list(q) for q in gate_]); out['fence_kind'].append('gate')          # the locked Estates gate, across its road
+for w in (763,):                                                                                      # the locked gate on the drive to the pitches
+    o = next(q for q in out['openings'] if q[5] == w); a = RN.WAYS[w]['p'][0]; d = math.atan2(o[1] - a[1], o[0] - a[0]) + math.pi / 2; out['fences'].append([[round(o[0] - math.cos(d) * o[2] / 2, 1), round(o[1] - math.sin(d) * o[2] / 2, 1)], [round(o[0] + math.cos(d) * o[2] / 2, 1), round(o[1] + math.sin(d) * o[2] / 2, 1)]]); out['fence_kind'].append('gate')
+out['steps'] = [s for s in O['steps'] if not any(val(EDGE, *p) for p in s['p']) and math.dist(s['p'][0], (335, 170)) > 3]   # way 564, the stepped path to Gowar, is drawn with its own timber risers
+_have = [q for s in O['steps'] for q in s['p']]
+for w in RN.WAYS:   # mapped outdoor steps the earlier extract did not have
+    if w['k'] == 'steps' and w['i'] != 564 and RN.outdoors(w) and 'layer' not in w['t'] and any(val(CAMPUS, *q) for q in w['p']) and not val(BLD, *w['p'][len(w['p']) // 2]) and all(min(math.dist(q, h) for h in _have) > 1.5 for q in (w['p'][0], w['p'][-1])): out['steps'].append(dict(p=way(w['i']), h=1 if w['t'].get('handrail') == 'yes' else 0))
+# posts where a gate is mapped in a wall or fence (their design is not known), and lift gates across their roads
+out['gate_posts'], out['lift_gates'] = [], []
+for x, z, w_, what, gate, i, kind, bi in out['openings']:
+    if not gate: continue
+    b = RN.WAYS[bi]['p']; g = LineString(b); from_ = g.project(__import__('shapely.geometry', fromlist=['Point']).Point(x, z)); p0, p1 = g.interpolate(max(0, from_ - 1)), g.interpolate(min(g.length, from_ + 1)); d = math.atan2(p1.y - p0.y, p1.x - p0.x)
+    out['gate_posts'] += [[round(x + math.cos(d) * s * (w_ / 2 + .05), 1), round(z + math.sin(d) * s * (w_ / 2 + .05), 1), 1 if what == 'road' else 0] for s in (-1, 1)]
+for n in RN.POINTS:
+    if n['k'] != 'lift_gate' or n['x'] > 700: continue
+    i, (ax, az), (bx, bz) = min(((i, p, q) for i in RN.widths_used for p, q in zip(RN.WAYS[i]['p'], RN.WAYS[i]['p'][1:])), key=lambda s: LineString(s[1:]).distance(__import__('shapely.geometry', fromlist=['Point']).Point(n['x'], n['z'])))
+    out['lift_gates'].append([n['x'], n['z'], round(math.atan2(bx - ax, bz - az), 3), RN.widths_used[i][0], 1 if n['t'].get('locked') == 'yes' else 0])
+print('gate posts', len(out['gate_posts']), 'lift gates', out['lift_gates'])
 out['footbridge'], out['tennis'], out['pitches'] = O['footbridge'], O['tennis'], O['pitches']
 out['plazas'] = O['plazas']
 # beds: mapped gardens, and five more placed from photographs (extent estimated)
@@ -241,19 +226,27 @@ for w in Q['paths']:
     if w['id'].startswith('sports-link'): print('link', w['id'], 'length, rise', prof(w['p'])[:2])
 zone = lambda i: next(w['p'] for w in Q['paths'] if w['id'] == i)
 SRC4B = 'OpenStreetMap (read 29 December 2026)'
-out['service_roads'] = [dict(id=w['id'], w=EXTRA[w['id']], p=w['p']) for w in Q['roads'] if w['id'] in EXTRA]
+out['service_roads'] = [dict(id='sports-d', w=6, p=way(621)[2:])]   # gravel
+def inner(p, d=3.0):
+    """a path less its last few metres, so that its walkers-only zone does not reach over the roads it joins"""
+    from shapely.ops import substring
+    g = LineString(p); return [[round(x, 1), round(z, 1)] for x, z in substring(g, d, g.length - d).coords]
 out['access'] = [
-    dict(id='north-of-hub', name='Service road north of The Hub', status='restricted', w=4, pts=next(w['p'] for w in Q['roads'] if w['id'] == 'north-of-hub')[1:], basis=f"{SRC4B}: private service road behind a lift gate marked for university permit holders. Width estimated."),
+    dict(id='north-of-hub', name='Service road north of The Hub', status='restricted', w=4, pts=way(557), basis=f"{SRC4B}: private service road behind a lift gate marked for university permit holders. Width estimated."),
     dict(id='p6a', name='Car park 6a road', status='open', w=0, pts=[], basis=f"{SRC4B}: permissive service road between The Hub and Tuke; AccessAble names it as the car park 6a access road. Width estimated."),
     dict(id='sports-overflow', name='Sports Centre overflow car park', status='open', w=0, pts=[], basis=f"{SRC4B}; Royal Holloway Sport: a further gravel car park at the far end of the centre, for about 40 cars. Outline estimated."),
     dict(id='sports', name='Main campus to the Sports Centre, by vehicle', status='open', w=0, pts=[], basis="By public road only: Egham Hill, Bakeham Lane and Prune Hill to car park 17, the route Royal Holloway Sport gives to drivers. A restricted Southern Link Road from the Runnymede car park was approved in December 2020, but neither OpenStreetMap nor the June 2026 campus map shows one, so none is modelled."),
-    dict(id='sports-link', name='Runnymede 1 to the Sports Centre car park', status='pedestrian', w=2.6, pts=zone('sports-link-step-free'), basis=f"{SRC4B}: tarmac footpath; AccessAble route guide: step free, about 90 m, steep, ending at a zebra crossing in the Sports Centre car park."),
-    dict(id='gowar-steps', name='Gowar to the Sports Centre road, by steps', status='pedestrian', w=2.6, pts=zone('sports-link-steps') + zone('sports-link-steps-end')[1:], basis=f"{SRC4B}: compacted path with ten steps, permissive."),
+    dict(id='sports-link', name='Runnymede 1 to the Sports Centre car park', status='pedestrian', w=2.6, pts=inner(zone('sports-link-step-free')), basis=f"{SRC4B}: tarmac footpath; AccessAble route guide: step free, about 90 m, steep, ending at a zebra crossing in the Sports Centre car park."),
+    dict(id='gowar-steps', name='Gowar to the Sports Centre road, by steps', status='pedestrian', w=2.6, pts=inner(zone('sports-link-steps') + zone('sports-link-steps-end')[1:]), basis=f"{SRC4B}: compacted path with ten steps, permissive."),
     dict(id='gowar', name='Gowar and Wedderburn road', status='open', w=0, pts=[], basis=f"{SRC4B}: two-lane service road, permissive, from the Spine Road past the front of Gowar. The mapped gate beyond it is closed to motor vehicles."),
-    dict(id='piggery', name='Piggery Gate', status='closed', w=9, pts=[[194, -436], [204, -420]], basis=f"{SRC4B}: rising bollards, named Piggery Gate, across the road (mapped August 2026). Royal Holloway's estate plan: closed to vehicles for over ten years; its travel plan counts vehicles entering only at the main gate and leaving only by Bakeham Lane (May 2024). Opened for a Spine Road closure in May 2025, so it can be opened when authorised. Pedestrians pass."),
+    dict(id='piggery', name='Piggery Gate', status='closed', w=6, pts=way(716), basis=f"{SRC4B}: rising bollards, named Piggery Gate, across the road (mapped August 2026). Royal Holloway's estate plan: closed to vehicles for over ten years; its travel plan counts vehicles entering only at the main gate and leaving only by Bakeham Lane (May 2024). Opened for a Spine Road closure in May 2025, so it can be opened when authorised. Pedestrians pass."),
     dict(id='main-gate', name='Main gate', status='oneway', w=0, pts=[], basis=f"{SRC4B}: one way in, with one-way signs mapped on both sides; the travel plan counted 2,155 vehicles entering here on a day in May 2024."),
     dict(id='bakeham-exit', name='Bakeham Lane exit', status='oneway', w=0, pts=[], basis=f"{SRC4B}: two lanes, one way out. June 2026 campus map: 'Exit only for vehicles'. Travel plan: 2,158 vehicles leaving here on a day in May 2024. 'No entry' signs on both sides in a 2009 photograph (Geograph 1362395)."),
     dict(id='lift-gate-davison', name='Lift gate by the Davison Building', status='permit', w=0, pts=[], basis=f"{SRC4B}: locked lift gate, motor vehicles by exceptional permit (October 2026). Not used as a through route; deliveries and permit holders may pass."),
+    dict(id='george-eliot', name='George Eliot service road', status='restricted', w=4, pts=way(377) + way(278)[1:], basis=f"{SRC4B}: private, one way, paving stones, between two locked lift gates."),
+    dict(id='george-eliot-loop', name='George Eliot service loop', status='restricted', w=4, pts=way(255)[::-1] + way(257)[1:], basis=f"{SRC4B}: joins the private service road only."),
+    dict(id='pitches-drive', name='Drive from Prune Hill to the playing fields', status='restricted', w=5, pts=way(763) + way(328), basis=f"{SRC4B}: private driveway behind a locked gate in the Prune Hill wall. Width estimated."),
+    dict(id='estates-yard', name='Estates yard', status='restricted', w=6, pts=way(904), basis=f"{SRC4B}: private, behind a locked gate."),
     dict(id='runnymede', name='Runnymede roads and the road north of The Hub', status='open', w=0, pts=[], basis=f"{SRC4B}: private, that is for residents, permit holders and deliveries; a mapped lift gate stands on the northern one. Left open in the model so that the halls can be reached; the permit rule is noted, not enforced.")]
 def on_road(x, z, reach):
     d, rx, rz, cx, cz = road_dir(x, z)
@@ -277,11 +270,11 @@ for x, z in Q['give_way']:
     if not q: miss.append((x, z, 'give way')); continue
     n = min(J, key=lambda j: math.dist(j, q[:2])); f = (n[0] - q[0]) * math.sin(q[2]) + (n[1] - q[1]) * math.cos(q[2]); out['give_way'].append([q[0], q[1], round(q[2] if f > 0 else q[2] + math.pi, 2), q[3]])
 out['humps'] = [q for x, z in Q['humps'] for q in [on_road(x, z, 7)] if q]
-out['gates'] = [[g['x'], g['z'], g['t']] for g in Q['gates'] if g['t'] in ('swing_gate', 'cycle_barrier') and not val(EDGE, g['x'], g['z'])]
+out['gates'] = [[g['x'], g['z'], g['t']] for g in Q['gates'] if g['t'] in ('swing_gate', 'cycle_barrier') and not val(ROAD, g['x'], g['z'])]
 # ---- Phase 4C: the one-way system, the exit to Bakeham Lane, closed and permit gates, signals and signs
-ex = next(w['p'] for w in Q['roads'] if w['id'] == 'bakeham-exit'); a_ = math.atan2(ex[-1][0] - ex[-2][0], ex[-1][1] - ex[-2][1])
+ex = way(273)[-6:]; a_ = math.atan2(ex[-1][0] - ex[-2][0], ex[-1][1] - ex[-2][1])
 out['give_way'].append([round(ex[-2][0] + math.sin(a_) * 1.2, 1), round(ex[-2][1] + math.cos(a_) * 1.2, 1), round(a_, 2), 6.0, 1])
-out['road_links'] = [dict(id='bakeham-exit', p=ex, w=6.0)]
+out['road_links'] = []   # Phase 4D: every road is in campus.json
 out['oneway'] = [dict(id=o['id'], p=o['p'], basis=o['basis']) for o in Q3['oneway']]
 # lines a car may cross one way only: [x, z, half width, allowed direction x, z, what the driver is told]
 out['no_entry'] = [[-250.6, -109.6, 8, .66, .75, 'Entry only. Leave campus by the Bakeham Lane exit, past car park 12.'], [ex[-3][0], ex[-3][1], 6, math.sin(a_), math.cos(a_), 'No entry. This is the way out of campus; come in by the main gate.']]
@@ -304,12 +297,8 @@ for p, s in zip(out['piers'], (-1, 1)):   # 'no entry' either side of the exit, 
     out['signs'].append([round(p['x'] + math.sin(a_) * .9 + (0 if s < 0 else .3), 1), round(p['z'] + math.cos(a_) * .9 + (-.6 if s < 0 else .6), 1), round(a_, 2), '616'])
 k = [[80, -182.6], [83, -182.6], [83, -179.4], [80, -179.4]]; m_ = poly([k]) > 0;   # where the survey shows it, 2 m west of the map's outline
 out['small_buildings'] = [dict(p=k, top=round(float(np.percentile(DSM[m_], 75)), 1), base=round(float(np.median(DTM[m_])), 1), basis='OpenStreetMap building, no name or use; height from the 2023 survey')]
-# the short fence beside the estates gate (Phase 4B had it) lies within the road's kerb line, so the clipping above drops it; the mapped locked gate closes the road at its end
-for f in ([[220.0, -414.0], [214.0, -411.0]], [[218.1, -418.6], [220.0, -414.0]]):
-    if f not in out['fences']: out['fences'].append(f)
-out['fence_kind'] = [next((f['id'] for f in Q['fences'] if math.dist(f['p'][0], q[0]) < 60 and any(math.dist(p, v) < 3 for p in f['p'] for v in q)), '') for q in out['fences']]
 print('one-way', len(out['oneway']), 'signals', out['signals'], 'signs', out['signs'], 'kiosk', out['small_buildings'])
-print('walls: id, mapped m, built m, moved m, runs, height'); [print('  ', *w) for w in WALLS]; print('not placed', miss)
+print('barriers: way, kind, name, mapped m, built m, runs, height, material, date, openings'); [print('  ', *w) for w in WALLS]; print('not placed', miss)
 
 # ---- car parks: signs beside their entrances, and an illustrative bay layout that keeps clear of the driven lines
 signs, bays = [], []

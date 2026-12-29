@@ -31,10 +31,10 @@
    "ground_below_m": 26.98
   },
   "roads": {
-   "area_m2": 63072,
-   "change_median_m": 0.04,
-   "change_p95_m": 0.3,
-   "change_max_m": 3.07
+   "area_m2": 75562,
+   "change_median_m": 0.03,
+   "change_p95_m": 0.15,
+   "change_max_m": 3.78
   },
   "north quad": {
    "level_m": 55.69,
@@ -71,7 +71,7 @@
    "water_level_m": 41.12
   },
   "pond Pond at Woodlands": {
-   "water_level_m": 57.99
+   "water_level_m": 58.07
   },
   "pond Pond by Ripley Springs": {
    "water_level_m": 38.8

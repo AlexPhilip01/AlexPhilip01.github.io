@@ -44,21 +44,8 @@ async function main() {
     [data, img, terrain, env] = await Promise.all([dataFile(BASE, 'campus.json').then(r => r.json()), loadImage('landcover.png'), Terrain.load(BASE), dataFile(BASE, 'environment.json').then(r => r.json())]);
   } catch (e) { fail('The campus data could not be loaded (' + e.message + '). Please reload the page.'); return; }
 
-  // Phase 4B (environment.json): access register entries replace or join the ones in campus.json, and mapped footpaths join the path network
+  // Phase 4B (environment.json): access register entries replace or join the ones in campus.json
   data.access = (data.access || []).filter(a => !env.access.some(b => b.id === a.id)).concat(env.access);
-  { const N = data.paths.nodes, node = ([x, z]) => { let k = N.findIndex(n => Math.hypot(n[0] - x, n[1] - z) < 4); if (k < 0) { k = N.length; N.push([x, z]); } return k; };
-    for (const w of env.paths) { const p = w.p.map(q => q.slice()), L = p.reduce((s, q, i) => i ? s + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0, 0); data.paths.edges.push([node(p[0]), node(p[p.length - 1]), L, 1.8, p]); } }
-
-  // Phase 4C: roads missing from the graph (the exit to Bakeham Lane) join it at a node, or part-way along a road, which is then split there
-  for (const l of env.road_links) {
-    const N = data.roads.nodes, E = data.roads.edges, len = p => p.reduce((s, q, i) => i ? s + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0, 0);
-    const join = ([x, z]) => {
-      const n = N.findIndex(q => Math.hypot(q[0] - x, q[1] - z) < 6); if (n >= 0) return n; let b = [1e9];
-      E.forEach((e, i) => { for (let k = 0; k + 1 < e[4].length; k++) { const [a, c] = [e[4][k], e[4][k + 1]], dx = c[0] - a[0], dz = c[1] - a[1], t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1), q = [a[0] + dx * t, a[1] + dz * t], d = Math.hypot(q[0] - x, q[1] - z); if (d < b[0]) b = [d, i, k, q]; } });
-      const [, i, k, q] = b, e = E[i], m = N.length; N.push(q); const p1 = [...e[4].slice(0, k + 1), q], p2 = [q, ...e[4].slice(k + 1)]; E.push([m, e[1], len(p2), e[3], p2]); E[i] = [e[0], m, len(p1), e[3], p1]; return m;
-    };
-    const a = join(l.p[0]), z = join(l.p[l.p.length - 1]), p = [N[a], ...l.p.slice(1, -1), N[z]]; E.push([a, z, len(p), l.w, p]);
-  }
 
   // ---------------------------------------------------------------- renderer and scene
   const canvas = $('scene');
@@ -421,7 +408,7 @@ async function main() {
     car.root.position.set(driver.x, driver.y, driver.z); car.root.rotation.set(driver.pitch, driver.h, driver.roll, 'YXZ');
     car.body.rotation.z = clamp(-driver.steer * driver.v * 0.012, -0.05, 0.05);
     for (const w of car.wheels) { w.w.rotation.x = driver.wheelRot; if (w.front) w.hub.rotation.y = driver.steer; }
-    if (!reduceMotion) { traffic.update(dt, driver); walkers.update(dt); sky.tick(time); }
+    if (!reduceMotion) { traffic.update(dt, driver); walkers.update(dt); sky.tick(time); } surroundings.update(driver, dt);
     rig.update(dt, driver);
     trees.update(camera.position); founders.update(camera.position);
     if (selected) beacon.position.y = selected.y0 + selected.height + 6 + Math.sin(now / 300) * 0.8, beacon.rotation.y += dt;

@@ -1,19 +1,15 @@
-// Shortest routes over the road graph extracted from the campus map (car parks are part of the network).
+// Shortest routes over the mapped road graph (car parks are part of the network).
 import { distToSegment, clamp } from './util.js';
 
 export class Router {
   // access: roads marked 'restricted' are never used for automatic routes
-  // rules.oneway: mapped one-way lines; rules.permit: gates that automatic routes use only when the destination lies behind them
+  // rules.permit: gates that automatic routes use only when the destination lies behind them
   constructor(roads, access = [], rules = {}) {
     const shut = access.filter(a => (a.status === 'restricted' || a.status === 'closed') && a.pts.length > 1);
     const inside = (x, z) => shut.some(a => { for (let i = 0; i < a.pts.length - 1; i++) if (distToSegment(x, z, a.pts[i][0], a.pts[i][1], a.pts[i + 1][0], a.pts[i + 1][1]) < a.w / 2) return true; return false; });
     this.nodes = roads.nodes; this.edges = roads.edges.filter(e => { const p = e[4]; let n = 0, k = 0; for (let i = 0; i < p.length - 1; i++) for (let t = 0; t < 1; t += 0.25) { n++; if (inside(p[i][0] + (p[i + 1][0] - p[i][0]) * t, p[i][1] + (p[i + 1][1] - p[i][1]) * t)) k++; } return k < n * 0.6; });
-    // direction of travel allowed on each road: 1 along its points, -1 against them, 0 both ways
-    this.dir = this.edges.map(e => { let n = 0, fwd = 0, back = 0; const p = e[4]; for (let i = 0; i + 1 < p.length; i++) { const dx = p[i + 1][0] - p[i][0], dz = p[i + 1][1] - p[i][1], L = Math.hypot(dx, dz); for (let t = 1; t < L; t += 2) { n++; const x = p[i][0] + dx * t / L, z = p[i][1] + dz * t / L; let bd = 6.5, c = 0; for (const o of rules.oneway || []) for (let k = 0; k + 1 < o.p.length; k++) { const [a, b] = [o.p[k], o.p[k + 1]], d = distToSegment(x, z, a[0], a[1], b[0], b[1]); if (d < bd) { bd = d; c = (dx * (b[0] - a[0]) + dz * (b[1] - a[1])) / L / (Math.hypot(b[0] - a[0], b[1] - a[1]) || 1); } } if (c > 0.6) fwd++; else if (c < -0.6) back++; } } return fwd > n * 0.5 ? 1 : back > n * 0.5 ? -1 : 0; });
-    // a road that only links the end of one one-way road to the start of the next is part of the same one-way route (the bend by car park 12, drawn on a slightly different line here)
-    { const deg = {}; for (const e of this.edges) for (const n of [e[0], e[1]]) deg[n] = (deg[n] || 0) + 1;
-      const ends = new Set(), starts = new Set(); this.edges.forEach((e, i) => { const d = this.dir[i]; if (d) { ends.add(d > 0 ? e[1] : e[0]); starts.add(d > 0 ? e[0] : e[1]); } });
-      this.edges.forEach((e, i) => { if (!this.dir[i] && e[2] < 60 && deg[e[0]] <= 3 && deg[e[1]] <= 3) this.dir[i] = ends.has(e[0]) && starts.has(e[1]) && !starts.has(e[0]) ? 1 : ends.has(e[1]) && starts.has(e[0]) && !starts.has(e[1]) ? -1 : 0; }); }
+    // direction of travel allowed on each road: 1 along its points (roads mapped as one way are stored in their direction of travel), 0 both ways
+    this.dir = this.edges.map(e => e[5] ? 1 : 0);
     this.extra = this.edges.map(e => (rules.permit || []).some(g => e[4].some((q, i) => i && distToSegment(g.x, g.z, ...e[4][i - 1], ...q) < 5)) ? 400 : 0);
     this.adj = this.nodes.map(() => []);
     this.edges.forEach((e, i) => { this.adj[e[0]].push(i); this.adj[e[1]].push(i); });

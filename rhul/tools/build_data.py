@@ -454,7 +454,9 @@ for b in buildings_out:
     b['moved_from'] = b['c']; ccw = lambda r: r if ring_area(r) > 0 else r[::-1]
     b['o'] = ccw(f['o'] if f else Wr(b['o'])); b['h'] = [ccw(h)[::-1] for h in (f['h'] if f else [Wr(h) for h in b['h']])]
     b['align'] = dict(matched_to=f['matched_to'], overlap=f['overlap']) if f and f['matched_to'] else dict(matched_to=None)
-for p in M26['ponds']: p['o'] = Wr(p['o'])
+for p in M26['ponds']:
+    p['o'] = Wr(p['o'])
+    if p.get('name') == 'Pond at Woodlands': p['o'] = [[round(x + 3.5, 2), round(z + 4.5, 2)] for x, z in p['o']]   # Phase 4D: moved 5.7 m on to its hollow in the 2023 terrain model; it overlapped Highfield Road
 for r in M26['access']: r['g'] = [list(new_to_grid(*W1(*grid_to_new(*p)))) for p in r['g']]
 # roads known only from their surveyed position, drawn after the realignment
 for r in M26.get('surveyed_roads', []):
@@ -638,6 +640,17 @@ r0 = cls == 3; r1 = cv2.GaussianBlur(r0.astype(np.float32), (0, 0), 2.3) > 0.5; 
 cls[r1 & ~r0 & ~keepout] = 3; nearest_from(r0 & ~r1, (1, 2, 5, 7))
 for r in M26.get('surveyed_roads', []):
     m = np.zeros(cls.shape, np.uint8); cv2.polylines(m, [(np.array([new_to_grid(x, z) for x, z in r['pts']]) * 16).round().astype(np.int32)], False, 1, max(1, int(round(r['w'] / CELL_M))), cv2.LINE_8, 4); cls[(m > 0) & (bcells == 0) & ((cls != 0) | r.get('outside', False))] = 3
+# Phase 4D: the carriageway and the footpaths are drawn again from their mapped lines (tools/road_network.py); the trace above only lends its widths
+import road_network as RN
+_c0 = cls.copy()
+def _is_road(x, z):
+    gx, gy = new_to_grid(x, z); gx, gy = int(round(gx)), int(round(gy)); return 0 <= gx < cls.shape[1] and 0 <= gy < cls.shape[0] and _c0[gy, gx] == 3
+RN.widths_used.update(RN.widths(_is_road)); RN.set_buildings([b['o'] for b in buildings_out if b['id'] != 'B25'])
+RN.set_ponds([p['o'] for p in M26['ponds']])
+RWIDTH = RN.paint(cls, new_to_grid, CELL_M, bcells, nearest_from, _is_road)
+for r in access:
+    if r['id'] == 'founders-se': r['pts'][0] = [-138.6, 94.6]   # begins at the mapped removable bollard where the road ends
+    if r['id'] == 'founders-sw': r['pts'] = [list(q) for q in RN.WAYS[21]['p']]; r['w'] = 7
 # leftovers cut off from every road are hard standing, not carriageway
 road = ndimage.binary_opening(cls == 3, iterations=1)
 cls[(cls == 3) & ~road] = 5
@@ -816,10 +829,11 @@ def edge_lines(mask, eps_m=0.35, min_len_m=6.0, up=4):
     return out
 
 
-roads = raster_graph(cls == 3, spur_m=9, simplify_m=0.7)
+roads = RN.graph(RWIDTH)
+road_register = [dict(way=i, width=RWIDTH[i][0], basis=RWIDTH[i][1], **({'eased_m': RN.eased[i]} if i in RN.eased else {})) for i in RWIDTH]; print('driven lines eased away from buildings and rails (way: metres):', RN.eased)
 road_edges = edge_lines(cls == 3)
 print('road edge polylines: %d, %.1f km' % (len(road_edges), sum(sum(math.hypot(l[k + 1][0] - l[k][0], l[k + 1][1] - l[k][1]) for k in range(len(l) - 1)) for l in road_edges) / 1000))
-paths = raster_graph(cls == 7, spur_m=4, simplify_m=0.5)
+paths = RN.foot_graph()
 print('road graph: %d nodes %d edges; footpaths: %d nodes %d edges' % (len(roads['nodes']), len(roads['edges']), len(paths['nodes']), len(paths['edges'])))
 
 # ---------------------------------------------------------------- 6. everything else
@@ -854,7 +868,7 @@ for i, j in zip(py, px_):
 all_trees = kept; print('trees: %d symbols without a canopy dropped, %d surveyed trees added' % (bare, added))
 trees = [t for t in all_trees if not in_solid(t[0], t[1])]
 print('trees: %d kept, %d of them restored, %d removed from under buildings and ponds' % (len(trees), len(OLD_TREES), len(all_trees) - len(trees)))
-routes = dict(A30=[P(x, z, 1) for x, z in ROUTES['A30']], loop=[P(x, z, 1) for x, z in ROUTES['TOUR']],
+routes = dict(A30=RN.a30(), loop=[P(x, z, 1) for x, z in ROUTES['TOUR']],
               gate=P(*ROUTES['gate']), inner=P(*ROUTES['inner']))
 pts2 = lambda arr: [P(x, z, 1) for x, z in arr]
 # Street furniture was placed along the widened roads. Keep only what still makes sense beside the real ones.
@@ -864,6 +878,14 @@ to_way = ndimage.distance_transform_edt(~np.isin(cls, (3, 7, 5))) * CELL_M
 def at(a, p):
     gx, gy = new_to_grid(p[0], p[1]); gx, gy = int(round(gx)), int(round(gy))
     return float(a[gy, gx]) if 0 <= gx < GW and 0 <= gy < GH else 0.0
+def off_path(p):
+    """a lamp post whose traced position falls on a mapped footpath stands beside it"""
+    if at(cls == 7, p) == 0: return p
+    for r in np.arange(.5, 3.1, .25):
+        for k in range(16):
+            q = [round(p[0] + math.cos(k * math.pi / 8) * r, 1), round(p[1] + math.sin(k * math.pi / 8) * r, 1)]
+            if at(np.isin(cls, (1, 2, 5)), q): return q
+    return p
 def yellow_runs(l):
     pts = [P(l[k], l[k + 1], 2) for k in range(0, len(l) - 1, 2)]; run, out = [], []
     for p in pts:
@@ -876,12 +898,12 @@ def yellow_runs(l):
 from shapely.geometry import LineString
 def LS(p): return [[round(a, 1), round(b, 1)] for a, b in LineString(p).simplify(0.25).coords]
 furn = dict(
-    lamps=[p for p in pts2(F['lamps']) if 0.5 < at(to_road, p) and at(to_way, p) < 6 and not in_solid(*p)],
+    lamps=[p for p in map(off_path, pts2(F['lamps'])) if 0.5 < at(to_road, p) and at(to_way, p) < 6 and not in_solid(*p)],
     bollards=[p for p in pts2(F['bollards']) if 0.4 < at(to_road, p) < 3 and not in_solid(*p)],
     zebras=[[*P(x, z, 1), round(ang_new(a), 4)] for x, z, a in F840['zebras'] if at(in_road, P(x, z, 1)) > 2],
-    dashes=[[*P(x, z, 2), round(ang_new(a), 4)] for x, z, a in F840['dashes'] if at(in_road, P(x, z, 2)) > 2],
+    dashes=[q for q in RN.centre_dashes([P(x, z, 2) for x, z, a in F840['dashes']]) if at(in_road, q[:2]) > 1.2],
     yellow=[r for l in F['yellow'] for r in yellow_runs(l)],
-    barriers=[[*P(b[0], b[1], 1), round(ang_new(b[2]), 4), round(b[3] * s, 2)] for b in F['barriers'] if at(to_road, P(b[0], b[1], 1)) < 2.5 and not in_solid(*P(b[0], b[1], 1))],
+    barriers=[],   # Phase 4D: lift gates come from their mapped positions (build_environment.py)
     gazebos=[p for p in pts2([g[:2] for g in F['gazebos']]) if at(to_road, p) > 2.5 and not in_solid(*p)],
     a30wall=[], rounds=[])
 # the boundary wall opens where a road passes through it (the main gate keeps its own piers)
@@ -923,7 +945,7 @@ campus = dict(
                                                      '5': 'paving/hardstanding', '7': 'footpath'}),
     removed_map_symbols=removed_symbols,
     founders=dict(FOUNDERS, square=SQUARE), outline=outline, buildings=buildings_out, trees=trees, routes=routes, furniture=furn, ponds=M26['ponds'], access=access, alignment=dict(check=ALIGN['check'], control_points=len(ALIGN['control_points']), about=ALIGN['about']), sources=dict(map=M26['source'], method=M26['method'], road_links=[dict(name=r['name'], width_m=r['w'], width='estimated', basis=r['basis']) for r in M26['roads'] + M26.get('surveyed_roads', [])]),
-    places=places, roads=roads, paths=paths, road_edges=road_edges, extras=extras)
+    places=places, road_register=road_register, roads=roads, paths=paths, road_edges=road_edges, extras=extras)
 os.makedirs(OUT, exist_ok=True)
 json.dump(campus, open(os.path.join(OUT, 'campus.json'), 'w'), separators=(',', ':'))
 cv2.imwrite(os.path.join(OUT, 'landcover.png'), cls)
