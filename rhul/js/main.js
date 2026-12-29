@@ -237,9 +237,9 @@ async function main() {
   let shownKey = null, dismissed = null;
   // the badges on the map, which the search also finds
   const EXIT = [-378.5, 86], marks = [
-    ...env.car_parks.map(([x, z, name]) => ({ kind: 'parking', x, z, name, short: name.replace(/ \(.*/, '').replace('Car Park ', ''), sub: 'Car park', about: 'Named on the university\'s car park map or on OpenStreetMap. Permits and charges are set by the university; check before you travel.' })),
+    ...env.car_parks.map(([x, z, name]) => ({ kind: 'parking', x, z, name, short: name.replace(/ \(.*/, '').replace('Car Park ', ''), sub: 'Car park', about: 'Named on the university\'s car park map or on OpenStreetMap. Permits and charges are set by the university; check before you travel.', entry: /^Car Park 17/.test(name) ? ENTRIES.find(e => e.id === 'cp17') : undefined })),
     { kind: 'parking', x: 211, z: 136.9, name: 'Car Park 9 (Gowar)', short: '9', entry: ENTRIES.find(e => e.id === 'cp9') },
-    ...fleet.stops.map(q => ({ kind: 'bus', x: q.x, z: q.z, name: 'Bus stop: ' + q.name + (fleet.stops.filter(o => o.name === q.name).length > 1 ? ', ' + q.where.charAt(0).toLowerCase() + q.where.slice(1) : ''), short: q.name, sub: 'Bus stop', about: q.where + '. A mapped stop, used here by the simulated shuttle. Times shown in this model are invented; real times are published by the university and the bus companies.' })),
+    ...fleet.stops.map(q => ({ kind: 'bus', x: q.x, z: q.z, name: 'Bus stop: ' + q.name + (fleet.stops.filter(o => o.name === q.name).length > 1 ? (fleet.stops.findIndex(o => o.name === q.name) === fleet.stops.indexOf(q) ? ', towards the campus' : ', towards Egham') : ''), short: q.name, sub: 'Bus stop', about: q.where + '. A mapped stop, used here by the simulated shuttle. Times shown in this model are invented; real times are published by the university and the bus companies.' })),
     { kind: 'gate', x: entrance.gate.x, z: entrance.gate.z, name: 'Main entrance', entry: ENTRIES.find(e => e.id === 'gates') },
     { kind: 'gate', out: true, x: EXIT[0], z: EXIT[1], name: 'Bakeham Lane exit', sub: 'Way out for vehicles', about: 'Exit only. Vehicles come in by the main entrance on Egham Hill and leave here.' },
     ...tour.stops.map((q, i) => ({ kind: 'stop', n: i + 1, x: q.focus[0], z: q.focus[1], name: q.title, entry: q.entry }))];
@@ -250,13 +250,13 @@ async function main() {
   function liveText(id) {
     if (id === 'tennis' && tennis.score) return '<b>Being played (simulated)</b><br>' + tennis.score().map((g, i) => `${g.doubles ? 'Doubles' : 'Singles'}, court ${i + 1}: ${g.games.join('–')}, ${g.points}`).join('<br>');
     if (id === 'nobles' && football.state) return `<b>Football (simulated)</b><br>Red ${football.state.score[0]}–${football.state.score[1]} Blue`;
-    if (id === 'gridiron' && gridiron.state) { const q = gridiron.state; return `<b>American football (simulated)</b><br>${q.scores[0]}–${q.scores[1]} in touchdowns. ${['1st', '2nd', '3rd', '4th'][Math.min(3, q.down - 1)]} down.`; } return '';
+    if (id === 'eastfield' && gridiron.state) { const q = gridiron.state; return `<b>American football (simulated)</b><br>${q.scores[0]}–${q.scores[1]} in touchdowns. ${['1st', '2nd', '3rd', '4th'][Math.min(3, q.down - 1)]} down.`; } return '';
   }
   let shownFor = null;
   function showEntry(e, { auto = false, item = null, pt = null, as = null } = {}) {
     if (!e && !item && !pt) { hideCard(); return; }
     const key = e ? e.id : pt ? 'pt:' + pt.name : item.key; if (auto && dismissed === key) return; shownKey = key;
-    const it = item || (e && e.ref.building ? itemFor(e.ref.building) : null), p = it ? it.centre : pt ? [pt.x, pt.z] : entryPos(e), name = as || (e ? e.name : pt ? pt.name : item.b.data.name || 'Building ' + item.key), liveId = e ? e.id : pt && /American/.test(pt.name) ? 'gridiron' : '';
+    const it = item || (e && e.ref.building ? itemFor(e.ref.building) : null), p = it ? it.centre : pt ? [pt.x, pt.z] : entryPos(e), name = as || (e ? e.name : pt ? pt.name : item.b.data.name || 'Building ' + item.key), liveId = e ? e.id : '';
     cardBody.innerHTML = cardHTML({ e, item: it, pt, as, near: p ? nearText(p[0], p[1]) : '', live: liveText(liveId), archLabel: it && it.b ? (ARCH[it.b.arch] || {}).label : '' }); card.classList.add('on'); card.dataset.key = key; card.scrollTop = 0; shownFor = { live: liveId, p, name };
     if (p) map.locate(cardBody.querySelector('.locator canvas'), p[0], p[1]);
     const act = { focus: () => { map.setOpen(false); focusOn(e, it, p); }, drive: () => driveTo(p, name), walk: () => walkAt(it, p, name), map: () => { if (dialog !== 'mapPanel') openDialog('mapPanel', true); map.centreOn(p[0], p[1], 2.2); if (it) map.selected = it; }, close: () => { dismissed = key; hideCard(); highlight(null); } };
@@ -438,8 +438,7 @@ async function main() {
   }
   $('busWatch').addEventListener('click', () => { if (tour.active) tour.stop(); if (fleet.bus.mode === 'away') { toast('The shuttle is off the map, at Egham Station. It will be back in a few seconds.'); return; } rig.setMode('orbit', { target: [fleet.bus.x, 1.4, fleet.bus.z], dist: 19, yaw: fleet.bus.h + 0.9, force: true }); rig.orbit.pitch = 0.24; watching = true; setCamButton(); });
   // one search for buildings, departments, facilities, car parks and bus stops: in the toolbar, on the map and in the list
-  for (const [id, name] of [['tennis', 'Tennis courts'], ['nobles', 'Football pitches']]) { const e = ENTRIES.find(q => q.id === id), p = entryPos(e); if (p) marks.push({ kind: 'sport', x: p[0], z: p[1], name, short: name, entry: e }); }
-  if (env.american_football) marks.push({ kind: 'sport', x: env.american_football.c[0], z: env.american_football.c[1], name: 'American football field', short: 'American football', sub: 'Sports ground', about: 'Marked out on the ground beside Eastfield. The game, teams and spectators are simulated.' });
+  for (const [id, name] of [['tennis', 'Tennis courts'], ['nobles', 'Football pitches'], ['eastfield', 'American football']]) { const e = ENTRIES.find(q => q.id === id), p = entryPos(e); if (p) marks.push({ kind: 'sport', x: p[0], z: p[1], name, short: name, entry: e }); }
   places.push(...marks.filter(m => !m.entry || (m.kind === 'gate' && !m.out)).map(m => ({ id: 'pt:' + m.name, name: m.name, sub: m.sub || 'Entrance', about: m.about, alt: [], text: '', mark: m })), ...items.filter(i => i.kind === 'building' && !i.entry && !i.b.data.name && !i.b.data.identities).map(i => ({ id: i.key, name: 'Building ' + i.key, sub: 'Name not published', alt: [], text: '', item: i, quiet: true })));
   const index = buildIndex(places), choose = p => { if (p.mark) { showMark(p.mark); if (map.open) map.centreOn(p.mark.x, p.mark.z, 2.2); else focusOn(p.mark.entry || null, null, [p.mark.x, p.mark.z]); return; } const e = p.entry, it = p.item || (e ? (e.ref.building ? itemFor(e.ref.building) : null) : itemFor(p.id)), at = it ? it.centre : entryPos(e); if (map.open && at) map.centreOn(at[0], at[1], 2.2); started(); selectItem(it || { entry: e }, { fromSearch: true, as: it && it.b && it.b.data.identities ? p.name : null }); };
   bindSearch($('search'), $('searchHits'), index, choose); bindSearch($('mapSearch'), $('mapResults'), index, choose);
