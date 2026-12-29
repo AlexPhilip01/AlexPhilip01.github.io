@@ -92,6 +92,8 @@ export class CampusMap {
       poly([at(-L, -H), at(L, -H), at(L, H), at(-L, H)]); ctx.stroke(); poly([at(0, -H), at(0, H)], false); ctx.stroke(); ctx.beginPath(); ctx.arc(f.c[0], f.c[1], 9.15, 0, 7); ctx.stroke();
       for (const s of [-1, 1]) { poly([at(s * L, -20.16), at(s * (L - 16.5), -20.16), at(s * (L - 16.5), 20.16), at(s * L, 20.16)], false); ctx.stroke(); }
     }
+    const af = this.env && this.env.american_football;
+    if (af) { const y = 0.9144, v = [-af.u[1], af.u[0]], at = (a, b) => [af.c[0] + af.u[0] * a + v[0] * b, af.c[1] + af.u[1] * a + v[1] * b], L = 60 * y, H = 80 / 3 * y; ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 1.2 / kk; poly([at(-L, -H), at(L, -H), at(L, H), at(-L, H)]); ctx.stroke(); ctx.lineWidth = 0.7 / kk; for (let i = -50; i <= 50; i += 10) { poly([at(i * y, -H), at(i * y, H)], false); ctx.stroke(); } }
     const sel = this.selected;
     if (sel && sel.path) { ctx.strokeStyle = '#ff7a1a'; ctx.lineWidth = 3.2 / kk; ctx.stroke(sel.path); ctx.fillStyle = 'rgba(255,122,26,0.25)'; ctx.fill(sel.path, 'evenodd'); }
     if (big && this.hover && this.hover !== sel) { ctx.strokeStyle = '#fff1df'; ctx.lineWidth = 2 / kk; ctx.stroke(this.hover.path); }

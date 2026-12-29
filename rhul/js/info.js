@@ -171,9 +171,15 @@ export const ENTRIES = [
     sig: 'Area placed by the original project.', sources: ['vt_life', 'project'], tour: true
   },
   {
-    id: 'tennis', name: 'Tennis courts', ref: { place: 'tennis' }, conf: 'project', category: 'sport',
-    func: 'Two tennis courts in a fenced enclosure.', text: ['The 2018 campus plan lists car park P12 as "Tennis Courts".'],
-    sig: 'Position from the original project (campus video).', sources: ['project']
+    id: 'tennis', name: 'Tennis courts', ref: { place: 'tennis' }, conf: 'map', category: 'sport',
+    func: 'Four hard tennis courts in a fenced enclosure, two of them also marked for netball.', text: ['Number, places and markings follow the map and an aerial photograph. The 2018 campus plan lists car park P12 as "Tennis Courts".'],
+    sig: 'The players and their games are invented.', sources: ['osm']
+  },
+  {
+    id: 'eastfield', name: 'Eastfield, American football field', ref: { xz: [73.1, 166.8] }, conf: 'map', category: 'sport',
+    func: 'The university lists one American football field. This is the grass pitch west of Gowar, where an aerial photograph shows American football goals at both ends.',
+    text: ['The goals stand 120 yards apart, the standard length. The lines, numbers and hash marks are the standard ones; none could be read on the photograph.'],
+    sig: 'The teams, their colours and the game are invented.', sources: ['osm']
   },
   {
     id: 'cp9', name: 'Car Park 9 (Gowar)', ref: { xz: [211, 136.9] }, conf: 'map', category: 'area',

@@ -205,6 +205,8 @@ for n in RN.POINTS:
 print('gate posts', len(out['gate_posts']), 'lift gates', out['lift_gates'])
 # ---- Nobles Field: grass pitches traced from the lines still faintly visible on the aerial photograph (Bing Maps, summer, read 29 December 2026)
 #      west: centre circle, both penalty arcs, one touchline and part of the other, both goal-area lines. east: centre circle, halfway line, one penalty arc; its width is not visible
+from sports import COURTS, FIELD
+out['tennis_courts'], out['american_football'] = COURTS, FIELD
 out['football'] = [dict(id='nobles-west', c=[436.5, 108.2], u=[.326, -.945], L=101, W=67, match=1, basis='image-derived: centre +-2 m, length +-2 m, width +-1 m'),
                    dict(id='nobles-east', c=[543.6, 146.2], u=[.945, .326], L=101, W=67, match=0, basis='image-derived centre and direction; length from one penalty arc; width assumed equal to the west pitch')]
 import car_park9 as CP9
