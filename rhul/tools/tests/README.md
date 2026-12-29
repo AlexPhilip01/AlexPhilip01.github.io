@@ -6,6 +6,7 @@ Each script is one expression that returns JSON. Open `rhul.html`, wait for it t
 |---|---|
 | `drv.js` | Drives every road segment in each permitted direction, and every permitted turn |
 | `ret.js` | Drives from the main gate to all 117 buildings, and from each one out to Bakeham Lane |
+| `rounds.js` | Drives every movement through both roundabouts, the roads from the main gate, and checks the two footpaths beside it |
 | `gates.js` | Pushes the car at every gate from both sides |
 | `walk.js` | Follows every mapped footpath and lists anything solid on it |
 | `acc.js` | Walking distance from every building to the Sports Centre, with and without steps |
