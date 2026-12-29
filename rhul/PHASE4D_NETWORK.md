@@ -137,7 +137,7 @@ Position and length: verified (mapped). Wall heights come from the laser survey 
 | 29 | wall | (-376, 80) | (-252, -104) | 282 m | 282 m | 1.3 m | brick | verified (mapped) | – | 0.6 m from way 273 | 2026-03-27 |
 | 33 | hedge | (44, -235) | (29, -246) | 18 m | 18 m | 1.4 m | – | – | – | 2.8 m from way 116 | 2021-02-27 |
 | 43 | retaining wall | (-40, 10) | (-67, -58) | 110 m | 110 m | 0.5 m | brick | estimated | – | – | 2020-07-23 |
-| 50 | hedge | (-356, 27) | (-311, -20) | 66 m | 66 m | 1.4 m | – | – | – | 0.0 m from way 48 | 2026-03-27 |
+| 50 | hedge | (-357, 27) | (-312, -20) | 66 m | 66 m | 1.4 m | – | – | – | 0.4 m from way 48 | 2026-03-27 |
 | 72 | retaining wall | (0, -178) | (26, -185) | 28 m | 28 m | 0.5 m | brick | estimated | – | – | 2011-11-10 |
 | 79 | retaining wall | (-20, -162) | (-20, -162) | 13 m | 13 m | 0.5 m | brick | estimated | – | – | 2014-02-02 |
 | 86 | hedge | (-349, -8) | (-343, -2) | 9 m | 9 m | 1.4 m | – | – | – | 0.0 m from way 51 | 2013-10-23 |

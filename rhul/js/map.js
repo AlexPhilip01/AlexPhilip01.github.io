@@ -100,7 +100,7 @@ export class CampusMap {
     if (route && route.length > 1) { ctx.strokeStyle = '#ff7a1a'; ctx.lineWidth = 3.5 / kk; ctx.setLineDash([7 / kk, 5 / kk]); ctx.beginPath(); ctx.moveTo(route[0][0], route[0][1]); for (const p of route) ctx.lineTo(p[0], p[1]); ctx.stroke(); ctx.setLineDash([]); }
     // traffic
     const tr = this.getTraffic ? this.getTraffic() : [];
-    ctx.fillStyle = '#e0303f'; for (const p of tr) { ctx.beginPath(); ctx.arc(p.x, p.z, 2.6 / kk * (big ? 1.4 : 1.6), 0, 7); ctx.fill(); }
+    for (const p of tr) { ctx.fillStyle = p.c || '#e0303f'; ctx.beginPath(); ctx.arc(p.x, p.z, 2.6 / kk * (big ? 1.4 : 1.6) * (p.r || 1), 0, 7); ctx.fill(); if (p.c) { ctx.strokeStyle = '#14243f'; ctx.lineWidth = 1.2 / kk; ctx.stroke(); } }
     ctx.restore();
     // labels in screen space
     if (labels) {

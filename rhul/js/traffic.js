@@ -10,7 +10,7 @@ function simpleCar(col) {
   mk(new T.BoxGeometry(1.68, 0.08, 2.3), paint, 0, 1.69, -0.2, g);
   const tyre = MT.std('car:tyre', { color: '#141416', rough: 0.85 });
   for (const [x, z] of [[-0.93, 1.4], [0.93, 1.4], [-0.93, -1.4], [0.93, -1.4]]) { const w = mk(new T.CylinderGeometry(0.37, 0.37, 0.28, 14), tyre, x, 0.37, z, g); w.rotation.z = Math.PI / 2; }
-  return g;
+  g.userData = { len: 4.4, wid: 1.9 }; return g;
 }
 function simpleBus(dest) {
   const g = new T.Group(), red = MT.std('bus:red', { color: '#c8102e', rough: 0.4, metal: 0.1 });
@@ -24,7 +24,7 @@ function simpleBus(dest) {
   const d = new T.Mesh(new T.PlaneGeometry(1.8, 0.36), new T.MeshBasicMaterial({ map: t })); d.position.set(0, 3.0, 5.53); g.add(d);
   const tyre = MT.std('car:tyre', { color: '#141416', rough: 0.85 });
   for (const [xx, z] of [[-1.15, 3.6], [1.15, 3.6], [-1.15, -3.4], [1.15, -3.4]]) { const w = mk(new T.CylinderGeometry(0.5, 0.5, 0.3, 14), tyre, xx, 0.5, z, g); w.rotation.z = Math.PI / 2; }
-  return g;
+  g.userData = { len: 11, wid: 2.5 }; return g;
 }
 
 export function buildTraffic(data, scene, terrain) {
@@ -32,21 +32,24 @@ export function buildTraffic(data, scene, terrain) {
   const curve = new T.CatmullRomCurve3(A, false, 'centripetal'), len = curve.getLength();
   // bus routes stopping at the university are listed by AccessAble (8, 441, 500, RH1-3); destinations shown are illustrative
   const vehicles = [];
-  const add = (mesh, t, speed, dir) => { flatten(mesh); scene.add(mesh); vehicles.push({ mesh, t, speed, cur: speed, dir, lane: 2.0 }); };
+  const add = (mesh, t, speed, dir) => { flatten(mesh); scene.add(mesh); vehicles.push({ mesh, t, speed, cur: speed, dir, lane: 2.0, len: mesh.userData.len, wid: mesh.userData.wid }); };
   add(simpleBus('441'), 0.2, 9, 1); add(simpleBus('8'), 0.7, 9, -1);
   add(simpleCar('#111114'), 0.45, 12, 1); add(simpleCar('#e9e9ea'), 0.9, 12, -1); add(simpleCar('#2c4f7a'), 0.05, 11, -1);
   const tg = new T.Vector3();
-  function update(dt, car, eye) {
+  function update(dt, car, eye, others = []) {
     for (const o of vehicles) {
-      const p = curve.getPointAt(o.t); tg.copy(curve.getTangentAt(o.t)).multiplyScalar(o.dir);
-      const ax = car.x - p.x, az = car.z - p.z, ahead = ax * tg.x + az * tg.z, side = Math.abs(ax * tg.z - az * tg.x);
-      let target = o.speed; if (ahead > 0 && ahead < 16 && side < 4) target = ahead < 8 ? 0 : o.speed * (ahead - 8) / 8; // give way to the visitor
+      const p = curve.getPointAt(clamp(o.t, 0, 1)); tg.copy(curve.getTangentAt(clamp(o.t, 0, 1))).multiplyScalar(o.dir);
+      const lx = p.x + tg.z * o.lane, lz = p.z - tg.x * o.lane; let target = o.speed; // give way to the visitor, the shuttle, the security cars and the vehicle in front
+      const see = (x, z, len, wid) => { const ax = x - lx, az = z - lz, ahead = ax * tg.x + az * tg.z - (len + o.len) / 2, side = Math.abs(ax * tg.z - az * tg.x); if (ahead > -len && ahead < 22 && side < (wid + o.wid) / 2 + 0.4) target = Math.min(target, ahead < 3 ? 0 : o.speed * (ahead - 3) / 19); };
+      see(car.x, car.z, car.len || 4.9, car.wid || 2); for (const v of others) if (v.mode !== 'away') see(v.x, v.z, v.len, v.wid); for (const v of vehicles) if (v !== o && v.dir === o.dir) see(v.mesh.position.x, v.mesh.position.z, v.len, v.wid);
       o.cur += (target - o.cur) * Math.min(1, dt * 2);
-      o.t += o.dir * o.cur * dt / len; if (o.t > 1) o.t = 0; if (o.t < 0) o.t = 1;
+      o.t += o.dir * o.cur * dt / len;
+      if (o.t > 1 || o.t < 0) { // off the map: come back at the other end, once nothing stands there
+        const n = o.t > 1 ? 0 : 1, e = curve.getPointAt(n), full = v => Math.hypot(v.x - e.x, v.z - e.z) < 20; if (others.some(v => v.mode !== 'away' && full(v)) || full(car) || vehicles.some(v => v !== o && full(v.mesh.position))) { o.t = o.t > 1 ? 1.0001 : -0.0001; o.mesh.visible = false; o.mesh.position.y = -50; o.mesh.position.x = 9999; continue; } o.t = n; }
       const q = curve.getPointAt(clamp(o.t, 0, 1)); tg.copy(curve.getTangentAt(clamp(o.t, 0, 1))).multiplyScalar(o.dir);
-      const x = q.x - tg.z * o.lane, z = q.z + tg.x * o.lane, ry = Math.atan2(tg.x, tg.z), tl = terrain.tilt(x, z, ry, 2); // keep left
+      const x = q.x + tg.z * o.lane, z = q.z - tg.x * o.lane, ry = Math.atan2(tg.x, tg.z), tl = terrain.tilt(x, z, ry, 2); // keep left: heading east, left is north (-z)
       o.mesh.position.set(x, terrain.surface(x, z), z); o.mesh.rotation.set(tl.rx, ry, tl.rz, 'YXZ');
-      if (eye) o.mesh.visible = eye.y - o.mesh.position.y > 6 || Math.hypot(eye.x - x, eye.z - z) > 9; // at the main gate the camera stands over Egham Hill: nothing drives through the lens
+      o.mesh.visible = true; if (eye) o.mesh.visible = eye.y - o.mesh.position.y > 6 || Math.hypot(eye.x - x, eye.z - z) > 9; // at the main gate the camera stands over Egham Hill: nothing drives through the lens
     }
   }
   return { vehicles, update, curve };

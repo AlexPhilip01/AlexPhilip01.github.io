@@ -15,6 +15,7 @@ import { Terrain } from './terrain.js';
 import { buildCar, Driver } from './vehicle.js';
 import { CameraRig, MODES, MODE_LABEL } from './cameras.js';
 import { buildTraffic, buildWalkers } from './traffic.js';
+import { buildFleet } from './fleet.js';
 import { buildFootball } from './football.js';
 import { Router } from './router.js';
 import { Tour } from './tour.js';
@@ -147,7 +148,7 @@ async function main() {
   flatten(entrance.group); flatten(extras); flatten(furniture); flatten(blds.group.getObjectByName('chimneys'));
 
   // ---------------------------------------------------------------- car, traffic, people
-  const car = buildCar(); flatten(car.body, { keep: o => car.wheels.some(w => w.hub === o) }); scene.add(car.root);
+  const car = buildCar(); scene.add(car.root);
   const router = new Router(data.roads, data.access, { oneway: env.oneway, permit: env.permit_gates });
   // pedestrian-only zones (campus.json, access register) are closed to the car in every mode, and so are the two quads
   const walkOnly = (data.access || []).filter(a => a.status === 'pedestrian' && a.pts.length > 1);
@@ -161,12 +162,16 @@ async function main() {
   const walkers = buildWalkers(data, scene, terrain, isPhone ? 14 : 34);
   const football = buildFootball(env, scene, terrain, isPhone); for (const [x, z] of football.solid || []) grid.fillCircle(x, z, 0.15, true);
 
+  // the shuttle bus and the security cars. The logo is only shown if the owner has added the university's file (assets/README.md)
+  const logo = await fetch('rhul/assets/vehicles.json').then(r => r.json()).then(c => c.securityLogo ? new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = 'rhul/assets/' + c.securityLogo; }) : null).catch(() => null);
+  const fleet = buildFleet({ data, env, scene, terrain, router, lc, grid, phone: isPhone, logo }); driver.dyn = fleet.hits;
+  sky.onChange(n => { car.setNight(n); fleet.setNight(n); });
   // ---------------------------------------------------------------- cameras, map, tour
   const rig = new CameraRig(camera, canvas, grid, terrain);
   rig.pos.set(driver.x - 260, 270, driver.z + 160); rig.target.set(founders.features.lanternTower[0], founders.y0, founders.features.lanternTower[1]);
   camera.position.copy(rig.pos); camera.lookAt(rig.target);
   rig.setMode('chase', { force: true }); rig.blend = reduceMotion ? 1 : 0;
-  const map = new CampusMap({ env, mini: $('minimap'), big: $('bigmap'), bigWrap: $('mapPanel'), data, lc, items, onSelect: (it, o) => selectItem(it, o), getCar: () => driver, getRoute: () => tour.route, getTraffic: () => traffic.vehicles.map(v => v.mesh.position) });
+  const map = new CampusMap({ env, mini: $('minimap'), big: $('bigmap'), bigWrap: $('mapPanel'), data, lc, items, onSelect: (it, o) => selectItem(it, o), getCar: () => driver, getRoute: () => tour.route, getTraffic: () => traffic.vehicles.map(v => v.mesh.position).concat(fleet.agents.filter(a => a.mode !== 'away').map((a, i) => ({ x: a.x, z: a.z, c: a === fleet.bus ? '#1f5fd0' : '#ffffff', r: a === fleet.bus ? 1.5 : 1.2 }))) });
   map.points = points;
   const tour = new Tour({ router, driver, rig, foliage: trees.foliage, onStop: s => { showEntry(s.entry, { auto: true }); highlight(s.item || null); }, onState: st => tourUI(st) });
   const F = founders.features;
@@ -357,6 +362,18 @@ async function main() {
   function setLook(l, auto = false) { if (!auto) autoLook = false; look.setLevel(l); if (detail) detail.set(look.level !== 'off'); lookBtn.textContent = LOOK_LABEL[look.level]; }
   lookBtn.textContent = LOOK_LABEL[look.level]; if (!look.ok) lookBtn.hidden = true;
   lookBtn.addEventListener('click', () => { setLook(LEVELS[(LEVELS.indexOf(look.level) + 1) % LEVELS.length]); toast(LOOK_LABEL[look.level] + (look.level === 'off' ? ' (fastest).' : look.level === 'light' ? ': glow and colour only.' : ': reflections, light shafts, glow and colour.')); });
+  // shuttle panel
+  const busPanel = $('busPanel'), busBtn = $('busBtn'), busList = $('busStops');
+  busList.innerHTML = ['<li>Egham Station <i>off the map</i></li>', ...fleet.stops.map(s => `<li>${s.name} <i>${s.where}</i></li>`), '<li>Egham Station <i>off the map</i></li>'].join('');
+  const openBus = v => { busPanel.hidden = !v; busBtn.setAttribute('aria-pressed', String(v)); if (v && innerWidth < 1061) hideCard(); busStatus(); };
+  function busStatus() {
+    if (busPanel.hidden) return; const s = fleet.status(), i = s.mode === 'away' ? 0 : s.index < 0 || s.index >= fleet.stops.length ? fleet.stops.length + 1 : s.index + 1;
+    $('busNow').textContent = s.text + (s.mode === 'drive' ? ` · ${s.next} in ${s.metres > 950 ? (s.metres / 1000).toFixed(1) + ' km' : Math.round(s.metres / 10) * 10 + ' m'}` : ''); $('busWho').textContent = `${s.aboard} on board · ${s.waiting} waiting at the next stop`;
+    [...busList.children].forEach((li, k) => { li.className = k < i ? 'done' : k === i ? 'next' : ''; });
+  }
+  busBtn.addEventListener('click', () => { openBus(busPanel.hidden); setTimeout(closeMore, 400); }); $('busClose').addEventListener('click', () => openBus(false));
+  $('busWatch').addEventListener('click', () => { if (tour.active) tour.stop(); if (fleet.bus.mode === 'away') { toast('The shuttle is off the map, at Egham Station. It will be back in a few seconds.'); return; } rig.setMode('orbit', { target: [fleet.bus.x, 1.4, fleet.bus.z], dist: 19, yaw: fleet.bus.h + 0.9, force: true }); rig.orbit.pitch = 0.24; watching = true; setCamButton(); });
+  if (innerWidth > 1060) openBus(true);
   // search
   const searchIn = $('mapSearch'), results = $('mapResults');
   const searchables = ENTRIES.map(e => ({ name: e.name, sub: CONF_LABEL[e.conf], entry: e })).concat(items.filter(i => !i.entry && i.kind === 'building' && !i.b.data.identities && (!i.b.data.name || i.label || i.b.data.group)).map(i => ({ name: i.b.data.name || 'Building ' + i.key, sub: (ARCH[i.b.arch] || {}).label || '', item: i })), identities.map(d => ({ name: d.name, sub: (ARCH[d.item.b.arch] || {}).label || '', item: d.item })));
@@ -403,6 +420,12 @@ async function main() {
 
   // ---------------------------------------------------------------- loop
   const speedEl = $('speed');
+  // when the car drives itself: stay behind the shuttle or a security car, and wait while it waits
+  function keepDistance(auto) {
+    if (!auto || auto.steer === undefined) return auto; if (driver.v > 1 && fleet.oncoming(driver)) auto = { ...auto, steer: clamp(auto.steer + 0.42, -1, 1) }; const g = fleet.ahead(driver, 18); if (g >= 18 || driver.v < 0 || driver.v <= Math.sqrt(4 * Math.max(0, g - 3)) - 0.2) return auto;
+    const f = tour.autopilot ? tour.autopilot.follow : tour.follow; if (f) f.stuckT = 0; if (tour._q) tour._q.t = 0; return driver.v < 0.3 ? { brake: 0, handbrake: true } : { steer: auto.steer, throttle: 0, brake: 0.8 };
+  }
+  let vWas = 0, watching = false;
   let slow = 0; // sustained slow frames: shorten the range of the leaf sprays as well
   let last = performance.now(), frameAvg = 16, lastAdapt = performance.now() + 5000, time = 0; // give the page five seconds to settle before judging its speed
   const fsun = new T.Vector3();
@@ -410,14 +433,17 @@ async function main() {
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now; time += dt;
     frameAvg = frameAvg * 0.95 + (dt * 1000) * 0.05;
     // driving
-    const auto = tour.update(dt);
+    let auto = tour.update(dt);
+    auto = keepDistance(auto);
     if (rig.mode === 'drone' && !auto) { rig.droneMove(dt, { ...keys, up: keys.up || touch.up, down: keys.down || touch.down, left: keys.left || touch.left, right: keys.right || touch.right }); driver.update(dt, { brake: 1 }); }
     else if (auto) driver.update(dt, auto);
     else driver.update(dt, { throttle: (keys.up || touch.up) ? 1 : 0, brake: (keys.down || touch.down) ? 1 : 0, steer: ((keys.left || touch.left) ? 1 : 0) - ((keys.right || touch.right) ? 1 : 0), handbrake: keys.space });
     car.root.position.set(driver.x, driver.y, driver.z); car.root.rotation.set(driver.pitch, driver.h, driver.roll, 'YXZ');
     car.body.rotation.z = clamp(-driver.steer * driver.v * 0.012, -0.05, 0.05);
     for (const w of car.wheels) { w.w.rotation.x = driver.wheelRot; if (w.front) w.hub.rotation.y = driver.steer; }
-    if (!reduceMotion) { traffic.update(dt, driver, camera.position); walkers.update(dt); sky.tick(time); } football.update(dt, camera, reduceMotion); nearby(); surroundings.update(driver, dt);
+    car.lights(driver.v < vWas - 0.6 * dt && driver.v > -0.1 && (keys.down || touch.down || keys.space || !!(auto && (auto.brake || auto.handbrake))), driver.v < -0.15); vWas = driver.v; car.occ.visible = car.glass.visible = rig.mode !== 'driver';
+    if (!reduceMotion) { traffic.update(dt, driver, camera.position, fleet.agents); fleet.update(dt, driver, camera, traffic.vehicles); walkers.update(dt); sky.tick(time); } else fleet.show(camera);
+    if (watching) { if (rig.mode !== 'orbit') watching = false; else rig.orbit.target.set(fleet.bus.x, fleet.bus.y + 1.4, fleet.bus.z); } football.update(dt, camera, reduceMotion); nearby(); surroundings.update(driver, dt);
     rig.update(dt, driver);
     trees.update(camera.position); founders.update(camera.position);
     if (selected) beacon.position.y = selected.y0 + selected.height + 6 + Math.sin(now / 300) * 0.8, beacon.rotation.y += dt;
@@ -426,7 +452,7 @@ async function main() {
     const texel = (2 * SHR) / SH; focus.x = Math.round(focus.x / texel) * texel; focus.z = Math.round(focus.z / texel) * texel;
     fsun.copy(sunDir).multiplyScalar(300).add(focus); sun.position.copy(fsun); sun.target.position.copy(focus); sun.target.updateMatrixWorld();
     sky.sky.position.copy(camera.position);
-    if (now - proxCheck > 250) { proxCheck = now; proximity(); permitNote(); }
+    if (now - proxCheck > 250) { proxCheck = now; proximity(); permitNote(); busStatus(); }
     map.draw(); engineSound(); zoneNote();
     speedEl.textContent = Math.round(Math.abs(driver.v) * 2.237) + ' mph';
     if (tour.active || tour.autopilot) $('tourDist').textContent = tour.phase === 'drive' ? tour.remainingLabel() : 'Looking around';
@@ -453,10 +479,10 @@ async function main() {
     camera.position.set(...pos); camera.lookAt(new T.Vector3(...target));
     const f = new T.Vector3(target[0], terrain.sample(target[0], target[2]), target[2]), texel = (2 * SHR) / SH; f.x = Math.round(f.x / texel) * texel; f.z = Math.round(f.z / texel) * texel;
     sun.position.copy(sunDir).multiplyScalar(300).add(f); sun.target.position.copy(f); sun.target.updateMatrixWorld();
-    sky.sky.position.copy(camera.position); trees.update(camera.position); founders.update(camera.position); if (detail) detail.update(camera.position, true); camera.updateMatrixWorld(); football.update(0, camera); nearby(); car.root.visible = !hideCar;
+    sky.sky.position.copy(camera.position); trees.update(camera.position); founders.update(camera.position); if (detail) detail.update(camera.position, true); camera.updateMatrixWorld(); football.update(0, camera); fleet.show(camera); nearby(); car.root.visible = !hideCar;
     look.render(camera); const url = canvas.toDataURL('image/jpeg', 0.88); car.root.visible = true; return url;
   }
-  window.__rhul = { football, env, start: entrance.start, THREE: T, renderer, scene, camera, driver, rig, tour, map, items, grid, lc, terrain, data, founders, keys, select: k => selectItem(itemFor(k)), entries: ENTRIES, frameAvg: () => frameAvg, trees, view, sun, sky, setTime, look, setLook, detail, lights: MT };
+  window.__rhul = { fleet, keepDistance, car, traffic, football, env, start: entrance.start, THREE: T, renderer, scene, camera, driver, rig, tour, map, items, grid, lc, terrain, data, founders, keys, select: k => selectItem(itemFor(k)), entries: ENTRIES, frameAvg: () => frameAvg, trees, view, sun, sky, setTime, look, setLook, detail, lights: MT };
   if (/[?&]test\b/.test(location.search)) import('./devicetest.js').then(m => m.deviceTest(window.__rhul, setLook, readyAt)); // self-test for real devices
   void pointInPoly; void near;
 }

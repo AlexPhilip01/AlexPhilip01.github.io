@@ -110,6 +110,9 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'landcover.png', 'ter
   #hint { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 4; background: var(--glass); border: 2px solid var(--orange); padding: 10px 14px; font: 500 12px/1.5 'JetBrains Mono', monospace; text-align: center; box-shadow: 4px 4px 0 #000; transition: opacity .4s; max-width: min(760px, calc(100vw - 260px)); }
   #hint.hide { opacity: 0; pointer-events: none; }
   kbd { border: 1px solid var(--grey); padding: 1px 5px; font: 500 11px 'JetBrains Mono', monospace; border-radius: 2px; }
+  #busPanel { position: fixed; right: 16px; top: calc(max(12px, env(safe-area-inset-top)) + 66px); z-index: 5; width: 262px; background: var(--glass); color: var(--almond); border: 2px solid var(--orange); padding: 12px 14px; font: 13px/1.4 Manrope, sans-serif; }
+  #busPanel h2 { margin: 0 0 6px; font: 700 14px/1.3 Manrope, sans-serif; color: var(--orange); } #busPanel h2 small { font-weight: 600; opacity: .8; } #busPanel p { margin: 0 0 4px; } #busPanel .note { font-size: 11px; opacity: .75; margin: 6px 0 8px; }
+  #busStops { list-style: none; margin: 8px 0 0; padding: 0; } #busStops li { position: relative; padding: 0 0 7px 18px; opacity: .8; } #busStops li i { font-style: normal; font-size: 11px; opacity: .75; display: block; line-height: 1.2; } #busStops li::before { content: ''; position: absolute; left: 2px; top: 5px; width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--almond); box-sizing: border-box; } #busStops li::after { content: ''; position: absolute; left: 5px; top: 13px; bottom: -5px; width: 2px; background: var(--almond); opacity: .4; } #busStops li:last-child::after { display: none; } #busStops li.done::before { background: var(--almond); } #busStops li.next { opacity: 1; font-weight: 700; } #busStops li.next::before { background: var(--orange); border-color: var(--orange); }
   #toast { position: fixed; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); z-index: 9; background: var(--slate); border: 2px solid var(--orange); padding: 9px 14px; font: 600 13px Manrope, sans-serif; opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none; max-width: calc(100vw - 32px); text-align: center; }
   #toast.on { opacity: 1; transform: translate(-50%, 0); }
   #help { position: fixed; inset: 0; z-index: 25; background: rgba(15, 20, 24, .6); display: flex; align-items: center; justify-content: center; padding: 16px; }
@@ -149,18 +152,20 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'landcover.png', 'ter
     #hint { bottom: auto; top: calc(max(10px, env(safe-area-inset-top)) + 54px); left: 10px; transform: none; max-width: calc(100vw - 140px); font-size: 11px; text-align: left; }
     #tourBar { top: auto; bottom: calc(92px + env(safe-area-inset-bottom)); flex-wrap: wrap; justify-content: center; }
     .legend { display: none; } .map-note { display: none; }
+    #busPanel { left: 10px; right: 10px; width: auto; top: auto; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 8; } #busStops { display: none; } #card.on ~ #busPanel { display: none; }
   }
   @media (max-width: 760px) and (pointer: coarse) { #card { bottom: calc(166px + env(safe-area-inset-bottom)); max-height: 32vh; } #tourBar { bottom: calc(166px + env(safe-area-inset-bottom)); } .pad.left { bottom: calc(14px + env(safe-area-inset-bottom)); } }
   @media (pointer: coarse) { .btn { min-height: 44px; min-width: 44px; } .btn.small { min-height: 40px; min-width: 40px; } } /* large enough for a fingertip */
   @media (max-width: 760px) and (pointer: coarse) { #minimap, #hint { top: calc(max(10px, env(safe-area-inset-top)) + 62px); } body.more-open .tools .opt { top: calc(max(10px, env(safe-area-inset-top)) + 54px); } }
   @media (max-width: 370px) { .brand { display: none; } }
   body.more-open .hud-top { z-index: 9; }
-  @media (min-width: 761px) and (max-width: 1060px) { #card { top: 136px; max-height: calc(100vh - 300px); } } /* the toolbar takes two or three rows here */
+  @media (min-width: 761px) and (max-width: 1060px) { #busPanel { top: 174px; } #card { top: 174px; max-height: calc(100vh - 338px); } } /* the toolbar takes two or three rows here */
   @media (min-width: 761px) and (max-height: 520px), (max-width: 760px) and (max-height: 420px) { /* a phone held sideways */
     .hud-top { padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left)); }
     .brand span, .speed, #hint { display: none; } .tools { flex-wrap: nowrap; } .btn.more { display: inline-block; } .tools .opt { display: none; }
     body.more-open .tools .opt { display: flex; flex-direction: row; gap: 6px; position: absolute; right: 10px; top: 62px; z-index: 8; }
     #minimap { width: 96px; height: 96px; top: 62px; right: max(10px, env(safe-area-inset-right)); bottom: auto; }
+    #busPanel { left: auto; right: max(10px, env(safe-area-inset-right)); top: 166px; bottom: auto; width: 270px; padding: 8px 12px; } #busStops, #busPanel .note { display: none; } #card.on ~ #busPanel { display: none; }
     #card { left: max(10px, env(safe-area-inset-left)); top: 62px; bottom: auto; width: 300px; max-height: calc(100vh - 156px); padding: 10px 12px; transform: translateX(-125%); } #card.on { transform: none; }
     .pad { bottom: calc(12px + env(safe-area-inset-bottom)); } .pad.left { left: max(14px, env(safe-area-inset-left)); bottom: calc(12px + env(safe-area-inset-bottom)); } .pad.right { right: max(14px, env(safe-area-inset-right)); flex-direction: row-reverse; }
     #tourBar { top: auto; bottom: calc(8px + env(safe-area-inset-bottom)); }
@@ -183,6 +188,7 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'landcover.png', 'ter
       <button class="btn" id="timeBtn" type="button" title="Change the light: day, sunset or evening (L)">Day</button>
       <button class="btn" id="lookBtn" type="button" title="Visual effects: full, light or off (G)">Effects</button>
       <button class="btn" id="rulesBtn" type="button" aria-pressed="false" title="Keep the car on roads, or roam off-road at walking pace">Roads only</button>
+      <button class="btn" id="busBtn" type="button" aria-pressed="false" title="Where the shuttle bus is">Shuttle</button>
       <button class="btn" id="resetBtn" type="button" title="Move the car to the nearest road (R)">Reset car</button>
       <button class="btn" id="soundBtn" type="button" aria-pressed="false">Sound off</button>
       <button class="btn" id="helpBtn" type="button" aria-label="Controls and about">?</button>
@@ -198,6 +204,13 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'landcover.png', 'ter
 </div>
 
 <aside id="card" aria-live="polite"><div id="cardBody"></div></aside>
+<section id="busPanel" hidden aria-label="Shuttle bus">
+  <h2>University shuttle <small>RHU</small></h2>
+  <p id="busNow" role="status"></p><p id="busWho"></p>
+  <ol id="busStops"></ol>
+  <p class="note">Simulated service. Stops are the mapped ones; times and passengers are invented.</p>
+  <button class="btn small" id="busWatch" type="button">Watch</button> <button class="btn small ghost" id="busClose" type="button">Close</button>
+</section>
 <canvas id="minimap" role="button" tabindex="0" aria-label="Map of the campus around you (press to open the full map)"></canvas>
 <div class="speed" id="speed">0 mph</div>
 <div id="hint"><span class="keys">Drive with <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · <kbd>C</kbd> changes view · <kbd>M</kbd> map · <kbd>R</kbd> reset · </span>drag to look around · tap a building to learn about it · or press <b>Auto tour</b></div>
@@ -227,7 +240,7 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'landcover.png', 'ter
       <div class="row"><i style="background:#b5523b"></i>Historic (listed)</div>
       <div class="row"><i style="background:#4f6f94"></i>Academic · <i style="background:#8f8478"></i>Residential</div>
       <div class="row"><i style="background:#d9762f"></i>Social · <i style="background:#9a9ea6"></i>Other / unidentified</div>
-      <div class="row"><i style="background:#e0303f;border-radius:50%;width:10px"></i>Traffic · <span style="color:#eb641e">▲</span> You · <span style="color:#eb641e">- - -</span> Route</div>
+      <div class="row"><i style="background:#e0303f;border-radius:50%;width:10px"></i>Traffic · <i style="background:#1f5fd0;border-radius:50%;width:10px"></i>Shuttle · <i style="background:#fff;border-radius:50%;width:10px"></i>Security · <span style="color:#eb641e">▲</span> You · <span style="color:#eb641e">- - -</span> Route</div>
     </details></div>
     <div class="map-note">Names checked against the university’s 2025–26 maps. Italic labels are approximate areas.</div>
   </div>

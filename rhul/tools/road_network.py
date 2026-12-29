@@ -289,6 +289,9 @@ def foot_width(w):
 # ---- walls, fences, hedges: exactly where they are mapped, open only where a mapped road or path really passes through
 BARRIERS = ('wall', 'fence', 'hedge', 'retaining_wall', 'guard_rail')
 NOT_HERE = (49, 652)   # the tennis fence, drawn with the courts; a neighbouring field
+# Phase 4E: the hedge between car park 12 and the way out stands 0.8 m nearer the car park than mapped. On the mapped line the lane is 3.2 m wide between the hedge and
+# the tennis fence, yet the shuttle and about 2,150 vehicles a day leave here (Green Travel Plan, count of May 2024). The 0.8 m is estimated.
+EASED = {50: (-.56, -.56)}
 def openings(b):
     """[x, z, clear width, what passes, gate or '', way number] for every mapped way through this barrier"""
     from shapely.geometry import LineString
@@ -312,6 +315,7 @@ def barriers():
     from shapely.ops import unary_union
     res = []
     for b in WAYS:
+        if b['i'] in EASED: b = dict(b, p=[(x + EASED[b['i']][0], z + EASED[b['i']][1]) for x, z in b['p']])
         if b['c'] != 'B' or b['k'] not in BARRIERS or b['i'] in NOT_HERE or seglen(b['p']) < 1: continue
         if not any(-430 < x < 640 and -475 < z < 345 for x, z in b['p']): continue
         o = openings(b); g = LineString(b['p'])

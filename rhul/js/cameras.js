@@ -86,7 +86,7 @@ export class CameraRig {
     } else if (this.mode === 'driver') {
       // UK cars are right-hand drive: the driver sits on the right (local -x)
       const rx = -Math.cos(car.h), rz = Math.sin(car.h);
-      this.pos.set(car.x + rx * 0.4 * 1.08 - fx * 0.2, car.y + 1.22 * 1.08, car.z + rz * 0.4 * 1.08 - fz * 0.2);
+      this.pos.set(car.x + rx * 0.37 - fx * 0.04, car.y + 1.19, car.z + rz * 0.37 - fz * 0.04);
       const yaw = car.h + this.look.yaw, pitch = -this.look.pitch * 0.6 - (car.pitch || 0) * Math.cos(this.look.yaw);
       this.target.set(this.pos.x + Math.sin(yaw) * 10, this.pos.y + Math.tan(pitch) * 10, this.pos.z + Math.cos(yaw) * 10);
     } else if (this.mode === 'drone') {
