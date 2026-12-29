@@ -17,6 +17,9 @@ Each script is one expression that returns JSON. Open `rhul.html`, wait for it t
 | `sports.js` | 30 minutes each of tennis and American football: sizes, ball, rackets, overlaps; 20 minutes of people nearby |
 | `player.js` | The visitor's car at the crossroads, driving itself and driven into a waiting car |
 | `together.js` | The tour and 30 Drive There journeys with every vehicle moving, and driving into the bus |
+| `people.js` | 20 minutes of people on campus: crossings, walls, and whether anyone is ever inside a vehicle |
+| `explore.js` | On foot: standing at every building, walls, traffic giving way; a car left in the shuttle's way; solid players |
+| `soak.js` | 30 minutes of everything, with the hour changing: does memory keep growing? |
 | `hit.js` | Names whatever is solid within a car's width of each road |
 
 `../audit_connectivity.py` checks the data itself. Its results are `audit_phase4c.json` and `audit_phase4d.json`.
