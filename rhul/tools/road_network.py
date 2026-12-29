@@ -31,7 +31,7 @@ def load():
 WAYS, POINTS = load()
 WAYS[650]['p'] = WAYS[650]['p'][:2]   # only the fence beside the path from Prune Hill; the rest encloses a neighbouring field
 # ---- which mapped ways are carriageway in the model (numbers are lines of the extract)
-PUBLIC = [28, 114, 115, 434, 435, 436, 443, 444, 445, 446, 714, 272, 224, 368, 223, 274, 12, 217, 694, 693, 275, 276, 277, 279, 3, 23, 415]
+PUBLIC = [209, 210, 270, 433, 442, 441, 28, 114, 115, 434, 435, 436, 443, 444, 445, 446, 714, 272, 224, 368, 223, 274, 12, 217, 694, 693, 275, 276, 277, 279, 3, 23, 415]
 CAMPUS = [2, 418, 526, 119, 121, 159, 168, 440, 319, 320, 321, 373, 250,                       # north side: Highfield, Penrose, car park 14
           302, 371, 47, 193, 370, 46, 369, 462, 48, 51, 87, 463, 273,                            # main gate, car park 12, way out to Bakeham Lane
           461, 116, 467, 284, 468, 333, 472, 350, 14, 104, 656, 636, 749, 553, 554, 555, 614,    # Founder's, Gardeners Lodge, spine
@@ -338,7 +338,9 @@ def paint(cls, to_grid, cell, bcells, nearest_from, is_road):
             f = lambda r: np.round(np.array([to_grid(x, z) for x, z in r.coords]) * 16).astype(np.int32)
             cv2.fillPoly(m, [f(g.exterior)] + [f(h) for h in g.interiors], 1, cv2.LINE_8, 4)
         return m > 0
-    road = unary_union([LineString(line(i)).buffer(W[i][0] / 2, cap_style=2 if i in (302,) else 1) for i in W] + [Polygon(WAYS[i]['p']).buffer(.3) for i in list(OUTLINES) + PARKING + GRAVEL if on_campus(WAYS[i]['p'])]
+    import junction as JN
+    junction = JN.shape(unary_union([LineString(line(i)).buffer(W[i][0] / 2) for i in JN.WAYS]))
+    road = unary_union([junction] + [LineString(line(i)).buffer(W[i][0] / 2, cap_style=2 if i in (302,) else 1) for i in W if i not in JN.WAYS] + [Polygon(WAYS[i]['p']).buffer(.3) for i in list(OUTLINES) + PARKING + GRAVEL if on_campus(WAYS[i]['p'])]
                        + [Point(r['c']).buffer(r['kerb']) for r in ROUNDS] + [Polygon(WAYS[i]['p']).buffer(.3) for i in OPEN_TARMAC])
     road = road.buffer(1.5).buffer(-1.5)                      # rounded inside corners at junctions, no slivers between a road and its bays
     road = road.difference(unary_union([LineString(p).buffer(.85, cap_style=2) for b in barriers() for p in b['parts']]))   # a road never runs under a mapped wall, fence or hedge

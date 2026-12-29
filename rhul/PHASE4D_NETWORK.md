@@ -16,9 +16,12 @@ One row for each mapped road, barrier and gate in the model. Made by `tools/writ
 | 28 | Egham Hill | (29, -341) | (194, -434) | 191 m | 8 m | 53.2 to 46.5 | both | public | both ends | – | 2026-02-25 |
 | 114 | Egham Hill | (-342, -57) | (-429, 9) | 109 m | 9 m | 60.4 to 60.5 | one way | public | both ends | – | 2025-01-04 |
 | 115 | Egham Hill | (-413, -12) | (-342, -57) | 84 m | 9 m | 60.6 to 60.4 | one way | public | both ends | – | 2025-01-04 |
+| 209 | London Road | (-477, 35) | (-433, 3) | 54 m | 10 m | 60.5 to 60.5 | one way | public | both ends | – | 2025-01-04 |
+| 210 | London Road | (-525, 74) | (-477, 35) | 62 m | 8 m | 60.5 to 60.5 | one way | public | both ends | – | 2025-01-04 |
 | 217 | Prune Hill | (96, 243) | (-239, 226) | 338 m | 6.5 m | 37.9 to 54.8 | both | public | both ends | – | 2026-05-10 |
 | 223 | Bakeham Lane | (-381, 88) | (-241, 262) | 229 m | 7 m | 58.6 to 54.8 | both | public | one end | – | 2026-05-10 |
 | 224 | Bakeham Lane | (-383, 86) | (-401, 54) | 37 m | 8 m | 58.6 to 59.1 | both | public | both ends | – | 2026-05-10 |
+| 270 | London Road | (-429, 9) | (-525, 74) | 116 m | 8 m | 60.5 to 60.5 | one way | public | both ends | – | 2025-01-04 |
 | 272 | Bakeham Lane | (-401, 54) | (-429, 9) | 53 m | 8 m | 59.1 to 60.5 | both | public | both ends | – | 2026-05-10 |
 | 274 | Prune Hill | (-239, 226) | (-255, 240) | 22 m | 7 m | 54.8 to 55.4 | both | public | both ends | – | 2018-11-05 |
 | 275 | Harvest Road | (-190, -197) | (-165, -184) | 30 m | 5.5 m | 57.7 to 57.2 | one way | public | both ends | – | 2026-02-08 |
@@ -27,9 +30,12 @@ One row for each mapped road, barrier and gate in the model. Made by `tools/writ
 | 279 | Harvest Road | (-196, -246) | (-205, -303) | 58 m | 5.5 m | 58.3 to 59.2 | one way | public | both ends | – | 2022-05-14 |
 | 368 | Bakeham Lane | (-383, 86) | (-381, 88) | 3 m | 6 m | 58.6 to 58.6 | both | public | both ends | – | 2021-09-20 |
 | 415 | Chestnut Drive | (-10, -340) | (-19, -388) | 52 m | 7 m | 54.9 to 57.6 | both | public | one end | – | 2023-12-17 |
+| 433 | St Jude's Road | (-456, -29) | (-433, 3) | 41 m | 8 m | 60.8 to 60.5 | one way | public | both ends | – | 2025-12-04 |
 | 434 | Egham Hill | (-433, 3) | (-413, -12) | 25 m | 9 m | 60.5 to 60.6 | one way | public | both ends | – | 2025-01-04 |
 | 435 | Egham Hill | (-342, -57) | (-257, -118) | 105 m | 9 m | 60.4 to 59.3 | both | public | both ends | – | 2025-01-05 |
 | 436 | St Jude's Road | (-433, 3) | (-429, 9) | 7 m | 10 m | 60.5 to 60.5 | both | public | both ends | – | 2025-01-05 |
+| 441 | St Jude's Road | (-478, -63) | (-456, -29) | 40 m | 10 m | 61.2 to 60.8 | both | public | one end | – | 2025-12-04 |
+| 442 | Primary | (-433, 3) | (-456, -29) | 42 m | 8 m | 60.5 to 60.8 | one way | public | both ends | – | 2025-12-04 |
 | 443 | Egham Hill | (-1, -327) | (29, -341) | 33 m | 9 m | 53.7 to 53.2 | both | public | both ends | – | 2026-02-25 |
 | 444 | Egham Hill | (-151, -196) | (-1, -327) | 199 m | 9 m | 56.7 to 53.7 | both | public | both ends | – | 2026-02-25 |
 | 445 | Egham Hill | (-181, -172) | (-151, -196) | 39 m | 9.5 m | 57.7 to 56.7 | both | public | both ends | – | 2026-02-25 |

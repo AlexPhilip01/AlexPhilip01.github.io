@@ -1,10 +1,10 @@
-// The visitor's car, a black executive saloon with the original project's AP badges (vehicles.js), and its driving model.
+// The visitor's car, a black executive saloon without badges or lettering (vehicles.js), and its driving model.
 import { T, clamp, wrapAngle, distToSegment } from './util.js';
 import { CLS } from './ground.js';
 import { buildCarModel } from './vehicles.js';
 
 export function buildCar() {
-  return buildCarModel('saloon', { paint: new T.MeshStandardMaterial({ color: '#050608', roughness: 0.2, metalness: 0.35, envMapIntensity: 1.25 }) });
+  return buildCarModel('saloon', { paint: new T.MeshStandardMaterial({ color: '#050608', roughness: 0.2, metalness: 0.35, envMapIntensity: 1.25 }), badge: false, plates: false });
 }
 
 // ------------------------------------------------------------------ driving model

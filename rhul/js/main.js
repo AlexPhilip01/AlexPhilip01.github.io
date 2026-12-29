@@ -16,6 +16,7 @@ import { buildCar, Driver } from './vehicle.js';
 import { CameraRig, MODES, MODE_LABEL } from './cameras.js';
 import { buildTraffic, buildWalkers } from './traffic.js';
 import { buildFleet } from './fleet.js';
+import { buildJunction } from './junction.js';
 import { buildFootball } from './football.js';
 import { Router } from './router.js';
 import { Tour } from './tour.js';
@@ -158,22 +159,22 @@ async function main() {
   };
   const driver = new Driver({ grid, lc, a30: data.routes.A30, roadEdges: data.roads.edges, terrain, noEntry, noEntryLines: env.no_entry });
   driver.place(entrance.start.x, entrance.start.z, entrance.start.h);
-  const traffic = buildTraffic(data, scene, terrain);
+  const junction = buildJunction(env, scene, terrain, grid, { phone: isPhone }), traffic = buildTraffic(data, scene, terrain, { env, junction, router, lc, phone: isPhone });
   const walkers = buildWalkers(data, scene, terrain, isPhone ? 14 : 34);
   const football = buildFootball(env, scene, terrain, isPhone); for (const [x, z] of football.solid || []) grid.fillCircle(x, z, 0.15, true);
 
   // the shuttle bus and the security cars. The logo is only shown if the owner has added the university's file (assets/README.md)
   const logo = await fetch('rhul/assets/vehicles.json').then(r => r.json()).then(c => c.securityLogo ? new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = 'rhul/assets/' + c.securityLogo; }) : null).catch(() => null);
-  const fleet = buildFleet({ data, env, scene, terrain, router, lc, grid, phone: isPhone, logo }); driver.dyn = fleet.hits;
-  sky.onChange(n => { car.setNight(n); fleet.setNight(n); });
+  const fleet = buildFleet({ data, env, scene, terrain, router, lc, grid, junction, phone: isPhone, logo }); fleet.share(traffic.vehicles); driver.dyn = (x, z) => fleet.hits(x, z) || junction.onIsland(x, z);
+  sky.onChange(n => { car.setNight(n); fleet.setNight(n); traffic.setNight(n); });
   // ---------------------------------------------------------------- cameras, map, tour
   const rig = new CameraRig(camera, canvas, grid, terrain);
   rig.pos.set(driver.x - 260, 270, driver.z + 160); rig.target.set(founders.features.lanternTower[0], founders.y0, founders.features.lanternTower[1]);
   camera.position.copy(rig.pos); camera.lookAt(rig.target);
   rig.setMode('chase', { force: true }); rig.blend = reduceMotion ? 1 : 0;
-  const map = new CampusMap({ env, mini: $('minimap'), big: $('bigmap'), bigWrap: $('mapPanel'), data, lc, items, onSelect: (it, o) => selectItem(it, o), getCar: () => driver, getRoute: () => tour.route, getTraffic: () => traffic.vehicles.map(v => v.mesh.position).concat(fleet.agents.filter(a => a.mode !== 'away').map((a, i) => ({ x: a.x, z: a.z, c: a === fleet.bus ? '#1f5fd0' : '#ffffff', r: a === fleet.bus ? 1.5 : 1.2 }))) });
+  const map = new CampusMap({ env, mini: $('minimap'), big: $('bigmap'), bigWrap: $('mapPanel'), data, lc, items, onSelect: (it, o) => selectItem(it, o), getCar: () => driver, getRoute: () => tour.route, getTraffic: () => traffic.vehicles.filter(v => v.mode !== 'away').map(v => ({ x: v.x, z: v.z })).concat(fleet.agents.filter(a => a.mode !== 'away').map((a, i) => ({ x: a.x, z: a.z, c: a === fleet.bus ? '#1f5fd0' : '#ffffff', r: a === fleet.bus ? 1.5 : 1.2 }))) });
   map.points = points;
-  const tour = new Tour({ router, driver, rig, foliage: trees.foliage, onStop: s => { showEntry(s.entry, { auto: true }); highlight(s.item || null); }, onState: st => tourUI(st) });
+  const tour = new Tour({ router, driver, rig, foliage: trees.foliage, junction, onStop: s => { showEntry(s.entry, { auto: true }); highlight(s.item || null); }, onState: st => tourUI(st) });
   const F = founders.features;
   const near = (p, d = 1) => p;
   const stop = (id, focus, approach, view, dwell = 12, opts = {}) => ({ entry: ENTRIES.find(e => e.id === id), focus, approach, view, dwell, ...opts, title: ENTRIES.find(e => e.id === id).name });
@@ -362,6 +363,9 @@ async function main() {
   function setLook(l, auto = false) { if (!auto) autoLook = false; look.setLevel(l); if (detail) detail.set(look.level !== 'off'); lookBtn.textContent = LOOK_LABEL[look.level]; }
   lookBtn.textContent = LOOK_LABEL[look.level]; if (!look.ok) lookBtn.hidden = true;
   lookBtn.addEventListener('click', () => { setLook(LEVELS[(LEVELS.indexOf(look.level) + 1) % LEVELS.length]); toast(LOOK_LABEL[look.level] + (look.level === 'off' ? ' (fastest).' : look.level === 'light' ? ': glow and colour only.' : ': reflections, light shafts, glow and colour.')); });
+  // how much traffic
+  const trafBtn = $('trafBtn'), LEVEL = ['low', 'normal', 'high']; const setTraffic = n => { traffic.density(n); junction.density(n); trafBtn.textContent = 'Traffic: ' + n; trafBtn.setAttribute('aria-label', 'Traffic: ' + n + '. Press to change.'); };
+  trafBtn.addEventListener('click', () => { setTraffic(LEVEL[(LEVEL.indexOf(traffic.level) + 1) % 3]); toast('Traffic: ' + traffic.level + '. Cars already on the road finish their journeys.'); }); setTraffic('normal');
   // shuttle panel
   const busPanel = $('busPanel'), busBtn = $('busBtn'), busList = $('busStops');
   busList.innerHTML = ['<li>Egham Station <i>off the map</i></li>', ...fleet.stops.map(s => `<li>${s.name} <i>${s.where}</i></li>`), '<li>Egham Station <i>off the map</i></li>'].join('');
@@ -422,7 +426,13 @@ async function main() {
   const speedEl = $('speed');
   // when the car drives itself: stay behind the shuttle or a security car, and wait while it waits
   function keepDistance(auto) {
-    if (!auto || auto.steer === undefined) return auto; if (driver.v > 1 && fleet.oncoming(driver)) auto = { ...auto, steer: clamp(auto.steer + 0.42, -1, 1) }; const g = fleet.ahead(driver, 18); if (g >= 18 || driver.v < 0 || driver.v <= Math.sqrt(4 * Math.max(0, g - 3)) - 0.2) return auto;
+    if (!auto || auto.steer === undefined) return auto;
+    for (const l of tour.lights) { // red lights
+      const dx = l.x - driver.x, dz = l.z - driver.z, s = Math.sin(driver.h), c = Math.cos(driver.h), f = dx * s + dz * c - driver.len / 2 - 0.6; if (f < -1.5 || f > 40 || Math.abs(dx * c - dz * s) > 6 || driver.v < 0) continue; const st = l.state(); if (st === 'green' || (st === 'amber' && f < driver.v * driver.v / 6)) continue;
+      if (driver.v > Math.sqrt(2 * 2.4 * Math.max(0, f)) - 0.2) { const w = tour.autopilot ? tour.autopilot.follow : tour.follow; if (w) w.stuckT = 0; if (tour._q) tour._q.t = 0; return driver.v < 0.4 ? { brake: 0, handbrake: true } : { steer: auto.steer, throttle: 0, brake: 0.85 }; }
+    }
+    if (driver.manoeuvring && fleet.approaching(driver, 26)) { const w = tour.autopilot ? tour.autopilot.follow : tour.follow; if (w) w.stuckT = 0; if (tour._q) tour._q.t = 0; return Math.abs(driver.v) < 0.4 ? { brake: 0, handbrake: true } : { steer: auto.steer, throttle: 0, brake: 0, handbrake: true }; } // turning round in the road: let the traffic pass
+    const near = driver.v > 1 ? fleet.oncoming(driver) : 0; if (near) auto = { ...auto, steer: clamp(auto.steer + 0.35 + 0.35 * Math.min(1, near), -1, 1), throttle: driver.v > 3 ? 0 : auto.throttle, brake: driver.v > 4 ? 0.4 : auto.brake }; const fl = tour.autopilot ? tour.autopilot.follow : tour.follow, g = Math.min(fleet.ahead(driver, 18), fl && !driver.manoeuvring ? fleet.aheadOn(driver, fl, 18) : 18); if (g >= 18 || driver.v < 0 || driver.v <= Math.sqrt(4 * Math.max(0, g - 3)) - 0.2) return auto;
     const f = tour.autopilot ? tour.autopilot.follow : tour.follow; if (f) f.stuckT = 0; if (tour._q) tour._q.t = 0; return driver.v < 0.3 ? { brake: 0, handbrake: true } : { steer: auto.steer, throttle: 0, brake: 0.8 };
   }
   let vWas = 0, watching = false;
@@ -442,7 +452,7 @@ async function main() {
     car.body.rotation.z = clamp(-driver.steer * driver.v * 0.012, -0.05, 0.05);
     for (const w of car.wheels) { w.w.rotation.x = driver.wheelRot; if (w.front) w.hub.rotation.y = driver.steer; }
     car.lights(driver.v < vWas - 0.6 * dt && driver.v > -0.1 && (keys.down || touch.down || keys.space || !!(auto && (auto.brake || auto.handbrake))), driver.v < -0.15); vWas = driver.v; car.occ.visible = car.glass.visible = rig.mode !== 'driver';
-    if (!reduceMotion) { traffic.update(dt, driver, camera.position, fleet.agents); fleet.update(dt, driver, camera, traffic.vehicles); walkers.update(dt); sky.tick(time); } else fleet.show(camera);
+    if (!reduceMotion) { junction.update(dt, camera, traffic.vehicles.concat(fleet.agents)); traffic.update(dt, driver, camera, fleet.agents); fleet.update(dt, driver, camera, traffic.vehicles); walkers.update(dt); sky.tick(time); } else { fleet.show(camera); traffic.show(camera); junction.view(camera); }
     if (watching) { if (rig.mode !== 'orbit') watching = false; else rig.orbit.target.set(fleet.bus.x, fleet.bus.y + 1.4, fleet.bus.z); } football.update(dt, camera, reduceMotion); nearby(); surroundings.update(driver, dt);
     rig.update(dt, driver);
     trees.update(camera.position); founders.update(camera.position);
@@ -479,10 +489,10 @@ async function main() {
     camera.position.set(...pos); camera.lookAt(new T.Vector3(...target));
     const f = new T.Vector3(target[0], terrain.sample(target[0], target[2]), target[2]), texel = (2 * SHR) / SH; f.x = Math.round(f.x / texel) * texel; f.z = Math.round(f.z / texel) * texel;
     sun.position.copy(sunDir).multiplyScalar(300).add(f); sun.target.position.copy(f); sun.target.updateMatrixWorld();
-    sky.sky.position.copy(camera.position); trees.update(camera.position); founders.update(camera.position); if (detail) detail.update(camera.position, true); camera.updateMatrixWorld(); football.update(0, camera); fleet.show(camera); nearby(); car.root.visible = !hideCar;
+    sky.sky.position.copy(camera.position); trees.update(camera.position); founders.update(camera.position); if (detail) detail.update(camera.position, true); camera.updateMatrixWorld(); football.update(0, camera); fleet.show(camera); traffic.show(camera); junction.view(camera); nearby(); car.root.visible = !hideCar;
     look.render(camera); const url = canvas.toDataURL('image/jpeg', 0.88); car.root.visible = true; return url;
   }
-  window.__rhul = { fleet, keepDistance, car, traffic, football, env, start: entrance.start, THREE: T, renderer, scene, camera, driver, rig, tour, map, items, grid, lc, terrain, data, founders, keys, select: k => selectItem(itemFor(k)), entries: ENTRIES, frameAvg: () => frameAvg, trees, view, sun, sky, setTime, look, setLook, detail, lights: MT };
+  window.__rhul = { junction, fleet, keepDistance, car, traffic, football, env, start: entrance.start, THREE: T, renderer, scene, camera, driver, rig, tour, map, items, grid, lc, terrain, data, founders, keys, select: k => selectItem(itemFor(k)), entries: ENTRIES, frameAvg: () => frameAvg, trees, view, sun, sky, setTime, look, setLook, detail, lights: MT };
   if (/[?&]test\b/.test(location.search)) import('./devicetest.js').then(m => m.deviceTest(window.__rhul, setLook, readyAt)); // self-test for real devices
   void pointInPoly; void near;
 }

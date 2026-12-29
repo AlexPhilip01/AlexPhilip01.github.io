@@ -319,6 +319,7 @@ wn = {w['id']: w['p'] for w in Q['walls']}
 out['piers'] = [dict(x=wn['egham-hill-west'][0][0], z=wn['egham-hill-west'][0][1]), dict(x=wn['bakeham-prune-hill'][0][0], z=wn['bakeham-prune-hill'][0][1])]
 out['signals'] = []
 for x, z, t in Q3['signals']:
+    if t == 'junction': continue   # Phase 4E: tools/junction.py
     q = on_road(x, z, 7)
     if not q: miss.append((x, z, 'traffic signal')); continue
     cen = (-430, 0) if t == 'junction' else (q[0] + (1 if x < -130 else -1) * 5, q[1] - (1 if x < -130 else -1) * 5)   # towards the junction, or across the crossing
@@ -363,5 +364,7 @@ _r = _LS(RN.line(605)); out['gowar_dashes'], out['gowar_yellow'] = [], []
 for s in np.arange(4, _r.length - 22, 6): a, b = _r.interpolate(s - .5), _r.interpolate(s + .5); m = _r.interpolate(s); out['gowar_dashes'].append([round(m.x, 2), round(m.y, 2), round(math.atan2(b.x - a.x, b.y - a.y), 3)])
 for sd in (-1, 1): out['gowar_yellow'].append([[round(v, 2) for v in p] for p in _r.parallel_offset(RN.widths_used.get(605, (6,))[0] / 2 - .35 if RN.widths_used else 2.65, 'left' if sd < 0 else 'right').simplify(.03).coords])
 cv2.imwrite(os.path.join(HERE, '../data/landcover.png'), LC)
+import junction as JN
+out['junction'] = JN.export()
 json.dump(out, open(os.path.join(HERE, '../data/environment.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
 print({k: len(v) for k, v in out.items() if hasattr(v, '__len__')}); print({k: len(v) for k, v in F.items()}, 'wall heights', sorted({w['h'] for w in out['walls']}), 'hedge', [h['h'] for h in out['hedges']])

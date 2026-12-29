@@ -8,12 +8,15 @@ import { smoothPath, Follower } from './router.js';
 const CHASE = [[15, 4, 8.5], [15, -4, 8.5], [12, 0, 5], [9, 0, 3]];
 
 export class Tour {
-  constructor({ router, driver, rig, foliage = () => 0, onStop, onState }) {
+  constructor({ router, driver, rig, foliage = () => 0, junction = null, onStop, onState }) {
+    this.junction = junction; this.lights = [];
     this.foliage = foliage;
     this.router = router; this.driver = driver; this.rig = rig; this.onStop = onStop; this.onState = onState;
     this.stops = []; this.active = false; this.paused = false; this.k = 0; this.phase = 'idle'; this.t = 0; this.follow = null; this.route = null;
     this.autopilot = null; // single-destination drive ("Drive there")
   }
+  // through the signalled crossroads in the proper lane; the lights on the way are kept so that the car can stop at them
+  lane(pts) { const j = this.junction, p = smoothPath(j ? j.reroute(pts).pts : pts, 2); this.lights = j ? j.lightsOn({ pts: p }) : []; return p; }
   setStops(stops) { this.stops = stops; }
   start(from = 0) { this.framed = null; this.active = true; this.paused = false; this.k = from; this.autopilot = null; this.rig.setMode('cinematic'); this.beginLeg(); this.emit(); }
   stop(reason = 'stopped') { if (!this.active && !this.autopilot) return; this.active = false; this.autopilot = null; this.phase = 'idle'; this.route = null; if (this.rig.mode === 'cinematic') this.rig.setMode('chase'); this.emit(reason); }
@@ -30,13 +33,13 @@ export class Tour {
     const goal = this.router.nearestClear(s.approach[0], s.approach[1], d.grid, 4, [d.x, d.z]);
     const r = this.router.route(d.x, d.z, goal[0], goal[1], d.h);
     if (!r || r.pts.length < 2) { this.phase = 'dwell'; this.t = 0; this.onStop && this.onStop(s, this.k); return; }
-    this.route = smoothPath(r.pts, 2); this.follow = new Follower(this.route); this.phase = 'drive'; this.t = 0;
+    this.route = this.lane(r.pts); this.follow = new Follower(this.route); this.phase = 'drive'; this.t = 0;
   }
   // drive to a single destination ("Drive there" from the map or info panel)
   driveTo(x, z, label) {
     this.active = false; const d = this.driver, goal = this.router.nearestClear(x, z, d.grid, 4, [d.x, d.z]), r = this.router.route(d.x, d.z, goal[0], goal[1], d.h);
     if (!r) return false;
-    this.route = smoothPath(r.pts, 2); this.autopilot = { follow: new Follower(this.route), label, x, z }; this.phase = 'drive';
+    this.route = this.lane(r.pts); this.autopilot = { follow: new Follower(this.route), label, x, z }; this.phase = 'drive';
     this.emit(); return true;
   }
   remainingLabel() {
