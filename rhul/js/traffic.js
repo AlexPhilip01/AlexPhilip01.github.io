@@ -36,7 +36,7 @@ export function buildTraffic(data, scene, terrain) {
   add(simpleBus('441'), 0.2, 9, 1); add(simpleBus('8'), 0.7, 9, -1);
   add(simpleCar('#111114'), 0.45, 12, 1); add(simpleCar('#e9e9ea'), 0.9, 12, -1); add(simpleCar('#2c4f7a'), 0.05, 11, -1);
   const tg = new T.Vector3();
-  function update(dt, car) {
+  function update(dt, car, eye) {
     for (const o of vehicles) {
       const p = curve.getPointAt(o.t); tg.copy(curve.getTangentAt(o.t)).multiplyScalar(o.dir);
       const ax = car.x - p.x, az = car.z - p.z, ahead = ax * tg.x + az * tg.z, side = Math.abs(ax * tg.z - az * tg.x);
@@ -46,6 +46,7 @@ export function buildTraffic(data, scene, terrain) {
       const q = curve.getPointAt(clamp(o.t, 0, 1)); tg.copy(curve.getTangentAt(clamp(o.t, 0, 1))).multiplyScalar(o.dir);
       const x = q.x - tg.z * o.lane, z = q.z + tg.x * o.lane, ry = Math.atan2(tg.x, tg.z), tl = terrain.tilt(x, z, ry, 2); // keep left
       o.mesh.position.set(x, terrain.surface(x, z), z); o.mesh.rotation.set(tl.rx, ry, tl.rz, 'YXZ');
+      if (eye) o.mesh.visible = eye.y - o.mesh.position.y > 6 || Math.hypot(eye.x - x, eye.z - z) > 9; // at the main gate the camera stands over Egham Hill: nothing drives through the lens
     }
   }
   return { vehicles, update, curve };

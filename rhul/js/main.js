@@ -408,7 +408,7 @@ async function main() {
     car.root.position.set(driver.x, driver.y, driver.z); car.root.rotation.set(driver.pitch, driver.h, driver.roll, 'YXZ');
     car.body.rotation.z = clamp(-driver.steer * driver.v * 0.012, -0.05, 0.05);
     for (const w of car.wheels) { w.w.rotation.x = driver.wheelRot; if (w.front) w.hub.rotation.y = driver.steer; }
-    if (!reduceMotion) { traffic.update(dt, driver); walkers.update(dt); sky.tick(time); } surroundings.update(driver, dt);
+    if (!reduceMotion) { traffic.update(dt, driver, camera.position); walkers.update(dt); sky.tick(time); } surroundings.update(driver, dt);
     rig.update(dt, driver);
     trees.update(camera.position); founders.update(camera.position);
     if (selected) beacon.position.y = selected.y0 + selected.height + 6 + Math.sin(now / 300) * 0.8, beacon.rotation.y += dt;
