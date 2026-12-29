@@ -50,7 +50,7 @@ for i, r in enumerate(EL):
 # 3 mapped openings that are shut, and 4 mapped paths a barrier crosses
 allb = RN.barriers(); ops = [(o, b) for b in allb for o in b['open'] if near(o[0], o[1])]; count['openings'] = len(ops)
 for o, b in ops:
-    if 'locked' in o[4] and o[3] == 'road': continue
+    if 'locked' in o[4]: continue   # a gate that is locked in reality is meant to be shut
     d = min((g.distance(Point(o[0], o[1])) for g in BL), default=9)
     if d < .6: add('missing opening', o[0], o[1], o[2], '%s %d: way through for a %s is shut' % (b['k'], b['i'], o[3]), ev(o[5]))
 seen = [Point(o[0], o[1]) for o, _ in ops]; paths = [w for w in RN.WAYS if RN.outdoors(w) and 'layer' not in w['t'] and not (w['p'][0] == w['p'][-1] and len(w['p']) > 3) and any(near(*q, 5) for q in w['p'])]

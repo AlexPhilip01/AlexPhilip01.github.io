@@ -186,8 +186,8 @@ for b in BAR:
     else: h = 0; out['retaining'] += ps
     WALLS.append((b['i'], k, WALL_ID.get(b['i'], ''), round(L, 1), round(sum(RN.seglen(q) for q in ps), 1), len(ps), h, m, b['d'], len(b['open'])))
 gate_ = RN.WAYS[901]['p']; out['fences'].append([list(q) for q in gate_]); out['fence_kind'].append('gate')          # the locked Estates gate, across its road
-for w in (763,):                                                                                      # the locked gate on the drive to the pitches
-    o = next(q for q in out['openings'] if q[5] == w); a = RN.WAYS[w]['p'][0]; d = math.atan2(o[1] - a[1], o[0] - a[0]) + math.pi / 2; out['fences'].append([[round(o[0] - math.cos(d) * o[2] / 2, 1), round(o[1] - math.sin(d) * o[2] / 2, 1)], [round(o[0] + math.cos(d) * o[2] / 2, 1), round(o[1] + math.sin(d) * o[2] / 2, 1)]]); out['fence_kind'].append('gate')
+for w in (763, 781):   # the locked gates on the drive to the pitches and beside the Sports Centre cabins, closed
+    o = next(q for q in out['openings'] if q[5] == w); _b = LineString(RN.WAYS[o[7]]['p']); _s = _b.project(__import__('shapely.geometry', fromlist=['Point']).Point(o[0], o[1])); _p, _q = _b.interpolate(max(0, _s - 1)), _b.interpolate(_s + 1); d = math.atan2(_q.y - _p.y, _q.x - _p.x); out['fences'].append([[round(o[0] - math.cos(d) * o[2] / 2, 1), round(o[1] - math.sin(d) * o[2] / 2, 1)], [round(o[0] + math.cos(d) * o[2] / 2, 1), round(o[1] + math.sin(d) * o[2] / 2, 1)]]); out['fence_kind'].append('gate')
 out['steps'] = [s for s in O['steps'] if not any(val(EDGE, *p) for p in s['p']) and math.dist(s['p'][0], (335, 170)) > 3]   # way 564, the stepped path to Gowar, is drawn with its own timber risers
 _have = [q for s in O['steps'] for q in s['p']]
 for w in RN.WAYS:   # mapped outdoor steps the earlier extract did not have
@@ -270,7 +270,10 @@ for x, z in Q['give_way']:
     if not q: miss.append((x, z, 'give way')); continue
     n = min(J, key=lambda j: math.dist(j, q[:2])); f = (n[0] - q[0]) * math.sin(q[2]) + (n[1] - q[1]) * math.cos(q[2]); out['give_way'].append([q[0], q[1], round(q[2] if f > 0 else q[2] + math.pi, 2), q[3]])
 out['humps'] = [q for x, z in Q['humps'] for q in [on_road(x, z, 7)] if q]
-out['gates'] = [[g['x'], g['z'], g['t']] for g in Q['gates'] if g['t'] in ('swing_gate', 'cycle_barrier') and not val(ROAD, g['x'], g['z'])]
+def way_heading(x, z):
+    """direction of the mapped way that passes through a gate"""
+    a, b = min(((p, q) for w in RN.WAYS if w['c'] == 'H' for p, q in zip(w['p'], w['p'][1:])), key=lambda s: LineString(s).distance(__import__('shapely.geometry', fromlist=['Point']).Point(x, z))); return round(math.atan2(b[0] - a[0], b[1] - a[1]), 3)
+out['gates'] = [[g['x'], g['z'], g['t'], way_heading(g['x'], g['z'])] for g in Q['gates'] if g['t'] == 'swing_gate' or g['t'] == 'cycle_barrier' and not val(ROAD, g['x'], g['z'])]
 # ---- Phase 4C: the one-way system, the exit to Bakeham Lane, closed and permit gates, signals and signs
 ex = way(273)[-6:]; a_ = math.atan2(ex[-1][0] - ex[-2][0], ex[-1][1] - ex[-2][1])
 out['give_way'].append([round(ex[-2][0] + math.sin(a_) * 1.2, 1), round(ex[-2][1] + math.cos(a_) * 1.2, 1), round(a_, 2), 6.0, 1])

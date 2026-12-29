@@ -226,6 +226,14 @@ def graph(W):
 FOOT = ('footway', 'path', 'pedestrian', 'steps', 'cycleway')
 def outdoors(w):
     t = w['t']; return w['c'] == 'H' and w['k'] in FOOT and t.get('indoor') != 'yes' and not t.get('tunnel') and not t.get('layer', '0').startswith('-') and t.get('level', '0') in ('0', '0;1', '-1;0', '') and len(w['p']) > 1
+_outline = []
+def set_outline(ring):
+    """footpaths and car parks are taken only where they touch the campus (within 20 m)"""
+    from shapely.geometry import Polygon
+    _outline[:] = [Polygon(ring).buffer(20)]
+def on_campus(p):
+    from shapely.geometry import LineString
+    return not _outline or LineString(p).intersects(_outline[0])
 def foot_width(w):
     t = w['t']
     try: return float(t['width'].replace('m', '').strip()), 'mapped'
@@ -248,7 +256,7 @@ def openings(b):
             if g.is_empty: continue
             q = g.centroid; gate = next((n for n in POINTS if n['k'] in ('gate', 'lift_gate', 'swing_gate', 'cycle_barrier') and math.hypot(n['x'] - q.x, n['z'] - q.y) < .7), None)
             wide = W[w['i']][0] + .6 if w['i'] in road else max(foot_width(w)[0], 1.5) + .3
-            if all(math.hypot(o[0] - q.x, o[1] - q.y) > 1 for o in out): out.append([round(q.x, 1), round(q.y, 1), round(wide, 1), 'road' if w['i'] in road else 'path', (gate['k'] + (', locked' if gate['t'].get('locked') == 'yes' or gate['t'].get('access') in ('no', 'private') else '')) if gate else '', w['i']])
+            if all(math.hypot(o[0] - q.x, o[1] - q.y) > 1 for o in out): out.append([round(q.x, 1), round(q.y, 1), round(wide, 1), 'road' if w['i'] in road else 'path', (gate['k'] + (', locked' if gate['t'].get('locked') == 'yes' or gate['t'].get('access') == 'no' else ', private' if gate['t'].get('access') == 'private' else '')) if gate else '', w['i']])
     return out
 
 
@@ -280,14 +288,14 @@ def paint(cls, to_grid, cell, bcells, nearest_from, is_road):
             f = lambda r: np.round(np.array([to_grid(x, z) for x, z in r.coords]) * 16).astype(np.int32)
             cv2.fillPoly(m, [f(g.exterior)] + [f(h) for h in g.interiors], 1, cv2.LINE_8, 4)
         return m > 0
-    road = unary_union([LineString(line(i)).buffer(W[i][0] / 2, cap_style=2 if i in (302,) else 1) for i in W] + [Polygon(WAYS[i]['p']).buffer(.3) for i in list(OUTLINES) + PARKING + GRAVEL])
+    road = unary_union([LineString(line(i)).buffer(W[i][0] / 2, cap_style=2 if i in (302,) else 1) for i in W] + [Polygon(WAYS[i]['p']).buffer(.3) for i in list(OUTLINES) + PARKING + GRAVEL if on_campus(WAYS[i]['p'])])
     road = road.buffer(1.5).buffer(-1.5)                      # rounded inside corners at junctions, no slivers between a road and its bays
     road = road.difference(unary_union([LineString(p).buffer(.85, cap_style=2) for b in barriers() for p in b['parts']]))   # a road never runs under a mapped wall, fence or hedge
     old = cls == 3; old7 = cls == 7; new = mask(road) & (bcells == 0); hit = mask(road) & (bcells > 0)
     nearest_from(old | old7, (1, 2, 5))
     foot = np.zeros(cls.shape, bool); area = np.zeros(cls.shape, bool)
     for w in WAYS:
-        if not outdoors(w): continue
+        if not outdoors(w) or not on_campus(w['p']): continue
         if w['k'] == 'pedestrian' and w['p'][0] == w['p'][-1] and len(w['p']) > 3: area |= mask(Polygon(w['p']).buffer(0)); continue
         foot |= mask(LineString(foot_line(w['i'])).buffer(max(foot_width(w)[0], 1.8) / 2))
     cls[area & (bcells == 0) & np.isin(cls, (1, 2))] = 5
@@ -326,7 +334,7 @@ def centre_dashes(seen):
 
 
 def foot_graph():
-    use, L = {}, [w for w in WAYS if outdoors(w) and all(-640 < x < 740 and -640 < z < 400 for x, z in w['p'])]
+    use, L = {}, [w for w in WAYS if outdoors(w) and on_campus(w['p']) and all(-640 < x < 740 and -640 < z < 400 for x, z in w['p'])]
     for w in L:
         for k, q in enumerate(foot_line(w['i'])): use[q] = use.get(q, 0) + (2 if k in (0, len(foot_line(w['i'])) - 1) else 1)
     ids, nodes, edges = {}, [], []

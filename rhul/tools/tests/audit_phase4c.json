@@ -1,0 +1,4400 @@
+{
+"count": {
+"openings": 15,
+"road_edges": 106,
+"road_m": 6160,
+"junctions": 46,
+"barriers": 57,
+"barrier_m": 3821,
+"mapped_roads": 117,
+"mapped_barriers": 67,
+"mapped_paths": 485,
+"path_m": 15275
+},
+"found": [
+[
+"wall across a road",
+11.6,
+-324.0,
+0,
+"wall egham-hill-east crosses a driven line",
+"no road passes a wall there on OpenStreetMap"
+],
+[
+"wall across a road",
+23.6,
+-331.2,
+0,
+"wall egham-hill-east crosses a driven line",
+"no road passes a wall there on OpenStreetMap"
+],
+[
+"wall on road surface",
+23.3,
+-331.6,
+10.0,
+"wall egham-hill-east",
+"the two overlap in the model"
+],
+[
+"wall on road surface",
+11.7,
+-323.8,
+6.0,
+"wall egham-hill-east",
+"the two overlap in the model"
+],
+[
+"wall across a road",
+-126.0,
+228.5,
+0,
+"wall bakeham-prune-hill crosses a driven line",
+"no road passes a wall there on OpenStreetMap"
+],
+[
+"wall on road surface",
+-126.0,
+229.0,
+7.0,
+"wall bakeham-prune-hill",
+"the two overlap in the model"
+],
+[
+"wall across a road",
+-99.2,
+227.9,
+0,
+"wall bakeham-prune-hill crosses a driven line",
+"no road passes a wall there on OpenStreetMap"
+],
+[
+"wall across a road",
+-102.1,
+228.1,
+0,
+"wall bakeham-prune-hill crosses a driven line",
+"no road passes a wall there on OpenStreetMap"
+],
+[
+"wall on road surface",
+-102.1,
+228.0,
+7.5,
+"wall bakeham-prune-hill",
+"the two overlap in the model"
+],
+[
+"wall on road surface",
+-99.2,
+227.4,
+7.0,
+"wall bakeham-prune-hill",
+"the two overlap in the model"
+],
+[
+"wall across a road",
+301.5,
+264.4,
+0,
+"wall prune-hill-east crosses a driven line",
+"no road passes a wall there on OpenStreetMap"
+],
+[
+"wall on road surface",
+301.5,
+265.1,
+7.5,
+"wall prune-hill-east",
+"the two overlap in the model"
+],
+[
+"wall across a road",
+322.1,
+262.1,
+0,
+"wall prune-hill-east crosses a driven line",
+"no road passes a wall there on OpenStreetMap"
+],
+[
+"wall on road surface",
+322.1,
+262.1,
+8.5,
+"wall prune-hill-east",
+"the two overlap in the model"
+],
+[
+"wall on road surface",
+219.4,
+-415.5,
+1.5,
+"fence",
+"the two overlap in the model"
+],
+[
+"missing opening",
+-134.6,
+-195.7,
+2.3,
+"wall 133: way through for a path is shut",
+"OpenStreetMap way 298 of the extract, edited 2026-03-02"
+],
+[
+"missing opening",
+-131.0,
+-223.8,
+2.3,
+"wall 408: way through for a path is shut",
+"OpenStreetMap way 251 of the extract, edited 2021-11-14"
+],
+[
+"missing opening",
+-131.0,
+-223.8,
+2.3,
+"wall 409: way through for a path is shut",
+"OpenStreetMap way 251 of the extract, edited 2021-11-14"
+],
+[
+"missing opening",
+160.6,
+56.0,
+2.3,
+"fence 638: way through for a path is shut",
+"OpenStreetMap way 713 of the extract, edited 2026-02-07"
+],
+[
+"missing opening",
+369.2,
+206.4,
+2.3,
+"fence 787: way through for a path is shut",
+"OpenStreetMap way 786 of the extract, edited 2021-06-30"
+],
+[
+"missing opening",
+400.7,
+-10.2,
+2.3,
+"fence 790: way through for a path is shut",
+"OpenStreetMap way 579 of the extract, edited 2023-04-28"
+],
+[
+"wall across a footpath",
+-331.9,
+153.6,
+0,
+"wall bakeham-prune-hill",
+"OpenStreetMap way 126 of the extract, edited 2026-04-06"
+],
+[
+"wall across a footpath",
+10.2,
+-326.5,
+0,
+"wall egham-hill-east",
+"OpenStreetMap way 296 of the extract, edited 2019-05-18"
+],
+[
+"wall across a footpath",
+22.6,
+-332.6,
+0,
+"wall egham-hill-east",
+"OpenStreetMap way 296 of the extract, edited 2019-05-18"
+],
+[
+"wall across a footpath",
+214.0,
+-29.2,
+0,
+"wall hub-b",
+"OpenStreetMap way 721 of the extract, edited 2026-03-27"
+],
+[
+"wall across a footpath",
+213.8,
+-29.2,
+0,
+"wall hub-b",
+"OpenStreetMap way 721 of the extract, edited 2026-03-27"
+],
+[
+"wall across a footpath",
+221.9,
+-17.6,
+0,
+"wall hub-b",
+"OpenStreetMap way 721 of the extract, edited 2026-03-27"
+],
+[
+"wall across a footpath",
+223.5,
+-19.2,
+0,
+"wall hub-b",
+"OpenStreetMap way 721 of the extract, edited 2026-03-27"
+],
+[
+"wall across a footpath",
+222.5,
+-17.4,
+0,
+"wall hub-b",
+"OpenStreetMap way 721 of the extract, edited 2026-03-27"
+],
+[
+"road out of place",
+46.3,
+-346.8,
+27.0,
+"Egham Hill: driven line 4.8 m from the mapped road",
+"OpenStreetMap way 28 of the extract, edited 2026-02-25"
+],
+[
+"road out of place",
+172.0,
+-419.0,
+11.0,
+"Egham Hill: driven line 4.9 m from the mapped road",
+"OpenStreetMap way 28 of the extract, edited 2026-02-25"
+],
+[
+"road out of place",
+-414.3,
+-1.5,
+16.0,
+"Egham Hill: driven line 3.5 m from the mapped road",
+"OpenStreetMap way 114 of the extract, edited 2025-01-04"
+],
+[
+"road out of place",
+-408.2,
+-15.3,
+13.0,
+"Egham Hill: driven line 4.4 m from the mapped road",
+"OpenStreetMap way 115 of the extract, edited 2025-01-04"
+],
+[
+"road out of place",
+-380.2,
+-34.9,
+37.0,
+"Egham Hill: driven line 4.1 m from the mapped road",
+"OpenStreetMap way 115 of the extract, edited 2025-01-04"
+],
+[
+"road out of place",
+-422.1,
+-5.0,
+24.0,
+"Egham Hill: driven line 3.8 m from the mapped road",
+"OpenStreetMap way 434 of the extract, edited 2025-01-04"
+],
+[
+"mapped road missing",
+-430.6,
+6.5,
+8.0,
+"St Jude's Road",
+"OpenStreetMap way 436 of the extract, edited 2025-01-05"
+],
+[
+"mapped road missing",
+10.8,
+-332.8,
+26.0,
+"Egham Hill",
+"OpenStreetMap way 443 of the extract, edited 2026-02-25"
+],
+[
+"mapped road missing",
+-118.0,
+-225.2,
+5.0,
+"Egham Hill",
+"OpenStreetMap way 444 of the extract, edited 2026-02-25"
+],
+[
+"mapped road missing",
+223.0,
+-453.0,
+32.0,
+"Egham Hill",
+"OpenStreetMap way 714 of the extract, edited 2025-05-21"
+],
+[
+"mapped road missing",
+-426.9,
+12.6,
+10.0,
+"Bakeham Lane",
+"OpenStreetMap way 272 of the extract, edited 2026-05-10"
+],
+[
+"mapped road missing",
+-378.2,
+93.5,
+5.0,
+"Bakeham Lane",
+"OpenStreetMap way 223 of the extract, edited 2026-05-10"
+],
+[
+"mapped road missing",
+-375.2,
+98.7,
+5.0,
+"Bakeham Lane",
+"OpenStreetMap way 223 of the extract, edited 2026-05-10"
+],
+[
+"mapped road missing",
+-360.1,
+124.7,
+52.0,
+"Bakeham Lane",
+"OpenStreetMap way 223 of the extract, edited 2026-05-10"
+],
+[
+"mapped road missing",
+-344.3,
+150.4,
+6.0,
+"Bakeham Lane",
+"OpenStreetMap way 223 of the extract, edited 2026-05-10"
+],
+[
+"mapped road missing",
+-250.1,
+245.2,
+40.0,
+"Bakeham Lane",
+"OpenStreetMap way 223 of the extract, edited 2026-05-10"
+],
+[
+"road out of place",
+-327.5,
+177.7,
+14.0,
+"Bakeham Lane: driven line 3.5 m from the mapped road",
+"OpenStreetMap way 223 of the extract, edited 2026-05-10"
+],
+[
+"road out of place",
+-309.7,
+205.7,
+11.0,
+"Bakeham Lane: driven line 3.4 m from the mapped road",
+"OpenStreetMap way 223 of the extract, edited 2026-05-10"
+],
+[
+"mapped road missing",
+-251.7,
+236.1,
+11.0,
+"Prune Hill",
+"OpenStreetMap way 274 of the extract, edited 2018-11-05"
+],
+[
+"mapped road missing",
+-110.3,
+233.5,
+35.0,
+"Prune Hill",
+"OpenStreetMap way 217 of the extract, edited 2026-05-10"
+],
+[
+"mapped road missing",
+313.2,
+271.0,
+20.0,
+"Prune Hill",
+"OpenStreetMap way 694 of the extract, edited 2026-05-10"
+],
+[
+"mapped road missing",
+333.8,
+277.0,
+23.0,
+"Prune Hill",
+"OpenStreetMap way 693 of the extract, edited 2026-05-10"
+],
+[
+"mapped road missing",
+-176.9,
+-186.1,
+15.0,
+"Harvest Road",
+"OpenStreetMap way 275 of the extract, edited 2026-02-08"
+],
+[
+"mapped road missing",
+-197.1,
+-252.3,
+12.0,
+"Harvest Road",
+"OpenStreetMap way 279 of the extract, edited 2022-05-14"
+],
+[
+"road out of place",
+-199.4,
+-263.2,
+11.0,
+"Harvest Road: driven line 3.6 m from the mapped road",
+"OpenStreetMap way 279 of the extract, edited 2022-05-14"
+],
+[
+"road out of place",
+-201.3,
+-278.3,
+11.0,
+"Harvest Road: driven line 3.6 m from the mapped road",
+"OpenStreetMap way 279 of the extract, edited 2022-05-14"
+],
+[
+"road out of place",
+-369.3,
+-241.4,
+25.0,
+"South Road: driven line 3.2 m from the mapped road",
+"OpenStreetMap way 3 of the extract, edited 2025-05-05"
+],
+[
+"mapped road missing",
+-4.9,
+-332.7,
+14.0,
+"Chestnut Drive",
+"OpenStreetMap way 23 of the extract, edited 2018-11-05"
+],
+[
+"mapped road missing",
+-12.7,
+-379.6,
+24.0,
+"Chestnut Drive",
+"OpenStreetMap way 415 of the extract, edited 2023-12-17"
+],
+[
+"road out of place",
+-8.8,
+-360.2,
+9.0,
+"Chestnut Drive: driven line 6.1 m from the mapped road",
+"OpenStreetMap way 415 of the extract, edited 2023-12-17"
+],
+[
+"mapped road missing",
+-458.6,
+-179.6,
+50.0,
+"Highfield Road",
+"OpenStreetMap way 2 of the extract, edited 2026-10-23"
+],
+[
+"mapped road missing",
+-367.9,
+-110.3,
+18.0,
+"Highfield Road",
+"OpenStreetMap way 2 of the extract, edited 2026-10-23"
+],
+[
+"mapped road missing",
+-341.1,
+-103.2,
+18.0,
+"Highfield Road",
+"OpenStreetMap way 2 of the extract, edited 2026-10-23"
+],
+[
+"mapped road missing",
+-302.2,
+-121.9,
+31.0,
+"Highfield Road",
+"OpenStreetMap way 2 of the extract, edited 2026-10-23"
+],
+[
+"mapped road missing",
+-278.6,
+-152.8,
+10.0,
+"Highfield Road",
+"OpenStreetMap way 2 of the extract, edited 2026-10-23"
+],
+[
+"road out of place",
+-354.3,
+-107.6,
+10.0,
+"Highfield Road: driven line 5.9 m from the mapped road",
+"OpenStreetMap way 2 of the extract, edited 2026-10-23"
+],
+[
+"mapped road missing",
+-240.1,
+-187.2,
+45.0,
+"Highfield Road",
+"OpenStreetMap way 418 of the extract, edited 2026-11-08"
+],
+[
+"mapped road missing",
+-223.8,
+-223.8,
+13.0,
+"Highfield Road",
+"OpenStreetMap way 418 of the extract, edited 2026-11-08"
+],
+[
+"mapped road missing",
+-203.7,
+-238.6,
+11.0,
+"Highfield Road",
+"OpenStreetMap way 418 of the extract, edited 2026-11-08"
+],
+[
+"road out of place",
+-396.7,
+-73.1,
+9.0,
+"Highfield Court: driven line 3.1 m from the mapped road",
+"OpenStreetMap way 121 of the extract, edited 2026-10-09"
+],
+[
+"mapped road missing",
+-449.3,
+-145.2,
+35.0,
+"service",
+"OpenStreetMap way 159 of the extract, edited 2026-10-09"
+],
+[
+"mapped road missing",
+-422.3,
+-93.7,
+31.0,
+"service",
+"OpenStreetMap way 168 of the extract, edited 2026-10-09"
+],
+[
+"mapped road missing",
+-414.6,
+-155.0,
+20.0,
+"service",
+"OpenStreetMap way 440 of the extract, edited 2026-10-09"
+],
+[
+"mapped road missing",
+-242.5,
+-189.2,
+7.0,
+"service",
+"OpenStreetMap way 320 of the extract, edited 2026-10-09"
+],
+[
+"mapped road missing",
+-262.7,
+-190.1,
+8.0,
+"service",
+"OpenStreetMap way 321 of the extract, edited 2026-10-09"
+],
+[
+"mapped road missing",
+-226.6,
+-242.1,
+10.0,
+"service",
+"OpenStreetMap way 373 of the extract, edited 2026-10-09"
+],
+[
+"mapped road missing",
+-241.3,
+-86.7,
+9.0,
+"service",
+"OpenStreetMap way 47 of the extract, edited 2026-03-02"
+],
+[
+"mapped road missing",
+-247.2,
+-78.6,
+13.0,
+"service",
+"OpenStreetMap way 369 of the extract, edited 2026-03-02"
+],
+[
+"road out of place",
+-260.5,
+-64.9,
+16.0,
+"service: driven line 3.5 m from the mapped road",
+"OpenStreetMap way 369 of the extract, edited 2026-03-02"
+],
+[
+"mapped road missing",
+-343.8,
+17.9,
+39.0,
+"service",
+"OpenStreetMap way 48 of the extract, edited 2026-02-25"
+],
+[
+"road out of place",
+-320.6,
+-5.8,
+21.0,
+"service: driven line 8.8 m from the mapped road",
+"OpenStreetMap way 48 of the extract, edited 2026-02-25"
+],
+[
+"mapped road missing",
+-312.8,
+-23.6,
+10.0,
+"service",
+"OpenStreetMap way 51 of the extract, edited 2026-02-25"
+],
+[
+"mapped road missing",
+-187.2,
+-85.9,
+60.0,
+"service",
+"OpenStreetMap way 461 of the extract, edited 2026-03-27"
+],
+[
+"mapped road missing",
+-157.6,
+-116.0,
+26.0,
+"service",
+"OpenStreetMap way 116 of the extract, edited 2026-03-27"
+],
+[
+"mapped road missing",
+-141.2,
+-132.2,
+6.0,
+"service",
+"OpenStreetMap way 116 of the extract, edited 2026-03-27"
+],
+[
+"mapped road missing",
+-72.0,
+-154.2,
+71.0,
+"service",
+"OpenStreetMap way 116 of the extract, edited 2026-03-27"
+],
+[
+"mapped road missing",
+94.8,
+-320.1,
+38.0,
+"service",
+"OpenStreetMap way 116 of the extract, edited 2026-03-27"
+],
+[
+"mapped road missing",
+-114.8,
+-173.9,
+71.0,
+"service",
+"OpenStreetMap way 333 of the extract, edited 2026-03-02"
+],
+[
+"mapped road missing",
+24.1,
+-111.3,
+6.0,
+"service",
+"OpenStreetMap way 472 of the extract, edited 2026-03-02"
+],
+[
+"mapped road missing",
+-63.4,
+-154.0,
+10.0,
+"service",
+"OpenStreetMap way 472 of the extract, edited 2026-03-02"
+],
+[
+"road out of place",
+19.7,
+-105.7,
+9.0,
+"service: driven line 7.3 m from the mapped road",
+"OpenStreetMap way 472 of the extract, edited 2026-03-02"
+],
+[
+"road out of place",
+4.1,
+-108.9,
+24.0,
+"service: driven line 4.5 m from the mapped road",
+"OpenStreetMap way 472 of the extract, edited 2026-03-02"
+],
+[
+"mapped road missing",
+31.5,
+-107.8,
+16.0,
+"service",
+"OpenStreetMap way 350 of the extract, edited 2026-03-02"
+],
+[
+"mapped road missing",
+58.6,
+-263.5,
+31.0,
+"service",
+"OpenStreetMap way 14 of the extract, edited 2026-03-13"
+],
+[
+"mapped road missing",
+16.5,
+-286.7,
+49.0,
+"service",
+"OpenStreetMap way 104 of the extract, edited 2026-03-02"
+],
+[
+"mapped road missing",
+163.3,
+-210.4,
+11.0,
+"service",
+"OpenStreetMap way 656 of the extract, edited 2026-08-25"
+],
+[
+"road out of place",
+170.5,
+-216.4,
+9.0,
+"service: driven line 5.2 m from the mapped road",
+"OpenStreetMap way 656 of the extract, edited 2026-08-25"
+],
+[
+"mapped road missing",
+201.6,
+-231.9,
+57.0,
+"service",
+"OpenStreetMap way 636 of the extract, edited 2026-08-25"
+],
+[
+"mapped road missing",
+114.5,
+-338.1,
+23.0,
+"service",
+"OpenStreetMap way 749 of the extract, edited 2026-03-02"
+],
+[
+"mapped road missing",
+126.2,
+-355.9,
+31.0,
+"service",
+"OpenStreetMap way 553 of the extract, edited 2026-03-02"
+],
+[
+"road out of place",
+156.2,
+-328.5,
+10.0,
+"service: driven line 4.0 m from the mapped road",
+"OpenStreetMap way 554 of the extract, edited 2026-08-13"
+],
+[
+"road out of place",
+180.9,
+-361.6,
+43.0,
+"service: driven line 15.7 m from the mapped road",
+"OpenStreetMap way 554 of the extract, edited 2026-08-13"
+],
+[
+"road out of place",
+197.4,
+-394.9,
+18.0,
+"service: driven line 6.3 m from the mapped road",
+"OpenStreetMap way 554 of the extract, edited 2026-08-13"
+],
+[
+"mapped road missing",
+134.2,
+-272.6,
+6.0,
+"service",
+"OpenStreetMap way 555 of the extract, edited 2026-08-25"
+],
+[
+"mapped road missing",
+193.6,
+-192.9,
+19.0,
+"service",
+"OpenStreetMap way 555 of the extract, edited 2026-08-25"
+],
+[
+"mapped road missing",
+159.2,
+-43.4,
+55.0,
+"service",
+"OpenStreetMap way 555 of the extract, edited 2026-08-25"
+],
+[
+"road out of place",
+157.3,
+-247.9,
+23.0,
+"service: driven line 3.9 m from the mapped road",
+"OpenStreetMap way 555 of the extract, edited 2026-08-25"
+],
+[
+"road out of place",
+180.9,
+-220.8,
+32.0,
+"service: driven line 3.4 m from the mapped road",
+"OpenStreetMap way 555 of the extract, edited 2026-08-25"
+],
+[
+"road out of place",
+186.0,
+-359.6,
+11.0,
+"service: driven line 14.1 m from the mapped road",
+"OpenStreetMap way 589 of the extract, edited 2026-08-13"
+],
+[
+"mapped road missing",
+254.7,
+-404.6,
+13.0,
+"service",
+"OpenStreetMap way 854 of the extract, edited 2026-08-13"
+],
+[
+"mapped road missing",
+238.8,
+-379.1,
+6.0,
+"service",
+"OpenStreetMap way 854 of the extract, edited 2026-08-13"
+],
+[
+"mapped road missing",
+202.9,
+-415.2,
+5.0,
+"service",
+"OpenStreetMap way 716 of the extract, edited 2026-08-13"
+],
+[
+"road out of place",
+209.3,
+-412.3,
+14.0,
+"service: driven line 3.2 m from the mapped road",
+"OpenStreetMap way 572 of the extract, edited 2026-08-13"
+],
+[
+"mapped road missing",
+165.6,
+11.5,
+15.0,
+"service",
+"OpenStreetMap way 562 of the extract, edited 2026-05-06"
+],
+[
+"road out of place",
+176.0,
+-42.7,
+9.0,
+"service: driven line 4.0 m from the mapped road",
+"OpenStreetMap way 562 of the extract, edited 2026-05-06"
+],
+[
+"mapped road missing",
+191.3,
+-31.9,
+20.0,
+"service",
+"OpenStreetMap way 718 of the extract, edited 2026-10-09"
+],
+[
+"mapped road missing",
+192.2,
+-55.2,
+17.0,
+"service",
+"OpenStreetMap way 558 of the extract, edited 2026-05-06"
+],
+[
+"mapped road missing",
+248.2,
+-39.0,
+29.0,
+"service",
+"OpenStreetMap way 558 of the extract, edited 2026-05-06"
+],
+[
+"mapped road missing",
+277.1,
+-41.2,
+12.0,
+"service",
+"OpenStreetMap way 558 of the extract, edited 2026-05-06"
+],
+[
+"mapped road missing",
+291.1,
+-39.8,
+15.0,
+"service",
+"OpenStreetMap way 558 of the extract, edited 2026-05-06"
+],
+[
+"road out of place",
+267.1,
+-41.2,
+8.0,
+"service: driven line 4.1 m from the mapped road",
+"OpenStreetMap way 558 of the extract, edited 2026-05-06"
+],
+[
+"road out of place",
+241.5,
+-3.1,
+71.0,
+"service: driven line 31.7 m from the mapped road",
+"OpenStreetMap way 723 of the extract, edited 2026-03-27"
+],
+[
+"mapped road missing",
+303.9,
+-64.3,
+6.0,
+"service",
+"OpenStreetMap way 634 of the extract, edited 2022-09-24"
+],
+[
+"mapped road missing",
+306.4,
+-103.4,
+6.0,
+"service",
+"OpenStreetMap way 634 of the extract, edited 2022-09-24"
+],
+[
+"mapped road missing",
+306.6,
+-113.5,
+7.0,
+"service",
+"OpenStreetMap way 634 of the extract, edited 2022-09-24"
+],
+[
+"road out of place",
+306.6,
+-73.7,
+14.0,
+"service: driven line 3.8 m from the mapped road",
+"OpenStreetMap way 634 of the extract, edited 2022-09-24"
+],
+[
+"mapped road missing",
+295.0,
+52.2,
+10.0,
+"service",
+"OpenStreetMap way 556 of the extract, edited 2026-08-13"
+],
+[
+"mapped road missing",
+312.1,
+36.7,
+9.0,
+"service",
+"OpenStreetMap way 556 of the extract, edited 2026-08-13"
+],
+[
+"mapped road missing",
+312.8,
+-35.8,
+9.0,
+"service",
+"OpenStreetMap way 556 of the extract, edited 2026-08-13"
+],
+[
+"mapped road missing",
+213.1,
+-153.2,
+37.0,
+"service",
+"OpenStreetMap way 823 of the extract, edited 2022-09-24"
+],
+[
+"mapped road missing",
+239.3,
+151.0,
+23.0,
+"service",
+"OpenStreetMap way 605 of the extract, edited 2026-02-07"
+],
+[
+"mapped road missing",
+185.2,
+130.9,
+42.0,
+"service",
+"OpenStreetMap way 605 of the extract, edited 2026-02-07"
+],
+[
+"mapped road missing",
+273.0,
+183.8,
+13.0,
+"service",
+"OpenStreetMap way 865 of the extract, edited 2026-02-08"
+],
+[
+"mapped road missing",
+261.5,
+165.0,
+16.0,
+"service",
+"OpenStreetMap way 865 of the extract, edited 2026-02-08"
+],
+[
+"mapped road missing",
+271.0,
+156.5,
+8.0,
+"service",
+"OpenStreetMap way 698 of the extract, edited 2026-02-07"
+],
+[
+"mapped road missing",
+323.8,
+269.8,
+9.0,
+"service",
+"OpenStreetMap way 760 of the extract, edited 2021-02-28"
+],
+[
+"mapped road missing",
+331.1,
+249.8,
+6.0,
+"service",
+"OpenStreetMap way 760 of the extract, edited 2021-02-28"
+],
+[
+"road out of place",
+333.7,
+241.1,
+12.0,
+"service: driven line 4.4 m from the mapped road",
+"OpenStreetMap way 760 of the extract, edited 2021-02-28"
+],
+[
+"mapped road missing",
+355.8,
+218.0,
+12.0,
+"service",
+"OpenStreetMap way 761 of the extract, edited 2021-06-30"
+],
+[
+"mapped road missing",
+345.0,
+254.5,
+26.0,
+"service",
+"OpenStreetMap way 761 of the extract, edited 2021-06-30"
+],
+[
+"mapped road missing",
+345.3,
+170.2,
+36.0,
+"service",
+"OpenStreetMap way 565 of the extract, edited 2022-10-10"
+],
+[
+"mapped road missing",
+385.9,
+68.1,
+28.0,
+"service",
+"OpenStreetMap way 565 of the extract, edited 2022-10-10"
+],
+[
+"mapped road missing",
+339.4,
+141.0,
+6.0,
+"service",
+"OpenStreetMap way 624 of the extract, edited 2021-06-30"
+],
+[
+"mapped road missing",
+53.0,
+-371.7,
+23.0,
+"service",
+"OpenStreetMap way 430 of the extract, edited 2024-06-28"
+],
+[
+"mapped road missing",
+156.7,
+-442.4,
+47.0,
+"service",
+"OpenStreetMap way 686 of the extract, edited 2024-06-28"
+],
+[
+"mapped road missing",
+130.4,
+-461.8,
+23.0,
+"service",
+"OpenStreetMap way 686 of the extract, edited 2024-06-28"
+],
+[
+"mapped road missing",
+104.2,
+-451.9,
+8.0,
+"service",
+"OpenStreetMap way 727 of the extract, edited 2020-07-23"
+],
+[
+"mapped road missing",
+-185.0,
+44.6,
+120.0,
+"founders-sw",
+"OpenStreetMap way 21 of the extract, edited 2026-11-13"
+],
+[
+"mapped road missing",
+-229.8,
+-46.0,
+57.0,
+"founders-sw",
+"OpenStreetMap way 21 of the extract, edited 2026-11-13"
+],
+[
+"road out of place",
+-232.5,
+-1.5,
+13.0,
+"founders-sw: driven line 3.3 m from the mapped road",
+"OpenStreetMap way 21 of the extract, edited 2026-11-13"
+],
+[
+"road out of place",
+246.2,
+-100.1,
+118.0,
+"north-of-hub: driven line 61.8 m from the mapped road",
+"OpenStreetMap way 557 of the extract, edited 2022-09-24"
+],
+[
+"mapped road missing",
+-154.1,
+-274.7,
+82.0,
+"george-eliot",
+"OpenStreetMap way 377 of the extract, edited 2021-11-14"
+],
+[
+"mapped road missing",
+-78.1,
+-332.8,
+118.0,
+"george-eliot",
+"OpenStreetMap way 278 of the extract, edited 2023-12-17"
+],
+[
+"mapped road missing",
+-20.0,
+-344.6,
+7.0,
+"george-eliot",
+"OpenStreetMap way 278 of the extract, edited 2023-12-17"
+],
+[
+"road out of place",
+-25.3,
+-350.2,
+9.0,
+"george-eliot: driven line 13.5 m from the mapped road",
+"OpenStreetMap way 278 of the extract, edited 2023-12-17"
+],
+[
+"mapped road missing",
+-144.3,
+-303.2,
+29.0,
+"george-eliot",
+"OpenStreetMap way 255 of the extract, edited 2021-11-14"
+],
+[
+"mapped road missing",
+-133.8,
+-311.8,
+37.0,
+"george-eliot",
+"OpenStreetMap way 257 of the extract, edited 2021-11-14"
+],
+[
+"mapped road missing",
+96.8,
+227.8,
+18.0,
+"pitches-drive",
+"OpenStreetMap way 763 of the extract, edited 2021-07-02"
+],
+[
+"mapped road missing",
+90.3,
+218.3,
+175.0,
+"pitches-drive",
+"OpenStreetMap way 328 of the extract, edited 2021-06-30"
+],
+[
+"mapped road missing",
+240.2,
+-432.1,
+6.0,
+"estates-yard",
+"OpenStreetMap way 904 of the extract, edited 2026-08-13"
+],
+[
+"road not on the map",
+275.3,
+-345.7,
+17.0,
+"modelled road 5",
+"no mapped road within 5 m"
+],
+[
+"road not on the map",
+254.3,
+-348.2,
+28.0,
+"modelled road 6",
+"no mapped road within 5 m"
+],
+[
+"road not on the map",
+-243.0,
+-75.3,
+11.0,
+"modelled road 11",
+"no mapped road within 5 m"
+],
+[
+"road not on the map",
+186.4,
+-199.0,
+26.0,
+"modelled road 13",
+"no mapped road within 5 m"
+],
+[
+"road not on the map",
+-113.7,
+228.4,
+17.0,
+"modelled road 16",
+"no mapped road within 5 m"
+],
+[
+"road not on the map",
+313.5,
+263.5,
+13.0,
+"modelled road 16",
+"no mapped road within 5 m"
+],
+[
+"road not on the map",
+-13.2,
+-330.1,
+12.0,
+"modelled road 19",
+"no mapped road within 5 m"
+],
+[
+"road not on the map",
+219.9,
+-436.9,
+18.0,
+"modelled road 28",
+"no mapped road within 5 m"
+],
+[
+"road not on the map",
+-112.3,
+-222.6,
+8.0,
+"modelled road 32",
+"no mapped road within 5 m"
+],
+[
+"road not on the map",
+154.2,
+144.5,
+55.0,
+"modelled road 34",
+"no mapped road within 5 m"
+],
+[
+"road not on the map",
+128.9,
+-267.6,
+10.0,
+"modelled road 35",
+"no mapped road within 5 m"
+],
+[
+"road not on the map",
+-175.4,
+-240.7,
+16.0,
+"modelled road 37",
+"no mapped road within 5 m"
+],
+[
+"road not on the map",
+-216.6,
+-223.5,
+11.0,
+"modelled road 39",
+"no mapped road within 5 m"
+],
+[
+"road not on the map",
+134.6,
+-422.7,
+42.0,
+"modelled road 42",
+"no mapped road within 5 m"
+],
+[
+"road not on the map",
+186.4,
+-397.4,
+23.0,
+"modelled road 46",
+"no mapped road within 5 m"
+],
+[
+"road not on the map",
+193.1,
+-408.6,
+8.0,
+"modelled road 47",
+"no mapped road within 5 m"
+],
+[
+"road not on the map",
+187.1,
+-415.2,
+14.0,
+"modelled road 48",
+"no mapped road within 5 m"
+],
+[
+"road not on the map",
+-412.1,
+-55.2,
+8.0,
+"modelled road 49",
+"no mapped road within 5 m"
+],
+[
+"road not on the map",
+85.2,
+-323.0,
+15.0,
+"modelled road 53",
+"no mapped road within 5 m"
+],
+[
+"road not on the map",
+-49.3,
+-158.4,
+18.0,
+"modelled road 53",
+"no mapped road within 5 m"
+],
+[
+"road not on the map",
+252.1,
+151.7,
+9.0,
+"modelled road 65",
+"no mapped road within 5 m"
+],
+[
+"road not on the map",
+-299.8,
+-115.9,
+14.0,
+"modelled road 74",
+"no mapped road within 5 m"
+],
+[
+"road not on the map",
+309.8,
+-30.7,
+8.0,
+"modelled road 76",
+"no mapped road within 5 m"
+],
+[
+"road not on the map",
+277.6,
+-377.8,
+19.0,
+"modelled road 80",
+"no mapped road within 5 m"
+],
+[
+"road not on the map",
+-264.5,
+-34.8,
+27.0,
+"modelled road 84",
+"no mapped road within 5 m"
+],
+[
+"road not on the map",
+-204.6,
+36.6,
+45.0,
+"modelled road 84",
+"no mapped road within 5 m"
+],
+[
+"road not on the map",
+-80.5,
+-143.4,
+37.0,
+"modelled road 87",
+"no mapped road within 5 m"
+],
+[
+"road not on the map",
+159.8,
+-425.4,
+15.0,
+"modelled road 89",
+"no mapped road within 5 m"
+],
+[
+"road not on the map",
+-183.7,
+-105.4,
+82.0,
+"modelled road 94",
+"no mapped road within 5 m"
+],
+[
+"road not on the map",
+14.2,
+-325.2,
+33.0,
+"modelled road 96",
+"no mapped road within 5 m"
+],
+[
+"road not on the map",
+171.2,
+-98.0,
+9.0,
+"modelled road 102",
+"no mapped road within 5 m"
+],
+[
+"disconnected road end",
+-362.3,
+63.9,
+3.9,
+"ends 3.9 m from another road",
+"model road network"
+],
+[
+"abrupt change of level",
+152.9,
+129.7,
+19.1,
+"road gradient 19%",
+"terrain under the model road"
+],
+[
+"mapped path missing",
+-74.0,
+-158.4,
+129.0,
+"footway",
+"OpenStreetMap way 0 of the extract, edited 2026-03-02"
+],
+[
+"mapped path missing",
+5.7,
+-235.8,
+67.0,
+"footway",
+"OpenStreetMap way 0 of the extract, edited 2026-03-02"
+],
+[
+"mapped path missing",
+53.8,
+-295.5,
+54.0,
+"footway",
+"OpenStreetMap way 0 of the extract, edited 2026-03-02"
+],
+[
+"mapped path missing",
+2.5,
+84.4,
+46.0,
+"footway",
+"OpenStreetMap way 1 of the extract, edited 2026-07-06"
+],
+[
+"mapped path missing",
+-377.4,
+-110.7,
+9.0,
+"footway",
+"OpenStreetMap way 9 of the extract, edited 2026-11-11"
+],
+[
+"mapped path missing",
+-389.5,
+-128.2,
+19.0,
+"footway",
+"OpenStreetMap way 9 of the extract, edited 2026-11-11"
+],
+[
+"mapped path missing",
+-3.6,
+129.3,
+28.0,
+"footway",
+"OpenStreetMap way 10 of the extract, edited 2020-11-17"
+],
+[
+"mapped path missing",
+-76.5,
+83.6,
+61.0,
+"path",
+"OpenStreetMap way 11 of the extract, edited 2026-07-06"
+],
+[
+"mapped path missing",
+44.2,
+-151.7,
+86.0,
+"pedestrian",
+"OpenStreetMap way 13 of the extract, edited 2026-03-02"
+],
+[
+"mapped path missing",
+37.4,
+-64.0,
+56.0,
+"footway",
+"OpenStreetMap way 17 of the extract, edited 2026-03-27"
+],
+[
+"mapped path missing",
+121.0,
+-60.7,
+110.0,
+"footway",
+"OpenStreetMap way 17 of the extract, edited 2026-03-27"
+],
+[
+"mapped path missing",
+-242.3,
+-142.7,
+35.0,
+"steps",
+"OpenStreetMap way 25 of the extract, edited 2016-03-29"
+],
+[
+"mapped path missing",
+-230.2,
+-96.7,
+50.0,
+"footway",
+"OpenStreetMap way 27 of the extract, edited 2026-03-27"
+],
+[
+"mapped path missing",
+-265.7,
+-146.1,
+31.0,
+"steps",
+"OpenStreetMap way 30 of the extract, edited 2026-07-10"
+],
+[
+"mapped path missing",
+36.1,
+-238.9,
+24.0,
+"footway",
+"OpenStreetMap way 34 of the extract, edited 2026-03-02"
+],
+[
+"mapped path missing",
+72.6,
+-294.3,
+17.0,
+"footway",
+"OpenStreetMap way 35 of the extract, edited 2026-03-02"
+],
+[
+"mapped path missing",
+-68.7,
+-16.4,
+26.0,
+"footway",
+"OpenStreetMap way 37 of the extract, edited 2026-11-08"
+],
+[
+"mapped path missing",
+-49.9,
+2.9,
+9.0,
+"footway",
+"OpenStreetMap way 37 of the extract, edited 2026-11-08"
+],
+[
+"mapped path missing",
+-130.0,
+-81.2,
+35.0,
+"footway",
+"OpenStreetMap way 38 of the extract, edited 2026-02-25"
+],
+[
+"mapped path missing",
+25.7,
+4.3,
+81.0,
+"footway",
+"OpenStreetMap way 41 of the extract, edited 2021-06-23"
+],
+[
+"mapped path missing",
+-30.8,
+12.3,
+15.0,
+"footway",
+"OpenStreetMap way 42 of the extract, edited 2026-11-13"
+],
+[
+"mapped path missing",
+-249.0,
+-35.0,
+14.0,
+"footway",
+"OpenStreetMap way 45 of the extract, edited 2026-07-29"
+],
+[
+"mapped path missing",
+-236.3,
+-47.8,
+10.0,
+"footway",
+"OpenStreetMap way 45 of the extract, edited 2026-07-29"
+],
+[
+"mapped path missing",
+-253.5,
+88.2,
+48.0,
+"pedestrian",
+"OpenStreetMap way 52 of the extract, edited 2026-04-06"
+],
+[
+"mapped path missing",
+-333.2,
+73.6,
+85.0,
+"pedestrian",
+"OpenStreetMap way 52 of the extract, edited 2026-04-06"
+],
+[
+"mapped path missing",
+5.3,
+-182.5,
+22.0,
+"footway",
+"OpenStreetMap way 60 of the extract, edited 2022-07-18"
+],
+[
+"mapped path missing",
+45.0,
+-177.9,
+53.0,
+"footway",
+"OpenStreetMap way 60 of the extract, edited 2022-07-18"
+],
+[
+"mapped path missing",
+7.6,
+-202.4,
+28.0,
+"footway",
+"OpenStreetMap way 76 of the extract, edited 2026-03-02"
+],
+[
+"mapped path missing",
+99.3,
+-121.6,
+75.0,
+"footway",
+"OpenStreetMap way 78 of the extract, edited 2026-03-27"
+],
+[
+"mapped path missing",
+84.9,
+-207.9,
+9.0,
+"footway",
+"OpenStreetMap way 80 of the extract, edited 2023-04-15"
+],
+[
+"mapped path missing",
+89.1,
+-283.7,
+59.0,
+"footway",
+"OpenStreetMap way 81 of the extract, edited 2026-03-02"
+],
+[
+"mapped path missing",
+-217.6,
+60.9,
+41.0,
+"footway",
+"OpenStreetMap way 82 of the extract, edited 2022-05-14"
+],
+[
+"mapped path missing",
+-232.1,
+-126.1,
+12.0,
+"steps",
+"OpenStreetMap way 89 of the extract, edited 2026-07-10"
+],
+[
+"mapped path missing",
+-320.4,
+108.8,
+10.0,
+"steps",
+"OpenStreetMap way 90 of the extract, edited 2022-05-14"
+],
+[
+"mapped path missing",
+56.7,
+-248.3,
+42.0,
+"footway",
+"OpenStreetMap way 102 of the extract, edited 2026-03-02"
+],
+[
+"mapped path missing",
+20.0,
+-164.1,
+30.0,
+"footway",
+"OpenStreetMap way 105 of the extract, edited 2012-03-25"
+],
+[
+"mapped path missing",
+-135.0,
+6.7,
+9.0,
+"footway",
+"OpenStreetMap way 108 of the extract, edited 2014-02-02"
+],
+[
+"mapped path missing",
+-140.6,
+33.2,
+34.0,
+"footway",
+"OpenStreetMap way 109 of the extract, edited 2026-11-08"
+],
+[
+"mapped path missing",
+-111.6,
+4.5,
+34.0,
+"footway",
+"OpenStreetMap way 110 of the extract, edited 2026-11-16"
+],
+[
+"mapped path missing",
+66.3,
+-318.5,
+9.0,
+"steps",
+"OpenStreetMap way 112 of the extract, edited 2021-02-27"
+],
+[
+"mapped path missing",
+-215.8,
+-104.5,
+49.0,
+"footway",
+"OpenStreetMap way 117 of the extract, edited 2026-07-10"
+],
+[
+"mapped path missing",
+16.6,
+-192.5,
+8.0,
+"footway",
+"OpenStreetMap way 118 of the extract, edited 2012-10-18"
+],
+[
+"mapped path missing",
+-327.2,
+134.0,
+43.0,
+"footway",
+"OpenStreetMap way 126 of the extract, edited 2026-04-06"
+],
+[
+"mapped path missing",
+41.5,
+44.7,
+82.0,
+"footway",
+"OpenStreetMap way 127 of the extract, edited 2021-06-23"
+],
+[
+"mapped path missing",
+69.0,
+-12.1,
+28.0,
+"footway",
+"OpenStreetMap way 127 of the extract, edited 2021-06-23"
+],
+[
+"mapped path missing",
+-159.2,
+-43.5,
+33.0,
+"footway",
+"OpenStreetMap way 136 of the extract, edited 2014-02-06"
+],
+[
+"mapped path missing",
+-188.6,
+-14.8,
+35.0,
+"footway",
+"OpenStreetMap way 137 of the extract, edited 2014-02-02"
+],
+[
+"mapped path missing",
+-165.1,
+-19.7,
+19.0,
+"footway",
+"OpenStreetMap way 138 of the extract, edited 2014-02-02"
+],
+[
+"mapped path missing",
+-137.9,
+0.3,
+8.0,
+"steps",
+"OpenStreetMap way 141 of the extract, edited 2014-02-02"
+],
+[
+"mapped path missing",
+-144.6,
+6.9,
+8.0,
+"steps",
+"OpenStreetMap way 142 of the extract, edited 2014-02-02"
+],
+[
+"mapped path missing",
+-138.3,
+10.0,
+9.0,
+"footway",
+"OpenStreetMap way 143 of the extract, edited 2014-02-02"
+],
+[
+"mapped path missing",
+-131.1,
+14.2,
+8.0,
+"footway",
+"OpenStreetMap way 144 of the extract, edited 2015-02-17"
+],
+[
+"mapped path missing",
+-115.8,
+30.2,
+24.0,
+"pedestrian",
+"OpenStreetMap way 145 of the extract, edited 2026-11-16"
+],
+[
+"mapped path missing",
+-184.3,
+-40.1,
+23.0,
+"footway",
+"OpenStreetMap way 151 of the extract, edited 2026-02-25"
+],
+[
+"mapped path missing",
+-161.4,
+-19.2,
+9.0,
+"footway",
+"OpenStreetMap way 152 of the extract, edited 2014-02-02"
+],
+[
+"mapped path missing",
+44.7,
+19.3,
+20.0,
+"footway",
+"OpenStreetMap way 155 of the extract, edited 2022-01-16"
+],
+[
+"mapped path missing",
+-90.0,
+128.0,
+38.0,
+"footway",
+"OpenStreetMap way 157 of the extract, edited 2022-01-16"
+],
+[
+"mapped path missing",
+-67.1,
+111.3,
+12.0,
+"footway",
+"OpenStreetMap way 157 of the extract, edited 2022-01-16"
+],
+[
+"mapped path missing",
+-38.7,
+-194.8,
+8.0,
+"footway",
+"OpenStreetMap way 175 of the extract, edited 2014-05-23"
+],
+[
+"mapped path missing",
+-59.4,
+-175.5,
+18.0,
+"footway",
+"OpenStreetMap way 178 of the extract, edited 2014-05-23"
+],
+[
+"mapped path missing",
+-289.4,
+-188.9,
+48.0,
+"footway",
+"OpenStreetMap way 182 of the extract, edited 2014-10-09"
+],
+[
+"mapped path missing",
+-342.9,
+-192.0,
+57.0,
+"footway",
+"OpenStreetMap way 182 of the extract, edited 2014-10-09"
+],
+[
+"mapped path missing",
+-428.3,
+-12.7,
+26.0,
+"cycleway",
+"OpenStreetMap way 189 of the extract, edited 2025-01-04"
+],
+[
+"mapped path missing",
+-257.0,
+-131.0,
+12.0,
+"footway",
+"OpenStreetMap way 194 of the extract, edited 2016-03-29"
+],
+[
+"mapped path missing",
+-262.5,
+-106.0,
+14.0,
+"cycleway",
+"OpenStreetMap way 195 of the extract, edited 2021-03-02"
+],
+[
+"mapped path missing",
+-381.3,
+-38.8,
+83.0,
+"cycleway",
+"OpenStreetMap way 196 of the extract, edited 2019-05-18"
+],
+[
+"mapped path missing",
+-177.2,
+-185.0,
+15.0,
+"cycleway",
+"OpenStreetMap way 198 of the extract, edited 2025-12-04"
+],
+[
+"mapped path missing",
+-152.7,
+-202.4,
+46.0,
+"cycleway",
+"OpenStreetMap way 200 of the extract, edited 2021-11-14"
+],
+[
+"mapped path missing",
+-180.0,
+-191.2,
+19.0,
+"cycleway",
+"OpenStreetMap way 202 of the extract, edited 2021-11-14"
+],
+[
+"mapped path missing",
+-71.8,
+-276.3,
+129.0,
+"cycleway",
+"OpenStreetMap way 203 of the extract, edited 2021-11-14"
+],
+[
+"mapped path missing",
+-4.7,
+-332.8,
+9.0,
+"cycleway",
+"OpenStreetMap way 204 of the extract, edited 2025-12-04"
+],
+[
+"mapped path missing",
+11.3,
+-339.0,
+26.0,
+"cycleway",
+"OpenStreetMap way 205 of the extract, edited 2019-05-18"
+],
+[
+"mapped path missing",
+125.0,
+-465.6,
+10.0,
+"footway",
+"OpenStreetMap way 219 of the extract, edited 2024-06-28"
+],
+[
+"mapped path missing",
+118.5,
+-475.5,
+9.0,
+"footway",
+"OpenStreetMap way 219 of the extract, edited 2024-06-28"
+],
+[
+"mapped path missing",
+-111.4,
+-99.9,
+13.0,
+"pedestrian",
+"OpenStreetMap way 226 of the extract, edited 2026-02-25"
+],
+[
+"mapped path missing",
+-104.5,
+-92.5,
+8.0,
+"pedestrian",
+"OpenStreetMap way 237 of the extract, edited 2026-02-25"
+],
+[
+"mapped path missing",
+-60.8,
+-45.6,
+10.0,
+"pedestrian",
+"OpenStreetMap way 244 of the extract, edited 2026-02-25"
+],
+[
+"mapped path missing",
+-74.1,
+-32.0,
+16.0,
+"pedestrian",
+"OpenStreetMap way 244 of the extract, edited 2026-02-25"
+],
+[
+"mapped path missing",
+-139.9,
+-260.4,
+21.0,
+"footway",
+"OpenStreetMap way 251 of the extract, edited 2021-11-14"
+],
+[
+"mapped path missing",
+-133.4,
+-232.6,
+27.0,
+"footway",
+"OpenStreetMap way 251 of the extract, edited 2021-11-14"
+],
+[
+"mapped path missing",
+-145.2,
+-238.0,
+25.0,
+"footway",
+"OpenStreetMap way 252 of the extract, edited 2021-11-14"
+],
+[
+"mapped path missing",
+-149.8,
+-251.8,
+16.0,
+"footway",
+"OpenStreetMap way 253 of the extract, edited 2017-12-18"
+],
+[
+"mapped path missing",
+-170.5,
+-245.9,
+9.0,
+"footway",
+"OpenStreetMap way 256 of the extract, edited 2021-11-14"
+],
+[
+"mapped path missing",
+-152.2,
+-213.8,
+28.0,
+"footway",
+"OpenStreetMap way 256 of the extract, edited 2021-11-14"
+],
+[
+"mapped path missing",
+-162.9,
+-290.6,
+10.0,
+"footway",
+"OpenStreetMap way 258 of the extract, edited 2018-02-03"
+],
+[
+"mapped path missing",
+-174.1,
+-289.8,
+13.0,
+"footway",
+"OpenStreetMap way 259 of the extract, edited 2021-11-14"
+],
+[
+"mapped path missing",
+-174.3,
+-314.9,
+45.0,
+"footway",
+"OpenStreetMap way 260 of the extract, edited 2025-10-22"
+],
+[
+"mapped path missing",
+-152.9,
+-296.8,
+20.0,
+"footway",
+"OpenStreetMap way 260 of the extract, edited 2025-10-22"
+],
+[
+"mapped path missing",
+-68.8,
+-298.1,
+19.0,
+"footway",
+"OpenStreetMap way 261 of the extract, edited 2023-10-08"
+],
+[
+"mapped path missing",
+-81.2,
+-278.8,
+64.0,
+"footway",
+"OpenStreetMap way 262 of the extract, edited 2021-11-14"
+],
+[
+"mapped path missing",
+-69.6,
+-318.1,
+93.0,
+"footway",
+"OpenStreetMap way 263 of the extract, edited 2023-12-17"
+],
+[
+"mapped path missing",
+-17.2,
+-56.6,
+44.0,
+"footway",
+"OpenStreetMap way 265 of the extract, edited 2020-11-27"
+],
+[
+"mapped path missing",
+5.2,
+-79.5,
+23.0,
+"footway",
+"OpenStreetMap way 266 of the extract, edited 2026-03-27"
+],
+[
+"mapped path missing",
+17.2,
+-131.6,
+28.0,
+"footway",
+"OpenStreetMap way 267 of the extract, edited 2026-03-02"
+],
+[
+"mapped path missing",
+-444.2,
+-11.3,
+14.0,
+"footway",
+"OpenStreetMap way 271 of the extract, edited 2025-12-04"
+],
+[
+"mapped path missing",
+-269.3,
+-116.4,
+191.0,
+"cycleway",
+"OpenStreetMap way 280 of the extract, edited 2019-05-18"
+],
+[
+"mapped path missing",
+-362.8,
+-32.3,
+61.0,
+"cycleway",
+"OpenStreetMap way 281 of the extract, edited 2019-05-18"
+],
+[
+"mapped path missing",
+-303.1,
+-76.3,
+89.0,
+"cycleway",
+"OpenStreetMap way 282 of the extract, edited 2021-03-02"
+],
+[
+"mapped path missing",
+-404.7,
+-1.3,
+45.0,
+"cycleway",
+"OpenStreetMap way 283 of the extract, edited 2019-05-18"
+],
+[
+"mapped path missing",
+-130.2,
+-204.7,
+14.0,
+"cycleway",
+"OpenStreetMap way 285 of the extract, edited 2019-05-18"
+],
+[
+"mapped path missing",
+-147.1,
+-190.0,
+23.0,
+"cycleway",
+"OpenStreetMap way 285 of the extract, edited 2019-05-18"
+],
+[
+"mapped path missing",
+-194.4,
+-153.9,
+76.0,
+"cycleway",
+"OpenStreetMap way 286 of the extract, edited 2019-05-18"
+],
+[
+"mapped path missing",
+-49.9,
+-277.9,
+36.0,
+"cycleway",
+"OpenStreetMap way 288 of the extract, edited 2019-05-18"
+],
+[
+"mapped path missing",
+-79.5,
+-250.7,
+19.0,
+"cycleway",
+"OpenStreetMap way 288 of the extract, edited 2019-05-18"
+],
+[
+"mapped path missing",
+-121.8,
+-212.0,
+9.0,
+"cycleway",
+"OpenStreetMap way 288 of the extract, edited 2019-05-18"
+],
+[
+"mapped path missing",
+-19.2,
+-319.9,
+8.0,
+"cycleway",
+"OpenStreetMap way 289 of the extract, edited 2019-05-18"
+],
+[
+"mapped path missing",
+120.2,
+-390.0,
+100.0,
+"cycleway",
+"OpenStreetMap way 291 of the extract, edited 2019-05-18"
+],
+[
+"mapped path missing",
+-125.9,
+-226.8,
+19.0,
+"cycleway",
+"OpenStreetMap way 295 of the extract, edited 2021-03-02"
+],
+[
+"mapped path missing",
+10.8,
+-326.8,
+8.0,
+"cycleway",
+"OpenStreetMap way 296 of the extract, edited 2019-05-18"
+],
+[
+"mapped path missing",
+-122.7,
+-275.3,
+42.0,
+"footway",
+"OpenStreetMap way 297 of the extract, edited 2021-11-14"
+],
+[
+"mapped path missing",
+-126.7,
+-187.6,
+31.0,
+"footway",
+"OpenStreetMap way 298 of the extract, edited 2026-03-02"
+],
+[
+"mapped path missing",
+-289.0,
+-144.8,
+9.0,
+"footway",
+"OpenStreetMap way 299 of the extract, edited 2026-07-10"
+],
+[
+"mapped path missing",
+24.6,
+-63.9,
+9.0,
+"path",
+"OpenStreetMap way 300 of the extract, edited 2022-01-16"
+],
+[
+"mapped path missing",
+-5.5,
+-28.8,
+76.0,
+"path",
+"OpenStreetMap way 300 of the extract, edited 2022-01-16"
+],
+[
+"mapped path missing",
+-140.6,
+-244.3,
+30.0,
+"footway",
+"OpenStreetMap way 303 of the extract, edited 2021-11-14"
+],
+[
+"mapped path missing",
+-27.7,
+-175.9,
+72.0,
+"footway",
+"OpenStreetMap way 304 of the extract, edited 2026-03-31"
+],
+[
+"mapped path missing",
+37.5,
+-257.9,
+133.0,
+"footway",
+"OpenStreetMap way 304 of the extract, edited 2026-03-31"
+],
+[
+"mapped path missing",
+-1.3,
+102.2,
+62.0,
+"footway",
+"OpenStreetMap way 306 of the extract, edited 2026-07-06"
+],
+[
+"mapped path missing",
+-89.8,
+141.7,
+94.0,
+"footway",
+"OpenStreetMap way 306 of the extract, edited 2026-07-06"
+],
+[
+"mapped path missing",
+-135.9,
+124.8,
+23.0,
+"footway",
+"OpenStreetMap way 306 of the extract, edited 2026-07-06"
+],
+[
+"mapped path missing",
+-160.4,
+144.8,
+50.0,
+"footway",
+"OpenStreetMap way 308 of the extract, edited 2026-04-06"
+],
+[
+"mapped path missing",
+-1.4,
+161.2,
+72.0,
+"footway",
+"OpenStreetMap way 309 of the extract, edited 2020-12-11"
+],
+[
+"mapped path missing",
+-165.8,
+159.9,
+330.0,
+"footway",
+"OpenStreetMap way 313 of the extract, edited 2026-04-06"
+],
+[
+"mapped path missing",
+-121.8,
+-80.9,
+21.0,
+"pedestrian",
+"OpenStreetMap way 314 of the extract, edited 2026-02-25"
+],
+[
+"mapped path missing",
+89.8,
+131.3,
+162.0,
+"footway",
+"OpenStreetMap way 329 of the extract, edited 2021-01-17"
+],
+[
+"mapped path missing",
+-16.6,
+12.0,
+8.0,
+"footway",
+"OpenStreetMap way 330 of the extract, edited 2020-11-27"
+],
+[
+"mapped path missing",
+-10.0,
+46.0,
+49.0,
+"footway",
+"OpenStreetMap way 331 of the extract, edited 2026-07-06"
+],
+[
+"mapped path missing",
+-14.4,
+14.4,
+9.0,
+"footway",
+"OpenStreetMap way 331 of the extract, edited 2026-07-06"
+],
+[
+"mapped path missing",
+-27.6,
+73.8,
+32.0,
+"footway",
+"OpenStreetMap way 332 of the extract, edited 2020-11-27"
+],
+[
+"mapped path missing",
+-291.1,
+-25.7,
+19.0,
+"footway",
+"OpenStreetMap way 335 of the extract, edited 2026-07-29"
+],
+[
+"mapped path missing",
+-251.4,
+-49.3,
+37.0,
+"footway",
+"OpenStreetMap way 335 of the extract, edited 2026-07-29"
+],
+[
+"mapped path missing",
+-224.4,
+-59.5,
+11.0,
+"footway",
+"OpenStreetMap way 335 of the extract, edited 2026-07-29"
+],
+[
+"mapped path missing",
+-185.1,
+-96.8,
+12.0,
+"footway",
+"OpenStreetMap way 335 of the extract, edited 2026-07-29"
+],
+[
+"mapped path missing",
+-163.8,
+-118.1,
+30.0,
+"footway",
+"OpenStreetMap way 335 of the extract, edited 2026-07-29"
+],
+[
+"mapped path missing",
+-259.6,
+-22.0,
+50.0,
+"footway",
+"OpenStreetMap way 336 of the extract, edited 2026-11-08"
+],
+[
+"mapped path missing",
+-96.0,
+57.7,
+104.0,
+"pedestrian",
+"OpenStreetMap way 341 of the extract, edited 2026-11-13"
+],
+[
+"mapped path missing",
+-139.2,
+89.6,
+10.0,
+"pedestrian",
+"OpenStreetMap way 348 of the extract, edited 2026-11-13"
+],
+[
+"mapped path missing",
+-128.5,
+-129.7,
+17.0,
+"footway",
+"OpenStreetMap way 349 of the extract, edited 2023-04-15"
+],
+[
+"mapped path missing",
+27.7,
+-283.2,
+29.0,
+"footway",
+"OpenStreetMap way 351 of the extract, edited 2022-07-18"
+],
+[
+"mapped path missing",
+66.7,
+-104.2,
+36.0,
+"footway",
+"OpenStreetMap way 352 of the extract, edited 2026-03-03"
+],
+[
+"mapped path missing",
+32.8,
+-115.0,
+18.0,
+"pedestrian",
+"OpenStreetMap way 353 of the extract, edited 2026-03-27"
+],
+[
+"mapped path missing",
+56.5,
+-122.1,
+13.0,
+"pedestrian",
+"OpenStreetMap way 353 of the extract, edited 2026-03-27"
+],
+[
+"mapped path missing",
+-11.8,
+-124.0,
+83.0,
+"footway",
+"OpenStreetMap way 356 of the extract, edited 2026-03-02"
+],
+[
+"mapped path missing",
+71.9,
+-248.4,
+10.0,
+"footway",
+"OpenStreetMap way 359 of the extract, edited 2021-02-27"
+],
+[
+"mapped path missing",
+0.2,
+198.4,
+11.0,
+"footway",
+"OpenStreetMap way 361 of the extract, edited 2021-06-09"
+],
+[
+"mapped path missing",
+94.9,
+39.2,
+78.0,
+"footway",
+"OpenStreetMap way 365 of the extract, edited 2022-01-16"
+],
+[
+"mapped path missing",
+57.8,
+21.2,
+9.0,
+"footway",
+"OpenStreetMap way 365 of the extract, edited 2022-01-16"
+],
+[
+"mapped path missing",
+-169.4,
+-264.3,
+10.0,
+"footway",
+"OpenStreetMap way 374 of the extract, edited 2021-11-14"
+],
+[
+"mapped path missing",
+-161.0,
+-251.4,
+17.0,
+"footway",
+"OpenStreetMap way 375 of the extract, edited 2021-11-14"
+],
+[
+"mapped path missing",
+-125.2,
+-261.5,
+15.0,
+"footway",
+"OpenStreetMap way 376 of the extract, edited 2021-11-14"
+],
+[
+"mapped path missing",
+43.9,
+-160.7,
+23.0,
+"steps",
+"OpenStreetMap way 390 of the extract, edited 2022-07-18"
+],
+[
+"mapped path missing",
+-106.4,
+-159.3,
+29.0,
+"footway",
+"OpenStreetMap way 391 of the extract, edited 2026-03-02"
+],
+[
+"mapped path missing",
+-73.8,
+-349.7,
+20.0,
+"footway",
+"OpenStreetMap way 414 of the extract, edited 2023-12-17"
+],
+[
+"mapped path missing",
+-65.9,
+-110.9,
+51.0,
+"pedestrian",
+"OpenStreetMap way 505 of the extract, edited 2026-03-31"
+],
+[
+"mapped path missing",
+-109.6,
+-113.8,
+24.0,
+"footway",
+"OpenStreetMap way 514 of the extract, edited 2026-03-31"
+],
+[
+"mapped path missing",
+-138.9,
+151.2,
+36.0,
+"footway",
+"OpenStreetMap way 517 of the extract, edited 2026-04-06"
+],
+[
+"mapped path missing",
+-188.7,
+141.6,
+82.0,
+"footway",
+"OpenStreetMap way 518 of the extract, edited 2026-04-06"
+],
+[
+"mapped path missing",
+-92.9,
+113.8,
+17.0,
+"footway",
+"OpenStreetMap way 523 of the extract, edited 2026-07-06"
+],
+[
+"mapped path missing",
+215.8,
+-20.4,
+10.0,
+"footway",
+"OpenStreetMap way 559 of the extract, edited 2026-03-27"
+],
+[
+"mapped path missing",
+211.9,
+-156.1,
+36.0,
+"footway",
+"OpenStreetMap way 574 of the extract, edited 2026-08-25"
+],
+[
+"mapped path missing",
+226.4,
+-175.2,
+15.0,
+"footway",
+"OpenStreetMap way 574 of the extract, edited 2026-08-25"
+],
+[
+"mapped path missing",
+294.4,
+7.5,
+41.0,
+"footway",
+"OpenStreetMap way 575 of the extract, edited 2021-06-30"
+],
+[
+"mapped path missing",
+304.6,
+-21.3,
+19.0,
+"footway",
+"OpenStreetMap way 575 of the extract, edited 2021-06-30"
+],
+[
+"mapped path missing",
+208.3,
+-66.3,
+35.0,
+"footway",
+"OpenStreetMap way 577 of the extract, edited 2022-08-20"
+],
+[
+"mapped path missing",
+318.3,
+-117.5,
+13.0,
+"footway",
+"OpenStreetMap way 582 of the extract, edited 2014-06-11"
+],
+[
+"mapped path missing",
+316.7,
+-91.7,
+10.0,
+"footway",
+"OpenStreetMap way 582 of the extract, edited 2014-06-11"
+],
+[
+"mapped path missing",
+306.1,
+-127.5,
+22.0,
+"footway",
+"OpenStreetMap way 583 of the extract, edited 2022-09-24"
+],
+[
+"mapped path missing",
+301.2,
+-156.7,
+31.0,
+"footway",
+"OpenStreetMap way 583 of the extract, edited 2022-09-24"
+],
+[
+"mapped path missing",
+145.2,
+-437.6,
+10.0,
+"footway",
+"OpenStreetMap way 586 of the extract, edited 2024-06-28"
+],
+[
+"mapped path missing",
+130.6,
+-403.7,
+11.0,
+"footway",
+"OpenStreetMap way 587 of the extract, edited 2024-06-28"
+],
+[
+"mapped path missing",
+135.3,
+-432.4,
+19.0,
+"footway",
+"OpenStreetMap way 587 of the extract, edited 2024-06-28"
+],
+[
+"mapped path missing",
+324.3,
+-117.2,
+12.0,
+"footway",
+"OpenStreetMap way 595 of the extract, edited 2014-02-06"
+],
+[
+"mapped path missing",
+105.2,
+-234.0,
+10.0,
+"footway",
+"OpenStreetMap way 596 of the extract, edited 2026-03-02"
+],
+[
+"mapped path missing",
+109.9,
+-251.9,
+20.0,
+"footway",
+"OpenStreetMap way 596 of the extract, edited 2026-03-02"
+],
+[
+"mapped path missing",
+104.8,
+-270.4,
+17.0,
+"footway",
+"OpenStreetMap way 596 of the extract, edited 2026-03-02"
+],
+[
+"mapped path missing",
+154.6,
+-208.0,
+8.0,
+"steps",
+"OpenStreetMap way 597 of the extract, edited 2023-04-15"
+],
+[
+"mapped path missing",
+118.6,
+-245.3,
+16.0,
+"footway",
+"OpenStreetMap way 598 of the extract, edited 2026-03-02"
+],
+[
+"mapped path missing",
+86.4,
+-190.9,
+35.0,
+"footway",
+"OpenStreetMap way 599 of the extract, edited 2023-04-15"
+],
+[
+"mapped path missing",
+119.1,
+-275.1,
+11.0,
+"steps",
+"OpenStreetMap way 600 of the extract, edited 2011-11-18"
+],
+[
+"mapped path missing",
+284.2,
+-157.8,
+122.0,
+"footway",
+"OpenStreetMap way 603 of the extract, edited 2022-10-14"
+],
+[
+"mapped path missing",
+220.9,
+176.0,
+16.0,
+"footway",
+"OpenStreetMap way 606 of the extract, edited 2026-02-07"
+],
+[
+"mapped path missing",
+192.9,
+174.6,
+22.0,
+"footway",
+"OpenStreetMap way 608 of the extract, edited 2026-02-07"
+],
+[
+"mapped path missing",
+148.3,
+107.9,
+10.0,
+"footway",
+"OpenStreetMap way 610 of the extract, edited 2026-02-07"
+],
+[
+"mapped path missing",
+187.3,
+186.1,
+19.0,
+"footway",
+"OpenStreetMap way 610 of the extract, edited 2026-02-07"
+],
+[
+"mapped path missing",
+211.0,
+186.1,
+16.0,
+"footway",
+"OpenStreetMap way 610 of the extract, edited 2026-02-07"
+],
+[
+"mapped path missing",
+238.9,
+188.2,
+10.0,
+"footway",
+"OpenStreetMap way 610 of the extract, edited 2026-02-07"
+],
+[
+"mapped path missing",
+138.3,
+40.1,
+53.0,
+"footway",
+"OpenStreetMap way 611 of the extract, edited 2026-08-25"
+],
+[
+"mapped path missing",
+148.1,
+-32.7,
+63.0,
+"footway",
+"OpenStreetMap way 611 of the extract, edited 2026-08-25"
+],
+[
+"mapped path missing",
+174.5,
+-77.9,
+31.0,
+"footway",
+"OpenStreetMap way 611 of the extract, edited 2026-08-25"
+],
+[
+"mapped path missing",
+178.2,
+-118.6,
+34.0,
+"footway",
+"OpenStreetMap way 611 of the extract, edited 2026-08-25"
+],
+[
+"mapped path missing",
+192.2,
+-215.3,
+13.0,
+"footway",
+"OpenStreetMap way 611 of the extract, edited 2026-08-25"
+],
+[
+"mapped path missing",
+179.8,
+-228.4,
+8.0,
+"footway",
+"OpenStreetMap way 611 of the extract, edited 2026-08-25"
+],
+[
+"mapped path missing",
+137.6,
+-274.1,
+42.0,
+"footway",
+"OpenStreetMap way 611 of the extract, edited 2026-08-25"
+],
+[
+"mapped path missing",
+153.0,
+-315.2,
+32.0,
+"footway",
+"OpenStreetMap way 611 of the extract, edited 2026-08-25"
+],
+[
+"mapped path missing",
+247.5,
+-45.4,
+81.0,
+"footway",
+"OpenStreetMap way 616 of the extract, edited 2026-05-06"
+],
+[
+"mapped path missing",
+194.3,
+-57.3,
+23.0,
+"footway",
+"OpenStreetMap way 616 of the extract, edited 2026-05-06"
+],
+[
+"mapped path missing",
+302.8,
+-78.5,
+21.0,
+"footway",
+"OpenStreetMap way 616 of the extract, edited 2026-05-06"
+],
+[
+"mapped path missing",
+239.5,
+-70.6,
+69.0,
+"footway",
+"OpenStreetMap way 618 of the extract, edited 2021-03-12"
+],
+[
+"mapped path missing",
+188.9,
+-70.6,
+17.0,
+"footway",
+"OpenStreetMap way 633 of the extract, edited 2021-03-12"
+],
+[
+"mapped path missing",
+88.0,
+-222.1,
+29.0,
+"footway",
+"OpenStreetMap way 635 of the extract, edited 2023-04-15"
+],
+[
+"mapped path missing",
+152.4,
+12.4,
+25.0,
+"footway",
+"OpenStreetMap way 637 of the extract, edited 2026-03-27"
+],
+[
+"mapped path missing",
+125.6,
+-326.2,
+19.0,
+"footway",
+"OpenStreetMap way 639 of the extract, edited 2026-09-11"
+],
+[
+"mapped path missing",
+115.3,
+-266.9,
+26.0,
+"footway",
+"OpenStreetMap way 647 of the extract, edited 2021-02-27"
+],
+[
+"mapped path missing",
+235.3,
+41.3,
+110.0,
+"footway",
+"OpenStreetMap way 658 of the extract, edited 2023-07-07"
+],
+[
+"mapped path missing",
+231.8,
+30.7,
+41.0,
+"footway",
+"OpenStreetMap way 659 of the extract, edited 2026-03-27"
+],
+[
+"mapped path missing",
+179.5,
+16.1,
+17.0,
+"footway",
+"OpenStreetMap way 660 of the extract, edited 2026-03-27"
+],
+[
+"mapped path missing",
+204.9,
+22.2,
+13.0,
+"footway",
+"OpenStreetMap way 661 of the extract, edited 2013-03-06"
+],
+[
+"mapped path missing",
+121.2,
+-207.9,
+9.0,
+"footway",
+"OpenStreetMap way 664 of the extract, edited 2023-04-15"
+],
+[
+"mapped path missing",
+97.2,
+-207.9,
+17.0,
+"steps",
+"OpenStreetMap way 668 of the extract, edited 2023-04-15"
+],
+[
+"mapped path missing",
+164.6,
+-154.9,
+13.0,
+"footway",
+"OpenStreetMap way 670 of the extract, edited 2023-04-15"
+],
+[
+"mapped path missing",
+277.9,
+-69.9,
+54.0,
+"footway",
+"OpenStreetMap way 685 of the extract, edited 2021-02-28"
+],
+[
+"mapped path missing",
+229.3,
+-450.9,
+24.0,
+"cycleway",
+"OpenStreetMap way 691 of the extract, edited 2019-05-18"
+],
+[
+"mapped path missing",
+138.2,
+-387.1,
+106.0,
+"cycleway",
+"OpenStreetMap way 692 of the extract, edited 2019-05-18"
+],
+[
+"mapped path missing",
+411.4,
+5.1,
+33.0,
+"footway",
+"OpenStreetMap way 696 of the extract, edited 2021-06-30"
+],
+[
+"mapped path missing",
+208.7,
+-131.5,
+35.0,
+"footway",
+"OpenStreetMap way 700 of the extract, edited 2022-09-24"
+],
+[
+"mapped path missing",
+244.8,
+-130.0,
+23.0,
+"footway",
+"OpenStreetMap way 700 of the extract, edited 2022-09-24"
+],
+[
+"mapped path missing",
+259.1,
+-115.0,
+28.0,
+"footway",
+"OpenStreetMap way 702 of the extract, edited 2018-07-03"
+],
+[
+"mapped path missing",
+221.8,
+-132.7,
+8.0,
+"footway",
+"OpenStreetMap way 703 of the extract, edited 2018-07-03"
+],
+[
+"mapped path missing",
+219.3,
+-152.2,
+12.0,
+"footway",
+"OpenStreetMap way 705 of the extract, edited 2022-09-24"
+],
+[
+"mapped path missing",
+216.6,
+-454.7,
+33.0,
+"footway",
+"OpenStreetMap way 710 of the extract, edited 2023-06-19"
+],
+[
+"mapped path missing",
+160.2,
+58.1,
+41.0,
+"footway",
+"OpenStreetMap way 713 of the extract, edited 2026-02-07"
+],
+[
+"mapped path missing",
+131.5,
+78.8,
+29.0,
+"footway",
+"OpenStreetMap way 713 of the extract, edited 2026-02-07"
+],
+[
+"mapped path missing",
+116.1,
+57.4,
+73.0,
+"footway",
+"OpenStreetMap way 713 of the extract, edited 2026-02-07"
+],
+[
+"mapped path missing",
+140.2,
+170.8,
+15.0,
+"steps",
+"OpenStreetMap way 719 of the extract, edited 2020-12-11"
+],
+[
+"mapped path missing",
+150.4,
+174.7,
+9.0,
+"footway",
+"OpenStreetMap way 720 of the extract, edited 2020-12-11"
+],
+[
+"mapped path missing",
+220.7,
+-22.3,
+30.0,
+"footway",
+"OpenStreetMap way 721 of the extract, edited 2026-03-27"
+],
+[
+"mapped path missing",
+272.0,
+-176.7,
+37.0,
+"footway",
+"OpenStreetMap way 726 of the extract, edited 2020-07-23"
+],
+[
+"mapped path missing",
+288.1,
+8.1,
+25.0,
+"footway",
+"OpenStreetMap way 737 of the extract, edited 2020-12-11"
+],
+[
+"mapped path missing",
+170.7,
+-146.2,
+27.0,
+"footway",
+"OpenStreetMap way 738 of the extract, edited 2020-11-27"
+],
+[
+"mapped path missing",
+152.9,
+-148.5,
+12.0,
+"steps",
+"OpenStreetMap way 739 of the extract, edited 2023-04-15"
+],
+[
+"mapped path missing",
+291.7,
+31.3,
+21.0,
+"footway",
+"OpenStreetMap way 740 of the extract, edited 2026-03-06"
+],
+[
+"mapped path missing",
+266.6,
+-214.1,
+43.0,
+"footway",
+"OpenStreetMap way 747 of the extract, edited 2020-12-11"
+],
+[
+"mapped path missing",
+96.6,
+-133.5,
+25.0,
+"footway",
+"OpenStreetMap way 756 of the extract, edited 2026-03-27"
+],
+[
+"mapped path missing",
+609.5,
+199.3,
+50.0,
+"footway",
+"OpenStreetMap way 758 of the extract, edited 2022-08-20"
+],
+[
+"mapped path missing",
+279.5,
+-28.9,
+9.0,
+"footway",
+"OpenStreetMap way 773 of the extract, edited 2021-06-23"
+],
+[
+"mapped path missing",
+281.9,
+-233.0,
+203.0,
+"footway",
+"OpenStreetMap way 776 of the extract, edited 2025-12-04"
+],
+[
+"mapped path missing",
+403.1,
+65.7,
+26.0,
+"footway",
+"OpenStreetMap way 781 of the extract, edited 2021-06-30"
+],
+[
+"mapped path missing",
+315.6,
+-20.0,
+15.0,
+"steps",
+"OpenStreetMap way 792 of the extract, edited 2022-05-14"
+],
+[
+"mapped path missing",
+231.4,
+62.2,
+95.0,
+"path",
+"OpenStreetMap way 795 of the extract, edited 2022-06-23"
+],
+[
+"mapped path missing",
+311.9,
+28.5,
+22.0,
+"footway",
+"OpenStreetMap way 805 of the extract, edited 2026-08-13"
+],
+[
+"mapped path missing",
+318.6,
+2.2,
+20.0,
+"footway",
+"OpenStreetMap way 805 of the extract, edited 2026-08-13"
+],
+[
+"mapped path missing",
+321.1,
+-30.5,
+33.0,
+"footway",
+"OpenStreetMap way 825 of the extract, edited 2022-09-24"
+],
+[
+"mapped path missing",
+195.7,
+-169.0,
+9.0,
+"footway",
+"OpenStreetMap way 828 of the extract, edited 2026-09-20"
+],
+[
+"mapped path missing",
+196.1,
+-129.5,
+8.0,
+"footway",
+"OpenStreetMap way 833 of the extract, edited 2023-04-15"
+],
+[
+"mapped path missing",
+164.6,
+-172.5,
+18.0,
+"footway",
+"OpenStreetMap way 837 of the extract, edited 2023-04-15"
+],
+[
+"mapped path missing",
+174.8,
+-151.0,
+16.0,
+"footway",
+"OpenStreetMap way 843 of the extract, edited 2026-08-25"
+],
+[
+"mapped path missing",
+94.3,
+-222.4,
+15.0,
+"footway",
+"OpenStreetMap way 844 of the extract, edited 2023-04-15"
+],
+[
+"mapped path missing",
+182.5,
+-175.6,
+8.0,
+"footway",
+"OpenStreetMap way 850 of the extract, edited 2023-04-15"
+],
+[
+"mapped path missing",
+216.8,
+27.1,
+18.0,
+"footway",
+"OpenStreetMap way 853 of the extract, edited 2026-05-06"
+],
+[
+"mapped path missing",
+278.8,
+-372.1,
+9.0,
+"footway",
+"OpenStreetMap way 856 of the extract, edited 2023-10-13"
+],
+[
+"mapped path missing",
+194.1,
+-28.5,
+9.0,
+"footway",
+"OpenStreetMap way 884 of the extract, edited 2026-03-27"
+],
+[
+"mapped barrier missing or out of place",
+-334.0,
+3.4,
+66.0,
+"hedge 50",
+"OpenStreetMap way 50 of the extract, edited 2026-03-27"
+],
+[
+"mapped barrier missing or out of place",
+-345.4,
+-4.3,
+10.0,
+"hedge 86",
+"OpenStreetMap way 86 of the extract, edited 2013-10-23"
+],
+[
+"mapped barrier missing or out of place",
+-115.8,
+-114.0,
+3.0,
+"retaining_wall 132",
+"OpenStreetMap way 132 of the extract, edited 2013-10-23"
+],
+[
+"mapped barrier missing or out of place",
+-120.1,
+-116.0,
+4.0,
+"retaining_wall 132",
+"OpenStreetMap way 132 of the extract, edited 2013-10-23"
+],
+[
+"mapped barrier missing or out of place",
+186.4,
+-417.6,
+9.0,
+"wall 133",
+"OpenStreetMap way 133 of the extract, edited 2026-08-13"
+],
+[
+"mapped barrier missing or out of place",
+109.2,
+-359.9,
+28.0,
+"wall 133",
+"OpenStreetMap way 133 of the extract, edited 2026-08-13"
+],
+[
+"mapped barrier missing or out of place",
+38.5,
+-338.4,
+32.0,
+"wall 133",
+"OpenStreetMap way 133 of the extract, edited 2026-08-13"
+],
+[
+"mapped barrier missing or out of place",
+17.2,
+-327.6,
+11.0,
+"wall 133",
+"OpenStreetMap way 133 of the extract, edited 2026-08-13"
+],
+[
+"mapped barrier missing or out of place",
+0.5,
+-314.8,
+24.0,
+"wall 133",
+"OpenStreetMap way 133 of the extract, edited 2026-08-13"
+],
+[
+"mapped barrier missing or out of place",
+-353.7,
+123.1,
+81.0,
+"wall 171",
+"OpenStreetMap way 171 of the extract, edited 2026-04-06"
+],
+[
+"mapped barrier missing or out of place",
+-307.2,
+201.1,
+97.0,
+"wall 171",
+"OpenStreetMap way 171 of the extract, edited 2026-04-06"
+],
+[
+"mapped barrier missing or out of place",
+-143.3,
+227.5,
+32.0,
+"wall 171",
+"OpenStreetMap way 171 of the extract, edited 2026-04-06"
+],
+[
+"mapped barrier missing or out of place",
+-114.3,
+229.8,
+21.0,
+"wall 171",
+"OpenStreetMap way 171 of the extract, edited 2026-04-06"
+],
+[
+"mapped barrier missing or out of place",
+-90.6,
+225.9,
+15.0,
+"wall 171",
+"OpenStreetMap way 171 of the extract, edited 2026-04-06"
+],
+[
+"mapped barrier missing or out of place",
+-73.8,
+223.1,
+13.0,
+"wall 171",
+"OpenStreetMap way 171 of the extract, edited 2026-04-06"
+],
+[
+"mapped barrier missing or out of place",
+41.0,
+228.7,
+108.0,
+"wall 171",
+"OpenStreetMap way 171 of the extract, edited 2026-04-06"
+],
+[
+"mapped barrier missing or out of place",
+93.6,
+229.9,
+9.0,
+"wall 171",
+"OpenStreetMap way 171 of the extract, edited 2026-04-06"
+],
+[
+"mapped barrier missing or out of place",
+98.9,
+231.8,
+10.0,
+"wall 171",
+"OpenStreetMap way 171 of the extract, edited 2026-04-06"
+],
+[
+"mapped barrier missing or out of place",
+139.4,
+243.8,
+84.0,
+"wall 171",
+"OpenStreetMap way 171 of the extract, edited 2026-04-06"
+],
+[
+"mapped barrier missing or out of place",
+207.3,
+255.5,
+34.0,
+"wall 171",
+"OpenStreetMap way 171 of the extract, edited 2026-04-06"
+],
+[
+"mapped barrier missing or out of place",
+276.0,
+260.7,
+49.0,
+"wall 171",
+"OpenStreetMap way 171 of the extract, edited 2026-04-06"
+],
+[
+"mapped barrier missing or out of place",
+312.6,
+266.4,
+19.0,
+"wall 171",
+"OpenStreetMap way 171 of the extract, edited 2026-04-06"
+],
+[
+"mapped barrier missing or out of place",
+-34.3,
+-191.5,
+4.0,
+"wall 177",
+"OpenStreetMap way 177 of the extract, edited 2014-05-23"
+],
+[
+"mapped barrier missing or out of place",
+-20.1,
+-210.1,
+9.0,
+"fence 180",
+"OpenStreetMap way 180 of the extract, edited 2014-05-23"
+],
+[
+"mapped barrier missing or out of place",
+-201.3,
+42.3,
+7.0,
+"fence 346",
+"OpenStreetMap way 346 of the extract, edited 2026-07-29"
+],
+[
+"mapped barrier missing or out of place",
+-198.3,
+44.6,
+6.0,
+"fence 347",
+"OpenStreetMap way 347 of the extract, edited 2026-11-13"
+],
+[
+"mapped barrier missing or out of place",
+-186.8,
+-206.3,
+24.0,
+"wall 409",
+"OpenStreetMap way 409 of the extract, edited 2023-12-17"
+],
+[
+"mapped barrier missing or out of place",
+-195.0,
+-279.4,
+56.0,
+"wall 410",
+"OpenStreetMap way 410 of the extract, edited 2023-12-17"
+],
+[
+"mapped barrier missing or out of place",
+-15.4,
+-333.6,
+11.0,
+"fence 416",
+"OpenStreetMap way 416 of the extract, edited 2023-12-17"
+],
+[
+"mapped barrier missing or out of place",
+44.1,
+-354.7,
+24.0,
+"wall 432",
+"OpenStreetMap way 432 of the extract, edited 2025-01-03"
+],
+[
+"mapped barrier missing or out of place",
+-28.3,
+-160.2,
+4.0,
+"fence 481, wood",
+"OpenStreetMap way 481 of the extract, edited 2026-03-13"
+],
+[
+"mapped barrier missing or out of place",
+-244.4,
+-110.7,
+4.0,
+"wall 490, brick",
+"OpenStreetMap way 490 of the extract, edited 2026-03-27"
+],
+[
+"mapped barrier missing or out of place",
+-208.1,
+-102.4,
+57.0,
+"fence 493, wood",
+"OpenStreetMap way 493 of the extract, edited 2026-03-27"
+],
+[
+"mapped barrier missing or out of place",
+-197.1,
+-104.6,
+32.0,
+"fence 494, wood",
+"OpenStreetMap way 494 of the extract, edited 2026-03-27"
+],
+[
+"mapped barrier missing or out of place",
+-243.6,
+-107.1,
+6.0,
+"fence 496, wood",
+"OpenStreetMap way 496 of the extract, edited 2026-03-27"
+],
+[
+"mapped barrier missing or out of place",
+-122.6,
+162.5,
+31.0,
+"fence 516, metal",
+"OpenStreetMap way 516 of the extract, edited 2026-04-06"
+],
+[
+"mapped barrier missing or out of place",
+261.0,
+-84.2,
+4.0,
+"wall 594",
+"OpenStreetMap way 594 of the extract, edited 2013-10-23"
+],
+[
+"mapped barrier missing or out of place",
+359.0,
+204.9,
+3.0,
+"hedge 626",
+"OpenStreetMap way 626 of the extract, edited 2021-06-30"
+],
+[
+"mapped barrier missing or out of place",
+145.3,
+26.3,
+26.0,
+"fence 628",
+"OpenStreetMap way 628 of the extract, edited 2011-12-02"
+],
+[
+"mapped barrier missing or out of place",
+144.5,
+73.2,
+4.0,
+"guard_rail 630",
+"OpenStreetMap way 630 of the extract, edited 2026-02-07"
+],
+[
+"mapped barrier missing or out of place",
+146.7,
+48.7,
+18.0,
+"fence 638",
+"OpenStreetMap way 638 of the extract, edited 2026-02-28"
+],
+[
+"mapped barrier missing or out of place",
+148.8,
+68.3,
+10.0,
+"guard_rail 673",
+"OpenStreetMap way 673 of the extract, edited 2026-02-07"
+],
+[
+"mapped barrier missing or out of place",
+153.2,
+-25.4,
+3.0,
+"wall 683",
+"OpenStreetMap way 683 of the extract, edited 2014-02-06"
+],
+[
+"mapped barrier missing or out of place",
+154.1,
+-26.8,
+3.0,
+"wall 684",
+"OpenStreetMap way 684 of the extract, edited 2014-02-06"
+],
+[
+"mapped barrier missing or out of place",
+210.7,
+-30.5,
+4.0,
+"wall 767",
+"OpenStreetMap way 767 of the extract, edited 2026-11-21"
+],
+[
+"mapped barrier missing or out of place",
+219.7,
+-25.3,
+12.0,
+"wall 767",
+"OpenStreetMap way 767 of the extract, edited 2026-11-21"
+],
+[
+"mapped barrier missing or out of place",
+377.2,
+87.7,
+8.0,
+"fence 783",
+"OpenStreetMap way 783 of the extract, edited 2021-06-30"
+],
+[
+"mapped barrier missing or out of place",
+422.4,
+-43.5,
+43.0,
+"fence 789",
+"OpenStreetMap way 789 of the extract, edited 2021-06-30"
+],
+[
+"mapped barrier missing or out of place",
+161.5,
+-424.1,
+8.0,
+"wall 860",
+"OpenStreetMap way 860 of the extract, edited 2025-08-10"
+],
+[
+"mapped barrier missing or out of place",
+191.6,
+-442.1,
+36.0,
+"wall 861",
+"OpenStreetMap way 861 of the extract, edited 2025-08-10"
+],
+[
+"mapped barrier missing or out of place",
+148.8,
+91.1,
+6.0,
+"guard_rail 867",
+"OpenStreetMap way 867 of the extract, edited 2026-02-07"
+],
+[
+"mapped barrier missing or out of place",
+145.6,
+76.2,
+5.0,
+"fence 868",
+"OpenStreetMap way 868 of the extract, edited 2026-02-07"
+],
+[
+"mapped barrier missing or out of place",
+147.9,
+84.8,
+8.0,
+"fence 868",
+"OpenStreetMap way 868 of the extract, edited 2026-02-07"
+],
+[
+"mapped barrier missing or out of place",
+152.7,
+83.3,
+7.0,
+"fence 869",
+"OpenStreetMap way 869 of the extract, edited 2026-02-07"
+],
+[
+"mapped barrier missing or out of place",
+150.8,
+75.5,
+5.0,
+"fence 869",
+"OpenStreetMap way 869 of the extract, edited 2026-02-07"
+],
+[
+"mapped barrier missing or out of place",
+154.8,
+91.5,
+11.0,
+"guard_rail 870",
+"OpenStreetMap way 870 of the extract, edited 2026-02-07"
+],
+[
+"mapped barrier missing or out of place",
+212.2,
+-409.1,
+3.0,
+"fence 902",
+"OpenStreetMap way 902 of the extract, edited 2026-08-21"
+],
+[
+"mapped barrier missing or out of place",
+223.9,
+-397.8,
+3.0,
+"fence 902",
+"OpenStreetMap way 902 of the extract, edited 2026-08-21"
+],
+[
+"mapped barrier missing or out of place",
+215.4,
+-417.9,
+4.0,
+"fence 903",
+"OpenStreetMap way 903 of the extract, edited 2026-08-13"
+],
+[
+"mapped barrier missing or out of place",
+216.6,
+-427.6,
+14.0,
+"fence 903",
+"OpenStreetMap way 903 of the extract, edited 2026-08-13"
+],
+[
+"mapped barrier missing or out of place",
+218.4,
+-440.2,
+11.0,
+"wall 905",
+"OpenStreetMap way 905 of the extract, edited 2026-08-21"
+],
+[
+"barrier not on the map",
+104.8,
+-362.6,
+26.0,
+"wall egham-hill-east",
+"no mapped barrier within 2 m"
+],
+[
+"barrier not on the map",
+44.8,
+-336.2,
+17.0,
+"wall egham-hill-east",
+"no mapped barrier within 2 m"
+],
+[
+"barrier not on the map",
+30.3,
+-327.8,
+15.0,
+"wall egham-hill-east",
+"no mapped barrier within 2 m"
+],
+[
+"barrier not on the map",
+16.7,
+-331.1,
+19.0,
+"wall egham-hill-east",
+"no mapped barrier within 2 m"
+],
+[
+"barrier not on the map",
+10.6,
+-318.0,
+11.0,
+"wall egham-hill-east",
+"no mapped barrier within 2 m"
+],
+[
+"barrier not on the map",
+-1.1,
+-310.4,
+10.0,
+"wall egham-hill-east",
+"no mapped barrier within 2 m"
+],
+[
+"barrier not on the map",
+-328.2,
+160.0,
+171.0,
+"wall bakeham-prune-hill",
+"no mapped barrier within 2 m"
+],
+[
+"barrier not on the map",
+-139.6,
+223.9,
+32.0,
+"wall bakeham-prune-hill",
+"no mapped barrier within 2 m"
+],
+[
+"barrier not on the map",
+-116.9,
+232.6,
+23.0,
+"wall bakeham-prune-hill",
+"no mapped barrier within 2 m"
+],
+[
+"barrier not on the map",
+-103.5,
+223.8,
+5.0,
+"wall bakeham-prune-hill",
+"no mapped barrier within 2 m"
+],
+[
+"barrier not on the map",
+-99.8,
+231.8,
+7.0,
+"wall bakeham-prune-hill",
+"no mapped barrier within 2 m"
+],
+[
+"barrier not on the map",
+-94.6,
+223.7,
+13.0,
+"wall bakeham-prune-hill",
+"no mapped barrier within 2 m"
+],
+[
+"barrier not on the map",
+-83.8,
+222.5,
+4.0,
+"wall bakeham-prune-hill",
+"no mapped barrier within 2 m"
+],
+[
+"barrier not on the map",
+-74.8,
+220.9,
+7.0,
+"wall bakeham-prune-hill",
+"no mapped barrier within 2 m"
+],
+[
+"barrier not on the map",
+48.2,
+227.0,
+89.0,
+"wall bakeham-prune-hill",
+"no mapped barrier within 2 m"
+],
+[
+"barrier not on the map",
+90.6,
+230.5,
+10.0,
+"wall bakeham-prune-hill",
+"no mapped barrier within 2 m"
+],
+[
+"barrier not on the map",
+101.0,
+231.8,
+11.0,
+"wall prune-hill-east",
+"no mapped barrier within 2 m"
+],
+[
+"barrier not on the map",
+108.2,
+240.0,
+17.0,
+"wall prune-hill-east",
+"no mapped barrier within 2 m"
+],
+[
+"barrier not on the map",
+206.9,
+253.2,
+13.0,
+"wall prune-hill-east",
+"no mapped barrier within 2 m"
+],
+[
+"barrier not on the map",
+281.6,
+258.3,
+51.0,
+"wall prune-hill-east",
+"no mapped barrier within 2 m"
+],
+[
+"barrier not on the map",
+309.7,
+271.3,
+23.0,
+"wall prune-hill-east",
+"no mapped barrier within 2 m"
+],
+[
+"barrier not on the map",
+319.2,
+260.0,
+3.0,
+"wall prune-hill-east",
+"no mapped barrier within 2 m"
+],
+[
+"barrier not on the map",
+-184.9,
+-209.0,
+20.0,
+"wall north-side-west",
+"no mapped barrier within 2 m"
+],
+[
+"barrier not on the map",
+-191.1,
+-279.9,
+50.0,
+"wall harvest-road",
+"no mapped barrier within 2 m"
+],
+[
+"barrier not on the map",
+38.0,
+-359.7,
+3.0,
+"wall chestnut-east",
+"no mapped barrier within 2 m"
+],
+[
+"barrier not on the map",
+44.1,
+-360.6,
+5.0,
+"wall chestnut-east",
+"no mapped barrier within 2 m"
+],
+[
+"barrier not on the map",
+187.6,
+-444.5,
+30.0,
+"wall east-gate-b",
+"no mapped barrier within 2 m"
+],
+[
+"one-way rule missing",
+-385.0,
+-23.4,
+109.5,
+"Egham Hill",
+"OpenStreetMap way 114 of the extract, edited 2025-01-04"
+],
+[
+"one-way rule missing",
+-378.5,
+-36.1,
+84.4,
+"Egham Hill",
+"OpenStreetMap way 115 of the extract, edited 2025-01-04"
+],
+[
+"one-way rule missing",
+-422.9,
+-4.3,
+24.7,
+"Egham Hill",
+"OpenStreetMap way 434 of the extract, edited 2025-01-04"
+],
+[
+"one-way rule missing",
+-257.3,
+228.1,
+26.1,
+"Prune Hill",
+"OpenStreetMap way 12 of the extract, edited 2018-11-05"
+],
+[
+"one-way rule missing",
+-179.4,
+-186.6,
+30.0,
+"Harvest Road",
+"OpenStreetMap way 275 of the extract, edited 2026-02-08"
+],
+[
+"one-way rule missing",
+-187.8,
+-183.4,
+27.2,
+"Harvest Road",
+"OpenStreetMap way 276 of the extract, edited 2026-02-25"
+],
+[
+"one-way rule missing",
+-200.9,
+-274.7,
+57.8,
+"Harvest Road",
+"OpenStreetMap way 279 of the extract, edited 2022-05-14"
+],
+[
+"one-way rule missing",
+-377.4,
+-106.1,
+315.4,
+"Highfield Road",
+"OpenStreetMap way 2 of the extract, edited 2026-10-23"
+],
+[
+"one-way rule missing",
+-254.8,
+-221.6,
+76.0,
+"service",
+"OpenStreetMap way 320 of the extract, edited 2026-10-09"
+],
+[
+"one-way rule missing",
+-272.5,
+-223.7,
+94.1,
+"service",
+"OpenStreetMap way 321 of the extract, edited 2026-10-09"
+],
+[
+"one-way rule missing",
+-335.7,
+-6.9,
+83.8,
+"service",
+"OpenStreetMap way 51 of the extract, edited 2026-02-25"
+],
+[
+"one-way rule missing",
+-147.1,
+-141.5,
+32.5,
+"service",
+"OpenStreetMap way 467 of the extract, edited 2026-03-02"
+],
+[
+"one-way rule missing",
+264.2,
+-390.7,
+89.1,
+"service",
+"OpenStreetMap way 854 of the extract, edited 2026-08-13"
+],
+[
+"one-way rule missing",
+246.8,
+-391.6,
+16.6,
+"service",
+"OpenStreetMap way 855 of the extract, edited 2026-08-13"
+],
+[
+"one-way rule missing",
+189.8,
+-31.9,
+37.7,
+"service",
+"OpenStreetMap way 718 of the extract, edited 2026-10-09"
+],
+[
+"one-way rule missing",
+351.5,
+232.4,
+84.1,
+"service",
+"OpenStreetMap way 761 of the extract, edited 2021-06-30"
+],
+[
+"one-way rule missing",
+-70.1,
+-340.0,
+140.0,
+"george-eliot",
+"OpenStreetMap way 278 of the extract, edited 2023-12-17"
+]
+]
+}

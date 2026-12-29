@@ -1,0 +1,56 @@
+{
+"count": {
+"openings": 15,
+"road_edges": 162,
+"road_m": 8331,
+"junctions": 83,
+"barriers": 83,
+"barrier_m": 4380,
+"mapped_roads": 117,
+"mapped_barriers": 67,
+"mapped_paths": 485,
+"path_m": 15275
+},
+"found": [
+[
+"wall on road surface",
+358.0,
+239.7,
+1.0,
+"fence",
+"the two overlap in the model"
+],
+[
+"mapped road missing",
+138.3,
+-463.1,
+7.0,
+"service",
+"OpenStreetMap way 686 of the extract, edited 2024-06-28"
+],
+[
+"mapped road missing",
+231.0,
+-428.0,
+26.0,
+"estates-yard",
+"OpenStreetMap way 904 of the extract, edited 2026-08-13"
+],
+[
+"abrupt change of level",
+161.8,
+-10.3,
+18.1,
+"road gradient 18%",
+"terrain under the model road"
+],
+[
+"mapped path missing",
+-92.5,
+-293.0,
+10.0,
+"footway",
+"OpenStreetMap way 262 of the extract, edited 2021-11-14"
+]
+]
+}

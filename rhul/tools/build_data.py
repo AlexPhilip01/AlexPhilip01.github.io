@@ -646,7 +646,7 @@ _c0 = cls.copy()
 def _is_road(x, z):
     gx, gy = new_to_grid(x, z); gx, gy = int(round(gx)), int(round(gy)); return 0 <= gx < cls.shape[1] and 0 <= gy < cls.shape[0] and _c0[gy, gx] == 3
 RN.widths_used.update(RN.widths(_is_road)); RN.set_buildings([b['o'] for b in buildings_out if b['id'] != 'B25'])
-RN.set_ponds([p['o'] for p in M26['ponds']])
+RN.set_outline([P(x, z, 1) for x, z in MAP['outline']]); RN.set_ponds([p['o'] for p in M26['ponds']])
 RWIDTH = RN.paint(cls, new_to_grid, CELL_M, bcells, nearest_from, _is_road)
 for r in access:
     if r['id'] == 'founders-se': r['pts'][0] = [-138.6, 94.6]   # begins at the mapped removable bollard where the road ends
