@@ -47,7 +47,7 @@ export function placesFrom(data, extra = []) {
   const add = (id, name, e, sub) => { if (seen.has(name)) return; seen.add(name); out.push({ id, name, entry: e || null, sub, alt: e && e.name !== name ? [e.name] : [], text: e ? e.func + ' ' + e.text.join(' ') : '' }); };
   const KIND = { academic: 'Academic building', residential: 'Residential building', social: 'Social building', service: 'Service building' };
   const f = byB.B25; add('B25', f.name, f, 'Listed building, 1879 to 1886');
-  for (const b of data.buildings) { if (b.id === 'B25') continue; const e = byB[b.id]; for (const d of b.identities || []) add(b.id, d.name, null, KIND[b.map_class] || 'Campus building'); if (!(b.identities || []).length && (b.name || e)) add(b.id, e ? e.name : b.group || b.name, e, KIND[b.map_class] || 'Campus building'); }
+  for (const b of data.buildings) { if (b.id === 'B25') continue; const e = byB[b.id]; for (const d of b.identities || []) add(b.id, d.name, null, KIND[b.map_class] || 'Campus building'); if (!(b.identities || []).length && (b.name || e)) add(b.id, e ? e.name : b.name, e, KIND[b.map_class] || 'Campus building'); }
   for (const e of ENTRIES) if (!e.ref.building) add('entry:' + e.id, e.name, e, CONF_LABEL[e.conf]); return out.concat(extra);
 }
 export function fillList(places, act) {
@@ -70,13 +70,13 @@ function evidenceNote(d) {
   return (h ? 'Height from the 2023 national laser survey' : d.published_height ? 'Height as published by Royal Holloway' : 'Height is an estimate') + (f === 'photographs' ? '; façade modelled from public photographs, simplified.' : f === 'aerial' ? '; colour and roof form from an aerial photograph or published description, windows and details estimated.' : '; the façade is a generic estimate.') + (v.uncertain ? ' Not confirmed: ' + v.uncertain + '.' : '');
 }
 // o: { e: entry, item: building, name, near: text about parking and buses, live: text about a match, archLabel }
-export function cardHTML({ e, item, pt, near, live, archLabel }) {
+export function cardHTML({ e, item, pt, near, live, archLabel, as }) { // as: the name of one of two buildings that are modelled together
   const b = item && item.b ? item.b.data : null, id = item ? item.key : e && e.ref.building, src0 = b ? (b.evidence || {}).name || '' : '', osm = /^OpenStreetMap/.test(src0), named = e ? true : pt ? true : !!(b && b.name);
-  const name = e ? e.name : pt ? pt.name : b && b.name ? b.name : 'Building ' + item.key, conf = e ? e.conf : pt || named ? 'map' : 'unnamed';
+  const name = as || (e ? e.name : pt ? pt.name : b && b.name ? b.name : 'Building ' + item.key), conf = e ? e.conf : pt || named ? 'map' : 'unnamed';
   let h = `<div class="panel-head"><h2 tabindex="-1">${esc(name)}</h2><button class="btn icon plain" type="button" data-act="close" aria-label="Close panel">${icon('x')}</button></div>`;
   h += `<p><span class="conf conf-${conf}">${esc(e ? CONF_LABEL[e.conf] : pt ? pt.sub : named ? (osm ? 'Named on OpenStreetMap' : CONF_LABEL.map) : 'Name unverified')}</span></p>`;
   if (e) h += `<p><b>${esc(e.func)}</b></p>` + e.text.map(t => `<p>${esc(t)}</p>`).join(''); else if (pt) h += `<p>${esc(pt.about || '')}</p>`; else h += `<p>${esc(archLabel || 'Campus building')}.${named ? '' : ' The campus map shows this building but does not name it.'}</p>`;
-  if (live) h += `<div class="live">${live}</div>`;
+  if (as && as !== b.name) h += `<p>Modelled together with its neighbour as one building: ${esc(b.name)}.</p>`; if (live) h += `<div class="live">${live}</div>`;
   h += `<div class="card-actions"><button class="btn main" type="button" data-act="drive">Drive there</button><button class="btn" type="button" data-act="walk">Walk from here</button><button class="btn" type="button" data-act="focus">Look at it</button><button class="btn" type="button" data-act="map">Show on map</button></div>`;
   if (id && (named || !item)) h += factsHTML(id);
   h += `<button class="locator" type="button" data-act="map" aria-label="Location on the campus map: ${esc(name)}"><canvas></canvas></button>` + (near ? `<p class="quiet">${esc(near)}</p>` : '');

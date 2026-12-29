@@ -253,11 +253,11 @@ async function main() {
     if (id === 'gridiron' && gridiron.state) { const q = gridiron.state; return `<b>American football (simulated)</b><br>${q.scores[0]}–${q.scores[1]} in touchdowns. ${['1st', '2nd', '3rd', '4th'][Math.min(3, q.down - 1)]} down.`; } return '';
   }
   let shownFor = null;
-  function showEntry(e, { auto = false, item = null, pt = null } = {}) {
+  function showEntry(e, { auto = false, item = null, pt = null, as = null } = {}) {
     if (!e && !item && !pt) { hideCard(); return; }
     const key = e ? e.id : pt ? 'pt:' + pt.name : item.key; if (auto && dismissed === key) return; shownKey = key;
-    const it = item || (e && e.ref.building ? itemFor(e.ref.building) : null), p = it ? it.centre : pt ? [pt.x, pt.z] : entryPos(e), name = e ? e.name : pt ? pt.name : item.b.data.name || 'Building ' + item.key, liveId = e ? e.id : pt && /American/.test(pt.name) ? 'gridiron' : '';
-    cardBody.innerHTML = cardHTML({ e, item: it, pt, near: p ? nearText(p[0], p[1]) : '', live: liveText(liveId), archLabel: it && it.b ? (ARCH[it.b.arch] || {}).label : '' }); card.classList.add('on'); card.dataset.key = key; card.scrollTop = 0; shownFor = { live: liveId, p, name };
+    const it = item || (e && e.ref.building ? itemFor(e.ref.building) : null), p = it ? it.centre : pt ? [pt.x, pt.z] : entryPos(e), name = as || (e ? e.name : pt ? pt.name : item.b.data.name || 'Building ' + item.key), liveId = e ? e.id : pt && /American/.test(pt.name) ? 'gridiron' : '';
+    cardBody.innerHTML = cardHTML({ e, item: it, pt, as, near: p ? nearText(p[0], p[1]) : '', live: liveText(liveId), archLabel: it && it.b ? (ARCH[it.b.arch] || {}).label : '' }); card.classList.add('on'); card.dataset.key = key; card.scrollTop = 0; shownFor = { live: liveId, p, name };
     if (p) map.locate(cardBody.querySelector('.locator canvas'), p[0], p[1]);
     const act = { focus: () => { map.setOpen(false); focusOn(e, it, p); }, drive: () => driveTo(p, name), walk: () => walkAt(it, p, name), map: () => { if (dialog !== 'mapPanel') openDialog('mapPanel', true); map.centreOn(p[0], p[1], 2.2); if (it) map.selected = it; }, close: () => { dismissed = key; hideCard(); highlight(null); } };
     cardBody.querySelectorAll('[data-act]').forEach(b => { b.onclick = () => act[b.dataset.act](); });
@@ -281,7 +281,7 @@ async function main() {
   function selectItem(it, opts = {}) {
     if (!it) { highlight(null); return; }
     if (it.entry && !it.kind) { const e = it.entry; showEntry(e); const bi = e.ref.building ? itemFor(e.ref.building) : null; highlight(bi); if (opts.fromSearch && !map.open) focusOn(e, bi); return; }
-    highlight(it); showEntry(it.entry, { item: it.entry ? null : it }); if (it.entry) dismissed = null;
+    highlight(it); showEntry(it.entry, { item: it.entry ? null : it, as: opts.as }); if (it.entry) dismissed = null;
     if (opts.fromSearch && !map.open) focusOn(it.entry, it);
   }
   // tap/click on a building in the 3D view selects it
@@ -440,7 +440,7 @@ async function main() {
   // one search for buildings, departments, facilities, car parks and bus stops: in the toolbar, on the map and in the list
   if (env.american_football) marks.push({ kind: 'field', x: env.american_football.c[0], z: env.american_football.c[1], name: 'American football field', short: 'Field', sub: 'Sports ground', about: 'Marked out on the ground beside Eastfield. The game, teams and spectators are simulated.' });
   places.push(...marks.filter(m => !m.entry || (m.kind === 'gate' && !m.out)).map(m => ({ id: 'pt:' + m.name, name: m.name, sub: m.sub || 'Entrance', about: m.about, alt: [], text: '', mark: m })), ...items.filter(i => i.kind === 'building' && !i.entry && !i.b.data.name && !i.b.data.identities).map(i => ({ id: i.key, name: 'Building ' + i.key, sub: 'Name not published', alt: [], text: '', item: i, quiet: true })));
-  const index = buildIndex(places), choose = p => { if (p.mark) { showMark(p.mark); if (map.open) map.centreOn(p.mark.x, p.mark.z, 2.2); else focusOn(p.mark.entry || null, null, [p.mark.x, p.mark.z]); return; } const e = p.entry, it = p.item || (e ? (e.ref.building ? itemFor(e.ref.building) : null) : itemFor(p.id)), at = it ? it.centre : entryPos(e); if (map.open && at) map.centreOn(at[0], at[1], 2.2); started(); selectItem(it || { entry: e }, { fromSearch: true }); };
+  const index = buildIndex(places), choose = p => { if (p.mark) { showMark(p.mark); if (map.open) map.centreOn(p.mark.x, p.mark.z, 2.2); else focusOn(p.mark.entry || null, null, [p.mark.x, p.mark.z]); return; } const e = p.entry, it = p.item || (e ? (e.ref.building ? itemFor(e.ref.building) : null) : itemFor(p.id)), at = it ? it.centre : entryPos(e); if (map.open && at) map.centreOn(at[0], at[1], 2.2); started(); selectItem(it || { entry: e }, { fromSearch: true, as: it && it.b && it.b.data.identities ? p.name : null }); };
   bindSearch($('search'), $('searchHits'), index, choose); bindSearch($('mapSearch'), $('mapResults'), index, choose);
   fillList(places.filter(p => !p.quiet), (k, p) => { closeDialog(false); choose(p); if (k !== 'show') setTimeout(() => { const b = cardBody.querySelector(`[data-act="${k}"]`); if (b) b.click(); }, 0); });
   // sound: off until switched on

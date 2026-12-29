@@ -118,6 +118,7 @@ export function buildTrees(data, env, lc, founders, terrain, { phone = false } =
   const leaf = leafMass();
   const crownM = new T.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, roughness: 0.92, metalness: 0, map: leaf.map, envMapIntensity: 0.25 });
   const farM = new T.MeshStandardMaterial({ color: '#b9bcb6', vertexColors: true, roughness: 1, metalness: 0, map: leaf.map, envMapIntensity: 0.2 });
+  const shadowOnly = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); // the finest crowns are drawn in full but cast the shadow of the simpler shape
   leafy(crownM, true); leafy(farM, false);
   const barkT = MT.painted('barktex', 128, ({ a, h, w, rnd }) => { a.fillStyle = '#8a7c6c'; a.fillRect(0, 0, w, w); h.fillStyle = '#909090'; h.fillRect(0, 0, w, w); for (let i = 0; i < 260; i++) { const x = rnd() * w, y = rnd() * w, l = 10 + rnd() * 34, v = rnd() < 0.6 ? 40 : 170; a.fillStyle = `rgba(${v},${v * 0.9 | 0},${v * 0.8 | 0},${0.2 + rnd() * 0.3})`; a.fillRect(x, y, 1 + rnd() * 2.5, l); h.fillStyle = v < 100 ? '#404040' : '#d0d0d0'; h.fillRect(x, y, 1 + rnd() * 2, l); } }, { normal: 2.5 });
   const barkM = MT.std('bark', { color: '#8e8a82', tex: barkT, rough: 0.95, envI: 0.15 }), birchBark = MT.std('bark:birch', { color: '#d8d3c8', tex: barkT, rough: 0.9, envI: 0.25 });
@@ -161,7 +162,7 @@ export function buildTrees(data, env, lc, founders, terrain, { phone = false } =
       const trunks = list.map(t => ({ x: t.x, y: t.y - 0.25, z: t.z, sx: 0.3 + t.w * 0.72, sy: (S.trunkH * t.s + 1.4) * (S.limbs ? 1 : 1.5), sz: 0.3 + t.w * 0.72, ry: t.ry }));
       const crowns = list.map(t => ({ x: t.x, y: t.y + S.crownY * t.s, z: t.z, sx: S.crownS[0] * t.w, sy: S.crownS[1] * t.s, sz: S.crownS[2] * t.w, ry: t.ry, color: new T.Color(t.col).convertSRGBToLinear().multiplyScalar(t.v * 1.6), sp }));
       for (const c of crowns) { const g = Math.floor(c.x / GC) + ',' + Math.floor(c.z / GC); if (!crownGrid.has(g)) crownGrid.set(g, []); crownGrid.get(g).push(c); }
-      hi.add(instanced(trunkFor(S), S.bark || barkM, trunks, { shadow: true })); const mid = instanced(S.crown, crownM, crowns, { shadow: true, color: true }); hi.add(mid); if (S.fine && !phone) { const f = instanced(S.fine, crownM, crowns, { shadow: true, color: true }); f.visible = false; hi.add(f); fine.push([mid, f]); }
+      hi.add(instanced(trunkFor(S), S.bark || barkM, trunks, { shadow: true })); const mid = instanced(S.crown, crownM, crowns, { shadow: true, color: true }); hi.add(mid); if (S.fine && !phone) { const f = instanced(S.fine, crownM, crowns, { shadow: false, color: true }), sh = instanced(S.crown, shadowOnly, crowns, { shadow: true, receive: false }); f.visible = sh.visible = false; hi.add(sh); hi.add(f); fine.push([mid, f, sh]); }
       if (!far.has(S.crownLow)) far.set(S.crownLow, []); far.get(S.crownLow).push(...crowns);
     }
     for (const [g, l] of far) lo.add(instanced(g, farM, l, { shadow: false, receive: false, color: true }));
@@ -179,7 +180,7 @@ export function buildTrees(data, env, lc, founders, terrain, { phone = false } =
   // switch chunks between detailed and simple crowns by distance from the camera
   function update(p) {
     const up = Math.max(0, p.y - terrain.sample(p.x, p.z)); if (up < 60) refill(p); else for (const k in fresh) fresh[k].visible = false; if (up >= 60) nx = 1e9;
-    for (const L of lods) { const d = Math.max(0, Math.hypot(L.centre.x - p.x, L.centre.z - p.z) - CH * 0.7), e = Math.hypot(d, up * 0.7), far = e > (phone ? 60 : 160), close = e < 25 && nearR > 40; if (close !== L.close) { L.close = close; for (const [m, f] of L.fine) { m.visible = !close; f.visible = close; } } L.hi.visible = !far; L.lo.visible = far; }
+    for (const L of lods) { const d = Math.max(0, Math.hypot(L.centre.x - p.x, L.centre.z - p.z) - CH * 0.7), e = Math.hypot(d, up * 0.7), far = e > (phone ? 60 : 160), close = e < 6 && nearR > 40; if (close !== L.close) { L.close = close; for (const [m, f, q] of L.fine) { m.visible = !close; f.visible = q.visible = close; } } L.hi.visible = !far; L.lo.visible = far; }
   }
   // every chunk with its simple crowns only, while a reflection is drawn
   let saved = null; function simple(on) { if (on) { saved = lods.map(L => [L.hi.visible, L.lo.visible]); for (const L of lods) { L.hi.visible = false; L.lo.visible = true; } for (const k in fresh) fresh[k].count0 = fresh[k].visible, fresh[k].visible = false; } else { lods.forEach((L, i) => { [L.hi.visible, L.lo.visible] = saved[i]; }); for (const k in fresh) fresh[k].visible = fresh[k].count0; } }
