@@ -146,9 +146,9 @@ export function buildFootball(env, scene, terrain, phone) {
   }
   const box = new T.Sphere(new T.Vector3(pitch.c[0], terrain.surface(...pitch.c), pitch.c[1]), 64), fr = new T.Frustum(), vp = new T.Matrix4(), ax = new T.Vector3(); let seen = false;
   const movers = [...Object.values(M), ballMesh], show = on => { if (on !== seen) { seen = on; for (const m of movers) m.visible = on; } }; for (const m of movers) m.visible = false;
-  const RANGE = phone ? 260 : 700;
+  const RANGE = phone ? 260 : 420, FIELD = new T.Sphere(new T.Vector3(490, box.center.y, 127), 125); // players are under 3 px tall beyond that; the markings and goals show from further off
   function update(dt, camera, still = false) {
-    const far = camera.position.distanceTo(box.center) > RANGE; vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); const on = !far && fr.setFromProjectionMatrix(vp).intersectsSphere(box); show(on); if (!on) return;
+    const far = camera.position.distanceTo(box.center) > RANGE; vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); fr.setFromProjectionMatrix(vp); group.visible = camera.position.distanceTo(FIELD.center) < 750 && fr.intersectsSphere(FIELD); const on = !far && fr.intersectsSphere(box); show(on); if (!on) return;
     if (!still) { let t = Math.min(dt, 0.1); while (t > 1e-4) { const h = Math.min(t, 1 / 30); step(h); t -= h; }
       const vx = pitch.u[0] * B.va + pitch.v[0] * B.vb, vz = pitch.u[1] * B.va + pitch.v[1] * B.vb, sp = Math.hypot(vx, vz); if (sp > 0.05) B.spin.premultiply(q.setFromAxisAngle(ax.set(vz / sp, 0, -vx / sp), sp * dt / BALL)); ballMesh.quaternion.copy(B.spin).normalize(); }
     pose();
