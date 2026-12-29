@@ -1212,7 +1212,7 @@
 "role": "Main entrance",
 "confidence": "high",
 "evidence": "AccessAble guide: The Hub (photographs; automatic, 165 cm, steps and a long ramp)",
-"x": 218.62,
+"x": 218.47,
 "z": -16.0,
 "nx": 0.0,
 "nz": -1.0,
@@ -1229,16 +1229,16 @@
 "mapped": true,
 "floor": 0,
 "edge": [
-2.12,
-1.97
+1.97,
+2.12
 ],
 "moved": 0.3,
 "path": {
-"m": 0.2,
+"m": 0.1,
 "kind": "path",
 "to": [
-218.44,
--17.44
+218.37,
+-17.51
 ],
 "clear": true
 },
@@ -2547,8 +2547,8 @@
 "role": "Main entrance",
 "confidence": "low",
 "evidence": "AccessAble guide: Runnymede 2 (photographs; red door in a white-framed glazed stair bay near the middle of the front, round lamp, ramps either side)",
-"x": 326.33,
-"z": -123.3,
+"x": 323.69,
+"z": -123.77,
 "nx": -0.1761,
 "nz": 0.9844,
 "look": {
@@ -2571,15 +2571,15 @@
 "mapped": false,
 "floor": 0,
 "edge": [
-11.3,
-15.61
+13.99,
+12.92
 ],
 "path": {
-"m": 1.6,
+"m": 1.0,
 "kind": "path",
 "to": [
-324.42,
--121.77
+324.43,
+-122.17
 ],
 "clear": true
 },
@@ -4055,7 +4055,7 @@
 },
 {
 "building": "davison",
-"name": "Davison Building",
+"name": "Emily Wilding Davison Building",
 "style": "board",
 "confidence": "low",
 "evidence": "AccessAble: the main entrance is not clearly signed. A standard campus board is used, and its place is a judgement",
@@ -4379,7 +4379,7 @@
 "confidence": "low",
 "evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
 "status": "Position inferred",
-"x": 218.37,
+"x": 218.22,
 "z": -16,
 "nx": 0.0,
 "nz": -1.0,

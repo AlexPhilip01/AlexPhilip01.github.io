@@ -42,7 +42,7 @@
 "estates|Entrance|224": 0,
 "horton|Main entrance|27": 0,
 "hub-south|Main entrance|160": 0,
-"hub|Main entrance|219": 0,
+"hub|Main entrance|218": 0,
 "hub|North entrance|190": 0,
 "hub|South entrance|216": 0,
 "international|Main entrance|31": 0,
@@ -60,7 +60,7 @@
 "reid-2|Block entrance|237": 0,
 "reid-2|Block entrance|253": 0,
 "reid-3|Block entrance|287": 0,
-"runnymede-1|Main entrance|326": 0,
+"runnymede-1|Main entrance|324": 0,
 "runnymede-2|Main entrance|319": 0,
 "runnymede-3|Main entrance|320": 0,
 "runnymede-4|Flat entrance|312": 0,
@@ -345,7 +345,7 @@
 "y": 1.75,
 "z": -180.4
 },
-"davison|Davison Building": {
+"davison|Emily Wilding Davison Building": {
 "bad": 15,
 "off": -1.2,
 "x": -70.39,
@@ -544,7 +544,7 @@
 "hub|The Hub": {
 "bad": 0,
 "off": 0,
-"x": 218.37,
+"x": 218.22,
 "y": 4.15,
 "z": -16
 },

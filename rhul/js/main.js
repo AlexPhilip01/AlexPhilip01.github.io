@@ -104,7 +104,8 @@ async function main() {
   if (look.ok && !isPhone) ponds.children.forEach(m => look.mirrors.push(new Mirror(m, m.userData.level, sky, [detail.group, surroundings.group, furniture], { lo: trees.simple, clear: (p, x, y, z) => grid.rayHeight(p.x, p.y, p.z, x, y + 0.6, z, 2) > 0.93 })));
   if (look.ok && !isPhone) { // the glass of the nearest large front: glazed façades, Founder's long fronts and wide glazed entrances
     const wide = entrances.doors.filter(d => !d.gate && d.look.w + (d.look.side || 0) * 1.4 >= 3 && d.building !== 'B25').map(d => { const o = d.F.at(0, (d.look.porch || 0) + 0.1), W = 5; return { x: o[0] - d.F.r[0] * W / 2, z: o[1] - d.F.r[1] * W / 2, ux: d.F.r[0], uz: d.F.r[1], nx: d.nx, nz: d.nz, d: o[0] * d.nx + o[1] * d.nz, L: W, y0: d.y, y1: d.y + 3, name: d.building + ' entrance' }; });
-    look.mirrors.push(new WallMirror([...blds.trim.planes, ...founders.planes, ...wide], [detail.group, blds.trim.group, furniture], { lo: trees.simple, clear: (p, w) => [0.2, 0.5, 0.8].some(t => { const x = w.x + w.ux * w.L * t + w.nx * 0.8, z = w.z + w.uz * w.L * t + w.nz * 0.8; return grid.rayHeight(p.x, p.y, p.z, x, (w.y0 + w.y1) / 2, z, 1) > 0.9; }) }));
+    const fine = []; founders.group.traverse(o => { if (o.isInstancedMesh && /baluster|urn|finial|bullseye|column/.test(o.name)) fine.push(o); });
+    look.mirrors.push(new WallMirror([...blds.trim.planes, ...founders.planes, ...wide], [detail.group, blds.trim.group, furniture, ...fine], { lo: trees.simple, clear: (p, w) => [0.2, 0.5, 0.8].some(t => { const x = w.x + w.ux * w.L * t + w.nx * 0.8, z = w.z + w.uz * w.L * t + w.nz * 0.8; return grid.rayHeight(p.x, p.y, p.z, x, (w.y0 + w.y1) / 2, z, 1) > 0.9; }) }));
   }
   look.setLevel(isPhone ? 'off' : coarse ? 'light' : 'full');
 
@@ -520,7 +521,7 @@ async function main() {
     sky.sky.position.copy(camera.position); trees.update(camera.position); founders.update(camera.position); blds.trim.update(camera.position); if (detail) detail.update(camera.position, true); camera.updateMatrixWorld(); football.update(0, camera); tennis.update(0, camera); gridiron.update(0, camera); onlookers.update(0, camera); fleet.show(camera); traffic.show(camera); junction.view(camera); nearby(); car.root.visible = !hideCar;
     look.groundY = terrain.sample(camera.position.x, camera.position.z); look.render(camera); const url = canvas.toDataURL('image/jpeg', 0.88); car.root.visible = true; return url;
   }
-  window.__rhul = { trim: blds.trim, entrances, doorCfg, tennis, gridiron, onlookers, junction, fleet, keepDistance, car, traffic, football, env, start: entrance.start, THREE: T, renderer, scene, camera, driver, rig, tour, map, items, grid, lc, terrain, data, founders, keys, select: k => selectItem(itemFor(k)), entries: ENTRIES, frameAvg: () => frameAvg, trees, view, sun, sky, setTime, setGrade, look, setLook, detail, lights: MT };
+  window.__rhul = { prompt: { check: doorPrompt, start: () => { hasStarted = true; } }, trim: blds.trim, entrances, doorCfg, tennis, gridiron, onlookers, junction, fleet, keepDistance, car, traffic, football, env, start: entrance.start, THREE: T, renderer, scene, camera, driver, rig, tour, map, items, grid, lc, terrain, data, founders, keys, select: k => selectItem(itemFor(k)), entries: ENTRIES, frameAvg: () => frameAvg, trees, view, sun, sky, setTime, setGrade, look, setLook, detail, lights: MT };
   if (/[?&]test\b/.test(location.search)) import('./devicetest.js').then(m => m.deviceTest(window.__rhul, setLook, readyAt)); // self-test for real devices
   void pointInPoly; void near;
 }

@@ -54,7 +54,7 @@ door('williams', (-81.3, -204.3), 'Main entrance', 'high', AA + 'Williams Buildi
 door('theatre', dict(part='glazed foyer', side=(0, 1), t=.5), 'Caryl Churchill Theatre entrance', 'medium', AA + 'Katharine Worth Building (photographs; wide glazed foyer under a dark canopy that carries the name)', leaves=2, w=1.9, c='#3a3d42', f='#3a3d42', side=2, top=0, auto=1, canopy=dict(t='fascia', c='#3f4247', w=6.0, d=1.4), guard='#a9b0b4')
 door('theatre', dict(part='Sutherland House', side=(-1, 0), t=.5), 'Katharine Worth Building entrance', 'low', AA + 'Katharine Worth Building (photographs; white portico on the left side, steps and a ramp on the left)', leaves=2, w=1.26, c='#1f2a2a', f='#eceae4', vision=1, steps=2, ramp='left', rail='#8d9498', canopy=dict(t='portico', c='#eceae4', w=2.9, d=1.5))
 door('sports', dict(part='low wing', side=(0, 1), t=.35), 'Main entrance', 'low', AA + 'Sports Centre (photographs; half-glazed grey doors under a timber and glass pergola, slight ramp with blue rails)', leaves=2, w=1.7, c='#4a5259', f='#4a5259', half=1, canopy=dict(t='pergola', c='#7a5c42', w=3.0, d=4.2), rail='#2b4fa8', ramp='front')
-door('hub', (220.0, -15.7), 'Main entrance', 'high', AA + 'The Hub (photographs; automatic, 165 cm, steps and a long ramp)', leaves=2, w=1.65, c='#4c5158', f='#4c5158', side=2, top=0, auto=1, guard='#22262a')
+door('hub', (217.0, -15.7), 'Main entrance', 'high', AA + 'The Hub (photographs; automatic, 165 cm, steps and a long ramp)', leaves=2, w=1.65, c='#4c5158', f='#4c5158', side=2, top=0, auto=1, guard='#22262a')
 door('hub', (189.8, -23.4), 'North entrance', 'medium', 'Not photographed: plain glazed door assumed', leaves=2, w=1.5, c='#4c5158', f='#4c5158')
 door('hub', (216.1, 12.8), 'South entrance', 'medium', 'Not photographed: plain glazed door assumed', leaves=2, w=1.5, c='#4c5158', f='#4c5158')
 door('hub-south', (160.3, 16.9), 'Main entrance', 'high', AA + 'Medicine (photographs; dark portal with the name in white letters, wall lamps, level)', leaves=2, w=1.5, c='#1b1d20', f='#1b1d20', side=1, top=1, auto=1, canopy=dict(t='portal', c='#3d3e44', w=5.0, d=.9), wall_lamps=1)
@@ -75,7 +75,7 @@ for b, L in (('butler', ((266.4, -49.1), (283.9, -47.7), (228.3, -45.9))), ('tuk
 for b, L in (('runnymede-4', ((311.3, 19.8), (318.6, -1.9))), ('runnymede-5', ((337.0, -5.9), (329.6, 15.6))), ('runnymede-6', ((278.9, 55.3), (295.9, 39.9))), ('runnymede-7', ((316.3, 46.0), (300.7, 59.6)))):
     for x, z in L: door(b, (x, z), 'Flat entrance', 'high', AA + 'Runnymede 1 (photographs; red door with white bars and a red side panel, canopy, step)', leaves=1, w=.85, c='#c4161c', f='#c4161c', redpanel=1, steps=1, canopy=dict(t='flat', c='#a5161b', w=2.4, d=.8))
 for b in ('runnymede-1', 'runnymede-2', 'runnymede-3', 'runnymede-8'):
-    door(b, dict(ring=1, t=.42), 'Main entrance', 'low', AA + 'Runnymede 2 (photographs; red door in a white-framed glazed stair bay near the middle of the front, round lamp, ramps either side)', leaves=1, w=.95, c='#c4161c', f='#eef0ee', side=2, top=1, stair=1, canopy=dict(t='glass', c='#eef0ee', w=2.6, d=1.2), rail='#a9b0b4', ramp='left')
+    door(b, dict(ring=1, t=.52 if b == 'runnymede-1' else .42), 'Main entrance', 'low', AA + 'Runnymede 2 (photographs; red door in a white-framed glazed stair bay near the middle of the front, round lamp, ramps either side)', leaves=1, w=.95, c='#c4161c', f='#eef0ee', side=2, top=1, stair=1, canopy=dict(t='glass', c='#eef0ee', w=2.6, d=1.2), rail='#a9b0b4', ramp='left')
 for b in ('B47', 'B56', 'B41-7'):
     door(b, dict(ring=1, t=.5), 'Block entrance', 'low', AA + 'Highfield Court (photographs; door under a brown canopy below a glazed stair)', leaves=1, w=.95, c='#1f2426', f='#3b2b26', side=1, canopy=dict(t='flat', c='#3b2b26', w=3.6, d=1.4))
 for b in ('B40', 'B41', 'B42', 'B46', 'B41-2', 'B41-3', 'B41-4', 'B41-5', 'B41-6'):
@@ -172,6 +172,7 @@ names = {}
 for b in C['buildings']:
     for d in b.get('identities') or []: names.setdefault(b['id'], []).append(d['name'])
     if not b.get('identities') and b.get('name'): names[b['id']] = [b['name']]
+names['davison'] = ['Emily Wilding Davison Building']  # the full official name, as on its information card
 for bid, nn in ((i, v) for i, v in names.items() if i not in SAME):
     b = B[bid]; mine = [d for d in doors if d['building'] == bid and 'x' in d]
     for k, name in enumerate(nn):

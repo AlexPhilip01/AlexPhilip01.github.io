@@ -131,7 +131,7 @@ export class Mirror {
 // Nothing reflects inside a reflection. Everything behind the glass is clipped away.
 export class WallMirror {
   constructor(planes, hide, hooks) { Object.assign(this, { planes, hide, hooks, cam: new T.PerspectiveCamera(), rts: {}, now: null, fade: 0 }); this.on = false; }
-  use(on) { this.on = on; if (!on) { MT.MIRROR.uMirOn.value = 0; for (const k in this.rts) this.rts[k].dispose(); this.rts = {}; this.now = null; } }
+  use(on) { this.on = on; if (!on) { MT.MIRROR.uMirOn.value = 0; for (const k in this.rts) this.rts[k].dispose(); this.rts = {}; this.now = this.drawn = null; MT.MIRROR.uMirT.value = null; } }
   wanted(camera) {
     MT.MIRROR.uMirOn.value = 0; const p = camera.position, dir = camera.getWorldDirection(this._d || (this._d = new T.Vector3())); let best = null;
     for (const w of this.planes) { const o = p.x * w.nx + p.z * w.nz - w.d; if (o < 0.6 || o > 46 || p.y > w.y1 + 22) continue; const t = Math.min(w.L, Math.max(0, (p.x - w.x) * w.ux + (p.z - w.z) * w.uz)), dx = w.x + w.ux * t - p.x, dz = w.z + w.uz * t - p.z, D = Math.hypot(dx, dz); if (D > 46) continue;
@@ -141,9 +141,11 @@ export class WallMirror {
     if (!best) { this.now = null; return 1e9; } if (this.hooks.clear && !this.hooks.clear(p, best.w)) { this.now = null; return 1e9; } this.now = best.w; this.D = best.D; return Math.max(3, best.s) + 6; // a pond at one's feet comes first
   }
   update(r, scene, camera) {
+    // the picture is renewed every other frame; between times the last one is laid on with the matrix it was drawn with, so it stays in place
+    const cp0 = camera.position; if (this.drawn === this.now && MT.MIRROR.uMirT.value && this.at && this.at.distanceTo(cp0) < 1.2 && this.odd) { this.odd = false; MT.MIRROR.uMirOn.value = Math.min(1, (46 - this.D) / 8); return; } this.odd = true; this.drawn = this.now; this.at = cp0.clone();
     const w = this.now, near = this.D < 20, key = near ? 'a' : 'b', s = r.getDrawingBufferSize(new T.Vector2()), k = near ? 3 : 5, W = Math.max(64, s.x / k | 0), H = Math.max(64, s.y / k | 0); let rt = this.rts[key]; if (!rt || rt.width !== W || rt.height !== H) { if (rt) rt.dispose(); rt = this.rts[key] = new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, format: T.RGBAFormat, minFilter: T.LinearFilter, magFilter: T.LinearFilter, generateMipmaps: false }); }
     const c = this.cam, n = new T.Vector3(w.nx, 0, w.nz), pos = new T.Vector3().setFromMatrixPosition(camera.matrixWorld), dir = camera.getWorldDirection(new T.Vector3()), up = new T.Vector3(0, 1, 0).applyQuaternion(camera.quaternion), o = pos.dot(n) - w.d;
-    c.position.copy(pos).addScaledVector(n, -2 * o); dir.reflect(n); c.up.copy(up.reflect(n)); c.lookAt(c.position.clone().add(dir)); c.near = camera.near; c.far = 420; c.updateMatrixWorld(); c.matrixWorldInverse.copy(c.matrixWorld).invert(); c.projectionMatrix.copy(camera.projectionMatrix);
+    c.position.copy(pos).addScaledVector(n, -2 * o); dir.reflect(n); c.up.copy(up.reflect(n)); c.lookAt(c.position.clone().add(dir)); c.near = camera.near; c.far = 280; c.updateMatrixWorld(); c.matrixWorldInverse.copy(c.matrixWorld).invert(); c.projectionMatrix.copy(camera.projectionMatrix);
     MT.MIRROR.uMirM.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse); MT.MIRROR.uMirP.value.set(w.nx, 0, w.nz, w.d);
     const pl = new T.Plane(n, -w.d - 0.25).applyMatrix4(c.matrixWorldInverse), e = c.projectionMatrix.elements, cp = new T.Vector4(pl.normal.x, pl.normal.y, pl.normal.z, pl.constant), q = new T.Vector4((Math.sign(cp.x) + e[8]) / e[0], (Math.sign(cp.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]); cp.multiplyScalar(2 / cp.dot(q)); e[2] = cp.x; e[6] = cp.y; e[10] = cp.z + 1; e[14] = cp.w;
     const seen = this.hide.map(h => h.visible); this.hide.forEach(h => { h.visible = false; }); this.hooks.lo(true); const au = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; MT.RELIEF.k.value = 0; MT.MIRROR.uMirOn.value = 0; MT.MIRROR.uMirT.value = null; r.setRenderTarget(rt); r.clear(); r.render(scene, c); r.shadowMap.autoUpdate = au; MT.RELIEF.k.value = 1; this.hooks.lo(false); this.hide.forEach((h, i) => { h.visible = seen[i]; });
