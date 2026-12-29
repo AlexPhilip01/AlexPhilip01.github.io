@@ -80,6 +80,7 @@ On touch screens the page shows on-screen pedals and steering. The toolbar folds
 | `tools/build_environment.py`, `js/environment.js`, `js/trees.js`, `js/sky.js` | Phase 4 grounds, surroundings, trees and light ([`PHASE4_REPORT.md`](PHASE4_REPORT.md)). |
 | `js/render.js`, `js/detail.js`, `tools/source/osm2026b.json` | Phase 4B rendering pipeline, ground cover, and mapped walls, paths, crossings and access ([`PHASE4B_REPORT.md`](PHASE4B_REPORT.md)). |
 | `tools/source/osm2026c.json`, `js/devicetest.js` | Phase 4C one-way system, gates, signs and signals, and the self-test for real devices: add `?test` to the address ([`PHASE4C_REPORT.md`](PHASE4C_REPORT.md), [`PHASE4C_EVIDENCE.md`](PHASE4C_EVIDENCE.md)). |
+| `tools/road_network.py`, `tools/source/osm2026d.txt.gz`, `tools/audit_connectivity.py`, `tools/tests/` | Phase 4D road, path, wall and gate network from mapped lines, the spatial audit and the route tests ([`PHASE4D_REPORT.md`](PHASE4D_REPORT.md), [`PHASE4D_DEFECTS.md`](PHASE4D_DEFECTS.md), [`PHASE4D_NETWORK.md`](PHASE4D_NETWORK.md)). |
 | `tools/source/` | The original project's traced map data, the 2026 map tracing, survey control points and the laser-survey crops. |
 
 ## 4. Coordinate system and geographic anchoring
@@ -302,9 +303,9 @@ Two bugs found during testing have been fixed:
 
 1. 21 façades are estimates (section 7), and the photo-based ones are simplified.
 2. Positions are typically within 1–3 m; a few small buildings may be further out.
-3. The widths of roads added from OpenStreetMap are estimates.
-4. The sports pitches are not modelled, and some minor footpaths on the 2026 map are missing.
-5. The George Eliot service road is shown as hard standing and is not drivable.
+3. Road widths are estimates. About 940 m of the eastern boundary is unresolved (`PHASE4D_REPORT.md`, section 7).
+4. Eight buildings have no mapped footpath.
+5. The last 26 m of the Estates yard is shown as hard standing, behind a locked gate.
 6. Tree species, lamps, bollards, traffic and pedestrians are illustrative. Tree heights are surveyed where a canopy was found.
 7. Every building record in `campus.json` has an `evidence` block saying what its position, name, height and façade rest on.
 

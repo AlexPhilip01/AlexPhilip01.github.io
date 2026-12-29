@@ -450,6 +450,7 @@ Location is in scene metres: x = Easting − 499900, z = 170500 − Northing. It
 | D440 | (-140, 90) | Walkers-only zone | Reached over the end of the Founder's road | Mapped removable bollard | Starts at the bollard | No car enters |
 | D441 | (346, 166) | Walkers-only zone | Reached over the Sports Centre driveway | Mapped path and driveway | Shortened by 3 m at each end | Driveway clear |
 | D442 | (-34, -133) | Lift gates, three locked | Arms always raised | Mapped as locked | Arms down; they lift as a car approaches | Permit traffic passes |
+| D443 | (-252, -110) | Passing traffic at the main gate | A bus or car on Egham Hill could drive through the camera at the start | Seen in Chrome on the owner's Mac | Vehicles within 9 m of a low camera are hidden | Tour, Drive There and random drive pass |
 | U01 | (358, 240) | Fence beside car park 17 | 1 m of the fence touches the car park surface | Mapped fence and car park outline overlap | None | Open, no effect on driving |
 | U02 | (138, -463) | Service road north of Egham Hill | Last 7 m not drawn; it ends inside a building outline | Mapped 2024 | None | Open |
 | U03 | (231, -428) | Estates yard | 26 m drawn as hard standing, not road | Mapped, behind a locked gate | None | Open, not reachable by the public |
@@ -460,3 +461,5 @@ Location is in scene metres: x = Easting − 499900, z = 170500 − Northing. It
 | U08 | (457, 27) to (576, 222) | Eastern boundary, about 300 m | No wall, fence or hedge recorded on the line; a fence runs 19 m outside the last 110 m | The same | None made | **Unresolved** |
 | U09 | 8 buildings | Footpaths | No mapped path reaches B39, B39-2, B43, B57, B59, the Moore annexe, the greenhouses or service-1 | OpenStreetMap | None made | **Unresolved** |
 | U10 | campus-wide | Road widths | No published widths | OpenStreetMap has none | Taken from the campus map drawing, within normal limits | Estimated |
+| U11 | (-326, -100), (-244, 228), (-225, -81) | Three hairpin turns, 117 to 135 degrees | The car completes them without touching anything, but its centre leaves the tarmac for up to half of the turn | Drive test | None: the mapped corners are this tight | Open |
+| U12 | (-227, -125) | Footbridge steps and the Egham Hill wall | The mapped steps meet the wall for 1 m, and no opening is mapped | OpenStreetMap | None: how the steps pass the wall is not recorded | Open |
