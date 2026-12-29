@@ -205,6 +205,11 @@ export function lightWindows(m, all = false) {
   };
   m.customProgramCacheKey = () => 'lit' + all; return m;
 }
+// door and porch glass: dark by day with a clear coat of sky, a warm hall light behind it after dusk
+export function nightGlass(m) {
+  m.onBeforeCompile = sh => { sh.uniforms.uNight = NIGHT; sh.fragmentShader = 'uniform float uNight;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += uNight * vec3(1.0, 0.72, 0.42) * 0.42;'); };
+  m.customProgramCacheKey = () => 'nightglass'; return m;
+}
 const mats = new Map();
 export function mat(key, make) { if (!mats.has(key)) mats.set(key, make()); return mats.get(key); }
 export function std(key, { color = '#ffffff', tex: t = null, rough = 0.85, metal = 0, envI = 0.6, side, vertexColors = false, transparent = false, opacity = 1, emissive } = {}) {

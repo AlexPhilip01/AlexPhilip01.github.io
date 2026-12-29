@@ -207,7 +207,9 @@ export function buildFounders(data, terrain) {
     bal: new Kit('baluster', { stone: balusterGeo() }), ball: new Kit('urn', { stone: urnGeo() }), fin: new Kit('finial', { stone: finialGeo(2.2) }),
     col: new Kit('column', { stone: lathe([[0, 0], [0.34, 0], [0.34, 0.25], [0.24, 0.35], [0.2, 0.42], [0.18, 3.5], [0.27, 3.65], [0.34, 3.85], [0.34, 4.0], [0, 4.0]], 10) })
   };
-  const archways = [], glazed = [], clockMat = new T.MeshStandardMaterial({ map: clockTexture(), roughness: 0.6 });
+  const portals = [], archways = [], glazed = [], // portals: doorways and gate arches that entrances.js hangs doors and gates in
+    dirOut = (nx, nz) => { const o = toScene(0, 0), p = toScene(nx, nz); return [p[0] - o[0], p[1] - o[1]]; }, portal = (kind, lx, lz, nx, nz, y, w, role, o) => { const [x, z] = toScene(lx, lz), n = dirOut(nx, nz); portals.push({ kind, x, z, nx: n[0], nz: n[1], y: y0 + y, w, role, ...o }); };
+  const clockMat = new T.MeshStandardMaterial({ map: clockTexture(), roughness: 0.6 });
   const chimH = 6.2, bigH = D.pavChimney - D.pavEaves - 0.4;
   K.chim = new Kit('chimney', chimneyParts(chimH)); K.big = new Kit('chimney-tall', chimneyParts(bigH, true));
 
@@ -339,7 +341,7 @@ export function buildFounders(data, terrain) {
           if (f < 2) continue; // the statues are photographed on the upper two floors only
           stone.box(X0 + sx * 0.04, y + 1.75, zd, 0.08, 2.9, 1.7, 0, stt); dark.box(X0 + sx * 0.09, y + 1.75, zd, 0.04, 2.4, 1.05); const fig = lathe([[0, 0], [0.3, 0], [0.26, 0.5], [0.2, 0.95], [0.25, 1.35], [0.09, 1.5], [0.13, 1.65], [0, 1.82]], 8); fig.translate(X0 + sx * 0.3, y + 0.75, zd); X.stone.push(fig); stone.box(X0 + sx * 0.3, y + 0.4, zd, 0.6, 0.7, 0.7, 0, stt);
         }
-        dark.box(X0 + sx * 0.04, g0 + 1.3, zd, 0.06, 2.6, 1.5); stone.box(X0 + sx * (d + 0.1), g0 + 2.85, zd, 1.2, 0.4, 3.2, 0, stt); for (const e of [-1.2, 1.2]) K.col.add(X0 + sx * (d + 0.35), g0, zd + e, 0, { sx: 0.8, sy: 0.67, sz: 0.8 }); for (let k = 0; k < 4; k++) stone.box(X0 + sx * (d + 0.8 + k * 0.32), g0 - 0.12 - k * 0.15, zd, 0.34, 0.2, 3.4, 0, stt); }
+        portal('door', X0 + sx * 0.08, zd, sx, 0, g0, 1.42, 'Wing doorway', { steps: 4 }); dark.box(X0 + sx * 0.04, g0 + 1.3, zd, 0.06, 2.6, 1.5); stone.box(X0 + sx * (d + 0.1), g0 + 2.85, zd, 1.2, 0.4, 3.2, 0, stt); for (const e of [-1.2, 1.2]) K.col.add(X0 + sx * (d + 0.35), g0, zd + e, 0, { sx: 0.8, sy: 0.67, sz: 0.8 }); for (let k = 0; k < 4; k++) stone.box(X0 + sx * (d + 0.8 + k * 0.32), g0 - 0.12 - k * 0.15, zd, 0.34, 0.2, 3.4, 0, stt); }
       // dormers behind the balustrade and chimneys on both slopes
       for (const u of [...OUT, ...BAY]) K.dormer.add(X0 - sx * 1.55, D.wing + 1.25, at(u), faceRy(sx, 0)); for (const e of [-1, 1]) { for (const o of [...COURT, CB]) K.dormer.add(sx * qx + sx * 1.55, D.wing + 1.25, sz * QC + e * o, faceRy(-sx, 0)); }
       // stacks where the survey shows them: eight pairs to each half wing
@@ -350,7 +352,7 @@ export function buildFounders(data, terrain) {
       for (const e of [-1, 1]) canted(xq, zq + e * CB, n, 0, 1.8, 0.9);
       brick.box(xq + n * d / 2, (D.wing - FOOT) / 2, zq, d, D.wing + FOOT, w, 0, bt); for (const y of [...fl.slice(1), D.wing - 0.35]) stone.box(xq + n * d / 2, y, zq, d + 0.4, 0.4, w + 0.4, 0, stt);
       for (const f of [1, 2, 3]) for (const o of [-1.55, 0, 1.55]) K.arch.add(xq + n * (d + 0.02), fl[f] + 1.7, zq + o, faceRy(n, 0)); for (const o of [-1.55, 0, 1.55]) K.small.add(xq + n * (d + 0.02), D.wing - 0.95, zq + o, faceRy(n, 0)); for (const f of [1, 2, 3]) for (const e of [-4.5, 4.5]) K.small.add(xq + n * (d + 0.02), fl[f] + 1.9, zq + e, faceRy(n, 0), { sx: 0.75, sy: 1.25, sz: 1 });
-      { const g0 = lvl(xq + n * 2, zq); dark.box(xq + n * (d + 0.03), g0 + 1.2, zq + 0.9, 0.06, 2.4, 1.3); if (g0 < -1) K.ground.add(xq + n * (d + 0.02), g0 + 1.9, zq - 1.0, faceRy(n, 0)); }
+      { const g0 = lvl(xq + n * 2, zq); portal('door', xq + n * (d + 0.07), zq + 0.9, n, 0, g0 + 0.02, 1.24, 'Quadrangle doorway', { court: true }); dark.box(xq + n * (d + 0.03), g0 + 1.2, zq + 0.9, 0.06, 2.4, 1.3); if (g0 < -1) K.ground.add(xq + n * (d + 0.02), g0 + 1.9, zq - 1.0, faceRy(n, 0)); }
       { const w = 9.2, pw = w / 2 + 0.2, ph = 3.2, sh = new T.Shape(); sh.moveTo(-pw, 0); sh.lineTo(pw, 0); sh.absellipse(0, 0, pw, ph, 0, Math.PI, false); const geo = new T.ExtrudeGeometry(sh, { depth: 1.0, bevelEnabled: false, curveSegments: 18 }); geo.rotateY(faceRy(n, 0)); geo.translate(xq + n * (d - 0.8), D.wing + 1.3, zq); X.stone.push(geo.index ? geo.toNonIndexed() : geo);
         brick.box(xq + n * (d - 0.4), D.wing + 0.7, zq, 0.9, 1.3, w, 0, bt); for (const o of [-1.4, 0, 1.4]) K.small.add(xq + n * (d + 0.07), D.wing + 0.75, zq + o, faceRy(n, 0)); const rim = new T.TorusGeometry(1, 0.06, 5, 20, Math.PI); rim.scale(pw, ph, 3); rim.rotateY(faceRy(n, 0)); rim.translate(xq + n * (d + 0.25), D.wing + 1.35, zq); X.stone.push(rim); }
       const c = xq + n * 0.35; for (const e of [-1, 1]) for (const [p, q] of [[w / 2, CB - 1.8], [CB + 1.8, lq / 2 - 2.6]]) balustrade(c, zq + e * p, c, zq + e * q, D.wing + 0.1);
@@ -360,7 +362,7 @@ export function buildFounders(data, terrain) {
     // the turrets that show in the courts, where the pavilions meet the other ranges
     for (const sz of [1, -1]) { turret(sx * (xP + 0.4), sz * (zP + 0.4), [faceRy(-sx, 0), faceRy(0, -sz), faceRy(-sx, -sz)]); turret(sx * (xP + 0.4), sz * (zC - 0.4), [faceRy(-sx, 0), faceRy(0, sz), faceRy(-sx, sz)]); }
     // main doorway of the middle pavilion
-    { const xd = sx * (HW + o1 + 0.9), g0 = lvl(xd + sx * 2, 0) + 0.6; dark.box(xd + sx * 0.03, g0 + 1.6, 0, 0.08, 3.2, 1.7); stone.box(xd + sx * 0.35, g0 + 3.5, 0, 0.9, 0.5, 4.0, 0, stt); for (const e of [-1.3, 1.3]) K.col.add(xd + sx * 0.45, g0, e, 0, { sx: 1, sy: 0.82, sz: 1 }); for (let k = 0; k < 4; k++) stone.box(xd + sx * (1.0 + k * 0.34), g0 - 0.12 - k * 0.16, 0, 0.36, 0.2, 5 + k * 0.4, 0, stt); }
+    { const xd = sx * (HW + o1 + 0.9), g0 = lvl(xd + sx * 2, 0) + 0.6; portal('door', xd + sx * 0.08, 0, sx, 0, g0, 1.62, 'Main doorway of the long front', { steps: 4, tall: true }); dark.box(xd + sx * 0.03, g0 + 1.6, 0, 0.08, 3.2, 1.7); stone.box(xd + sx * 0.35, g0 + 3.5, 0, 0.9, 0.5, 4.0, 0, stt); for (const e of [-1.3, 1.3]) K.col.add(xd + sx * 0.45, g0, e, 0, { sx: 1, sy: 0.82, sz: 1 }); for (let k = 0; k < 4; k++) stone.box(xd + sx * (1.0 + k * 0.34), g0 - 0.12 - k * 0.16, 0, 0.36, 0.2, 5 + k * 0.4, 0, stt); }
   }
 
   // ================= end ranges: tall arched windows over a ground floor (a colonnade on the court side), low tiled roof
@@ -389,7 +391,7 @@ export function buildFounders(data, terrain) {
     for (const [z, nz] of [[f0, -1], [f1, 1]]) {
       const rot = faceRy(0, nz), zz = z + nz * 0.02;
       // archway through the block
-      const gy = lvl(0, z + nz * 3), sh = new T.Shape(); sh.moveTo(-2.0, -0.3); sh.lineTo(-2.0, 2.9); sh.absarc(0, 2.9, 2.0, Math.PI, 0, true); sh.lineTo(2.0, -0.3); const am = new T.ShapeGeometry(sh, 14); am.rotateY(rot); am.translate(0, gy, z + nz * 0.05); archways.push(am);
+      if (nz === sz) portal('gate', 0, z + nz * 0.1, 0, nz, lvl(0, z + nz * 3), 3.9, sz < 0 ? 'North gate' : 'South gate', {}); const gy = lvl(0, z + nz * 3), sh = new T.Shape(); sh.moveTo(-2.0, -0.3); sh.lineTo(-2.0, 2.9); sh.absarc(0, 2.9, 2.0, Math.PI, 0, true); sh.lineTo(2.0, -0.3); const am = new T.ShapeGeometry(sh, 14); am.rotateY(rot); am.translate(0, gy, z + nz * 0.29); archways.push(am);
       for (let i = 0; i <= 14; i++) { const t = Math.PI * i / 14; stone.box(Math.cos(t) * 2.35, gy + 2.9 + Math.sin(t) * 2.35, z + nz * 0.12, 0.66, 0.66, 0.36, 0, stt); } for (const e of [-1, 1]) for (let k = 0; k < 5; k++) stone.box(e * 2.35, gy + 0.3 + k * 0.58, z + nz * 0.12, k % 2 ? 0.6 : 0.85, 0.5, 0.36, 0, stt);
       for (const x of [-5.45, 5.45]) { K.ground.add(x, fl[0] + 2.2, zz, rot); K.main.add(x, fl[1] + 2.0, zz, rot, { sx: 0.9, sy: 0.9, sz: 1 }); K.main.add(x, fl[2] + 1.9, zz, rot, { sx: 0.9, sy: 0.9, sz: 1 }); K.arch.add(x, fl[3] + 1.2, zz, rot, { sx: 0.9, sy: 0.75, sz: 1 }); K.top.add(x, D.end + 2.1, zz, rot, { sy: 0.8 }); }
       for (const x of [-1.05, 1.05]) { K.main.add(x, fl[2] + 2.3, zz, rot, { sx: 0.9, sy: 0.8, sz: 1 }); K.arch.add(x, fl[3] + 1.2, zz, rot, { sx: 0.9, sy: 0.75, sz: 1 }); K.top.add(x, D.end + 2.1, zz, rot, { sy: 0.8 }); }
@@ -513,5 +515,5 @@ export function buildFounders(data, terrain) {
   const blockers = rects.map(rectToScene), outline = rectToScene([-HW - 2.5, HW + 2.5, -HL - 2.75, HL + 2.75]), quads = [-1, 1].map(sz => rectToScene([-qx, qx, sz * QC - Q / 2, sz * QC + Q / 2]));
   const features = { entrance: toScene(0, -HL - 4), clockTower: toScene(0, -HL + 6.5), northQuad: toScene(0, -QC), southQuad: toScene(0, QC), lanternTower: toScene(0, 0), chapel: toScene(21, 0), gallery: toScene(-21, 0), diningHall: toScene(0, 5), dragonTower: toScene(0, HL - 7), foundersSquareFront: toScene(HW + 2, 0), southFront: toScene(0, HL + 4) };
   g.updateMatrixWorld(true);
-  return { group: g, blockers, outline, quads, features, toScene, update, y0, court, H: D.wing, dims: D };
+  return { group: g, blockers, outline, quads, features, portals, toScene, update, y0, court, H: D.wing, dims: D };
 }

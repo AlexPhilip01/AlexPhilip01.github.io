@@ -9,6 +9,7 @@ import { buildTrees, campusTrees } from './trees.js';
 import { buildSky, TIMES } from './sky.js';
 import { Pipeline, Mirror, LEVELS } from './render.js';
 import { buildDetail } from './detail.js';
+import { buildEntrances } from './entrances.js';
 import { buildEnvironment } from './environment.js';
 import { Grid } from './collision.js';
 import { Terrain } from './terrain.js';
@@ -45,9 +46,9 @@ function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<':
 
 async function main() {
   progress('Loading campus data…', 0.03);
-  let data, img, terrain, env;
+  let data, img, terrain, env, doorCfg;
   try {
-    [data, img, terrain, env] = await Promise.all([dataFile(BASE, 'campus.json').then(r => r.json()), loadImage('landcover.png'), Terrain.load(BASE), dataFile(BASE, 'environment.json').then(r => r.json())]);
+    [data, img, terrain, env, doorCfg] = await Promise.all([dataFile(BASE, 'campus.json').then(r => r.json()), loadImage('landcover.png'), Terrain.load(BASE), dataFile(BASE, 'environment.json').then(r => r.json()), dataFile(BASE, 'entrances.json').then(r => r.json())]); data.doors = doorCfg.doors; data.signs = doorCfg.signs;
   } catch (e) { fail('The campus data could not be loaded (' + e.message + '). Please reload the page.'); return; }
 
   // Phase 4B (environment.json): access register entries replace or join the ones in campus.json
@@ -84,6 +85,8 @@ async function main() {
   const founders = buildFounders(data, terrain); founders.features.foundersSquare = founders.toScene(data.founders.dims.W / 2 + 24, 0); scene.add(founders.group);
   progress('Building the campus…', 0.45); await nextFrame();
   const blds = buildBuildings(data, founders, terrain); scene.add(blds.group);
+  progress('Hanging the doors…', 0.55); await nextFrame();
+  const entrances = buildEntrances(doorCfg, { data, terrain, lc, founders, list: blds.list, phone: isPhone }); scene.add(entrances.group); sky.onChange(n => entrances.setNight(n));
   progress('Planting trees…', 0.6); await nextFrame();
   const trees = buildTrees(data, env, lc, founders, terrain, { phone: isPhone }); scene.add(trees.group);
   progress('Street furniture…', 0.72); await nextFrame();
@@ -139,7 +142,7 @@ async function main() {
   for (const [x, z, s] of campusTrees(data, env, lc, founders, isPhone)) grid.fillCircle(x, z, 0.3 * s, true);
   for (const [x, z] of data.furniture.lamps) if (offRoad(x, z) && !pointInPoly(x, z, founders.outline)) grid.fillCircle(x, z, 0.18, true);
   for (const [x, z] of data.furniture.bollards) if (offRoad(x, z) && !pointInPoly(x, z, founders.outline)) grid.fillCircle(x, z, 0.14, true);
-  surroundings.block(grid);
+  surroundings.block(grid); entrances.block(grid);
   scene.updateMatrixWorld(true);
   const box = new T.Box3();
   for (const g2 of [entrance.group, extras]) g2.traverse(o => {
@@ -252,6 +255,17 @@ async function main() {
     cardBody.querySelector('[data-act="drive"]').onclick = () => { const p = item ? item.centre : entryPos(e); if (p && tour.driveTo(p[0], p[1], e ? e.name : item.b.data.name || item.key)) { rig.setMode('chase'); toast('Driving to ' + (e ? e.name : item.b.data.name || 'building ' + item.key) + ' by road. Press any driving key to take over.'); } };
     cardBody.querySelector('[data-act="close"]').onclick = () => { dismissed = key; hideCard(); highlight(null); };
   }
+  // an entrance: what is known about the door itself. No interiors are modelled, so ENTER opens this panel instead
+  function showEntrance(d) {
+    const it = itemFor(d.building), q = d.look || {}, seen = /^AccessAble/.test(d.evidence || ''), access = d.gate ? 'Way through to the quadrangles.' : q.ramp && q.ramp !== 'front' ? `Ramp${q.steps ? ` and ${q.steps} steps` : ''} at this door.` : q.steps ? `${q.steps} step${q.steps > 1 ? 's' : ''} up to this door${seen ? '' : ', as drawn; not confirmed'}.` : seen ? 'No steps reported at this door.' : 'Step-free access is not confirmed here.';
+    shownKey = 'door'; dismissed = null; cardBody.innerHTML = `<p class="eyebrow"><span class="conf ${d.confidence === 'high' ? 'conf-map' : 'conf-unnamed'}">${{ high: 'Entrance photographed', medium: 'Entrance partly confirmed', low: 'Entrance place inferred' }[d.confidence] || 'Entrance'}</span></p><h2>${esc(d.name || '')}</h2><p class="func">${esc(d.role || 'Entrance')}</p><p>${esc(access)}${q.auto ? ' Automatic doors.' : ''}</p><p>The inside of this building is not modelled.</p><p class="sig">${esc(d.evidence || '')}.</p><div class="card-actions"><button class="btn small" data-act="about">About the building</button><button class="btn small ghost" data-act="close" aria-label="Close panel">Close</button></div>`;
+    card.classList.add('on'); card.dataset.key = 'door'; cardBody.querySelector('[data-act="about"]').onclick = () => { const e = ENTRIES.find(e => e.ref.building === d.building); if (it) selectItem(it); else if (e) showEntry(e); }; cardBody.querySelector('[data-act="close"]').onclick = () => hideCard();
+  }
+  const enterEl = $('enter'); let atDoor = null; $('enterBtn').onclick = () => { if (atDoor) showEntrance(atDoor); };
+  function doorPrompt() {
+    const fly = rig.mode === 'drone', x = fly ? camera.position.x : driver.x, z = fly ? camera.position.z : driver.z, busy = !hasStarted || map.open || tour.active || (!fly && (Math.abs(driver.v) > 7 || rig.mode === 'orbit')) || (fly && camera.position.y - terrain.sample(x, z) > 14);
+    const d = busy ? null : entrances.near(x, z, fly ? 14 : 20); if (d === atDoor) return; atDoor = d; enterEl.hidden = !d; if (d) $('enterName').textContent = d.name; else if (shownKey === 'door') hideCard();
+  }
   function hideCard() { card.classList.remove('on'); shownKey = null; }
   function focusOn(e, item) {
     const it = item || (e && e.ref.building ? itemFor(e.ref.building) : null);
@@ -290,7 +304,8 @@ async function main() {
       started();
     }
     if (e.repeat) return;
-    if (k === 'c') { cycleCam(); }
+    if (k === 'e' && atDoor && rig.mode !== 'drone') showEntrance(atDoor); else if (k === 'enter' && atDoor && document.activeElement === document.body) showEntrance(atDoor);
+    else if (k === 'c') { cycleCam(); }
     else if (k >= '1' && k <= '4') { rig.setMode(MODES[+k - 1]); setCamButton(); }
     else if (k === 'm') { map.setOpen(!map.open); }
     else if (k === 'escape') { if (map.open) map.setOpen(false); else if ($('help').hidden === false) $('help').hidden = true; else { hideCard(); highlight(null); } }
@@ -420,7 +435,7 @@ async function main() {
   function permitNote() { const n = tour.active || tour.autopilot ? null : notices.find(q => q.near(driver.x, driver.z)) || null; if (n && n !== inNotice) toast(n.text); inNotice = n; }
   let proxCheck = 0;
   function proximity() {
-    if (!hasStarted || tour.active || map.open || selected) return;
+    doorPrompt(); if (!hasStarted || tour.active || map.open || selected || shownKey === 'door') return;
     let best = null, bd = 1e9; for (const q of prox) { const d = Math.hypot(q.p[0] - driver.x, q.p[1] - driver.z); if (d < q.rad && d < bd) { bd = d; best = q; } }
     if (best && shownKey !== best.e.id) { if (dismissed !== best.e.id) showEntry(best.e, { auto: true }); }
     else if (!best && shownKey && shownKey !== 'start' && !selected && card.dataset.auto !== 'pinned') { hideCard(); dismissed = null; }
@@ -496,7 +511,7 @@ async function main() {
     sky.sky.position.copy(camera.position); trees.update(camera.position); founders.update(camera.position); if (detail) detail.update(camera.position, true); camera.updateMatrixWorld(); football.update(0, camera); tennis.update(0, camera); gridiron.update(0, camera); onlookers.update(0, camera); fleet.show(camera); traffic.show(camera); junction.view(camera); nearby(); car.root.visible = !hideCar;
     look.render(camera); const url = canvas.toDataURL('image/jpeg', 0.88); car.root.visible = true; return url;
   }
-  window.__rhul = { tennis, gridiron, onlookers, junction, fleet, keepDistance, car, traffic, football, env, start: entrance.start, THREE: T, renderer, scene, camera, driver, rig, tour, map, items, grid, lc, terrain, data, founders, keys, select: k => selectItem(itemFor(k)), entries: ENTRIES, frameAvg: () => frameAvg, trees, view, sun, sky, setTime, look, setLook, detail, lights: MT };
+  window.__rhul = { entrances, doorCfg, tennis, gridiron, onlookers, junction, fleet, keepDistance, car, traffic, football, env, start: entrance.start, THREE: T, renderer, scene, camera, driver, rig, tour, map, items, grid, lc, terrain, data, founders, keys, select: k => selectItem(itemFor(k)), entries: ENTRIES, frameAvg: () => frameAvg, trees, view, sun, sky, setTime, look, setLook, detail, lights: MT };
   if (/[?&]test\b/.test(location.search)) import('./devicetest.js').then(m => m.deviceTest(window.__rhul, setLook, readyAt)); // self-test for real devices
   void pointInPoly; void near;
 }

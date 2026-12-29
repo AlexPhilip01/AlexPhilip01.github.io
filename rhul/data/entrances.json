@@ -1,0 +1,5257 @@
+{
+"note": "Entrances and name signs. Written by tools/entrances.py; see PHASE5A_BUILDING_ENTRANCES.md and PHASE5A_BUILDING_SIGNAGE.md",
+"doors": [
+{
+"building": "davison",
+"role": "Main entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: Emily Wilding Davison Building (photographs; level, automatic, revolving door beside it)",
+"x": -72.09,
+"z": -84.01,
+"nx": -0.7323,
+"nz": 0.681,
+"look": {
+"leaves": 2,
+"w": 1.6,
+"c": "#8f8272",
+"f": "#8f8272",
+"side": 2,
+"top": 1,
+"auto": 1
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+9.58,
+4.47
+],
+"moved": 0.1,
+"path": {
+"m": 0.1,
+"kind": "path",
+"to": [
+-73.18,
+-82.84
+],
+"clear": true
+},
+"wall": -1.2
+},
+{
+"building": "davison",
+"role": "Second entrance",
+"confidence": "medium",
+"evidence": "Not photographed: plain glazed door assumed",
+"x": -25.86,
+"z": -115.97,
+"nx": 0.7557,
+"nz": -0.6549,
+"look": {
+"leaves": 2,
+"w": 1.5,
+"c": "#5b6067",
+"f": "#5b6067",
+"top": 1
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+13.09,
+1.1
+],
+"moved": 0.8,
+"path": {
+"m": 0.4,
+"kind": "path",
+"to": [
+-24.94,
+-117.25
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "windsor",
+"role": "Main entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: Windsor Building (photographs; two steps with a ramp beside them)",
+"x": -83.97,
+"z": -100.62,
+"nx": -0.5813,
+"nz": 0.8137,
+"look": {
+"leaves": 2,
+"w": 1.7,
+"c": "#2f3338",
+"f": "#2f3338",
+"side": 1,
+"top": 1
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+3.0,
+15.03
+],
+"moved": 2.2,
+"path": {
+"m": 2.0,
+"kind": "path",
+"to": [
+-85.1,
+-97.29
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "windsor",
+"role": "Main entrance, second doors",
+"confidence": "high",
+"evidence": "AccessAble guide: Windsor Building (photographs)",
+"x": -78.47,
+"z": -102.52,
+"nx": 0.7654,
+"nz": 0.6436,
+"look": {
+"leaves": 2,
+"w": 1.7,
+"c": "#2f3338",
+"f": "#2f3338",
+"side": 1,
+"top": 1
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+15.03,
+4.75
+],
+"moved": 1.2,
+"path": {
+"m": 0.4,
+"kind": "path",
+"to": [
+-77.02,
+-101.22
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "shilling",
+"role": "Main entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: Shilling Building (photographs; level, automatic, 185 cm)",
+"x": 199.38,
+"z": -127.96,
+"nx": 0.0173,
+"nz": -0.9999,
+"look": {
+"leaves": 2,
+"w": 1.85,
+"c": "#3b404c",
+"f": "#3b404c",
+"side": 2,
+"top": 1,
+"auto": 1,
+"panel": "#d8351f"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+2.71,
+56.83
+],
+"moved": 1.4,
+"path": {
+"m": 0.2,
+"kind": "path",
+"to": [
+199.4,
+-129.4
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "bedford",
+"role": "Main entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: Bedford Building (photographs; automatic, 219 cm, slate canopy on blue posts)",
+"x": 71.76,
+"z": -155.15,
+"nx": -0.0348,
+"nz": -0.9994,
+"look": {
+"leaves": 2,
+"w": 2.19,
+"c": "#2f3338",
+"f": "#2f3338",
+"side": 2,
+"auto": 1,
+"canopy": {
+"t": "slate",
+"c": "#565b62",
+"w": 6.2,
+"d": 1.9,
+"post": "#2c4f9e"
+}
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+6.79,
+6.15
+],
+"moved": 1.2,
+"path": {
+"m": 0.1,
+"kind": "path",
+"to": [
+71.85,
+-156.74
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "bedford",
+"role": "Second entrance",
+"confidence": "medium",
+"evidence": "Not photographed: plain glazed door assumed",
+"x": 67.41,
+"z": -124.33,
+"nx": -0.0182,
+"nz": 0.9998,
+"look": {
+"leaves": 2,
+"w": 1.5,
+"c": "#2f3338",
+"f": "#2f3338"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+23.56,
+17.12
+],
+"moved": 0.4,
+"path": {
+"m": 0.1,
+"kind": "path",
+"to": [
+67.43,
+-122.73
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "bourne",
+"role": "Main entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: Bourne Building (photographs; silver doors with low rails under the raised floor)",
+"x": 87.3,
+"z": -182.7,
+"nx": -1.0,
+"nz": -0.0,
+"look": {
+"leaves": 4,
+"w": 3.6,
+"c": "#a5acb1",
+"f": "#a5acb1",
+"side": 2,
+"top": 1,
+"guard": "#a5acb1"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+14.4,
+10.1
+],
+"moved": 3.0,
+"path": {
+"m": 0.6,
+"kind": "path",
+"to": [
+86.28,
+-182.66
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "bourne",
+"role": "South entrance",
+"confidence": "not drawn",
+"evidence": "Mapped as a main entrance at (137.1, -152.3), where the Bourne Annexe stands against the wall in this model; the two sources do not agree"
+},
+{
+"building": "bourne",
+"role": "East entrance",
+"confidence": "medium",
+"evidence": "Not photographed: plain glazed door assumed",
+"x": 158.5,
+"z": -166.6,
+"nx": 1.0,
+"nz": -0.0,
+"look": {
+"leaves": 2,
+"w": 1.5,
+"c": "#a5acb1",
+"f": "#a5acb1"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+28.4,
+1.1
+],
+"moved": 2.3,
+"path": {
+"m": 4.5,
+"kind": "path",
+"to": [
+164.6,
+-166.6
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "mccrea",
+"role": "Right wing entrance",
+"confidence": "medium",
+"evidence": "AccessAble guide, McCrea Building: left and right wing entrances are step-free. Not photographed",
+"x": -19.14,
+"z": -171.39,
+"nx": -0.5622,
+"nz": 0.827,
+"look": {
+"leaves": 2,
+"w": 1.6,
+"c": "#2f3338",
+"f": "#2f3338",
+"side": 1,
+"top": 1
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+10.87,
+7.93
+],
+"moved": 3.6,
+"path": {
+"m": 1.3,
+"kind": "path",
+"to": [
+-18.9,
+-169.36
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "mccrea",
+"role": "Left wing entrance",
+"confidence": "medium",
+"evidence": "AccessAble guide, McCrea Building: left and right wing entrances are step-free. Not photographed",
+"x": -12.54,
+"z": -166.9,
+"nx": -0.5622,
+"nz": 0.827,
+"look": {
+"leaves": 2,
+"w": 1.6,
+"c": "#2f3338",
+"f": "#2f3338",
+"side": 1,
+"top": 1
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+2.89,
+15.92
+],
+"moved": 3.6,
+"path": {
+"m": 0.3,
+"kind": "path",
+"to": [
+-13.65,
+-165.71
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "moore",
+"role": "Main entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: Moore Building (photographs; automatic door, glass canopy, ramp on the left, steps)",
+"x": -35.9,
+"z": -197.32,
+"nx": -0.3345,
+"nz": 0.9424,
+"look": {
+"leaves": 2,
+"w": 1.6,
+"c": "#6f757b",
+"f": "#6f757b",
+"side": 1,
+"top": 1,
+"auto": 1,
+"canopy": {
+"t": "glass",
+"c": "#8f979c",
+"w": 4.2,
+"d": 1.6
+},
+"steps": 2,
+"ramp": "left",
+"rail": "#70777c"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+3.79,
+1.95
+],
+"moved": 0.6,
+"path": {
+"m": 0.7,
+"kind": "path",
+"to": [
+-35.92,
+-196.35
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "moore-annexe",
+"role": "Main entrance",
+"confidence": "low",
+"evidence": "AccessAble guide: Moore Annexe (photographs; white glazed porch between red-brick ranges, flat lead canopy, ramp on the left)",
+"x": -55.7,
+"z": -241.5,
+"nx": -0.8995,
+"nz": 0.4369,
+"look": {
+"leaves": 2,
+"w": 1.7,
+"c": "#e9e9e4",
+"f": "#e9e9e4",
+"side": 2,
+"top": 1,
+"porch": 1.1,
+"canopy": {
+"t": "flat",
+"c": "#6d747c",
+"w": 4.0,
+"d": 1.5
+},
+"guard": "#8d9498"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+3.89,
+3.89
+],
+"path": {
+"m": 22.4,
+"kind": "path",
+"to": [
+-72.22,
+-257.32
+],
+"clear": false
+},
+"wall": 0
+},
+{
+"building": "computer-centre",
+"role": "Main entrance",
+"confidence": "medium",
+"evidence": "AccessAble guide: Computer Centre (photographs; blue door beside the tower, ramp on the right with galvanised rails)",
+"x": -76.45,
+"z": -181.45,
+"nx": 0.8376,
+"nz": -0.5463,
+"look": {
+"leaves": 1,
+"w": 1.0,
+"c": "#2a86c8",
+"f": "#e8e8e4",
+"vision": 1,
+"canopy": {
+"t": "flat",
+"c": "#c9ccca",
+"w": 1.9,
+"d": 0.9
+},
+"rail": "#a9b0b4",
+"ramp": "right",
+"steps": 2
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+1.37,
+1.37
+],
+"path": {
+"m": 7.3,
+"kind": "path",
+"to": [
+-68.0,
+-180.7
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "tolansky",
+"role": "Front main entrance",
+"confidence": "medium",
+"evidence": "AccessAble guide: Tolansky Laboratory (photographs; orange-brown timber doors, 156 cm, ramp with red rails). One of four mapped doors; which one is a judgement",
+"x": 75.44,
+"z": -241.09,
+"nx": -0.8742,
+"nz": -0.4856,
+"look": {
+"leaves": 2,
+"w": 1.56,
+"c": "#9a4f25",
+"f": "#8a451f",
+"side": 2,
+"top": 1,
+"ramp": "front",
+"rail": "#b5342b",
+"wood": 1
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+1.93,
+2.19
+],
+"moved": 2.3,
+"path": {
+"m": 1.6,
+"kind": "path",
+"to": [
+73.24,
+-240.54
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "tolansky",
+"role": "Rear entrance",
+"confidence": "medium",
+"evidence": "AccessAble guide: Tolansky Laboratory (rear entrances have pale metal doors)",
+"x": 47.8,
+"z": -234.2,
+"nx": -1.0,
+"nz": -0.0,
+"look": {
+"leaves": 1,
+"w": 0.9,
+"c": "#d6dfe2",
+"f": "#d6dfe2"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+19.7,
+5.6
+],
+"moved": 1.1,
+"path": {
+"m": 0.1,
+"kind": "path",
+"to": [
+46.2,
+-234.29
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "tolansky",
+"role": "Side entrance",
+"confidence": "medium",
+"evidence": "AccessAble guide: Tolansky Laboratory (rear entrances have pale metal doors)",
+"x": 82.34,
+"z": -235.13,
+"nx": 0.7265,
+"nz": 0.6872,
+"look": {
+"leaves": 1,
+"w": 0.9,
+"c": "#d6dfe2",
+"f": "#d6dfe2"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+2.85,
+2.24
+],
+"moved": 0.8,
+"path": {
+"m": 0.1,
+"kind": "path",
+"to": [
+83.42,
+-233.96
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "wilson",
+"role": "Front right entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: Wilson Laboratory (photographs; level, automatic, 105 cm)",
+"x": 79.0,
+"z": -250.4,
+"nx": -1.0,
+"nz": -0.0,
+"look": {
+"leaves": 2,
+"w": 1.5,
+"c": "#7d848b",
+"f": "#7d848b",
+"side": 1,
+"top": 1,
+"auto": 1,
+"canopy": {
+"t": "flat",
+"c": "#7f3a2c",
+"w": 3.0,
+"d": 1.2
+}
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+7.4,
+10.6
+],
+"moved": 0.2,
+"path": {
+"m": 5.8,
+"kind": "path",
+"to": [
+72.48,
+-247.41
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "wolfson",
+"role": "Main entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: Wolfson Laboratory (photographs; level, automatic, 205 cm, dark canopy, blue panel with the name)",
+"x": 180.37,
+"z": -178.06,
+"nx": 0.9991,
+"nz": -0.0415,
+"look": {
+"leaves": 2,
+"w": 2.05,
+"c": "#6a6d74",
+"f": "#6a6d74",
+"side": 1,
+"top": 1,
+"auto": 1,
+"canopy": {
+"t": "flat",
+"c": "#2b2f31",
+"w": 6.4,
+"d": 1.6
+},
+"panel": "#1d4a8f",
+"guard": "#a9b0b4"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+19.6,
+21.62
+],
+"moved": 1.0,
+"path": {
+"m": 0.0,
+"kind": "path",
+"to": [
+181.97,
+-178.1
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "wolfson",
+"role": "Staircase door",
+"confidence": "medium",
+"evidence": "Not photographed: plain metal door assumed",
+"x": 166.22,
+"z": -175.41,
+"nx": -0.9994,
+"nz": 0.0348,
+"look": {
+"leaves": 1,
+"w": 0.95,
+"c": "#6a6d74",
+"f": "#6a6d74",
+"vision": 1
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+19.39,
+35.49
+],
+"moved": 0.3,
+"path": {
+"m": 0.0,
+"kind": "path",
+"to": [
+164.6,
+-175.36
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "queens",
+"role": "Main entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: Queen's Building (photographs; level, automatic, 210 cm)",
+"x": 198.34,
+"z": -207.24,
+"nx": -0.9932,
+"nz": 0.1161,
+"look": {
+"leaves": 2,
+"w": 2.1,
+"c": "#77707f",
+"f": "#77707f",
+"side": 2,
+"top": 1,
+"auto": 1,
+"canopy": {
+"t": "glass",
+"c": "#5c2b33",
+"w": 6.0,
+"d": 1.8
+},
+"guard": "#a9b0b4"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+45.79,
+24.73
+],
+"moved": 1.4,
+"path": {
+"m": 0.9,
+"kind": "path",
+"to": [
+197.64,
+-207.16
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "queens",
+"role": "Rear entrance",
+"confidence": "medium",
+"evidence": "Mapped as step-free; not photographed",
+"x": 231.79,
+"z": -184.79,
+"nx": 0.0099,
+"nz": 1.0,
+"look": {
+"leaves": 2,
+"w": 1.5,
+"c": "#77707f",
+"f": "#77707f"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+35.36,
+6.94
+],
+"moved": 1.3,
+"path": {
+"m": 6.3,
+"kind": "path",
+"to": [
+226.17,
+-180.37
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "international",
+"role": "Main entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: International Building (photographs; projecting silver porch, level)",
+"x": 31.34,
+"z": -304.39,
+"nx": 0.6644,
+"nz": -0.7474,
+"look": {
+"leaves": 2,
+"w": 1.8,
+"c": "#a5acb1",
+"f": "#a5acb1",
+"side": 1,
+"top": 0,
+"porch": 1.3,
+"canopy": {
+"t": "flat",
+"c": "#b7bcc0",
+"w": 3.0,
+"d": 1.5
+}
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+11.15,
+18.95
+],
+"moved": 0.5,
+"path": {
+"m": 22.6,
+"kind": "path",
+"to": [
+20.91,
+-286.17
+],
+"clear": false
+},
+"wall": 0
+},
+{
+"building": "john-bowyer",
+"role": "Main entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: John Bowyer Building (photographs; slight ramp, manual doors)",
+"x": 207.3,
+"z": -134.0,
+"nx": 0.0,
+"nz": 1.0,
+"look": {
+"leaves": 2,
+"w": 1.5,
+"c": "#5b6b78",
+"f": "#5b6b78",
+"mid": 1
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+18.2,
+13.3
+],
+"moved": 0.9,
+"path": {
+"m": 0.9,
+"kind": "path",
+"to": [
+207.27,
+-131.54
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "munro-fox-lab",
+"role": "Main entrance",
+"confidence": "low",
+"evidence": "AccessAble guide: Munro Fox Laboratory (photographs; cream doors reached by a long timber ramp and steps under the Bourne Building)",
+"x": 147.0,
+"z": -220.47,
+"nx": 1.0,
+"nz": -0.0,
+"look": {
+"leaves": 2,
+"w": 1.5,
+"c": "#c9bfa4",
+"f": "#c9bfa4",
+"top": 0,
+"steps": 4,
+"ramp": "right",
+"rail": "#8d9498"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+7.53,
+13.97
+],
+"path": {
+"m": 12.5,
+"kind": "path",
+"to": [
+148.6,
+-208.0
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "boilerhouse",
+"role": "Main entrance",
+"confidence": "medium",
+"evidence": "Not photographed: glazed doors assumed in the metal-clad link",
+"x": -5.27,
+"z": -271.9,
+"nx": 0.5369,
+"nz": -0.8437,
+"look": {
+"leaves": 2,
+"w": 1.8,
+"c": "#2f3338",
+"f": "#2f3338",
+"side": 1,
+"top": 1
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+2.05,
+4.47
+],
+"moved": 1.1,
+"path": {
+"m": 1.1,
+"kind": "path",
+"to": [
+-5.13,
+-274.08
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "boilerhouse-2",
+"role": "Café entrance",
+"confidence": "medium",
+"evidence": "Not photographed: glazed doors assumed",
+"x": -4.78,
+"z": -281.16,
+"nx": 0.6976,
+"nz": 0.7165,
+"look": {
+"leaves": 2,
+"w": 1.6,
+"c": "#26231f",
+"f": "#26231f",
+"top": 1
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+7.51,
+3.1
+],
+"moved": 0.9,
+"path": {
+"m": 0.0,
+"kind": "path",
+"to": [
+-3.66,
+-280.02
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "williams",
+"role": "Left entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: Williams Building (photographs; blue door, ramp with blue rails)",
+"x": -95.81,
+"z": -193.14,
+"nx": 0.6574,
+"nz": 0.7536,
+"look": {
+"leaves": 1,
+"w": 0.95,
+"c": "#2c7fc4",
+"f": "#e8e8e4",
+"vision": 1,
+"rail": "#2f8fd0",
+"ramp": "front"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+20.32,
+10.87
+],
+"moved": 1.4,
+"path": {
+"m": 1.0,
+"kind": "road",
+"to": [
+-94.13,
+-191.19
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "williams",
+"role": "Main entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: Williams Building (photographs; blue door in a deep recess, brick steps, ramp on the left, blue rails)",
+"x": -82.04,
+"z": -205.15,
+"nx": 0.6574,
+"nz": 0.7536,
+"look": {
+"leaves": 1,
+"w": 1.1,
+"c": "#2c7fc4",
+"f": "#e8e8e4",
+"vision": 1,
+"steps": 4,
+"ramp": "left",
+"rail": "#2f8fd0",
+"brickstep": 1
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+2.05,
+29.14
+],
+"moved": 1.1,
+"path": {
+"m": 10.1,
+"kind": "road",
+"to": [
+-87.8,
+-196.5
+],
+"clear": true
+},
+"wall": -0.01
+},
+{
+"building": "theatre",
+"role": "Caryl Churchill Theatre entrance",
+"confidence": "medium",
+"evidence": "AccessAble guide: Katharine Worth Building (photographs; wide glazed foyer under a dark canopy that carries the name)",
+"x": 159.4,
+"z": -456.0,
+"nx": -0.124,
+"nz": 0.9923,
+"look": {
+"leaves": 2,
+"w": 1.9,
+"c": "#3a3d42",
+"f": "#3a3d42",
+"side": 2,
+"top": 0,
+"auto": 1,
+"canopy": {
+"t": "fascia",
+"c": "#3f4247",
+"w": 6.0,
+"d": 1.4
+},
+"guard": "#a9b0b4"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+4.03,
+4.03
+],
+"path": {
+"m": 11.9,
+"kind": "road",
+"to": [
+159.58,
+-442.55
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "theatre",
+"role": "Katharine Worth Building entrance",
+"confidence": "low",
+"evidence": "AccessAble guide: Katharine Worth Building (photographs; white portico on the left side, steps and a ramp on the left)",
+"x": 136.75,
+"z": -451.5,
+"nx": -0.999,
+"nz": 0.0454,
+"look": {
+"leaves": 2,
+"w": 1.26,
+"c": "#1f2a2a",
+"f": "#eceae4",
+"vision": 1,
+"steps": 2,
+"ramp": "left",
+"rail": "#8d9498",
+"canopy": {
+"t": "portico",
+"c": "#eceae4",
+"w": 2.9,
+"d": 1.5
+}
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+5.51,
+5.51
+],
+"path": {
+"m": 10.9,
+"kind": "road",
+"to": [
+136.22,
+-440.54
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "sports",
+"role": "Main entrance",
+"confidence": "low",
+"evidence": "AccessAble guide: Sports Centre (photographs; half-glazed grey doors under a timber and glass pergola, slight ramp with blue rails)",
+"x": 371.58,
+"z": 180.19,
+"nx": 0.0184,
+"nz": 0.9998,
+"look": {
+"leaves": 2,
+"w": 1.7,
+"c": "#4a5259",
+"f": "#4a5259",
+"half": 1,
+"canopy": {
+"t": "pergola",
+"c": "#7a5c42",
+"w": 3.0,
+"d": 4.2
+},
+"rail": "#2b4fa8",
+"ramp": "front"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+2.85,
+5.29
+],
+"path": {
+"m": 9.6,
+"kind": "path",
+"to": [
+380.75,
+184.63
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "hub",
+"role": "Main entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: The Hub (photographs; automatic, 165 cm, steps and a long ramp)",
+"x": 218.62,
+"z": -16.0,
+"nx": 0.0,
+"nz": -1.0,
+"look": {
+"leaves": 2,
+"w": 1.65,
+"c": "#4c5158",
+"f": "#4c5158",
+"side": 2,
+"top": 0,
+"auto": 1,
+"guard": "#22262a"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+2.12,
+1.97
+],
+"moved": 0.3,
+"path": {
+"m": 0.2,
+"kind": "path",
+"to": [
+218.44,
+-17.44
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "hub",
+"role": "North entrance",
+"confidence": "medium",
+"evidence": "Not photographed: plain glazed door assumed",
+"x": 189.82,
+"z": -23.68,
+"nx": 0.0616,
+"nz": -0.9981,
+"look": {
+"leaves": 2,
+"w": 1.5,
+"c": "#4c5158",
+"f": "#4c5158"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+21.36,
+19.22
+],
+"moved": 0.3,
+"path": {
+"m": 0.0,
+"kind": "path",
+"to": [
+189.89,
+-25.28
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "hub",
+"role": "South entrance",
+"confidence": "medium",
+"evidence": "Not photographed: plain glazed door assumed",
+"x": 216.14,
+"z": 10.93,
+"nx": -0.0238,
+"nz": 0.9997,
+"look": {
+"leaves": 2,
+"w": 1.5,
+"c": "#4c5158",
+"f": "#4c5158"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+2.86,
+18.15
+],
+"moved": 1.9,
+"path": {
+"m": 0.3,
+"kind": "path",
+"to": [
+216.1,
+12.8
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "hub-south",
+"role": "Main entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: Medicine (photographs; dark portal with the name in white letters, wall lamps, level)",
+"x": 160.3,
+"z": 17.0,
+"nx": 0.0,
+"nz": -1.0,
+"look": {
+"leaves": 2,
+"w": 1.5,
+"c": "#1b1d20",
+"f": "#1b1d20",
+"side": 1,
+"top": 1,
+"auto": 1,
+"canopy": {
+"t": "portal",
+"c": "#3d3e44",
+"w": 5.0,
+"d": 0.9
+},
+"wall_lamps": 1
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+9.3,
+15.7
+],
+"moved": 0.1,
+"path": {
+"m": 0.1,
+"kind": "path",
+"to": [
+160.38,
+15.4
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "B28",
+"role": "Main entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: Jane Holloway Hall (photographs; white boarded door with two small panes under a white bracketed hood)",
+"x": -47.73,
+"z": 129.96,
+"nx": -0.8903,
+"nz": 0.4553,
+"look": {
+"leaves": 1,
+"w": 0.95,
+"c": "#eeeee8",
+"f": "#eeeee8",
+"panes": 1,
+"canopy": {
+"t": "hood",
+"c": "#f2f1ec",
+"w": 1.9,
+"d": 0.9
+},
+"guard": "#1c1f22"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+6.0,
+3.88
+],
+"moved": 0.8,
+"path": {
+"m": 0.4,
+"kind": "path",
+"to": [
+-48.85,
+130.91
+],
+"clear": true
+},
+"wall": 0.92
+},
+{
+"building": "union",
+"role": "Main entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: Students' Union (photographs; black doors with side panels, set back between round black columns, slight ramp)",
+"x": 87.3,
+"z": -294.29,
+"nx": -0.9087,
+"nz": 0.4175,
+"look": {
+"leaves": 2,
+"w": 1.7,
+"c": "#17191b",
+"f": "#17191b",
+"side": 2,
+"top": 1,
+"auto": 1,
+"canopy": {
+"t": "columns",
+"c": "#8f3f31",
+"w": 6.4,
+"d": 1.2
+}
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+5.27,
+15.09
+],
+"moved": 0.2,
+"path": {
+"m": 0.1,
+"kind": "path",
+"to": [
+85.8,
+-293.74
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "union",
+"role": "Second entrance",
+"confidence": "medium",
+"evidence": "Not photographed: plain glazed door assumed",
+"x": 101.5,
+"z": -281.0,
+"nx": 0.0,
+"nz": 1.0,
+"look": {
+"leaves": 2,
+"w": 1.5,
+"c": "#17191b",
+"f": "#17191b"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+19.5,
+1.5
+],
+"moved": 0.7,
+"path": {
+"m": 0.4,
+"kind": "path",
+"to": [
+101.39,
+-279.05
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "packhorse",
+"role": "Front entrance",
+"confidence": "medium",
+"evidence": "AccessAble guide: The Packhorse (photographs; black panelled door with small panes, slight ramp)",
+"x": 42.16,
+"z": -361.94,
+"nx": 0.1372,
+"nz": 0.9905,
+"look": {
+"leaves": 1,
+"w": 0.9,
+"c": "#17191b",
+"f": "#e9e8e3",
+"panes": 1,
+"wood": 1
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+7.72,
+11.97
+],
+"moved": 7.6,
+"path": {
+"m": 7.8,
+"kind": "path",
+"to": [
+44.9,
+-352.96
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "B64",
+"role": "Staircase entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: Gowar (photographs; grey glazed door with a side window, purple panel, lamp)",
+"x": 233.7,
+"z": 172.42,
+"nx": -0.4899,
+"nz": 0.8718,
+"look": {
+"leaves": 1,
+"w": 0.92,
+"c": "#7d848a",
+"f": "#7d848a",
+"side": 1,
+"top": 1,
+"mid": 1,
+"panel": "#4a162b"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+7.47,
+31.74
+],
+"moved": 0.8,
+"path": {
+"m": 0.8,
+"kind": "path",
+"to": [
+232.47,
+174.46
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "B64",
+"role": "Staircase entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: Gowar (photographs; grey glazed door with a side window, purple panel, lamp)",
+"x": 205.6,
+"z": 157.84,
+"nx": -0.0218,
+"nz": 0.9998,
+"look": {
+"leaves": 1,
+"w": 0.92,
+"c": "#7d848a",
+"f": "#7d848a",
+"side": 1,
+"top": 1,
+"mid": 1,
+"panel": "#4a162b"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+1.61,
+3.43
+],
+"moved": 1.8,
+"path": {
+"m": 0.0,
+"kind": "path",
+"to": [
+205.58,
+159.42
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "B64",
+"role": "Staircase entrance",
+"confidence": "medium",
+"evidence": "AccessAble guide: Gowar (photographs; grey glazed door with a side window, purple panel, lamp)",
+"x": 178.74,
+"z": 156.82,
+"nx": -0.2227,
+"nz": 0.9749,
+"look": {
+"leaves": 1,
+"w": 0.92,
+"c": "#7d848a",
+"f": "#7d848a",
+"side": 1,
+"top": 1,
+"mid": 1,
+"panel": "#4a162b"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+2.91,
+0.18
+],
+"moved": 2.1,
+"path": {
+"m": 2.2,
+"kind": "path",
+"to": [
+179.6,
+160.17
+],
+"clear": true
+},
+"wall": 0.21
+},
+{
+"building": "B64",
+"role": "End entrance",
+"confidence": "medium",
+"evidence": "AccessAble guide: Gowar (photographs; grey glazed door with a side window, purple panel, lamp)",
+"x": 247.22,
+"z": 182.59,
+"nx": -0.8832,
+"nz": -0.469,
+"look": {
+"leaves": 1,
+"w": 0.92,
+"c": "#7d848a",
+"f": "#7d848a",
+"side": 1,
+"top": 1,
+"mid": 1,
+"panel": "#4a162b"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+2.92,
+0.0
+],
+"moved": 0.9,
+"path": {
+"m": 2.5,
+"kind": "path",
+"to": [
+245.03,
+184.22
+],
+"clear": true
+},
+"wall": 0.32
+},
+{
+"building": "B66",
+"role": "Staircase entrance",
+"confidence": "medium",
+"evidence": "AccessAble guide: Wedderburn (photographs; grey glazed door with a side window, red panel)",
+"x": 203.02,
+"z": 192.54,
+"nx": 0.435,
+"nz": -0.9004,
+"look": {
+"leaves": 1,
+"w": 0.92,
+"c": "#7d848a",
+"f": "#7d848a",
+"side": 1,
+"top": 1,
+"mid": 1,
+"panel": "#6a141c"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+4.0,
+1.61
+],
+"moved": 3.1,
+"path": {
+"m": 3.4,
+"kind": "path",
+"to": [
+202.77,
+187.79
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "B66",
+"role": "Staircase entrance",
+"confidence": "medium",
+"evidence": "AccessAble guide: Wedderburn (photographs; grey glazed door with a side window, red panel)",
+"x": 270.13,
+"z": 194.31,
+"nx": -0.5893,
+"nz": -0.808,
+"look": {
+"leaves": 1,
+"w": 0.92,
+"c": "#7d848a",
+"f": "#7d848a",
+"side": 1,
+"top": 1,
+"mid": 1,
+"panel": "#6a141c"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+1.61,
+10.51
+],
+"moved": 1.7,
+"path": {
+"m": 0.3,
+"kind": "path",
+"to": [
+268.96,
+193.13
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "B66",
+"role": "Staircase entrance",
+"confidence": "medium",
+"evidence": "AccessAble guide: Wedderburn (photographs; grey glazed door with a side window, red panel)",
+"x": 175.04,
+"z": 184.19,
+"nx": 0.7255,
+"nz": -0.6882,
+"look": {
+"leaves": 1,
+"w": 0.92,
+"c": "#7d848a",
+"f": "#7d848a",
+"side": 1,
+"top": 1,
+"mid": 1,
+"panel": "#6a141c"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+11.05,
+3.16
+],
+"moved": 3.5,
+"path": {
+"m": 1.6,
+"kind": "path",
+"to": [
+177.18,
+181.83
+],
+"clear": true
+},
+"wall": 0.01
+},
+{
+"building": "B66",
+"role": "Staircase entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: Wedderburn (photographs; grey glazed door with a side window, red panel)",
+"x": 239.16,
+"z": 192.98,
+"nx": 0.1197,
+"nz": -0.9928,
+"look": {
+"leaves": 1,
+"w": 0.92,
+"c": "#7d848a",
+"f": "#7d848a",
+"side": 1,
+"top": 1,
+"mid": 1,
+"panel": "#6a141c"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+1.72,
+3.63
+],
+"moved": 0.5,
+"path": {
+"m": 2.9,
+"kind": "path",
+"to": [
+240.17,
+188.59
+],
+"clear": true
+},
+"wall": 0.01
+},
+{
+"building": "reid-2",
+"role": "Block entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: Reid (photographs; black glazed door under a thin black canopy)",
+"x": 219.53,
+"z": -90.35,
+"nx": -0.9974,
+"nz": -0.0724,
+"look": {
+"leaves": 1,
+"w": 1.02,
+"c": "#17191b",
+"f": "#17191b",
+"canopy": {
+"t": "flat",
+"c": "#1b1d1f",
+"w": 3.4,
+"d": 1.3
+},
+"steps": 1
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+7.71,
+4.31
+],
+"moved": 0.7,
+"path": {
+"m": 0.9,
+"kind": "path",
+"to": [
+218.8,
+-90.4
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "reid-2",
+"role": "Block entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: Reid (photographs; black glazed door under a thin black canopy)",
+"x": 237.38,
+"z": -94.35,
+"nx": 0.0172,
+"nz": -0.9999,
+"look": {
+"leaves": 1,
+"w": 1.02,
+"c": "#17191b",
+"f": "#17191b",
+"canopy": {
+"t": "flat",
+"c": "#1b1d1f",
+"w": 3.4,
+"d": 1.3
+},
+"steps": 1
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+17.54,
+19.17
+],
+"moved": 1.4,
+"path": {
+"m": 0.2,
+"kind": "path",
+"to": [
+237.4,
+-95.77
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "reid-2",
+"role": "Block entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: Reid (photographs; black glazed door under a thin black canopy)",
+"x": 253.08,
+"z": -94.08,
+"nx": 0.0172,
+"nz": -0.9999,
+"look": {
+"leaves": 1,
+"w": 1.02,
+"c": "#17191b",
+"f": "#17191b",
+"canopy": {
+"t": "flat",
+"c": "#1b1d1f",
+"w": 3.4,
+"d": 1.3
+},
+"steps": 1
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+33.25,
+3.46
+],
+"moved": 1.0,
+"path": {
+"m": 0.5,
+"kind": "path",
+"to": [
+253.09,
+-95.14
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "reid-1",
+"role": "Block entrance",
+"confidence": "low",
+"evidence": "AccessAble guide: Reid (photographs; black glazed door under a thin black canopy). Only one of the block entrances is shown",
+"x": 287.01,
+"z": -128.04,
+"nx": -0.9993,
+"nz": -0.0384,
+"look": {
+"leaves": 1,
+"w": 1.02,
+"c": "#17191b",
+"f": "#17191b",
+"canopy": {
+"t": "flat",
+"c": "#1b1d1f",
+"w": 3.4,
+"d": 1.3
+},
+"steps": 1
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+26.8,
+26.8
+],
+"path": {
+"m": 1.2,
+"kind": "path",
+"to": [
+284.25,
+-128.18
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "reid-3",
+"role": "Block entrance",
+"confidence": "low",
+"evidence": "AccessAble guide: Reid (photographs; black glazed door under a thin black canopy). Only one of the block entrances is shown",
+"x": 287.44,
+"z": -91.2,
+"nx": 0.0672,
+"nz": -0.9977,
+"look": {
+"leaves": 1,
+"w": 1.02,
+"c": "#17191b",
+"f": "#17191b",
+"canopy": {
+"t": "flat",
+"c": "#1b1d1f",
+"w": 3.4,
+"d": 1.3
+},
+"steps": 1
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+12.36,
+12.36
+],
+"path": {
+"m": 0.9,
+"kind": "path",
+"to": [
+287.58,
+-93.71
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "butler",
+"role": "Block entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: Butler (photographs; dark grey glazed door with a full-height handle, in a pale rendered bay)",
+"x": 266.38,
+"z": -48.76,
+"nx": -0.0547,
+"nz": 0.9985,
+"look": {
+"leaves": 1,
+"w": 0.92,
+"c": "#474b57",
+"f": "#474b57",
+"mid": 1,
+"top": 1,
+"surround": "#d9dad6"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+32.17,
+4.39
+],
+"moved": 0.3,
+"path": {
+"m": 0.4,
+"kind": "path",
+"to": [
+266.61,
+-47.36
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "butler",
+"role": "Block entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: Butler (photographs; dark grey glazed door with a full-height handle, in a pale rendered bay)",
+"x": 283.91,
+"z": -47.8,
+"nx": -0.0547,
+"nz": 0.9985,
+"look": {
+"leaves": 1,
+"w": 0.92,
+"c": "#474b57",
+"f": "#474b57",
+"mid": 1,
+"top": 1,
+"surround": "#d9dad6"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+14.62,
+21.94
+],
+"moved": 0.1,
+"path": {
+"m": 0.5,
+"kind": "path",
+"to": [
+283.82,
+-46.7
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "butler",
+"role": "Block entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: Butler (photographs; dark grey glazed door with a full-height handle, in a pale rendered bay)",
+"x": 228.33,
+"z": -45.65,
+"nx": 0.1305,
+"nz": 0.9915,
+"look": {
+"leaves": 1,
+"w": 0.92,
+"c": "#474b57",
+"f": "#474b57",
+"mid": 1,
+"top": 1,
+"surround": "#d9dad6"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+21.85,
+16.47
+],
+"moved": 0.3,
+"path": {
+"m": 0.9,
+"kind": "path",
+"to": [
+228.6,
+-43.2
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "tuke",
+"role": "Block entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: Tuke (photographs; dark grey glazed door with a full-height handle, in a pale rendered bay)",
+"x": 248.7,
+"z": -29.7,
+"nx": 0.0,
+"nz": -1.0,
+"look": {
+"leaves": 1,
+"w": 0.92,
+"c": "#474b57",
+"f": "#474b57",
+"mid": 1,
+"top": 1,
+"surround": "#d9dad6"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+18.7,
+20.8
+],
+"moved": 0.5,
+"path": {
+"m": 1.0,
+"kind": "path",
+"to": [
+249.07,
+-30.39
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "tuke",
+"role": "Block entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: Tuke (photographs; dark grey glazed door with a full-height handle, in a pale rendered bay)",
+"x": 280.77,
+"z": -24.16,
+"nx": 0.4412,
+"nz": -0.8974,
+"look": {
+"leaves": 1,
+"w": 0.92,
+"c": "#474b57",
+"f": "#474b57",
+"mid": 1,
+"top": 1,
+"surround": "#d9dad6"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+12.56,
+0.81
+],
+"moved": 1.8,
+"path": {
+"m": 0.2,
+"kind": "path",
+"to": [
+281.56,
+-25.79
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "williamson",
+"role": "Block entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: Williamson (photographs; dark grey glazed door with a full-height handle, in a pale rendered bay)",
+"x": 191.15,
+"z": -78.53,
+"nx": -0.9983,
+"nz": 0.0574,
+"look": {
+"leaves": 1,
+"w": 0.92,
+"c": "#474b57",
+"f": "#474b57",
+"mid": 1,
+"top": 1,
+"surround": "#d9dad6"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+20.06,
+16.5
+],
+"moved": 0.4,
+"path": {
+"m": 0.3,
+"kind": "path",
+"to": [
+189.61,
+-78.16
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "runnymede-4",
+"role": "Flat entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: Runnymede 1 (photographs; red door with white bars and a red side panel, canopy, step)",
+"x": 312.4,
+"z": 20.13,
+"nx": 0.9581,
+"nz": 0.2863,
+"look": {
+"leaves": 1,
+"w": 0.85,
+"c": "#c4161c",
+"f": "#c4161c",
+"redpanel": 1,
+"steps": 1,
+"canopy": {
+"t": "flat",
+"c": "#a5161b",
+"w": 2.4,
+"d": 0.8
+}
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+33.53,
+11.87
+],
+"moved": 1.1,
+"path": {
+"m": 0.5,
+"kind": "path",
+"to": [
+313.44,
+20.83
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "runnymede-4",
+"role": "Flat entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: Runnymede 1 (photographs; red door with white bars and a red side panel, canopy, step)",
+"x": 318.95,
+"z": -1.8,
+"nx": 0.9581,
+"nz": 0.2863,
+"look": {
+"leaves": 1,
+"w": 0.85,
+"c": "#c4161c",
+"f": "#c4161c",
+"redpanel": 1,
+"steps": 1,
+"canopy": {
+"t": "flat",
+"c": "#a5161b",
+"w": 2.4,
+"d": 0.8
+}
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+10.65,
+34.75
+],
+"moved": 0.4,
+"path": {
+"m": 0.2,
+"kind": "path",
+"to": [
+320.43,
+-1.19
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "runnymede-5",
+"role": "Flat entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: Runnymede 1 (photographs; red door with white bars and a red side panel, canopy, step)",
+"x": 338.95,
+"z": -4.85,
+"nx": 0.269,
+"nz": -0.9631,
+"look": {
+"leaves": 1,
+"w": 0.85,
+"c": "#c4161c",
+"f": "#c4161c",
+"redpanel": 1,
+"steps": 1,
+"canopy": {
+"t": "flat",
+"c": "#a5161b",
+"w": 2.4,
+"d": 0.8
+}
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+0.78,
+11.72
+],
+"moved": 1.5,
+"path": {
+"m": 2.4,
+"kind": "path",
+"to": [
+337.0,
+-5.9
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "runnymede-5",
+"role": "Flat entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: Runnymede 1 (photographs; red door with white bars and a red side panel, canopy, step)",
+"x": 331.3,
+"z": 16.15,
+"nx": -0.951,
+"nz": -0.3092,
+"look": {
+"leaves": 1,
+"w": 0.85,
+"c": "#c4161c",
+"f": "#c4161c",
+"redpanel": 1,
+"steps": 1,
+"canopy": {
+"t": "flat",
+"c": "#a5161b",
+"w": 2.4,
+"d": 0.8
+}
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+2.11,
+22.31
+],
+"moved": 1.8,
+"path": {
+"m": 0.2,
+"kind": "path",
+"to": [
+329.6,
+15.6
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "runnymede-6",
+"role": "Flat entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: Runnymede 1 (photographs; red door with white bars and a red side panel, canopy, step)",
+"x": 279.07,
+"z": 55.49,
+"nx": 0.6827,
+"nz": 0.7307,
+"look": {
+"leaves": 1,
+"w": 0.85,
+"c": "#c4161c",
+"f": "#c4161c",
+"redpanel": 1,
+"steps": 1,
+"canopy": {
+"t": "flat",
+"c": "#a5161b",
+"w": 2.4,
+"d": 0.8
+}
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+23.34,
+11.09
+],
+"moved": 0.3,
+"path": {
+"m": 0.0,
+"kind": "path",
+"to": [
+280.19,
+56.64
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "runnymede-6",
+"role": "Flat entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: Runnymede 1 (photographs; red door with white bars and a red side panel, canopy, step)",
+"x": 295.56,
+"z": 40.08,
+"nx": 0.6827,
+"nz": 0.7307,
+"look": {
+"leaves": 1,
+"w": 0.85,
+"c": "#c4161c",
+"f": "#c4161c",
+"redpanel": 1,
+"steps": 1,
+"canopy": {
+"t": "flat",
+"c": "#a5161b",
+"w": 2.4,
+"d": 0.8
+}
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+0.78,
+33.66
+],
+"moved": 0.1,
+"path": {
+"m": 0.3,
+"kind": "path",
+"to": [
+296.89,
+41.05
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "runnymede-7",
+"role": "Flat entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: Runnymede 1 (photographs; red door with white bars and a red side panel, canopy, step)",
+"x": 316.49,
+"z": 46.21,
+"nx": -0.6656,
+"nz": -0.7463,
+"look": {
+"leaves": 1,
+"w": 0.85,
+"c": "#c4161c",
+"f": "#c4161c",
+"redpanel": 1,
+"steps": 1,
+"canopy": {
+"t": "flat",
+"c": "#a5161b",
+"w": 2.4,
+"d": 0.8
+}
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+34.19,
+12.45
+],
+"moved": 0.3,
+"path": {
+"m": 0.1,
+"kind": "path",
+"to": [
+315.37,
+45.07
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "runnymede-7",
+"role": "Flat entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: Runnymede 1 (photographs; red door with white bars and a red side panel, canopy, step)",
+"x": 301.05,
+"z": 59.99,
+"nx": -0.6656,
+"nz": -0.7463,
+"look": {
+"leaves": 1,
+"w": 0.85,
+"c": "#c4161c",
+"f": "#c4161c",
+"redpanel": 1,
+"steps": 1,
+"canopy": {
+"t": "flat",
+"c": "#a5161b",
+"w": 2.4,
+"d": 0.8
+}
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+13.49,
+33.14
+],
+"moved": 0.5,
+"path": {
+"m": 0.1,
+"kind": "path",
+"to": [
+299.94,
+58.84
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "runnymede-1",
+"role": "Main entrance",
+"confidence": "low",
+"evidence": "AccessAble guide: Runnymede 2 (photographs; red door in a white-framed glazed stair bay near the middle of the front, round lamp, ramps either side)",
+"x": 326.33,
+"z": -123.3,
+"nx": -0.1761,
+"nz": 0.9844,
+"look": {
+"leaves": 1,
+"w": 0.95,
+"c": "#c4161c",
+"f": "#eef0ee",
+"side": 2,
+"top": 1,
+"stair": 1,
+"canopy": {
+"t": "glass",
+"c": "#eef0ee",
+"w": 2.6,
+"d": 1.2
+},
+"rail": "#a9b0b4",
+"ramp": "left"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+11.3,
+15.61
+],
+"path": {
+"m": 1.6,
+"kind": "path",
+"to": [
+324.42,
+-121.77
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "runnymede-2",
+"role": "Main entrance",
+"confidence": "low",
+"evidence": "AccessAble guide: Runnymede 2 (photographs; red door in a white-framed glazed stair bay near the middle of the front, round lamp, ramps either side)",
+"x": 319.39,
+"z": -73.76,
+"nx": -0.9993,
+"nz": -0.0379,
+"look": {
+"leaves": 1,
+"w": 0.95,
+"c": "#c4161c",
+"f": "#eef0ee",
+"side": 2,
+"top": 1,
+"stair": 1,
+"canopy": {
+"t": "glass",
+"c": "#eef0ee",
+"w": 2.6,
+"d": 1.2
+},
+"rail": "#a9b0b4",
+"ramp": "left"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+11.18,
+15.44
+],
+"path": {
+"m": 2.1,
+"kind": "path",
+"to": [
+315.75,
+-73.93
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "runnymede-3",
+"role": "Main entrance",
+"confidence": "low",
+"evidence": "AccessAble guide: Runnymede 2 (photographs; red door in a white-framed glazed stair bay near the middle of the front, round lamp, ramps either side)",
+"x": 319.67,
+"z": -39.98,
+"nx": -0.2639,
+"nz": 0.9645,
+"look": {
+"leaves": 1,
+"w": 0.95,
+"c": "#c4161c",
+"f": "#eef0ee",
+"side": 2,
+"top": 1,
+"stair": 1,
+"canopy": {
+"t": "glass",
+"c": "#eef0ee",
+"w": 2.6,
+"d": 1.2
+},
+"rail": "#a9b0b4",
+"ramp": "left"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+11.11,
+15.34
+],
+"path": {
+"m": 4.0,
+"kind": "path",
+"to": [
+316.29,
+-35.72
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "runnymede-8",
+"role": "Main entrance",
+"confidence": "low",
+"evidence": "AccessAble guide: Runnymede 2 (photographs; red door in a white-framed glazed stair bay near the middle of the front, round lamp, ramps either side)",
+"x": 324.6,
+"z": -108.9,
+"nx": 0.0895,
+"nz": -0.996,
+"look": {
+"leaves": 1,
+"w": 0.95,
+"c": "#c4161c",
+"f": "#eef0ee",
+"side": 2,
+"top": 1,
+"stair": 1,
+"canopy": {
+"t": "glass",
+"c": "#eef0ee",
+"w": 2.6,
+"d": 1.2
+},
+"rail": "#a9b0b4",
+"ramp": "left"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+12.63,
+17.44
+],
+"path": {
+"m": 1.6,
+"kind": "path",
+"to": [
+324.2,
+-112.0
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "B47",
+"role": "Block entrance",
+"confidence": "low",
+"evidence": "AccessAble guide: Highfield Court (photographs; door under a brown canopy below a glazed stair)",
+"x": -372.56,
+"z": -83.3,
+"nx": -0.8642,
+"nz": 0.5031,
+"look": {
+"leaves": 1,
+"w": 0.95,
+"c": "#1f2426",
+"f": "#3b2b26",
+"side": 1,
+"canopy": {
+"t": "flat",
+"c": "#3b2b26",
+"w": 3.6,
+"d": 1.4
+}
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+13.2,
+13.2
+],
+"path": {
+"m": 6.9,
+"kind": "road",
+"to": [
+-379.84,
+-78.85
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "B56",
+"role": "Block entrance",
+"confidence": "low",
+"evidence": "AccessAble guide: Highfield Court (photographs; door under a brown canopy below a glazed stair)",
+"x": -391.1,
+"z": -64.85,
+"nx": -0.4064,
+"nz": -0.9137,
+"look": {
+"leaves": 1,
+"w": 0.95,
+"c": "#1f2426",
+"f": "#3b2b26",
+"side": 1,
+"canopy": {
+"t": "flat",
+"c": "#3b2b26",
+"w": 3.6,
+"d": 1.4
+}
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+17.84,
+17.84
+],
+"path": {
+"m": 8.3,
+"kind": "road",
+"to": [
+-395.88,
+-73.56
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "B41-7",
+"role": "Block entrance",
+"confidence": "low",
+"evidence": "AccessAble guide: Highfield Court (photographs; door under a brown canopy below a glazed stair)",
+"x": -420.1,
+"z": -55.95,
+"nx": 0.8936,
+"nz": -0.4488,
+"look": {
+"leaves": 1,
+"w": 0.95,
+"c": "#1f2426",
+"f": "#3b2b26",
+"side": 1,
+"canopy": {
+"t": "flat",
+"c": "#3b2b26",
+"w": 3.6,
+"d": 1.4
+}
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+12.7,
+12.7
+],
+"path": {
+"m": 15.3,
+"kind": "road",
+"to": [
+-407.4,
+-67.0
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "B40",
+"role": "House entrance",
+"confidence": "low",
+"evidence": "AccessAble guide: Penrose Court (photographs; green door set back between dark boards). Each block has several; one is shown",
+"x": -431.65,
+"z": -162.9,
+"nx": -0.9255,
+"nz": 0.3786,
+"look": {
+"leaves": 1,
+"w": 0.9,
+"c": "#1c6b5f",
+"f": "#2b2228",
+"solid": 1,
+"boards": "#2f252c"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+3.57,
+3.57
+],
+"path": {
+"m": 4.7,
+"kind": "road",
+"to": [
+-435.88,
+-158.46
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "B41",
+"role": "House entrance",
+"confidence": "low",
+"evidence": "AccessAble guide: Penrose Court (photographs; green door set back between dark boards). Each block has several; one is shown",
+"x": -461.95,
+"z": -152.3,
+"nx": 0.5139,
+"nz": 0.8578,
+"look": {
+"leaves": 1,
+"w": 0.9,
+"c": "#1c6b5f",
+"f": "#2b2228",
+"solid": 1,
+"boards": "#2f252c"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+13.23,
+13.23
+],
+"path": {
+"m": 10.8,
+"kind": "road",
+"to": [
+-455.83,
+-141.51
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "B42",
+"role": "House entrance",
+"confidence": "low",
+"evidence": "AccessAble guide: Penrose Court (photographs; green door set back between dark boards). Each block has several; one is shown",
+"x": -406.95,
+"z": -138.7,
+"nx": -0.8887,
+"nz": 0.4585,
+"look": {
+"leaves": 1,
+"w": 0.9,
+"c": "#1c6b5f",
+"f": "#2b2228",
+"solid": 1,
+"boards": "#2f252c"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+7.09,
+7.09
+],
+"path": {
+"m": 1.2,
+"kind": "path",
+"to": [
+-407.32,
+-138.61
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "B46",
+"role": "House entrance",
+"confidence": "low",
+"evidence": "AccessAble guide: Penrose Court (photographs; green door set back between dark boards). Each block has several; one is shown",
+"x": -400.7,
+"z": -119.4,
+"nx": -0.3519,
+"nz": -0.936,
+"look": {
+"leaves": 1,
+"w": 0.9,
+"c": "#1c6b5f",
+"f": "#2b2228",
+"solid": 1,
+"boards": "#2f252c"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+13.35,
+13.35
+],
+"path": {
+"m": 4.1,
+"kind": "path",
+"to": [
+-397.75,
+-123.08
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "B41-2",
+"role": "House entrance",
+"confidence": "low",
+"evidence": "AccessAble guide: Penrose Court (photographs; green door set back between dark boards). Each block has several; one is shown",
+"x": -468.85,
+"z": -132.95,
+"nx": 0.863,
+"nz": -0.5053,
+"look": {
+"leaves": 1,
+"w": 0.9,
+"c": "#1c6b5f",
+"f": "#2b2228",
+"solid": 1,
+"boards": "#2f252c"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+11.18,
+11.18
+],
+"path": {
+"m": 4.5,
+"kind": "road",
+"to": [
+-464.2,
+-136.8
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "B41-3",
+"role": "House entrance",
+"confidence": "low",
+"evidence": "AccessAble guide: Penrose Court (photographs; green door set back between dark boards). Each block has several; one is shown",
+"x": -448.65,
+"z": -134.15,
+"nx": -0.5264,
+"nz": -0.8503,
+"look": {
+"leaves": 1,
+"w": 0.9,
+"c": "#1c6b5f",
+"f": "#2b2228",
+"solid": 1,
+"boards": "#2f252c"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+16.05,
+16.05
+],
+"path": {
+"m": 8.3,
+"kind": "road",
+"to": [
+-453.58,
+-142.77
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "B41-4",
+"role": "House entrance",
+"confidence": "low",
+"evidence": "AccessAble guide: Penrose Court (photographs; green door set back between dark boards). Each block has several; one is shown",
+"x": -453.15,
+"z": -101.05,
+"nx": 0.4856,
+"nz": 0.8742,
+"look": {
+"leaves": 1,
+"w": 0.9,
+"c": "#1c6b5f",
+"f": "#2b2228",
+"solid": 1,
+"boards": "#2f252c"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+4.63,
+4.63
+],
+"path": {
+"m": 21.5,
+"kind": "road",
+"to": [
+-435.5,
+-86.3
+],
+"clear": false
+},
+"wall": 0
+},
+{
+"building": "B41-5",
+"role": "House entrance",
+"confidence": "low",
+"evidence": "AccessAble guide: Penrose Court (photographs; green door set back between dark boards). Each block has several; one is shown",
+"x": -432.85,
+"z": -100.1,
+"nx": 0.4992,
+"nz": 0.8665,
+"look": {
+"leaves": 1,
+"w": 0.9,
+"c": "#1c6b5f",
+"f": "#2b2228",
+"solid": 1,
+"boards": "#2f252c"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+14.02,
+14.02
+],
+"path": {
+"m": 9.1,
+"kind": "road",
+"to": [
+-427.58,
+-90.75
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "B41-6",
+"role": "House entrance",
+"confidence": "low",
+"evidence": "AccessAble guide: Penrose Court (photographs; green door set back between dark boards). Each block has several; one is shown",
+"x": -439.25,
+"z": -83.45,
+"nx": 0.8328,
+"nz": -0.5535,
+"look": {
+"leaves": 1,
+"w": 0.9,
+"c": "#1c6b5f",
+"f": "#2b2228",
+"solid": 1,
+"boards": "#2f252c"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+10.03,
+10.03
+],
+"path": {
+"m": 3.1,
+"kind": "road",
+"to": [
+-435.5,
+-86.3
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "B14-2",
+"role": "Accessible entrance",
+"confidence": "low",
+"evidence": "AccessAble guide: Wetton's Terrace (photographs; grey half-glazed door in a white timber porch, ramp)",
+"x": -300.42,
+"z": -139.1,
+"nx": 0.5521,
+"nz": 0.8337,
+"look": {
+"leaves": 1,
+"w": 0.95,
+"c": "#565b60",
+"f": "#ecebe6",
+"half": 1,
+"canopy": {
+"t": "porch",
+"c": "#ecebe6",
+"w": 2.6,
+"d": 1.8
+},
+"ramp": "front",
+"rail": "#2f6f73"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+4.35,
+31.88
+],
+"path": {
+"m": 8.9,
+"kind": "road",
+"to": [
+-293.1,
+-131.62
+],
+"clear": true
+},
+"wall": 0.35
+},
+{
+"building": "B35",
+"role": "Main entrance",
+"confidence": "low",
+"evidence": "AccessAble guide: Woodlands (photographs; black double door, six stone steps between brick walls, ramp on the left)",
+"x": -223.1,
+"z": -188.0,
+"nx": -0.7809,
+"nz": 0.6247,
+"look": {
+"leaves": 2,
+"w": 1.2,
+"c": "#15171a",
+"f": "#15171a",
+"solid": 1,
+"steps": 5,
+"ramp": "left",
+"rail": "#a9b0b4",
+"brickstep": 1
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+5.76,
+3.84
+],
+"path": {
+"m": 11.4,
+"kind": "road",
+"to": [
+-233.6,
+-193.6
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "chestnuts",
+"role": "Front entrance",
+"confidence": "high",
+"evidence": "Modelled in Phase 3C from a photograph: white arched doorway"
+},
+{
+"building": "horton",
+"role": "Main entrance",
+"confidence": "medium",
+"evidence": "AccessAble guide, Horton Building: steps, and a ramp that avoids them. Not photographed: glazed doors assumed",
+"x": 26.94,
+"z": -193.5,
+"nx": -0.5164,
+"nz": 0.8564,
+"look": {
+"leaves": 2,
+"w": 1.7,
+"c": "#5b6067",
+"f": "#5b6067",
+"side": 2,
+"top": 1,
+"steps": 2,
+"ramp": "left",
+"rail": "#a9b0b4"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+7.93,
+20.75
+],
+"moved": 0.1,
+"path": {
+"m": 1.6,
+"kind": "path",
+"to": [
+26.47,
+-193.72
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "arts",
+"role": "Entrance",
+"confidence": "medium",
+"evidence": "Not photographed: glazed doors in the dark frames of the building assumed",
+"x": -4.21,
+"z": -122.94,
+"nx": -0.4803,
+"nz": 0.8771,
+"look": {
+"leaves": 2,
+"w": 1.6,
+"c": "#23282d",
+"f": "#23282d",
+"side": 1,
+"top": 1
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+1.95,
+21.99
+],
+"moved": 0.3,
+"path": {
+"m": 0.1,
+"kind": "path",
+"to": [
+-5.08,
+-121.6
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "arts",
+"role": "Second entrance",
+"confidence": "medium",
+"evidence": "Not photographed: glazed door assumed",
+"x": -24.27,
+"z": -133.86,
+"nx": -0.4186,
+"nz": 0.9081,
+"look": {
+"leaves": 1,
+"w": 1.0,
+"c": "#23282d",
+"f": "#23282d"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+0.85,
+14.68
+],
+"moved": 3.7,
+"path": {
+"m": 0.3,
+"kind": "path",
+"to": [
+-25.1,
+-132.15
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "arts-annexe",
+"role": "Entrance",
+"confidence": "medium",
+"evidence": "Mapped as step-free; not photographed",
+"x": -38.57,
+"z": -144.73,
+"nx": 0.8603,
+"nz": 0.5098,
+"look": {
+"leaves": 1,
+"w": 1.0,
+"c": "#5b6067",
+"f": "#5b6067"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+14.84,
+0.85
+],
+"moved": 0.2,
+"path": {
+"m": 1.5,
+"kind": "path",
+"to": [
+-38.7,
+-144.1
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "arts-annexe",
+"role": "Second entrance",
+"confidence": "medium",
+"evidence": "Mapped as step-free; not photographed",
+"x": -31.73,
+"z": -157.94,
+"nx": 0.5145,
+"nz": -0.8575,
+"look": {
+"leaves": 1,
+"w": 1.0,
+"c": "#5b6067",
+"f": "#5b6067"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+4.98,
+0.85
+],
+"moved": 2.6,
+"path": {
+"m": 1.3,
+"kind": "path",
+"to": [
+-29.7,
+-159.8
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "estates",
+"role": "Entrance",
+"confidence": "medium",
+"evidence": "Not photographed: plain door assumed",
+"x": 224.44,
+"z": -402.08,
+"nx": -0.8768,
+"nz": 0.4808,
+"look": {
+"leaves": 1,
+"w": 1.0,
+"c": "#4a5259",
+"f": "#4a5259",
+"vision": 1
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+2.83,
+11.31
+],
+"moved": 0.9,
+"path": {
+"m": 11.5,
+"kind": "road",
+"to": [
+227.94,
+-390.88
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "B25",
+"role": "Main entrance arch",
+"confidence": "high",
+"evidence": "NHLE 1028946 and photographs: arch through the north-west gatehouse to the North Quad; black iron gates (AccessAble, Chapel guide)"
+},
+{
+"building": "B25",
+"role": "Doorways in the wings and middle pavilions",
+"confidence": "medium",
+"evidence": "Photographs of the fronts; dark green arched door (AccessAble, Picture Gallery guide, Founder's West entrance)"
+}
+],
+"signs": [
+{
+"building": "B14",
+"name": "Wetton's Annexe",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -327.8,
+"z": -172.4,
+"nx": -0.5051,
+"nz": -0.8631,
+"edge": [
+15.64,
+15.64
+],
+"y": 2.8,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "B15",
+"name": "Gardeners Lodge",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -151.64,
+"z": -171.76,
+"nx": -0.8201,
+"nz": 0.5722,
+"edge": [
+4.4,
+4.4
+],
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "B25",
+"name": "Founder's Building",
+"style": "board",
+"confidence": "low",
+"evidence": "No name sign is seen on the building. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred"
+},
+{
+"building": "B28",
+"name": "Jane Holloway Hall",
+"style": "board",
+"confidence": "high",
+"evidence": "AccessAble guide: Jane Holloway Hall (photograph: board at the right-hand corner)",
+"status": "Photographed",
+"x": -46.25,
+"z": 132.85,
+"nx": -0.8903,
+"nz": 0.4553,
+"door": 37,
+"y": 1.15,
+"wall": 0,
+"over_window": true
+},
+{
+"building": "B33",
+"name": "Nursery",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -375.25,
+"z": -208,
+"nx": 0.8384,
+"nz": -0.545,
+"edge": [
+5.96,
+5.96
+],
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "B35",
+"name": "Woodlands",
+"style": "board",
+"confidence": "high",
+"evidence": "AccessAble guide: Woodlands (photograph: board on the brickwork, first-floor height)",
+"status": "Photographed",
+"x": -224.97,
+"z": -190.34,
+"nx": -0.7809,
+"nz": 0.6247,
+"door": 85,
+"y": 3.8,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "B37",
+"name": "Highfield Close",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -480.75,
+"z": -177,
+"nx": 0.9433,
+"nz": -0.3319,
+"edge": [
+2.86,
+2.86
+],
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "B39",
+"name": "Highfield Close",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -510.6,
+"z": -164.45,
+"nx": 0.9998,
+"nz": 0.0174,
+"edge": [
+5.75,
+5.75
+],
+"y": 2.4,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "B40",
+"name": "Penrose Court",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -430.61,
+"z": -160.35,
+"nx": -0.9255,
+"nz": 0.3786,
+"door": 75,
+"y": 1.5,
+"wall": 0,
+"over_window": true
+},
+{
+"building": "B41",
+"name": "Penrose Court",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -459.38,
+"z": -153.84,
+"nx": 0.5139,
+"nz": 0.8578,
+"door": 76,
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "B42",
+"name": "Penrose Court",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -405.92,
+"z": -136.7,
+"nx": -0.8887,
+"nz": 0.4585,
+"door": 77,
+"y": 2,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "B43",
+"name": "Highfield Cottage",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -361.5,
+"z": -137.75,
+"nx": -0.8595,
+"nz": 0.5111,
+"edge": [
+10.76,
+10.76
+],
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "B46",
+"name": "Penrose Court",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -402.81,
+"z": -118.61,
+"nx": -0.3519,
+"nz": -0.936,
+"door": 78,
+"y": 2,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "B47",
+"name": "Highfield Court",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -371.43,
+"z": -81.36,
+"nx": -0.8642,
+"nz": 0.5031,
+"door": 72,
+"y": 2.8,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "B56",
+"name": "Highfield Court",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -393.16,
+"z": -63.94,
+"nx": -0.4064,
+"nz": -0.9137,
+"door": 73,
+"y": 2.8,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "B57",
+"name": "Library Depository",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": 363.55,
+"z": -27.8,
+"nx": 0.0183,
+"nz": 0.9998,
+"edge": [
+10.95,
+10.95
+],
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "B64",
+"name": "Gowar Hall",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": 236.1,
+"z": 173.77,
+"nx": -0.4899,
+"nz": 0.8718,
+"door": 41,
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "B66",
+"name": "Wedderburn Hall",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": 200.54,
+"z": 191.34,
+"nx": 0.435,
+"nz": -0.9004,
+"door": 45,
+"y": 3.2,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "international",
+"name": "International Building",
+"style": "board",
+"confidence": "high",
+"evidence": "AccessAble guide: International Building (photograph: blue notice with the name on the door glass)",
+"status": "Photographed",
+"x": 31.34,
+"z": -304.39,
+"nx": 0.6644,
+"nz": -0.7474,
+"on": "door"
+},
+{
+"building": "boilerhouse",
+"name": "Boilerhouse",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"moved_side": true,
+"x": -3.16,
+"z": -270.56,
+"nx": 0.5369,
+"nz": -0.8437,
+"door": 26,
+"y": 3.2,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "moore-annexe",
+"name": "Moore Annexe",
+"style": "board",
+"confidence": "medium",
+"evidence": "AccessAble guide: Moore Annexe (photograph: board on the brickwork right of the porch)",
+"status": "Photographed, place approximate",
+"x": -54.61,
+"z": -239.25,
+"nx": -0.8995,
+"nz": 0.4369,
+"door": 13,
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "williams",
+"name": "Williams Building",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -94.11,
+"z": -194.62,
+"nx": 0.6574,
+"nz": 0.7536,
+"door": 28,
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "moore",
+"name": "Moore Building",
+"style": "board",
+"confidence": "high",
+"evidence": "AccessAble guide: Moore Building (photograph: board on the brick pier left of the doors)",
+"status": "Photographed",
+"moved_side": true,
+"x": -33.07,
+"z": -196.32,
+"nx": -0.3345,
+"nz": 0.9424,
+"door": 12,
+"y": 2.4,
+"wall": 0,
+"over_window": true
+},
+{
+"building": "computer-centre",
+"name": "Computer Centre",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -75.77,
+"z": -180.4,
+"nx": 0.8376,
+"nz": -0.5463,
+"door": 14,
+"y": 1.75,
+"wall": 0,
+"over_window": true
+},
+{
+"building": "mccrea",
+"name": "McCrea Building",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -17.07,
+"z": -169.98,
+"nx": -0.5622,
+"nz": 0.827,
+"door": 10,
+"y": 2.4,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "arts",
+"name": "Arts Building",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"moved_side": true,
+"x": -6.4,
+"z": -124.14,
+"nx": -0.4803,
+"nz": 0.8771,
+"door": 88,
+"y": 2.4,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "arts-annexe",
+"name": "Arts Annexe",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -37.17,
+"z": -147.1,
+"nx": 0.8603,
+"nz": 0.5098,
+"door": 90,
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "lamarr",
+"name": "Lamarr Lab",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": 18.5,
+"z": -132.75,
+"nx": -0.578,
+"nz": 0.816,
+"edge": [
+7.35,
+7.35
+],
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "horton",
+"name": "Horton Building",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": 29.51,
+"z": -191.95,
+"nx": -0.5164,
+"nz": 0.8564,
+"door": 87,
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "tolansky",
+"name": "Tolansky Lab",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": 75.32,
+"z": -240.87,
+"nx": -0.8742,
+"nz": -0.4856,
+"door": 15,
+"y": 4.15,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "wilson",
+"name": "Wilson Lab",
+"style": "board",
+"confidence": "high",
+"evidence": "AccessAble guide: Wilson Laboratory (photograph: boards by the doors)",
+"status": "Photographed",
+"x": 79,
+"z": -247.9,
+"nx": -1.0,
+"nz": -0.0,
+"door": 18,
+"y": 2.8,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "munro-fox",
+"name": "Munro Fox",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": 106,
+"z": -210.5,
+"nx": 0.0,
+"nz": 1.0,
+"edge": [
+3.0,
+3.0
+],
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "munro-fox-lab",
+"name": "Munro Fox Lab",
+"style": "board",
+"confidence": "medium",
+"evidence": "AccessAble guide: Munro Fox Laboratory (photograph: board on the panelled wall)",
+"status": "Photographed, place approximate",
+"x": 147,
+"z": -217.97,
+"nx": 1.0,
+"nz": -0.0,
+"door": 25,
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "bourne",
+"name": "Bourne Building",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": 87.3,
+"z": -179.2,
+"nx": -1.0,
+"nz": -0.0,
+"door": 7,
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "bourne-annexe",
+"name": "Bourne Annexe",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": 125.6,
+"z": -126.6,
+"nx": 0.0,
+"nz": 1.0,
+"edge": [
+8.9,
+8.9
+],
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "bedford",
+"name": "Bedford Building",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": 75.76,
+"z": -155.29,
+"nx": -0.0348,
+"nz": -0.9994,
+"door": 5,
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "wolfson",
+"name": "Wolfson Building",
+"style": "vertical",
+"confidence": "high",
+"evidence": "AccessAble guide: Wolfson Laboratory (photograph: white letters up a blue panel right of the doors, reading \"Wolfson\")",
+"status": "Photographed",
+"wording": "Wolfson",
+"x": 180.23,
+"z": -181.48,
+"nx": 0.9991,
+"nz": -0.0415,
+"door": 19
+},
+{
+"building": "davison",
+"name": "Davison Building",
+"style": "board",
+"confidence": "low",
+"evidence": "AccessAble: the main entrance is not clearly signed. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -70.39,
+"z": -82.18,
+"nx": -0.7323,
+"nz": 0.681,
+"door": 0,
+"y": 1.75,
+"wall": -1.2,
+"over_window": true
+},
+{
+"building": "john-bowyer",
+"name": "John Bowyer Building",
+"style": "board",
+"confidence": "high",
+"evidence": "AccessAble guide: John Bowyer Building (photograph: board right of the doors)",
+"status": "Photographed",
+"x": 209.05,
+"z": -134,
+"nx": 0.0,
+"nz": 1.0,
+"door": 24,
+"y": 2.4,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "shilling",
+"name": "Shilling Building",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"moved_side": true,
+"x": 203.13,
+"z": -127.9,
+"nx": 0.0173,
+"nz": -0.9999,
+"door": 4,
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "derbyshire",
+"name": "Electron Microscopy Unit",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": 159.65,
+"z": -73,
+"nx": -0.0492,
+"nz": 0.9988,
+"edge": [
+10.16,
+10.16
+],
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "derbyshire",
+"name": "Derbyshire Building",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": 156.4,
+"z": -73.16,
+"nx": -0.0492,
+"nz": 0.9988,
+"edge": [
+10.16,
+10.16
+],
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "n01",
+"name": "Physics Department Workshop",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": 67.31,
+"z": -279.19,
+"nx": 0.7071,
+"nz": -0.7071,
+"edge": [
+5.3,
+5.3
+],
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "queens",
+"name": "Queen's Building",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": 198.66,
+"z": -204.51,
+"nx": -0.9932,
+"nz": 0.1161,
+"door": 21,
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "windsor",
+"name": "Windsor Building",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"moved_side": true,
+"x": -89.46,
+"z": -104.54,
+"nx": -0.5813,
+"nz": 0.8137,
+"door": 2,
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "george-eliot-main",
+"name": "George Eliot Centre",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -189.95,
+"z": -229.5,
+"nx": -0.9992,
+"nz": 0.0411,
+"edge": [
+8.51,
+8.51
+],
+"y": 2.4,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "george-eliot-main",
+"name": "George Eliot, Block E",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -190.02,
+"z": -231.25,
+"nx": -0.9992,
+"nz": 0.0411,
+"edge": [
+8.51,
+8.51
+],
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "futures",
+"name": "Futures Studio",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": 145,
+"z": -367,
+"nx": -0.8321,
+"nz": 0.5547,
+"edge": [
+7.21,
+7.21
+],
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "omnidrome",
+"name": "Omnidrome Research & Innovation Centre",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": 252.38,
+"z": -382.38,
+"nx": -0.3899,
+"nz": -0.9209,
+"edge": [
+17.51,
+17.51
+],
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "chestnuts",
+"name": "Chestnuts",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -1.2,
+"z": -377.05,
+"nx": -0.8203,
+"nz": 0.5719,
+"edge": [
+6.64,
+6.64
+],
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "theatre",
+"name": "Katharine Worth Building",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": 136.85,
+"z": -449.25,
+"nx": -0.999,
+"nz": 0.0454,
+"door": 31,
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "theatre",
+"name": "Caryl Churchill Theatre",
+"style": "letters",
+"confidence": "high",
+"evidence": "AccessAble guide: Katharine Worth Building (photograph: white letters on the front of the canopy, reading \"The Caryl Churchill Theatre\")",
+"status": "Photographed",
+"wording": "The Caryl Churchill Theatre",
+"color": "#f4f4f0",
+"h": 0.34,
+"at": "canopy",
+"x": 159.4,
+"z": -456.0,
+"nx": -0.124,
+"nz": 0.9923,
+"door": 30
+},
+{
+"building": "community-garden",
+"name": "Sutherland Lodge",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": 121.25,
+"z": -406.25,
+"nx": 0.7071,
+"nz": -0.7071,
+"edge": [
+6.72,
+6.72
+],
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "union",
+"name": "Students' Union",
+"style": "letters",
+"confidence": "medium",
+"evidence": "AccessAble guide: Students' Union (photograph: white lettering high on the brick front). The real lettering is the Union's logo, which is not copied; the name is set plainly instead",
+"status": "Photographed, place approximate",
+"wording": "Students' Union",
+"color": "#f4f4f0",
+"h": 0.5,
+"at": "front",
+"x": 83.38,
+"z": -302.82,
+"nx": -0.9087,
+"nz": 0.4175,
+"room": 20.36
+},
+{
+"building": "packhorse",
+"name": "The Packhorse",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": 43.65,
+"z": -362.15,
+"nx": 0.1372,
+"nz": 0.9905,
+"door": 40,
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "hub",
+"name": "The Hub",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": 218.37,
+"z": -16,
+"nx": 0.0,
+"nz": -1.0,
+"door": 33,
+"y": 4.15,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "hub-south",
+"name": "Medicine",
+"style": "letters",
+"confidence": "high",
+"evidence": "AccessAble guide: Medicine (photograph: white capitals above the doors)",
+"status": "Photographed",
+"wording": "MEDICINE",
+"color": "#f4f4f0",
+"h": 0.62,
+"at": "portal",
+"x": 160.3,
+"z": 17.0,
+"nx": 0.0,
+"nz": -1.0,
+"door": 36
+},
+{
+"building": "sports",
+"name": "Sports Centre",
+"style": "board",
+"confidence": "medium",
+"evidence": "AccessAble guide: Sports Centre (photograph: board right of the doors)",
+"status": "Photographed, place approximate",
+"x": 369.08,
+"z": 180.24,
+"nx": 0.0184,
+"nz": 0.9998,
+"door": 32,
+"y": 3.2,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "gym",
+"name": "Gym",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": 358,
+"z": 135.1,
+"nx": -0.9586,
+"nz": -0.2847,
+"edge": [
+10.54,
+10.54
+],
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "sports-3",
+"name": "Changing Rooms",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": 372.25,
+"z": 111.75,
+"nx": -0.9567,
+"nz": -0.2912,
+"edge": [
+6.01,
+6.01
+],
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "estates",
+"name": "Estates",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": 225.16,
+"z": -400.76,
+"nx": -0.8768,
+"nz": 0.4808,
+"door": 92,
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "greenhouses",
+"name": "Greenhouses",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": 53.9,
+"z": -444.6,
+"nx": 0.0,
+"nz": -1.0,
+"edge": [
+9.9,
+9.9
+],
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "service-3",
+"name": "Geochronology",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": 153,
+"z": -240.25,
+"nx": 0.7282,
+"nz": -0.6854,
+"edge": [
+5.84,
+5.84
+],
+"y": 2.8,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "george-eliot-1",
+"name": "George Eliot, Block V",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -50.41,
+"z": -346.42,
+"nx": -0.4251,
+"nz": -0.9052,
+"edge": [
+15.9,
+15.9
+],
+"y": 2.4,
+"wall": 0.05,
+"over_window": false
+},
+{
+"building": "george-eliot-2",
+"name": "George Eliot, Block K",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -171.13,
+"z": -321.58,
+"nx": 0.0855,
+"nz": 0.9963,
+"edge": [
+6.49,
+6.49
+],
+"y": 2.4,
+"wall": 0.05,
+"over_window": false
+},
+{
+"building": "george-eliot-3",
+"name": "George Eliot, Block R",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -139.09,
+"z": -320.18,
+"nx": -0.7839,
+"nz": 0.6209,
+"edge": [
+10.0,
+10.0
+],
+"y": 2,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "george-eliot-4",
+"name": "George Eliot, Block U",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -88.78,
+"z": -316.35,
+"nx": -0.8025,
+"nz": -0.5967,
+"edge": [
+9.67,
+9.67
+],
+"y": 2.4,
+"wall": 0.05,
+"over_window": false
+},
+{
+"building": "george-eliot-5",
+"name": "George Eliot, Block S",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -106.75,
+"z": -307.65,
+"nx": 0.4384,
+"nz": 0.8988,
+"edge": [
+6.16,
+6.16
+],
+"y": 2.4,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "george-eliot-6",
+"name": "George Eliot, Block L",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -161.69,
+"z": -310.94,
+"nx": -0.9952,
+"nz": 0.0982,
+"edge": [
+12.98,
+12.98
+],
+"y": 2.4,
+"wall": 0.05,
+"over_window": false
+},
+{
+"building": "george-eliot-7",
+"name": "George Eliot, Block J",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -177.08,
+"z": -306.48,
+"nx": 0.9973,
+"nz": -0.0734,
+"edge": [
+14.24,
+14.24
+],
+"y": 2.4,
+"wall": 0.04,
+"over_window": false
+},
+{
+"building": "george-eliot-8",
+"name": "George Eliot, Block T",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -80.25,
+"z": -289.13,
+"nx": 0.9979,
+"nz": -0.0644,
+"edge": [
+9.39,
+9.39
+],
+"y": 2.4,
+"wall": 0.06,
+"over_window": false
+},
+{
+"building": "george-eliot-9",
+"name": "George Eliot, Block M",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -161.67,
+"z": -288.54,
+"nx": -0.6741,
+"nz": -0.7386,
+"edge": [
+6.66,
+6.66
+],
+"y": 2.4,
+"wall": 0.05,
+"over_window": false
+},
+{
+"building": "george-eliot-10",
+"name": "George Eliot, Block H",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -190.06,
+"z": -278.77,
+"nx": -0.9949,
+"nz": 0.1013,
+"edge": [
+10.31,
+10.31
+],
+"y": 2.4,
+"wall": -0.01,
+"over_window": false
+},
+{
+"building": "george-eliot-11",
+"name": "George Eliot, Block Q",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -126.81,
+"z": -279.4,
+"nx": 0.9692,
+"nz": -0.2462,
+"edge": [
+9.69,
+9.69
+],
+"y": 2.4,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "george-eliot-12",
+"name": "George Eliot, Block G",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -188,
+"z": -260.69,
+"nx": -0.998,
+"nz": 0.0629,
+"edge": [
+8.35,
+8.35
+],
+"y": 2.4,
+"wall": 0.05,
+"over_window": false
+},
+{
+"building": "george-eliot-13",
+"name": "George Eliot, Block N",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -150.62,
+"z": -254.03,
+"nx": 0.7444,
+"nz": 0.6677,
+"edge": [
+6.72,
+6.72
+],
+"y": 2.4,
+"wall": 0.05,
+"over_window": false
+},
+{
+"building": "george-eliot-14",
+"name": "George Eliot, Block P",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -126.02,
+"z": -257.77,
+"nx": 0.6428,
+"nz": -0.7661,
+"edge": [
+9.53,
+9.53
+],
+"y": 2.4,
+"wall": 0.05,
+"over_window": false
+},
+{
+"building": "george-eliot-15",
+"name": "George Eliot, Block F",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -150.19,
+"z": -236.73,
+"nx": 0.6641,
+"nz": -0.7477,
+"edge": [
+13.1,
+13.1
+],
+"y": 2.4,
+"wall": 0.05,
+"over_window": false
+},
+{
+"building": "harvest-1",
+"name": "George Eliot, Block A",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -209.53,
+"z": -285.81,
+"nx": 0.9979,
+"nz": -0.0641,
+"edge": [
+7.8,
+7.8
+],
+"y": 2.4,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "harvest-2",
+"name": "George Eliot, Block B",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -209.12,
+"z": -269.37,
+"nx": 0.9955,
+"nz": -0.0944,
+"edge": [
+9.59,
+9.59
+],
+"y": 3.2,
+"wall": 0.04,
+"over_window": false
+},
+{
+"building": "harvest-3",
+"name": "George Eliot, Block C",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -211,
+"z": -244.17,
+"nx": 0.1378,
+"nz": 0.9905,
+"edge": [
+5.81,
+5.81
+],
+"y": 3.2,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "reid-1",
+"name": "Reid Hall, block 1",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": 286.95,
+"z": -126.54,
+"nx": -0.9993,
+"nz": -0.0384,
+"door": 52,
+"y": 2,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "reid-2",
+"name": "Reid Hall, block 3",
+"style": "board",
+"confidence": "high",
+"evidence": "AccessAble guide: Reid (photograph: small board by the door)",
+"status": "Photographed",
+"x": 219.42,
+"z": -88.85,
+"nx": -0.9974,
+"nz": -0.0724,
+"door": 49,
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "reid-3",
+"name": "Reid Hall, block 2",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": 285.94,
+"z": -91.3,
+"nx": 0.0672,
+"nz": -0.9977,
+"door": 53,
+"y": 2.4,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "williamson",
+"name": "Williamson Hall",
+"style": "letters",
+"confidence": "high",
+"evidence": "AccessAble guide: Williamson (photograph: dark letters high on the pale end wall, reading \"Williamson\")",
+"status": "Photographed",
+"wording": "Williamson",
+"color": "#3a3f45",
+"h": 0.95,
+"at": "gable",
+"x": 196.9,
+"z": -95.15,
+"nx": -0.0224,
+"nz": -0.9997,
+"room": 13.4
+},
+{
+"building": "butler",
+"name": "Butler Hall",
+"style": "letters",
+"confidence": "high",
+"evidence": "AccessAble guide: Butler (photograph: dark letters high on the pale end wall, reading \"Butler\")",
+"status": "Photographed",
+"wording": "Butler",
+"color": "#3a3f45",
+"h": 0.95,
+"at": "gable",
+"x": 299.25,
+"z": -52.75,
+"nx": 0.9916,
+"nz": 0.1293,
+"room": 11.6
+},
+{
+"building": "tuke",
+"name": "Tuke Hall",
+"style": "letters",
+"confidence": "high",
+"evidence": "AccessAble guide: Tuke (photograph: dark letters high on the pale end wall, reading \"Tuke\")",
+"status": "Photographed",
+"wording": "Tuke",
+"color": "#3a3f45",
+"h": 0.95,
+"at": "gable",
+"x": 230.03,
+"z": -23.59,
+"nx": -1.0,
+"nz": 0.0041,
+"room": 12.23
+},
+{
+"building": "runnymede-1",
+"name": "Runnymede 2, Block Y",
+"style": "letters",
+"confidence": "medium",
+"evidence": "AccessAble guide: Runnymede 2 (photograph of Block W: dark block letter and name on the front)",
+"status": "Photographed, place approximate",
+"wording": "Y|Runnymede 2",
+"color": "#3a3f45",
+"h": 0.9,
+"at": "front",
+"x": 332.16,
+"z": -122.26,
+"nx": -0.1761,
+"nz": 0.9844,
+"room": 26.91
+},
+{
+"building": "runnymede-2",
+"name": "Runnymede 2, Block W",
+"style": "letters",
+"confidence": "high",
+"evidence": "AccessAble guide: Runnymede 2 (photograph of Block W: dark block letter and name on the front)",
+"status": "Photographed",
+"wording": "W|Runnymede 2",
+"color": "#3a3f45",
+"h": 0.9,
+"at": "front",
+"x": 319.17,
+"z": -67.91,
+"nx": -0.9993,
+"nz": -0.0379,
+"room": 26.62
+},
+{
+"building": "runnymede-3",
+"name": "Runnymede 2, Block V",
+"style": "letters",
+"confidence": "medium",
+"evidence": "AccessAble guide: Runnymede 2 (photograph of Block W: dark block letter and name on the front)",
+"status": "Photographed, place approximate",
+"wording": "V|Runnymede 2",
+"color": "#3a3f45",
+"h": 0.9,
+"at": "front",
+"x": 325.28,
+"z": -38.45,
+"nx": -0.2639,
+"nz": 0.9645,
+"room": 26.45
+},
+{
+"building": "runnymede-4",
+"name": "Runnymede 1",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": 312.9,
+"z": 18.45,
+"nx": 0.9581,
+"nz": 0.2863,
+"door": 60,
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "runnymede-5",
+"name": "Runnymede 1",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"moved_side": true,
+"x": 340.64,
+"z": -4.38,
+"nx": 0.269,
+"nz": -0.9631,
+"door": 62,
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "runnymede-6",
+"name": "Runnymede 1",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": 280.71,
+"z": 53.95,
+"nx": 0.6827,
+"nz": 0.7307,
+"door": 64,
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "runnymede-7",
+"name": "Runnymede 1",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": 315.18,
+"z": 47.37,
+"nx": -0.6656,
+"nz": -0.7463,
+"door": 66,
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "runnymede-8",
+"name": "Runnymede 2, Block X",
+"style": "letters",
+"confidence": "medium",
+"evidence": "AccessAble guide: Runnymede 2 (photograph of Block W: dark block letter and name on the front)",
+"status": "Photographed, place approximate",
+"wording": "X|Runnymede 2",
+"color": "#3a3f45",
+"h": 0.9,
+"at": "front",
+"x": 318.01,
+"z": -109.49,
+"nx": 0.0895,
+"nz": -0.996,
+"room": 30.07
+},
+{
+"building": "B14-2",
+"name": "Wetton's Terrace",
+"style": "board",
+"confidence": "medium",
+"evidence": "AccessAble guide: Wetton's Terrace (photograph: board in the porch)",
+"status": "Photographed, place approximate",
+"x": -306.67,
+"z": -134.96,
+"nx": 0.5521,
+"nz": 0.8337,
+"door": 84,
+"y": 2.4,
+"wall": 0.35,
+"over_window": false
+},
+{
+"building": "B35-2",
+"name": "Woodlands Cottage",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -198.26,
+"z": -208,
+"nx": 0.9982,
+"nz": -0.0599,
+"edge": [
+2.5,
+2.5
+],
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "B39-2",
+"name": "Highfield Close",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -505.1,
+"z": -148.8,
+"nx": 0.9993,
+"nz": -0.037,
+"edge": [
+5.4,
+5.4
+],
+"y": 2.4,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "B41-2",
+"name": "Penrose Court",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -471.12,
+"z": -136.83,
+"nx": 0.863,
+"nz": -0.5053,
+"door": 79,
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "B41-3",
+"name": "Penrose Court",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -450.56,
+"z": -132.97,
+"nx": -0.5264,
+"nz": -0.8503,
+"door": 80,
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "B41-4",
+"name": "Penrose Court",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -451.18,
+"z": -102.14,
+"nx": 0.4856,
+"nz": 0.8742,
+"door": 81,
+"y": 2,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "B41-5",
+"name": "Penrose Court",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -430.25,
+"z": -101.6,
+"nx": 0.4992,
+"nz": 0.8665,
+"door": 82,
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "B41-6",
+"name": "Penrose Court",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -440.91,
+"z": -85.95,
+"nx": 0.8328,
+"nz": -0.5535,
+"door": 83,
+"y": 1.5,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "B41-7",
+"name": "Highfield Court",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -421,
+"z": -57.74,
+"nx": 0.8936,
+"nz": -0.4488,
+"door": 74,
+"y": 1.75,
+"wall": 0,
+"over_window": false
+},
+{
+"building": "boilerhouse-2",
+"name": "Boilerhouse Cafe",
+"style": "board",
+"confidence": "low",
+"evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
+"status": "Position inferred",
+"x": -3.17,
+"z": -282.73,
+"nx": 0.6976,
+"nz": 0.7165,
+"door": 27,
+"y": 1.75,
+"wall": 0,
+"over_window": true
+}
+]
+}

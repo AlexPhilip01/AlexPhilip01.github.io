@@ -22,6 +22,7 @@
 <link rel="modulepreload" href="rhul/js/cameras.js">
 <link rel="modulepreload" href="rhul/js/collision.js">
 <link rel="modulepreload" href="rhul/js/detail.js">
+<link rel="modulepreload" href="rhul/js/entrances.js">
 <link rel="modulepreload" href="rhul/js/environment.js">
 <link rel="modulepreload" href="rhul/js/facades.js">
 <link rel="modulepreload" href="rhul/js/founders.js">
@@ -42,7 +43,7 @@
 <link rel="modulepreload" href="rhul/js/vehicle.js">
 <script>
 // Start the data downloads at once. Not <link rel="preload">: some preview hosts redirect these files to another address, and a redirected preload may not be usable by the page.
-window.rhulEarly = {}; ['campus.json', 'environment.json', 'landcover.png', 'terrain.json', 'terrain_near.bin', 'terrain_far.bin'].forEach(function (f) { var p = window.rhulEarly[f] = fetch('rhul/data/' + f); p.catch(function () {}); });
+window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'landcover.png', 'terrain.json', 'terrain_near.bin', 'terrain_far.bin'].forEach(function (f) { var p = window.rhulEarly[f] = fetch('rhul/data/' + f); p.catch(function () {}); });
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Manrope:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap">
@@ -113,6 +114,9 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'landcover.png', 'ter
   #busPanel { position: fixed; right: 16px; top: calc(max(12px, env(safe-area-inset-top)) + 66px); z-index: 5; width: 262px; background: var(--glass); color: var(--almond); border: 2px solid var(--orange); padding: 12px 14px; font: 13px/1.4 Manrope, sans-serif; }
   #busPanel h2 { margin: 0 0 6px; font: 700 14px/1.3 Manrope, sans-serif; color: var(--orange); } #busPanel h2 small { font-weight: 600; opacity: .8; } #busPanel p { margin: 0 0 4px; } #busPanel .note { font-size: 11px; opacity: .75; margin: 6px 0 8px; }
   #busStops { list-style: none; margin: 8px 0 0; padding: 0; } #busStops li { position: relative; padding: 0 0 7px 18px; opacity: .8; } #busStops li i { font-style: normal; font-size: 11px; opacity: .75; display: block; line-height: 1.2; } #busStops li::before { content: ''; position: absolute; left: 2px; top: 5px; width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--almond); box-sizing: border-box; } #busStops li::after { content: ''; position: absolute; left: 5px; top: 13px; bottom: -5px; width: 2px; background: var(--almond); opacity: .4; } #busStops li:last-child::after { display: none; } #busStops li.done::before { background: var(--almond); } #busStops li.next { opacity: 1; font-weight: 700; } #busStops li.next::before { background: var(--orange); border-color: var(--orange); }
+  #enter { position: fixed; left: 50%; bottom: calc(150px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 5; display: flex; align-items: center; gap: 12px; background: var(--slate); border: 2px solid var(--orange); padding: 7px 8px 7px 14px; font: 700 14px Manrope, sans-serif; color: var(--almond); max-width: calc(100vw - 24px); }
+  #enter[hidden] { display: none; } #enter kbd { font: 500 11px 'JetBrains Mono', monospace; border: 1px solid currentColor; padding: 0 4px; margin-left: 4px; } @media (pointer: coarse) { #enter kbd { display: none; } #enter { bottom: calc(246px + env(safe-area-inset-bottom)); } }
+  @media (pointer: coarse) and (max-height: 500px) { #enter { bottom: auto; top: calc(58px + env(safe-area-inset-top)); } }
   #toast { position: fixed; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); z-index: 9; background: var(--slate); border: 2px solid var(--orange); padding: 9px 14px; font: 600 13px Manrope, sans-serif; opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none; max-width: calc(100vw - 32px); text-align: center; }
   #toast.on { opacity: 1; transform: translate(-50%, 0); }
   #help { position: fixed; inset: 0; z-index: 25; background: rgba(15, 20, 24, .6); display: flex; align-items: center; justify-content: center; padding: 16px; }
@@ -215,6 +219,7 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'landcover.png', 'ter
 <canvas id="minimap" role="button" tabindex="0" aria-label="Map of the campus around you (press to open the full map)"></canvas>
 <div class="speed" id="speed">0 mph</div>
 <div id="hint"><span class="keys">Drive with <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · <kbd>C</kbd> changes view · <kbd>M</kbd> map · <kbd>R</kbd> reset · </span>drag to look around · tap a building to learn about it · or press <b>Auto tour</b></div>
+<div id="enter" hidden><span id="enterName"></span><button class="btn small" id="enterBtn">Enter <kbd>E</kbd></button></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <div class="pad left" aria-hidden="true"><button data-pad="left" type="button" tabindex="-1">◀</button><button data-pad="right" type="button" tabindex="-1">▶</button></div>
