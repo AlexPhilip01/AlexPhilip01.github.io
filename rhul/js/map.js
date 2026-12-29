@@ -37,7 +37,7 @@ export class CampusMap {
   centreOn(x, z, k) { this.view.cx = x; this.view.cz = z; if (k) this.view.k = k; }
   screenToWorld(px, py) { const r = this.big.getBoundingClientRect(); return [this.view.cx + (px - r.left - r.width / 2) / this.view.k, this.view.cz + (py - r.top - r.height / 2) / this.view.k]; }
   // the badges: car parks, bus stops, gates and tour stops
-  shown() { return this.marks.filter(m => m.kind === 'gate' || (m.kind === 'stop' ? this.show.stops : this.show.parking)); }
+  shown() { return this.marks.filter(m => m.kind === 'gate' || m.kind === 'sport' || (m.kind === 'stop' ? this.show.stops : this.show.parking)); }
   pickMark(x, z) { let best = null, bd = 15 / this.view.k; for (const m of this.shown()) { const d = Math.hypot(m.x - x, m.z - z); if (d < bd) { bd = d; best = m; } } return best; }
   pick(x, z) {
     for (let i = this.items.length - 1; i >= 0; i--) { const it = this.items[i]; if (it.rings && it.rings.length && pointInPoly(x, z, it.rings[0], it.rings.slice(1))) return it; }
@@ -111,9 +111,9 @@ export class CampusMap {
       ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const f = k < 0.75 ? 0.72 : 1, R = 11 * S * f;
       for (const m of this.shown()) {
         const X = W / 2 + (m.x - cx) * kk, Y = H / 2 + (m.z - cz) * kk; if (X < -20 || Y < -20 || X > W + 20 || Y > H + 20) continue; badges.push([X - R, Y - R, R * 2, R * 2]);
-        ctx.fillStyle = m.kind === 'stop' ? '#f2762e' : m.kind === 'bus' ? '#b3202c' : m.kind === 'gate' ? '#1b252b' : '#1f5fb0'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2 * S; ctx.beginPath(); if (m.kind === 'stop' || m.kind === 'bus') ctx.arc(X, Y, R, 0, 7); else ctx.rect(X - R, Y - R, R * 2, R * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = m.kind === 'stop' ? '#f2762e' : m.kind === 'bus' ? '#b3202c' : m.kind === 'gate' ? '#1b252b' : m.kind === 'sport' ? '#1f6b3a' : '#1f5fb0'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2 * S; ctx.beginPath(); if (m.kind === 'stop' || m.kind === 'bus') ctx.arc(X, Y, R, 0, 7); else ctx.rect(X - R, Y - R, R * 2, R * 2); ctx.fill(); ctx.stroke();
         ctx.fillStyle = m.kind === 'stop' ? '#12191e' : '#ffffff'; ctx.font = `700 ${(m.kind === 'stop' && m.n > 9 ? 12 : 13) * S * f}px Manrope, sans-serif`;
-        if (m.kind === 'gate') { ctx.beginPath(); const u = 5.5 * S, a = m.out ? 1 : -1; ctx.moveTo(X, Y - u * a); ctx.lineTo(X + u, Y + u * 0.8 * a); ctx.lineTo(X - u, Y + u * 0.8 * a); ctx.fill(); } else ctx.fillText(m.kind === 'stop' ? m.n : m.kind === 'bus' ? 'B' : 'P', X, Y + S);
+        if (m.kind === 'gate') { ctx.beginPath(); const u = 5.5 * S, a = m.out ? 1 : -1; ctx.moveTo(X, Y - u * a); ctx.lineTo(X + u, Y + u * 0.8 * a); ctx.lineTo(X - u, Y + u * 0.8 * a); ctx.fill(); } else ctx.fillText(m.kind === 'stop' ? m.n : m.kind === 'bus' ? 'B' : m.kind === 'sport' ? 'S' : 'P', X, Y + S);
         if (m.kind === 'gate' || k > 1.7 && m.kind !== 'stop') { ctx.font = `700 ${11.5 * S}px Manrope, sans-serif`; const t = m.short || m.name, tw = ctx.measureText(t).width; ctx.fillStyle = 'rgba(27,37,43,0.88)'; ctx.fillRect(X - tw / 2 - 4 * S, Y + R + 2 * S, tw + 8 * S, 16 * S); ctx.fillStyle = '#fff'; ctx.fillText(t, X, Y + R + 10.5 * S); badges.push([X - tw / 2 - 4 * S, Y + R, tw + 8 * S, 18 * S]); }
       } ctx.restore();
     }
