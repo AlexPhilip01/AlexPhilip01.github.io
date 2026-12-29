@@ -14,7 +14,8 @@ import { Grid } from './collision.js';
 import { Terrain } from './terrain.js';
 import { buildCar, Driver } from './vehicle.js';
 import { CameraRig, MODES, MODE_LABEL } from './cameras.js';
-import { buildTraffic, buildWalkers } from './traffic.js';
+import { buildTraffic } from './traffic.js';
+import { buildPeople } from './people.js';
 import { buildFleet } from './fleet.js';
 import { buildJunction } from './junction.js';
 import { buildFootball } from './football.js';
@@ -163,14 +164,16 @@ async function main() {
   const driver = new Driver({ grid, lc, a30: data.routes.A30, roadEdges: data.roads.edges, terrain, noEntry, noEntryLines: env.no_entry });
   driver.place(entrance.start.x, entrance.start.z, entrance.start.h);
   const junction = buildJunction(env, scene, terrain, grid, { phone: isPhone }), traffic = buildTraffic(data, scene, terrain, { env, junction, router, lc, phone: isPhone });
-  const walkers = buildWalkers(data, scene, terrain, isPhone ? 14 : 34);
   const tennis = buildTennis(env, scene, terrain, isPhone), gridiron = buildGridiron(env, scene, terrain, isPhone), onlookers = buildOnlookers(env, data, scene, terrain, { lc, grid, phone: isPhone, gridiron }); for (const [x, z] of (tennis.solid || []).concat(gridiron.solid || [])) grid.fillCircle(x, z, 0.15, true);
   const football = buildFootball(env, scene, terrain, isPhone); for (const [x, z] of football.solid || []) grid.fillCircle(x, z, 0.15, true);
 
+  const people = buildPeople(data, env, scene, terrain, { lc, grid, phone: isPhone }); junction.share(people.onRoad);
   // the shuttle bus and the security cars. The logo is only shown if the owner has added the university's file (assets/README.md)
   const logo = await fetch('rhul/assets/vehicles.json').then(r => r.json()).then(c => c.securityLogo ? new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = 'rhul/assets/' + c.securityLogo; }) : null).catch(() => null);
-  const fleet = buildFleet({ data, env, scene, terrain, router, lc, grid, junction, phone: isPhone, logo }); fleet.share(traffic.vehicles); driver.dyn = (x, z) => fleet.hits(x, z) || junction.onIsland(x, z);
-  sky.onChange(n => { car.setNight(n); fleet.setNight(n); traffic.setNight(n); });
+  const fleet = buildFleet({ data, env, scene, terrain, router, lc, grid, junction, phone: isPhone, logo }); fleet.share(traffic.vehicles); driver.dyn = (x, z) => fleet.hits(x, z) || junction.onIsland(x, z) || onFoot(x, z);
+  // nobody is driven through: people on campus, at the signals, watching or playing are solid to the visitor's car
+  const crowds = [people.all, junction.people, onlookers.people, fleet.people.people], onFoot = (x, z) => { for (const c of crowds) for (const p of c) if (p.y > -50 && Math.abs(p.x - x) < 0.34 && Math.abs(p.z - z) < 0.34 && p.state !== 'ride') return p.away !== true; return false; };
+  sky.onChange(n => { people.night(n); car.setNight(n); fleet.setNight(n); traffic.setNight(n); });
   // ---------------------------------------------------------------- cameras, map, tour
   const rig = new CameraRig(camera, canvas, grid, terrain);
   rig.pos.set(driver.x - 260, 270, driver.z + 160); rig.target.set(founders.features.lanternTower[0], founders.y0, founders.features.lanternTower[1]);
@@ -436,7 +439,7 @@ async function main() {
       if (driver.v > Math.sqrt(2 * 2.4 * Math.max(0, f)) - 0.2) { const w = tour.autopilot ? tour.autopilot.follow : tour.follow; if (w) w.stuckT = 0; if (tour._q) tour._q.t = 0; return driver.v < 0.4 ? { brake: 0, handbrake: true } : { steer: auto.steer, throttle: 0, brake: 0.85 }; }
     }
     if (driver.manoeuvring && fleet.approaching(driver, 26)) { const w = tour.autopilot ? tour.autopilot.follow : tour.follow; if (w) w.stuckT = 0; if (tour._q) tour._q.t = 0; return Math.abs(driver.v) < 0.4 ? { brake: 0, handbrake: true } : { steer: auto.steer, throttle: 0, brake: 0, handbrake: true }; } // turning round in the road: let the traffic pass
-    const near = driver.v > 1 ? fleet.oncoming(driver) : 0; if (near) auto = { ...auto, steer: clamp(auto.steer + 0.35 + 0.35 * Math.min(1, near), -1, 1), throttle: driver.v > 3 ? 0 : auto.throttle, brake: driver.v > 4 ? 0.4 : auto.brake }; const fl = tour.autopilot ? tour.autopilot.follow : tour.follow, g = Math.min(fleet.ahead(driver, 18), fl && !driver.manoeuvring ? fleet.aheadOn(driver, fl, 18) : 18); if (g >= 18 || driver.v < 0 || driver.v <= Math.sqrt(4 * Math.max(0, g - 3)) - 0.2) return auto;
+    const near = driver.v > 1 ? fleet.oncoming(driver) : 0; if (near) auto = { ...auto, steer: clamp(auto.steer + 0.35 + 0.35 * Math.min(1, near), -1, 1), throttle: driver.v > 3 ? 0 : auto.throttle, brake: driver.v > 4 ? 0.4 : auto.brake }; const fl = tour.autopilot ? tour.autopilot.follow : tour.follow, g = Math.min(fleet.ahead(driver, 18), fl && !driver.manoeuvring ? fleet.aheadOn(driver, fl, 18, junction.foot().map(p => ({ x: p.x, z: p.z, h: p.h, v: 0, len: 0.8, wid: 0.8 }))) : 18); if (g >= 18 || driver.v < 0 || driver.v <= Math.sqrt(4 * Math.max(0, g - 3)) - 0.2) return auto;
     const f = tour.autopilot ? tour.autopilot.follow : tour.follow; if (f) f.stuckT = 0; if (tour._q) tour._q.t = 0; return driver.v < 0.3 ? { brake: 0, handbrake: true } : { steer: auto.steer, throttle: 0, brake: 0.8 };
   }
   let vWas = 0, watching = false;
@@ -456,7 +459,7 @@ async function main() {
     car.body.rotation.z = clamp(-driver.steer * driver.v * 0.012, -0.05, 0.05);
     for (const w of car.wheels) { w.w.rotation.x = driver.wheelRot; if (w.front) w.hub.rotation.y = driver.steer; }
     car.lights(driver.v < vWas - 0.6 * dt && driver.v > -0.1 && (keys.down || touch.down || keys.space || !!(auto && (auto.brake || auto.handbrake))), driver.v < -0.15); vWas = driver.v; car.occ.visible = car.glass.visible = rig.mode !== 'driver';
-    if (!reduceMotion) { junction.update(dt, camera, traffic.vehicles.concat(fleet.agents)); traffic.update(dt, driver, camera, fleet.agents); fleet.update(dt, driver, camera, traffic.vehicles); walkers.update(dt); sky.tick(time); } else { fleet.show(camera); traffic.show(camera); junction.view(camera); }
+    if (!reduceMotion) { junction.update(dt, camera, traffic.vehicles.concat(fleet.agents)); traffic.update(dt, driver, camera, fleet.agents); fleet.update(dt, driver, camera, traffic.vehicles); people.update(dt, camera, [driver, ...traffic.vehicles, ...fleet.agents]); sky.tick(time); } else { fleet.show(camera); traffic.show(camera); junction.view(camera); people.update(0, camera, [], true); }
     if (watching) { if (rig.mode !== 'orbit') watching = false; else rig.orbit.target.set(fleet.bus.x, fleet.bus.y + 1.4, fleet.bus.z); } football.update(dt, camera, reduceMotion); tennis.update(dt, camera, reduceMotion); gridiron.update(dt, camera, reduceMotion); onlookers.update(dt, camera, reduceMotion); nearby(); surroundings.update(driver, dt);
     rig.update(dt, driver);
     trees.update(camera.position); founders.update(camera.position);
@@ -493,10 +496,10 @@ async function main() {
     camera.position.set(...pos); camera.lookAt(new T.Vector3(...target));
     const f = new T.Vector3(target[0], terrain.sample(target[0], target[2]), target[2]), texel = (2 * SHR) / SH; f.x = Math.round(f.x / texel) * texel; f.z = Math.round(f.z / texel) * texel;
     sun.position.copy(sunDir).multiplyScalar(300).add(f); sun.target.position.copy(f); sun.target.updateMatrixWorld();
-    sky.sky.position.copy(camera.position); trees.update(camera.position); founders.update(camera.position); if (detail) detail.update(camera.position, true); camera.updateMatrixWorld(); football.update(0, camera); tennis.update(0, camera); gridiron.update(0, camera); onlookers.update(0, camera); fleet.show(camera); traffic.show(camera); junction.view(camera); nearby(); car.root.visible = !hideCar;
+    sky.sky.position.copy(camera.position); trees.update(camera.position); founders.update(camera.position); if (detail) detail.update(camera.position, true); camera.updateMatrixWorld(); football.update(0, camera); tennis.update(0, camera); gridiron.update(0, camera); onlookers.update(0, camera); people.update(0, camera, [], true); fleet.show(camera); traffic.show(camera); junction.view(camera); nearby(); car.root.visible = !hideCar;
     look.render(camera); const url = canvas.toDataURL('image/jpeg', 0.88); car.root.visible = true; return url;
   }
-  window.__rhul = { tennis, gridiron, onlookers, junction, fleet, keepDistance, car, traffic, football, env, start: entrance.start, THREE: T, renderer, scene, camera, driver, rig, tour, map, items, grid, lc, terrain, data, founders, keys, select: k => selectItem(itemFor(k)), entries: ENTRIES, frameAvg: () => frameAvg, trees, view, sun, sky, setTime, look, setLook, detail, lights: MT };
+  window.__rhul = { people, tennis, gridiron, onlookers, junction, fleet, keepDistance, car, traffic, football, env, start: entrance.start, THREE: T, renderer, scene, camera, driver, rig, tour, map, items, grid, lc, terrain, data, founders, keys, select: k => selectItem(itemFor(k)), entries: ENTRIES, frameAvg: () => frameAvg, trees, view, sun, sky, setTime, look, setLook, detail, lights: MT };
   if (/[?&]test\b/.test(location.search)) import('./devicetest.js').then(m => m.deviceTest(window.__rhul, setLook, readyAt)); // self-test for real devices
   void pointInPoly; void near;
 }

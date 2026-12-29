@@ -110,8 +110,9 @@ export function buildJunction(env, scene, terrain, grid, { phone = false } = {})
     }); if (want) S.want = 1;
   }
   const walkers = () => fig.people.filter((p, i) => i < active && p.go); // people on the carriageway now
+  let more = () => []; const foot = () => walkers().concat(more()); // and those crossing elsewhere on campus (people.js)
   function update(dt, camera, vehicles = []) { cars = vehicles; let t = Math.min(dt, 0.25); while (t > 1e-5) { const h = Math.min(t, 0.05); tick(h); tickX(h); people(h); t -= h; } show(); if (camera) view(camera); }
   function view(camera) { const d = Math.hypot(camera.position.x - C[0], camera.position.z - C[1]); group.visible = d < 520 || Math.hypot(camera.position.x + 129, camera.position.z + 215) < 300; fig.pose(camera, undefined, 150); }
   show();
-  return { S, X, state, stateX, through, reroute, lightsOn, update, view, walkers, people: fig.people, log, J, onIsland: (x, z) => Math.abs(x - C[0]) < 60 && J.islands.some(p => pointInRing(x, z, p)), density: n => { active = Math.round((phone ? 0.5 : 1) * { low: 4, normal: 8, high: 12 }[n]); }, group };
+  return { S, X, state, stateX, through, reroute, lightsOn, update, view, walkers, foot, share: f => { more = f; }, people: fig.people, log, J, onIsland: (x, z) => Math.abs(x - C[0]) < 60 && J.islands.some(p => pointInRing(x, z, p)), density: n => { active = Math.round((phone ? 0.5 : 1) * { low: 4, normal: 8, high: 12 }[n]); }, group };
 }

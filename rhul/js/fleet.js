@@ -84,7 +84,7 @@ export function buildFleet({ data, env, scene, terrain, router, lc, grid, juncti
   // ---------------------------------------------------------------- what the rest of the scene needs to know
   const near = [];
   function update(dt, player, camera, traffic = []) {
-    const out = [player, ...traffic.filter(v => v.mode !== 'away')], live = agents.filter(a => a.mode !== 'away'), all = out.concat(live, junction.walkers().map(p => ({ x: p.x, z: p.z, h: p.h, v: 0, len: 0.8, wid: 0.8 }))); let t = Math.min(dt, 0.25);
+    const out = [player, ...traffic.filter(v => v.mode !== 'away')], live = agents.filter(a => a.mode !== 'away'), all = out.concat(live, junction.foot().map(p => ({ x: p.x, z: p.z, h: p.h, v: 0, len: 0.8, wid: 0.8 }))); let t = Math.min(dt, 0.25);
     while (t > 1e-5) { const h = Math.min(t, 0.05); shuttle(h, all); for (const a of cars) patrol(a, h, all); people.update(h, B); t -= h; }
     if (camera) show(camera);
   }
@@ -93,8 +93,8 @@ export function buildFleet({ data, env, scene, terrain, router, lc, grid, juncti
   const everyone = () => traffic_.length ? agents.concat(traffic_) : agents; let traffic_ = [];
   const hits = (x, z) => { for (const a of everyone()) { if (a.mode === 'away') continue; const dx = x - a.x, dz = z - a.z; if (dx * dx + dz * dz > 30) continue; const s = Math.sin(a.h), c = Math.cos(a.h); if (Math.abs(dx * s + dz * c) < a.len / 2 && Math.abs(dx * c - dz * s) < a.wid / 2) return true; } return false; };
   // the same along the route that it is following, so that a car already on the road being joined counts too
-  const aheadOn = (p, fl, look = 18) => { let best = look; for (const a of everyone()) { if (a.mode === 'away' || Math.abs(a.x - p.x) + Math.abs(a.z - p.z) > 34 || (a.x - p.x) * Math.sin(p.h) + (a.z - p.z) * Math.cos(p.h) < 0.5) continue; const s = Math.sin(a.h), c = Math.cos(a.h), hl = Math.max(0, a.len / 2 - a.wid / 2);
-    for (let k = fl.i; k + 1 < fl.pts.length; k++) { const g = fl.cum[k] - fl.cum[fl.i] - p.len / 2; if (g >= best) break; const [x, z] = fl.pts[k], L = fl.cum[k + 1] - fl.cum[k] || 1; if ((s * (fl.pts[k + 1][0] - x) + c * (fl.pts[k + 1][1] - z)) / L < 0.35) continue; const u = clampTo((x - a.x) * s + (z - a.z) * c, hl); if (Math.hypot(x - a.x - s * u, z - a.z - c * u) < (a.wid + p.wid) / 2 + 0.55) { best = Math.max(0, g); break; } } } return best; };
+  const aheadOn = (p, fl, look = 18, foot = []) => { let best = look; for (const a of foot.length ? everyone().concat(foot) : everyone()) { if (a.mode === 'away' || Math.abs(a.x - p.x) + Math.abs(a.z - p.z) > 34 || (a.x - p.x) * Math.sin(p.h) + (a.z - p.z) * Math.cos(p.h) < 0.5) continue; const s = Math.sin(a.h), c = Math.cos(a.h), hl = Math.max(0, a.len / 2 - a.wid / 2), man = a.len < 1;
+    for (let k = fl.i; k + 1 < fl.pts.length; k++) { const g = fl.cum[k] - fl.cum[fl.i] - p.len / 2; if (g >= best) break; const [x, z] = fl.pts[k], L = fl.cum[k + 1] - fl.cum[k] || 1; if ((s * (fl.pts[k + 1][0] - x) + c * (fl.pts[k + 1][1] - z)) / L < 0.35 && !man) continue; const u = clampTo((x - a.x) * s + (z - a.z) * c, hl); if (Math.hypot(x - a.x - s * u, z - a.z - c * u) < (a.wid + p.wid) / 2 + 0.55) { best = Math.max(0, g); break; } } } return best; };
   const clampTo = (v, m) => Math.max(-m, Math.min(m, v));
   // is a moving vehicle about to come past?
   const approaching = (p, look) => everyone().some(a => { if (a.mode === 'away' || a.v < 1.5) return false; const dx = p.x - a.x, dz = p.z - a.z, s = Math.sin(a.h), c = Math.cos(a.h), f = dx * s + dz * c; return f > -5 && f < look && Math.abs(dx * c - dz * s) < 6; });

@@ -14,7 +14,7 @@ function lobed(lobes, seed, detail = 0, uvk = 2) {
   const m = mergeGeometries(lobes.map(([cx, cy, cz, s, sy]) => {
     const g = new T.IcosahedronGeometry(1, detail), p = g.attributes.position, n = g.attributes.normal, jit = new Map(), a = r() * 6.28, ca = Math.cos(a), sa = Math.sin(a);
     for (let k = 0; k < p.count; k++) {
-      const x0 = p.getX(k), y = p.getY(k), z0 = p.getZ(k), key = x0.toFixed(2) + y.toFixed(2) + z0.toFixed(2); if (!jit.has(key)) jit.set(key, 0.86 + r() * 0.3); const j = jit.get(key), x = x0 * ca - z0 * sa, z = x0 * sa + z0 * ca;
+      const x0 = p.getX(k), y = p.getY(k), z0 = p.getZ(k), key = x0.toFixed(2) + y.toFixed(2) + z0.toFixed(2); if (!jit.has(key)) jit.set(key, 0.88 + r() * 0.24); const j = jit.get(key), x = x0 * ca - z0 * sa, z = x0 * sa + z0 * ca;
       const nx = x / s, ny = y / sy, nz = z / s, l = Math.hypot(nx, ny, nz) || 1; n.setXYZ(k, nx / l, ny / l, nz / l); p.setXYZ(k, x * s * j + cx, y * sy * j + cy, z * s * j + cz);
     }
     return uvs(g, uvk);
@@ -25,10 +25,11 @@ function lobed(lobes, seed, detail = 0, uvk = 2) {
 }
 const ring = (n, y, d, s, sy, r, ph = 0) => Array.from({ length: n }, (_, i) => { const a = ph + i / n * 6.283 + (r() - 0.5) * 0.5; return [Math.cos(a) * d, y + (r() - 0.5) * 0.16, Math.sin(a) * d, s * (0.88 + r() * 0.24), sy * (0.88 + r() * 0.24)]; });
 const ao = (x, y, z) => 0.42 + 0.58 * Math.min(1, Math.max(0, (y + 0.75) / 1.45)) * (0.72 + 0.28 * Math.min(1, Math.hypot(x, z)));
+const FINE = matchMedia('(max-width: 760px)').matches ? 0 : 1; // rounder lobes, except on phones
 const CROWN = {
-  broad: () => { const r = mulberry32(11); return shade(lobed([[0, 0.1, 0, 0.66, 0.72], ...ring(5, -0.18, 0.56, 0.46, 0.4, r), ...ring(3, 0.46, 0.3, 0.42, 0.38, r, 0.6)], 11), ao); },
-  oak: () => { const r = mulberry32(23); return shade(lobed([[0, 0, 0, 0.7, 0.62], ...ring(6, -0.2, 0.64, 0.44, 0.34, r), ...ring(3, 0.36, 0.36, 0.44, 0.34, r, 0.4)], 23), ao); },
-  birch: () => { const r = mulberry32(31); return shade(lobed([[0, 0.45, 0, 0.42, 0.5], [0.1, -0.1, 0.05, 0.55, 0.5], ...ring(4, -0.45, 0.4, 0.38, 0.4, r)], 31), ao); },
+  broad: () => { const r = mulberry32(11); return shade(lobed([[0, 0.1, 0, 0.66, 0.72], ...ring(5, -0.18, 0.56, 0.46, 0.4, r), ...ring(3, 0.46, 0.3, 0.42, 0.38, r, 0.6)], 11, FINE), ao); },
+  oak: () => { const r = mulberry32(23); return shade(lobed([[0, 0, 0, 0.7, 0.62], ...ring(6, -0.2, 0.64, 0.44, 0.34, r), ...ring(3, 0.36, 0.36, 0.44, 0.34, r, 0.4)], 23, FINE), ao); },
+  birch: () => { const r = mulberry32(31); return shade(lobed([[0, 0.45, 0, 0.42, 0.5], [0.1, -0.1, 0.05, 0.55, 0.5], ...ring(4, -0.45, 0.4, 0.38, 0.4, r)], 31, FINE), ao); },
   cypress: () => shade(lobed([[0, -0.35, 0, 0.9, 0.62], [0, 0.2, 0, 0.72, 0.6], [0, 0.7, 0, 0.42, 0.42]], 5), (x, y) => 0.6 + 0.4 * (y + 1) / 2),
   // layered sprays that droop at the tips, narrowing to a leader
   conifer: () => {
@@ -96,12 +97,29 @@ export function campusTrees(data, env, lc, founders, phone) {
 }
 // Leaf cards are lit by their set normals from both sides. Leaves are matt: almost no mirror highlight, which otherwise bleaches crowns seen against the sun
 export function matt(m) { m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', T.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')).replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n  reflectedLight.directSpecular *= 0.12; reflectedLight.indirectSpecular *= 0.4;'); }; m.customProgramCacheKey = () => 'matt'; return m; }
+// Crowns: the leaf pattern is laid on from three sides in the world's own scale, so it does not stretch over the lobes; thin places are cut through, most of all along the outline, which breaks up the flat edges
+function leafy(m, cut) {
+  matt(m); const lit = m.onBeforeCompile; m.onBeforeCompile = sh => { lit(sh);
+    sh.vertexShader = 'varying vec3 vTW; varying vec3 vTN;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+      vec4 tw = vec4(transformed, 1.0); vec3 tn = objectNormal;
+      #ifdef USE_INSTANCING
+        tw = instanceMatrix * tw; tn = mat3(instanceMatrix) * tn;
+      #endif
+      vTW = (modelMatrix * tw).xyz; vTN = mat3(modelMatrix) * tn;`);
+    sh.fragmentShader = 'varying vec3 vTW; varying vec3 vTN;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
+      vec3 tN = normalize(vTN), tB = pow(abs(tN), vec3(3.0)); tB /= tB.x + tB.y + tB.z; vec3 tP = vTW * 0.62;
+      float lf = texture2D(map, tP.zy).r * tB.x + texture2D(map, tP.xz).r * tB.y + texture2D(map, tP.xy).r * tB.z; lf *= lf;
+      ${cut ? `vec3 tQ = vTW.yzx * 0.21; float big = texture2D(map, tQ.xy).r * 0.5 + texture2D(map, tQ.zx).r * 0.5; float face = abs(dot(tN, normalize(cameraPosition - vTW)));
+      if (lf * (0.55 + 0.8 * big) < mix(0.44, 0.15, smoothstep(0.02, 0.5, face))) discard; diffuseColor.rgb *= 0.75 + 0.5 * big;` : ''}
+      diffuseColor.rgb *= 0.30 + 1.05 * lf;`); };
+  m.customProgramCacheKey = () => 'leafy' + cut; return m;
+}
 export function buildTrees(data, env, lc, founders, terrain, { phone = false } = {}) {
   const group = new T.Group(); group.name = 'trees';
   const leaf = leafMass();
-  const crownM = new T.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, roughness: 0.92, metalness: 0, map: leaf.map, normalMap: leaf.normalMap, envMapIntensity: 0.25 });
+  const crownM = new T.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, roughness: 0.92, metalness: 0, map: leaf.map, envMapIntensity: 0.25 });
   const farM = new T.MeshStandardMaterial({ color: '#b9bcb6', vertexColors: true, roughness: 1, metalness: 0, map: leaf.map, envMapIntensity: 0.2 });
-  matt(crownM); matt(farM);
+  leafy(crownM, true); leafy(farM, false);
   const barkT = MT.painted('barktex', 128, ({ a, h, w, rnd }) => { a.fillStyle = '#8a7c6c'; a.fillRect(0, 0, w, w); h.fillStyle = '#909090'; h.fillRect(0, 0, w, w); for (let i = 0; i < 260; i++) { const x = rnd() * w, y = rnd() * w, l = 10 + rnd() * 34, v = rnd() < 0.6 ? 40 : 170; a.fillStyle = `rgba(${v},${v * 0.9 | 0},${v * 0.8 | 0},${0.2 + rnd() * 0.3})`; a.fillRect(x, y, 1 + rnd() * 2.5, l); h.fillStyle = v < 100 ? '#404040' : '#d0d0d0'; h.fillRect(x, y, 1 + rnd() * 2, l); } }, { normal: 2.5 });
   const barkM = MT.std('bark', { color: '#8e8a82', tex: barkT, rough: 0.95, envI: 0.15 }), birchBark = MT.std('bark:birch', { color: '#d8d3c8', tex: barkT, rough: 0.9, envI: 0.25 });
   // dimensions in metres for a map size of 1; heights come from the surface model through the size

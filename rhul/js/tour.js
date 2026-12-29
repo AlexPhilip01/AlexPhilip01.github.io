@@ -16,7 +16,17 @@ export class Tour {
     this.autopilot = null; // single-destination drive ("Drive there")
   }
   // through the signalled crossroads in the proper lane; the lights on the way are kept so that the car can stop at them
-  lane(pts) { const j = this.junction, p = smoothPath(j ? j.reroute(pts).pts : pts, 2); this.lights = j ? j.lightsOn({ pts: p }) : []; return p; }
+  lane(pts) {
+    const j = this.junction, q = j ? j.reroute(pts) : { pts, lane: () => false }, p = this.keepLeft(smoothPath(q.pts, 2), q.lane); this.lights = j ? j.lightsOn({ pts: p }) : []; return p;
+  }
+  // on two-way roads the car keeps to the left half, so that it can pass what comes the other way. The routes run down the middle of the road; the shift grows and fades over about 15 m
+  keepLeft(p, inLane) {
+    const R = this.router, G = this.driver.grid, n = p.length; if (n < 8) return p; const off = p.map(([x, z], i) => { if (inLane(x, z)) return 0; const q = R.nearest(x, z), e = q && R.edges[q.edge]; return !e || e[5] || i < 4 ? 0 : clamp(e[3] / 2 - 0.98 - 0.3, 0, 1.9); }), W = 5;
+    // not in bends, junctions or roundabouts, where the middle line is already the car's own path
+    const dir = i => { const a = p[clamp(i, 0, n - 2)], b = p[clamp(i, 0, n - 2) + 1]; return Math.atan2(b[0] - a[0], b[1] - a[1]); }; for (let i = 0; i < n; i++) { let t = 0; for (let k = -4; k < 4; k++) { const d = dir(i + k + 1) - dir(i + k); t += Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); } if (t > 0.4) off[i] = 0; }
+    const lo = off.map((_, i) => { let m = 9; for (let k = -3; k <= 3; k++) m = Math.min(m, off[clamp(i + k, 0, n - 1)]); return m; }), so = lo.map((_, i) => { let s = 0, w = 0; for (let k = -W; k <= W; k++) { const g = 1 - Math.abs(k) / (W + 1); s += lo[clamp(i + k, 0, n - 1)] * g; w += g; } return s / w; }), room = new Array(n).fill(0);
+    return p.map(([x, z], i) => { const a = p[Math.max(0, i - 1)], b = p[Math.min(n - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, nx = dz / l, nz = -dx / l; let o = so[i]; const tight = d => { for (let f = -1.5; f <= 1.5; f += 0.5) for (let u = 0; u <= 1.5; u += 0.25) if (G.isSolid(x + nx * (d + u) + dx / l * f, z + nz * (d + u) + dz / l * f)) return true; return false; }; while (o > 0.05 && tight(o)) o -= 0.15; room[i] = Math.max(0, o); return null; }) && p.map(([x, z], i) => { const a = p[Math.max(0, i - 1)], b = p[Math.min(n - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; let o = 9; for (let k = -2; k <= 2; k++) o = Math.min(o, room[clamp(i + k, 0, n - 1)] + Math.abs(k) * 0.25); return [x + dz / l * o, z - dx / l * o]; });
+  }
   setStops(stops) { this.stops = stops; }
   start(from = 0) { this.framed = null; this.active = true; this.paused = false; this.k = from; this.autopilot = null; this.rig.setMode('cinematic'); this.beginLeg(); this.emit(); }
   stop(reason = 'stopped') { if (!this.active && !this.autopilot) return; this.active = false; this.autopilot = null; this.phase = 'idle'; this.route = null; if (this.rig.mode === 'cinematic') this.rig.setMode('chase'); this.emit(reason); }

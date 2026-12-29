@@ -368,5 +368,7 @@ for sd in (-1, 1): out['gowar_yellow'].append([[round(v, 2) for v in p] for p in
 cv2.imwrite(os.path.join(HERE, '../data/landcover.png'), LC)
 import junction as JN
 out['junction'] = JN.export()
+import places as PL
+out['entrances'], out['osm_crossings'], out['car_parks'] = PL.entrances, PL.crossings, PL.car_parks
 json.dump(out, open(os.path.join(HERE, '../data/environment.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
 print({k: len(v) for k, v in out.items() if hasattr(v, '__len__')}); print({k: len(v) for k, v in F.items()}, 'wall heights', sorted({w['h'] for w in out['walls']}), 'hedge', [h['h'] for h in out['hedges']])

@@ -6,7 +6,7 @@ import { buildTrafficCars } from './vehicles.js';
 
 function mk(geo, m, x, y, z, p) { const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; p.add(o); return o; }
 function simpleBus(dest) {
-  const g = new T.Group(), red = MT.std('bus:red', { color: '#c8102e', rough: 0.4, metal: 0.1 });
+  const g = new T.Group(), red = MT.std('bus:red', { color: '#930512', rough: 0.4, metal: 0.1 });
   mk(new T.BoxGeometry(2.5, 2.9, 11), red, 0, 1.9, 0, g);
   const gl = MT.glass('bus');
   mk(new T.BoxGeometry(2.52, 0.95, 10.4), gl, 0, 2.15, 0, g);
@@ -49,7 +49,7 @@ export function buildTraffic(data, scene, terrain, { env, junction, router, lc, 
   const later = [...WEIGHT.flatMap(([k]) => k === 'campus' ? [...'NEW'].map(b => () => campus(b)) : [() => move(k)]), () => move('EW', true), () => move('WE', true)]; // the remaining journeys are worked out one at a time after loading, so that no frame waits for one
   const prepare = () => { if (!later.length) return false; const r = later.pop()(); r.gives = r.gives || giveWays(r.path); return true; };
   function step(dt, others) {
-    const all = others.concat(vehicles.filter(a => a.mode !== 'away')), foot = junction.walkers().map(p => ({ x: p.x, z: p.z, h: p.h, v: 0, len: 0.8, wid: 0.8 })), world = all.concat(foot);
+    const all = others.concat(vehicles.filter(a => a.mode !== 'away')), foot = junction.foot().map(p => ({ x: p.x, z: p.z, h: p.h, v: 0, len: 0.8, wid: 0.8 })), world = all.concat(foot);
     for (const a of vehicles) {
       if (a.mode === 'away') { if (a.order >= want) continue; a.wait -= dt; if (a.wait > 0) continue; const r = a.model.bus ? move(rnd() < 0.5 ? 'EW' : 'WE', true) : pick(), [x, z] = r.path.at(0); if (clearAt(x, z, all, 26)) { assign(a, r, 0); all.push(a); } else a.wait = 1 + rnd() * 2; continue; }
       const cap = a.path.at(a.s)[3] * a.wants, look = clamp(12 + a.v * 2.2, 16, 42), clear = a.clearAhead(world, look), was = a.s; let v = Math.min(cap, a.atLights(), a.atGiveWays(all), Math.sqrt(2 * 1.9 * Math.max(0, clear - 2.2)));
@@ -63,57 +63,4 @@ export function buildTraffic(data, scene, terrain, { env, junction, router, lc, 
   function update(dt, car, camera, others = []) { let t = Math.min(dt, 0.25); while (t > 1e-5) { const h = Math.min(t, 0.05); step(h, [car, ...others.filter(o => o.mode !== 'away')]); t -= h; } if (camera) show(camera); }
   function show(camera) { const R = phone ? 260 : 560; for (const s of sets) s.sync(camera, R); for (const b of buses) b.root.visible = b.shown && camera.position.distanceTo(b.root.position) < R && (camera.position.y - b.root.position.y > 6 || camera.position.distanceTo(b.root.position) > 9); }
   void lc; void MT; return { vehicles, prepare, update, step, show, density, stats, paths, move, campus, get level() { return level; }, setNight: n => sets.forEach(s => s.setNight(n)) };
-}
-
-// pedestrians: random walks along the footpath graph extracted from the campus map.
-// All walkers share five instanced meshes (legs, torso, head, bag) whose matrices are updated each frame.
-export function buildWalkers(data, scene, terrain, n) {
-  const P = data.paths, adj = P.nodes.map(() => []);
-  P.edges.forEach((e, i) => { if (e[2] > 3) { adj[e[0]].push(i); adj[e[1]].push(i); } });
-  const rnd = mulberry32(99), walkers = [];
-  const cols = ['#eb641e', '#202a30', '#0a6ec4', '#00b585', '#f17cb0', '#b4c4d0', '#7a2e2e', '#3c3c44', '#c9b28a'];
-  const skin = ['#f1c9a5', '#d9a77f', '#a8714c', '#7a4b2e'], trousers = ['#1d1f26', '#2f3442', '#24324a', '#4a3f35'];
-  const usable = P.edges.map((e, i) => i).filter(i => P.edges[i][2] > 8);
-  const mat = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.8 });
-  const legG = new T.BoxGeometry(0.15, 0.85, 0.17); legG.translate(0, -0.43, 0);
-  const parts = { legL: legG, legR: legG, torso: new T.BoxGeometry(0.46, 0.7, 0.28), head: new T.SphereGeometry(0.13, 10, 8), bag: new T.BoxGeometry(0.32, 0.42, 0.16) };
-  const meshes = {};
-  for (const [k, g] of Object.entries(parts)) { const m = new T.InstancedMesh(g, mat, Math.max(1, n)); m.castShadow = true; m.receiveShadow = false; m.frustumCulled = false; m.instanceMatrix.setUsage(T.DynamicDrawUsage); scene.add(m); meshes[k] = m; }
-  for (let k = 0; k < n && usable.length; k++) {
-    const col = new T.Color(cols[k % cols.length]), tr = new T.Color(trousers[k % 4]), sk = new T.Color(skin[(k * 7) % 4]);
-    meshes.legL.setColorAt(k, tr); meshes.legR.setColorAt(k, tr); meshes.torso.setColorAt(k, col); meshes.head.setColorAt(k, sk);
-    const hasBag = rnd() < 0.6; meshes.bag.setColorAt(k, new T.Color(['#111111', '#5a3e2b', '#1b4f9c'][k % 3]));
-    const ei = usable[(rnd() * usable.length) | 0];
-    walkers.push({ edge: ei, t: rnd(), dir: rnd() < 0.5 ? 1 : -1, sp: 1.1 + rnd() * 0.4, ph: rnd() * 6, off: (rnd() - 0.5) * 1.2, hasBag, x: 0, z: 0, h: 0 });
-  }
-  for (const m of Object.values(meshes)) { m.count = walkers.length; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
-  const pointOn = (pts, s) => {
-    let acc = 0;
-    for (let i = 0; i < pts.length - 1; i++) { const l = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); if (acc + l >= s) { const f = (s - acc) / (l || 1); return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f, Math.atan2(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1])]; } acc += l; }
-    const a = pts[pts.length - 2], b = pts[pts.length - 1]; return [b[0], b[1], Math.atan2(b[0] - a[0], b[1] - a[1])];
-  };
-  const M = new T.Matrix4(), B = new T.Matrix4(), L = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), V = new T.Vector3(), S1 = new T.Vector3(1, 1, 1), S0 = new T.Vector3(0, 0, 0);
-  function update(dt) {
-    walkers.forEach((w, k) => {
-      const e = P.edges[w.edge], Ln = e[2];
-      w.t += w.dir * w.sp * dt / Ln; w.ph += dt * w.sp * 4.4;
-      if (w.t > 1 || w.t < 0) {
-        const node = w.t > 1 ? e[1] : e[0], opts = adj[node].filter(i => i !== w.edge);
-        const ni = opts.length ? opts[(Math.random() * opts.length) | 0] : w.edge;
-        const ne = P.edges[ni]; w.edge = ni; w.dir = ne[0] === node ? 1 : -1; w.t = w.dir > 0 ? 0 : 1;
-      }
-      const Ed = P.edges[w.edge], [x, z, h] = pointOn(Ed[4], clamp(w.t, 0, 1) * Ed[2]), hh = w.dir > 0 ? h : h + Math.PI;
-      w.x = x + Math.cos(hh) * w.off; w.z = z - Math.sin(hh) * w.off; w.h = hh;
-      B.compose(V.set(w.x, terrain.surface(w.x, w.z), w.z), Q.setFromEuler(E.set(0, hh, 0)), S1);
-      M.makeTranslation(0, 1.22, 0).premultiply(B); meshes.torso.setMatrixAt(k, M);
-      M.makeTranslation(0, 1.72, 0).premultiply(B); meshes.head.setMatrixAt(k, M);
-      if (w.hasBag) { M.makeTranslation(0, 1.25, -0.22).premultiply(B); } else M.compose(V.set(0, -10, 0), Q.identity(), S0);
-      meshes.bag.setMatrixAt(k, M);
-      const sw = Math.sin(w.ph) * 0.45;
-      L.makeRotationX(sw).premultiply(M.makeTranslation(-0.1, 0.86, 0)).premultiply(B); meshes.legL.setMatrixAt(k, L);
-      L.makeRotationX(-sw).premultiply(M.makeTranslation(0.1, 0.86, 0)).premultiply(B); meshes.legR.setMatrixAt(k, L);
-    });
-    for (const m of Object.values(meshes)) m.instanceMatrix.needsUpdate = true;
-  }
-  return { walkers, update };
 }
