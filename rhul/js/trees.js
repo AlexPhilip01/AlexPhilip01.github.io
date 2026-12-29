@@ -1,7 +1,7 @@
 // Trees. Positions and heights: campus map symbols and the 2023 surface model (campus.json), the surface model outside the campus and
 // OpenStreetMap (environment.json). Species: three Cedars of Lebanon are mapped, three copper beeches are seen in the September 2025 aerial
 // photograph; every other species is chosen by setting and is illustrative.
-// Three levels of detail: far = one simple crown per tree; middle = a lobed crown on a forked trunk; near = the same crown with leaf sprays.
+// Four levels of detail: far = one simple crown per tree; middle = a lobed crown on a forked trunk; fine = the same with rounder lobes; near = that with leaf sprays.
 import { ringBounds, T, distToSegment, instanced, mulberry32, hash2, mergeGeometries, pointInRing } from './util.js';
 import * as MT from './materials.js';
 import { CLS } from './ground.js';
@@ -25,11 +25,10 @@ function lobed(lobes, seed, detail = 0, uvk = 2) {
 }
 const ring = (n, y, d, s, sy, r, ph = 0) => Array.from({ length: n }, (_, i) => { const a = ph + i / n * 6.283 + (r() - 0.5) * 0.5; return [Math.cos(a) * d, y + (r() - 0.5) * 0.16, Math.sin(a) * d, s * (0.88 + r() * 0.24), sy * (0.88 + r() * 0.24)]; });
 const ao = (x, y, z) => 0.42 + 0.58 * Math.min(1, Math.max(0, (y + 0.75) / 1.45)) * (0.72 + 0.28 * Math.min(1, Math.hypot(x, z)));
-const FINE = matchMedia('(max-width: 760px)').matches ? 0 : 1; // rounder lobes, except on phones
 const CROWN = {
-  broad: () => { const r = mulberry32(11); return shade(lobed([[0, 0.1, 0, 0.66, 0.72], ...ring(5, -0.18, 0.56, 0.46, 0.4, r), ...ring(3, 0.46, 0.3, 0.42, 0.38, r, 0.6)], 11, FINE), ao); },
-  oak: () => { const r = mulberry32(23); return shade(lobed([[0, 0, 0, 0.7, 0.62], ...ring(6, -0.2, 0.64, 0.44, 0.34, r), ...ring(3, 0.36, 0.36, 0.44, 0.34, r, 0.4)], 23, FINE), ao); },
-  birch: () => { const r = mulberry32(31); return shade(lobed([[0, 0.45, 0, 0.42, 0.5], [0.1, -0.1, 0.05, 0.55, 0.5], ...ring(4, -0.45, 0.4, 0.38, 0.4, r)], 31, FINE), ao); },
+  broad: (FINE = 0) => { const r = mulberry32(11); return shade(lobed([[0, 0.1, 0, 0.66, 0.72], ...ring(5, -0.18, 0.56, 0.46, 0.4, r), ...ring(3, 0.46, 0.3, 0.42, 0.38, r, 0.6)], 11, FINE), ao); },
+  oak: (FINE = 0) => { const r = mulberry32(23); return shade(lobed([[0, 0, 0, 0.7, 0.62], ...ring(6, -0.2, 0.64, 0.44, 0.34, r), ...ring(3, 0.36, 0.36, 0.44, 0.34, r, 0.4)], 23, FINE), ao); },
+  birch: (FINE = 0) => { const r = mulberry32(31); return shade(lobed([[0, 0.45, 0, 0.42, 0.5], [0.1, -0.1, 0.05, 0.55, 0.5], ...ring(4, -0.45, 0.4, 0.38, 0.4, r)], 31, FINE), ao); },
   cypress: () => shade(lobed([[0, -0.35, 0, 0.9, 0.62], [0, 0.2, 0, 0.72, 0.6], [0, 0.7, 0, 0.42, 0.42]], 5), (x, y) => 0.6 + 0.4 * (y + 1) / 2),
   // layered sprays that droop at the tips, narrowing to a leader
   conifer: () => {
@@ -144,6 +143,7 @@ export function buildTrees(data, env, lc, founders, terrain, { phone = false } =
     const key = Math.floor(x / CH) + ',' + Math.floor(z / CH); if (!chunks.has(key)) chunks.set(key, {}); const ch = chunks.get(key), v = s * (0.94 + r() * 0.12), S = species[sp]; // height from the surface model; crowns widen more slowly than trees grow
     (ch[sp] = ch[sp] || []).push({ x, z, y: terrain.surface(x, z), s: v, w: (sp === 'cedar' ? 0.75 : sp === 'cypress' ? 1.6 : 1) * (0.5 + 0.42 * Math.min(v, 1.9)), ry: r() * 6.28, col: S.colors[(r() * S.colors.length) | 0], v: 0.8 + r() * 0.38, outer });
   };
+  if (!phone) for (const k of ['broad', 'oak', 'birch']) species[k].fine = CROWN[k](1); species.copper.fine = species.broad.fine;
   for (const [x, z, s, given] of campusTrees(data, env, lc, founders, phone)) {
     const c = lc.at(x, z), h = hash2(x * 0.37, z * 0.71), dF = fc ? Math.hypot(x - fc.lanternTower[0], z - fc.lanternTower[1]) : 1e9; let sp = given;
     // a few great cedars stand alone on the lawns round Founder's (original project, from the campus video), besides the three that are mapped
@@ -155,17 +155,17 @@ export function buildTrees(data, env, lc, founders, terrain, { phone = false } =
 
   const lods = [], GC = 20, crownGrid = new Map(); let total = 0; // crowns by 20 m cell, for the tour cameras and the near sprays
   for (const [key, ch] of chunks) {
-    const hi = new T.Group(), lo = new T.Group(); hi.name = lo.name = 'trees:' + key; const far = new Map();
+    const hi = new T.Group(), lo = new T.Group(); hi.name = lo.name = 'trees:' + key; const far = new Map(), fine = [];
     for (const [sp, list] of Object.entries(ch)) {
       const S = species[sp]; total += list.length;
       const trunks = list.map(t => ({ x: t.x, y: t.y - 0.25, z: t.z, sx: 0.3 + t.w * 0.72, sy: (S.trunkH * t.s + 1.4) * (S.limbs ? 1 : 1.5), sz: 0.3 + t.w * 0.72, ry: t.ry }));
       const crowns = list.map(t => ({ x: t.x, y: t.y + S.crownY * t.s, z: t.z, sx: S.crownS[0] * t.w, sy: S.crownS[1] * t.s, sz: S.crownS[2] * t.w, ry: t.ry, color: new T.Color(t.col).convertSRGBToLinear().multiplyScalar(t.v * 1.6), sp }));
       for (const c of crowns) { const g = Math.floor(c.x / GC) + ',' + Math.floor(c.z / GC); if (!crownGrid.has(g)) crownGrid.set(g, []); crownGrid.get(g).push(c); }
-      hi.add(instanced(trunkFor(S), S.bark || barkM, trunks, { shadow: true })); hi.add(instanced(S.crown, crownM, crowns, { shadow: true, color: true }));
+      hi.add(instanced(trunkFor(S), S.bark || barkM, trunks, { shadow: true })); const mid = instanced(S.crown, crownM, crowns, { shadow: true, color: true }); hi.add(mid); if (S.fine && !phone) { const f = instanced(S.fine, crownM, crowns, { shadow: true, color: true }); f.visible = false; hi.add(f); fine.push([mid, f]); }
       if (!far.has(S.crownLow)) far.set(S.crownLow, []); far.get(S.crownLow).push(...crowns);
     }
     for (const [g, l] of far) lo.add(instanced(g, farM, l, { shadow: false, receive: false, color: true }));
-    const [cx, cz] = key.split(',').map(Number); group.add(hi, lo); lo.visible = false; lods.push({ hi, lo, centre: new T.Vector3((cx + 0.5) * CH, 0, (cz + 0.5) * CH) });
+    const [cx, cz] = key.split(',').map(Number); group.add(hi, lo); lo.visible = false; lods.push({ hi, lo, fine, close: false, centre: new T.Vector3((cx + 0.5) * CH, 0, (cz + 0.5) * CH) });
   }
   // the near level: instanced leaf sprays, refilled as the camera moves
   const NR = 84, CAP = 640, fresh = {}, o3 = new T.Object3D();
@@ -179,7 +179,7 @@ export function buildTrees(data, env, lc, founders, terrain, { phone = false } =
   // switch chunks between detailed and simple crowns by distance from the camera
   function update(p) {
     const up = Math.max(0, p.y - terrain.sample(p.x, p.z)); if (up < 60) refill(p); else for (const k in fresh) fresh[k].visible = false; if (up >= 60) nx = 1e9;
-    for (const L of lods) { const d = Math.max(0, Math.hypot(L.centre.x - p.x, L.centre.z - p.z) - CH * 0.7), far = Math.hypot(d, up * 0.7) > (phone ? 60 : 190); L.hi.visible = !far; L.lo.visible = far; }
+    for (const L of lods) { const d = Math.max(0, Math.hypot(L.centre.x - p.x, L.centre.z - p.z) - CH * 0.7), e = Math.hypot(d, up * 0.7), far = e > (phone ? 60 : 160), close = e < 25 && nearR > 40; if (close !== L.close) { L.close = close; for (const [m, f] of L.fine) { m.visible = !close; f.visible = close; } } L.hi.visible = !far; L.lo.visible = far; }
   }
   // every chunk with its simple crowns only, while a reflection is drawn
   let saved = null; function simple(on) { if (on) { saved = lods.map(L => [L.hi.visible, L.lo.visible]); for (const L of lods) { L.hi.visible = false; L.lo.visible = true; } for (const k in fresh) fresh[k].count0 = fresh[k].visible, fresh[k].visible = false; } else { lods.forEach((L, i) => { [L.hi.visible, L.lo.visible] = saved[i]; }); for (const k in fresh) fresh[k].visible = fresh[k].count0; } }

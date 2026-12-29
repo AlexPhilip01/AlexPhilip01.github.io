@@ -127,7 +127,7 @@ function chimneyParts(h, big = false) {
   return { brick: br.geometry(), stone: mergeStd([st.geometry(), cap]), pots: po.geometry() };
 }
 function mergeStd(list) { const s = new Soup(); const g = list.map(x => x.index ? x.toNonIndexed() : x); const out = new T.BufferGeometry(); let n = 0; g.forEach(x => n += x.attributes.position.count); const p = new Float32Array(n * 3), nn = new Float32Array(n * 3), u = new Float32Array(n * 2); let o = 0; g.forEach(x => { p.set(x.attributes.position.array, o * 3); nn.set(x.attributes.normal.array, o * 3); if (x.attributes.uv) u.set(x.attributes.uv.array, o * 2); o += x.attributes.position.count; }); out.setAttribute('position', new T.BufferAttribute(p, 3)); out.setAttribute('normal', new T.BufferAttribute(nn, 3)); out.setAttribute('uv', new T.BufferAttribute(u, 2)); out.computeBoundingSphere(); return out; }
-function balusterGeo() { return lathe([[0, 0], [0.11, 0], [0.11, 0.08], [0.07, 0.12], [0.06, 0.22], [0.12, 0.42], [0.06, 0.6], [0.08, 0.66], [0.12, 0.7], [0, 0.7]], 6); }
+function balusterGeo() { return lathe([[0.11, 0], [0.08, 0.1], [0.06, 0.22], [0.12, 0.42], [0.06, 0.6], [0.12, 0.7]], 6); }
 function urnGeo() { return lathe([[0, 0], [0.22, 0], [0.22, 0.1], [0.12, 0.18], [0.3, 0.45], [0.28, 0.65], [0.16, 0.75], [0.2, 0.8], [0.06, 0.95], [0.08, 1.05], [0, 1.15]], 10); }
 function finialGeo(h = 2.2) { return lathe([[0, 0], [0.18, 0], [0.18, 0.15], [0.09, 0.3], [0.2, 0.55], [0.08, 0.8], [0.05, h * 0.75], [0.12, h * 0.8], [0.02, h]], 8); }
 
