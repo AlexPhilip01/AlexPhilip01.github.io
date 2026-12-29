@@ -4,11 +4,11 @@
 
 * **The campus one-way system now works.** Cars enter by the main gate and leave by Bakeham Lane. That exit road was missing from Phase 4B and has been added.
 * **Restrictions are enforced without cutting anything off.** All 117 destinations can still be reached from the main gate, and left again, without driving the wrong way.
-* **It loads faster.** On the owner's Mac a first visit fell from 10.0 s to about 7 s, and a repeat visit from 7.0 s to about 2 s. The picture is unchanged.
+* **It loads faster.** On the owner's Mac a typical first visit fell from 10.0 s to 6.7 s, and a repeat visit from about 7 s to about 2 s. The visual effects are all kept.
 * **No regression was found** in the tour, Drive There, driving, walking routes, search or layouts.
 * **About 940 m of the eastern boundary is still unresolved.** No source shows a wall, fence or hedge there, so none was added.
 * **No phone or tablet was tested.** None was available. A self-test page is ready for the owner to run.
-* **Live frame rates were not re-measured.** The owner's Mac went offline before that test. The drawing workload is almost the same as in Phase 4B.
+* **It runs no slower than Phase 4B:** 64 to 120 frames a second on the owner's Mac with full effects.
 
 Every correction, its source and its confidence are in the [evidence register](PHASE4C_EVIDENCE.md).
 
@@ -44,7 +44,7 @@ The boundary was not closed. A walk along these two stretches, or photographs of
 |---|---|
 | Real phone | **Not tested: none available** |
 | Real tablet | **Not tested: none available** |
-| MacBook, Apple M4 Pro, Chrome | Real load times (section 9) |
+| MacBook, Apple M4 Pro, Chrome | Real load times and frame rates (section 9) |
 | Emulated: 320, 390 and 844 px phones; 820 and 1180 px tablets | Layout, button size and overlaps checked. All pass |
 
 Emulation shows layout. It says nothing about speed, touch feel, memory or heat.
@@ -115,10 +115,10 @@ The Prune Hill wall was moved to the road edge in Phase 4B, by up to 5.5 m, beca
 
 | | Phase 4B | Phase 4C |
 |---|---|---|
-| First visit | 10.0, 10.0 | 7.4, 6.7 |
+| First visit | 10.0, 10.0, 10.6, 7.8 (median 10.0) | 7.4, 6.7, 7.5, 6.4, 3.3 (median 6.7) |
 | Repeat visit | 7.1, 7.0 | 1.6, 2.4 |
 
-An earlier Phase 4B first visit took 11.5 s. These are single loads, and the preview host's own speed varies. The code measured was `cfb6bb0` for first visits and `ec23d41` for repeat visits. Later commits add the self-test, layout rules and the service-building corrections.
+An earlier Phase 4B first visit took 11.5 s. Two sessions, 29 December 2026. The preview host's own speed varies, so single loads differ widely. The last three first visits used the final code (`0d7a3af`); the others used `cfb6bb0`, and repeat visits `ec23d41`.
 
 **Where the time went**, in the first 4C build before the loading work (12.3 s):
 
@@ -134,7 +134,7 @@ An earlier Phase 4B first visit took 11.5 s. These are single loads, and the pre
 * **Textures were painted on the graphics card and copied back**, stalling it each time. They are now painted in ordinary memory. This was the main cause.
 * **Files were fetched in sequence.** They are now requested together.
 * **Tree positions were worked out twice.** Now once, and faster. All 8,572 trees are in the same places.
-* **Shader preparation was not the problem**, at half a second or less.
+* **Shader preparation is usually small**, at half a second or less, but it took 3.4 s in one of the final loads. The cause of that one delay was not found.
 
 **A fault found and fixed.** One test load failed when the preview host redirected some files. Downloads now start from the page itself, and a failed one is retried up to three times. Tested with one and two failures of every data file.
 
@@ -142,11 +142,22 @@ An earlier Phase 4B first visit took 11.5 s. These are single loads, and the pre
 
 **Rendering workload** at seven fixed positions: triangles up by at most 0.3%, draw calls up by 1 to 4%. Full, Light and Off are kept. Two views compared before and after the last texture change differed by 0.01 levels in 255.
 
-**Frame rate in real Chrome was not re-measured.** Phase 4B's figures were 82 to 100 fps.
+**Frame rate**, same Mac and Chrome, full effects, 1728 by 906 at 2x, in the order run:
+
+| Place | Phase 4C, first run | Phase 4B | Phase 4C, second run |
+|---|---|---|---|
+| Main gate | 111 | 75 | 66 |
+| Founder's Square | 105 | 68 | 64 |
+| Woodland | 103 | 67 | 106 |
+| Harvest Road | 120 | 80 | 120 |
+| Evening light | 120 | 78 | 120 |
+| Driving | 110 | 72 | 114 |
+
+The same version ran at 111 and then 66 at the main gate, so the Mac's own state matters more than the version. **This shows Phase 4C is no slower. It does not show that it is faster.**
 
 ## 10. Regression
 
-Run in emulated Chrome on the final code.
+Run in emulated Chrome on the final code. The hosted final version was also opened in real Chrome, where it loaded and completed a drive.
 
 | Test | Result |
 |---|---|
@@ -178,13 +189,12 @@ Left is Phase 4B, right is Phase 4C, from the same positions.
 
 1. Eastern boundary: two stretches, about 940 m.
 2. Real phones and tablets: speed, touch, memory and heat.
-3. Frame rate of this version on real hardware.
-4. Prune Hill wall material.
-5. Gardeners Lodge: open, or no access?
-6. What the service buildings are for.
-7. The car park road at (279, −376).
-8. The exit's appearance today: the photograph is from 2009.
-9. Road widths generally.
+3. Prune Hill wall material.
+4. Gardeners Lodge: open, or no access?
+5. What the service buildings are for.
+6. The car park road at (279, −376).
+7. The exit's appearance today: the photograph is from 2009.
+8. Road widths generally.
 
 ## 13. Recommendations for Phase 5
 
