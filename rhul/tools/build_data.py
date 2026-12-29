@@ -650,7 +650,7 @@ RN.set_outline([P(x, z, 1) for x, z in MAP['outline']]); RN.set_ponds([p['o'] fo
 RWIDTH = RN.paint(cls, new_to_grid, CELL_M, bcells, nearest_from, _is_road)
 for r in access:
     if r['id'] == 'founders-se': r['pts'][0] = [-138.6, 94.6]   # begins at the mapped removable bollard where the road ends
-    if r['id'] == 'founders-sw': r['pts'] = [list(q) for q in RN.WAYS[21]['p']]; r['w'] = 7
+    if r['id'] == 'founders-sw': r['pts'] = RN.trim(RN.WAYS[21]['p'], RN.ROUNDS[0]['c'], RN.ROUNDS[0]['arm']); r['w'] = 7   # up to the roundabout, not across it
 # leftovers cut off from every road are hard standing, not carriageway
 road = ndimage.binary_opening(cls == 3, iterations=1)
 cls[(cls == 3) & ~road] = 5

@@ -57,7 +57,7 @@ One row for each mapped road, barrier and gate in the model. Made by `tools/writ
 | 257 | Service road | (-145, -318) | (-123, -297) | 36 m | 5 m | 57.7 to 57.0 | both | restricted | both ends | 1.3 m | 2021-11-14 |
 | 273 | Service road | (-361, 36) | (-381, 88) | 62 m | 7 m | 58.8 to 58.6 | one way | campus | both ends | – | 2026-02-08 |
 | 278 | Service road | (-123, -297) | (-10, -342) | 140 m | 4.5 m | 57.0 to 55.2 | one way | restricted | both ends | 0.6 m | 2023-12-17 |
-| 284 | Service road | (-144, -144) | (-158, -175) | 34 m | 7 m | 57.2 to 57.6 | both | campus | both ends | – | 2026-03-02 |
+| 284 | Service road | (-144, -144) | (-158, -175) | 34 m | 7 m | 57.1 to 57.6 | both | campus | both ends | – | 2026-03-02 |
 | 287 | Car park aisle | (29, -341) | (28, -347) | 6 m | 5 m | 53.2 to 53.3 | both | public | both ends | – | 2025-01-04 |
 | 290 | Service road | (58, -358) | (60, -351) | 7 m | 5 m | 52.5 to 52.4 | both | public | both ends | – | 2024-06-28 |
 | 302 | Service road | (-257, -118) | (-251, -110) | 9 m | 5 m | 59.3 to 59.1 | one way | public | both ends | – | 2026-02-25 |
@@ -65,7 +65,7 @@ One row for each mapped road, barrier and gate in the model. Made by `tools/writ
 | 320 | Car park aisle | (-266, -258) | (-240, -187) | 76 m | 4 m | 59.6 to 58.9 | one way | campus | both ends | – | 2026-10-09 |
 | 321 | Car park aisle | (-260, -178) | (-266, -258) | 94 m | 4.5 m | 59.4 to 59.6 | one way | campus | both ends | – | 2026-10-09 |
 | 328 | Driveway | (146, 174) | (6, 199) | 175 m | 5 m | 36.0 to 40.2 | both | restricted | along its length | – | 2021-06-30 |
-| 333 | Service road | (-145, -146) | (-88, -196) | 76 m | 4 m | 57.2 to 56.5 | both | campus | one end | – | 2026-03-02 |
+| 333 | Service road | (-145, -146) | (-88, -196) | 76 m | 4 m | 57.1 to 56.5 | both | campus | one end | – | 2026-03-02 |
 | 350 | Car park aisle | (24, -112) | (16, -101) | 88 m | 6 m | 51.0 to 51.1 | both | campus | both ends | – | 2026-03-02 |
 | 369 | Service road | (-243, -83) | (-280, -45) | 53 m | 4.5 m | 58.3 to 58.9 | one way | campus | both ends | – | 2026-03-02 |
 | 370 | Service road | (-226, -81) | (-243, -83) | 19 m | 4.5 m | 57.5 to 58.3 | one way | campus | both ends | – | 2026-03-02 |

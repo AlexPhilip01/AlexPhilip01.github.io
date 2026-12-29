@@ -24,13 +24,18 @@ export function makeLandcover(data, img) {
   return { cls, w, h, toGrid, at, inv, G };
 }
 
-function splatTextures(lc, cls) {
+function splatTextures(lc, cls, paving = []) {
   const { w, h } = lc, n = w * h;
   const a = new Uint8Array(n * 4), b = new Uint8Array(n * 4);
   for (let i = 0; i < n; i++) {
     const c = cls[i], o = i * 4;
     a[o] = c === 3 ? 255 : 0; a[o + 1] = c === 7 ? 255 : 0; a[o + 2] = c === 5 ? 255 : 0; a[o + 3] = c === 2 ? 255 : 0;
     b[o] = c === 0 ? 255 : 0; b[o + 3] = 255;
+  }
+  // ways whose paving is known from photographs: green = red-brown blocks, blue = grey tarmac
+  for (const q of paving) for (let i = 1; i < q.p.length; i++) {
+    const [ax, az] = q.p[i - 1], [bx, bz] = q.p[i], L = Math.hypot(bx - ax, bz - az) || 1, r = q.w / 2 + 0.9;
+    for (let s = 0; s <= L; s += 0.4) for (let u = -r; u <= r; u += 0.4) { const [gx, gy] = lc.toGrid(ax + (bx - ax) * s / L - (bz - az) / L * u, az + (bz - az) * s / L + (bx - ax) / L * u), k = Math.round(gy) * w + Math.round(gx); if (k >= 0 && k < n) b[k * 4 + (q.k === 'brick' ? 1 : 2)] = 255; }
   }
   // separable 3-tap box blur, twice (close to a Gaussian of about one cell, as used for the kerb contours)
   const tmp = new Uint8Array(n * 4);
@@ -57,7 +62,8 @@ export function buildGround(data, lc, terrain, extra = {}) {
   const look = lc.cls.slice(), paint = (ring, c, ok) => { const b = ringBounds(ring), s = 0.35; for (let x = b.x0; x <= b.x1; x += s) for (let z = b.z0; z <= b.z1; z += s) { if (!pointInRing(x, z, ring)) continue; const [gx, gy] = lc.toGrid(x, z), k = Math.round(gy) * lc.w + Math.round(gx); if (ok.includes(look[k])) look[k] = c; } };
   for (const p of extra.plazas || []) paint(p, CLS.PAVING, [CLS.LAWN, CLS.PATH]);
   for (const b of extra.beds || []) paint(b.p, CLS.WOOD, [CLS.LAWN, CLS.PATH, CLS.PAVING]);
-  const [s1, s2] = splatTextures(lc, look);
+  const [s1, s2] = splatTextures(lc, look, extra.path_paving);
+  const discs = (extra.discs || []).slice(0, 3).map(d => new T.Vector4(...d)); while (discs.length < 3) discs.push(new T.Vector4(1e6, 1e6, 0, 0));
   const det = { grass: MT.grass('lawn', { base: '#56743a', tile: 3, dry: 0.16 }), litter: MT.leafLitter('wood', { tile: 4 }), asphalt: MT.asphalt('road', { base: '#575654', tile: 4 }), paving: MT.blockPaving('plaza', { base: '#a39079', tile: 2.4, vary: 0.2 }), gravel: MT.gravel('path', { base: '#a8957a', tile: 3 }) };
   const noise = (() => { // low-frequency colour variation to hide texture repetition
     const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d', { willReadFrequently: true }), r = mulberry32(5);
@@ -72,12 +78,12 @@ export function buildGround(data, lc, terrain, extra = {}) {
     Object.assign(sh.uniforms, {
       tSplat: { value: s1 }, tSplat2: { value: s2 }, tGrass: { value: det.grass.map }, tLitter: { value: det.litter.map }, tAsphalt: { value: det.asphalt.map },
       tPaving: { value: det.paving.map }, tGravel: { value: det.gravel.map }, tNoise: { value: noise }, gFound: { value: new T.Vector2(data.places[0].x, data.places[0].z) },
-      gInv: { value: new T.Vector4(inv.a, inv.b, inv.d, inv.e) }, gOff: { value: new T.Vector4(G.c, G.f, G.w, G.h) }
+      gInv: { value: new T.Vector4(inv.a, inv.b, inv.d, inv.e) }, gOff: { value: new T.Vector4(G.c, G.f, G.w, G.h) }, gDisc: { value: discs }
     });
     sh.vertexShader = 'varying vec3 vWPos;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n  vWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = `varying vec3 vWPos;
 uniform sampler2D tSplat, tSplat2, tGrass, tLitter, tAsphalt, tPaving, tGravel, tNoise;
-uniform vec4 gInv, gOff; uniform vec2 gFound;
+uniform vec4 gInv, gOff, gDisc[3]; uniform vec2 gFound;
 float roughOut;
 vec3 tex(sampler2D t, vec2 uv) { return sRGBToLinear(texture2D(t, uv)).rgb; }
 ` + sh.fragmentShader
@@ -86,7 +92,7 @@ vec3 tex(sampler2D t, vec2 uv) { return sRGBToLinear(texture2D(t, uv)).rgb; }
   vec2 g = vec2(gInv.x * rel.x + gInv.y * rel.y, gInv.z * rel.x + gInv.w * rel.y);
   vec2 suv = (g + 0.5) / gOff.zw;
   vec4 s1 = texture2D(tSplat, suv);
-  float outside = texture2D(tSplat2, suv).r;
+  vec4 s2 = texture2D(tSplat2, suv); float outside = s2.r;
   if (suv.x < 0.0 || suv.y < 0.0 || suv.x > 1.0 || suv.y > 1.0) { s1 = vec4(0.0); outside = 1.0; }
   vec2 w = vWPos.xz;
   float nz = texture2D(tNoise, w / 90.0).r, nz2 = texture2D(tNoise, w / 23.0 + 0.37).r;
@@ -99,6 +105,14 @@ vec3 tex(sampler2D t, vec2 uv) { return sRGBToLinear(texture2D(t, uv)).rgb; }
   vec3 paveC = tex(tPaving, w / 2.4) * (0.9 + 0.15 * nz);
   // footpaths: pale grey tarmac on the campus, buff bound gravel round Founder's (campus photographs, 2025 aerial photograph)
   vec3 pathC = mix(tex(tGravel, w / 3.0) * 0.95, tex(tAsphalt, w / 2.6 + 0.2) * vec3(2.05, 2.0, 1.9), smoothstep(125.0, 150.0, distance(w, gFound))) * (0.93 + 0.12 * nz2);
+  pathC = mix(pathC, tex(tPaving, w / 1.6) * vec3(1.02, 0.62, 0.52) * (0.9 + 0.15 * nz), smoothstep(0.3, 0.6, s2.g));
+  pathC = mix(pathC, tex(tAsphalt, w / 2.6 + 0.2) * vec3(1.5, 1.52, 1.56), smoothstep(0.3, 0.6, s2.b) * (1.0 - smoothstep(0.3, 0.6, s2.g)));
+  // mini-roundabouts and the gate: red surface inside a stone edge with a stone centre, or only a painted circle (no coloured disc)
+  for (int i = 0; i < 3; i++) {
+    vec4 D = gDisc[i]; float d = distance(w, D.xy), e = 0.02 + fwidth(d); vec3 stone = vec3(0.56, 0.54, 0.50) * (0.85 + 0.3 * nz2);
+    if (D.z > 0.0) { roadC = mix(roadC, roadC * vec3(1.55, 0.72, 0.62), 1.0 - smoothstep(D.z - e, D.z, d)); roadC = mix(roadC, stone, 1.0 - smoothstep(0.11, 0.11 + e, abs(d - D.z))); if (D.w > 0.0) roadC = mix(roadC, stone, 1.0 - smoothstep(D.w - e, D.w, d)); }
+    else roadC = mix(roadC, vec3(0.62), 1.0 - smoothstep(0.07, 0.07 + e, abs(d - D.w)));
+  }
   float wOut = smoothstep(0.3, 0.7, outside), wWood = smoothstep(0.25, 0.75, s1.a), wPave = smoothstep(0.38, 0.62, s1.b), wPath = smoothstep(0.38, 0.62, s1.g), wRoad = smoothstep(0.44, 0.56, s1.r);
   vec3 col = grassC; roughOut = 1.0;
   col = mix(col, outsideC, wOut);
@@ -113,7 +127,7 @@ vec3 tex(sampler2D t, vec2 uv) { return sRGBToLinear(texture2D(t, uv)).rgb; }
   diffuseColor.rgb *= col;`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = roughOut;');
   };
-  m.customProgramCacheKey = () => 'rhul-ground-v2';
+  m.customProgramCacheKey = () => 'rhul-ground-v3';
   const ground = terrain.buildMesh(m); group.add(ground);
   return { group, ground };
 }
@@ -187,6 +201,8 @@ export function buildMarkings(data, terrain, env) {
   for (const t of tact) t.y += t.up;
   g.add(instanced(flat, white, stripes, { shadow: false })); g.add(instanced(flat, white, studs, { shadow: false })); g.add(instanced(flat, white, tables, { shadow: false }));
   g.add(instanced(flat, MT.std('tactile', { tex: MT.painted('tactile', 128, ({ a, h, r, w }) => { a.fillStyle = '#b79a72'; a.fillRect(0, 0, w, w); h.fillStyle = '#404040'; h.fillRect(0, 0, w, w); r.fillStyle = '#d8d8d8'; r.fillRect(0, 0, w, w); for (let i = 0; i < 6; i++) for (let j = 0; j < 12; j++) { const X = (i + 0.5) * w / 6, Y = (j + 0.5) * w / 12; a.fillStyle = '#c6aa82'; a.beginPath(); a.ellipse(X, Y, w / 20, w / 40, 0, 0, 7); a.fill(); h.fillStyle = '#d0d0d0'; h.beginPath(); h.ellipse(X, Y, w / 20, w / 40, 0, 0, 7); h.fill(); } }), rough: 0.85 }), tact, { shadow: false }));
+  // give-way triangles at the roundabout and lane arrows inside the main gate: [x, z, x, z, width]
+  g.add(instanced(flat, white, (env.road_paint || []).map(([ax, az, bx, bz, w]) => lay({ x: (ax + bx) / 2, z: (az + bz) / 2, ry: Math.atan2(bx - ax, bz - az), sx: w, sz: Math.hypot(bx - ax, bz - az) + w * 0.6 }, 0.6)), { shadow: false }));
   // give-way lines on the left half of the road, facing the junction, at mapped points
   const gw = []; for (const [x, z, a, w, full] of env.give_way) { const nx = Math.cos(a), nz = -Math.sin(a), half = full ? w - 0.5 : w / 2, n = Math.max(2, Math.round(half / 0.9)), u0 = full ? -half / 2 : 0;
     if (full) { // a one-way exit gives way across its whole mouth, with a triangle in each of its two lanes and a line between them (photograph of the Bakeham Lane exit)

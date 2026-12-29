@@ -7,6 +7,7 @@ export class Router {
   constructor(roads, access = [], rules = {}) {
     const shut = access.filter(a => (a.status === 'restricted' || a.status === 'closed') && a.pts.length > 1);
     const inside = (x, z) => shut.some(a => { for (let i = 0; i < a.pts.length - 1; i++) if (distToSegment(x, z, a.pts[i][0], a.pts[i][1], a.pts[i + 1][0], a.pts[i + 1][1]) < a.w / 2) return true; return false; });
+    this.rounds = roads.rounds || []; // mini-roundabouts: nobody parks on them
     this.nodes = roads.nodes; this.edges = roads.edges.filter(e => { const p = e[4]; let n = 0, k = 0; for (let i = 0; i < p.length - 1; i++) for (let t = 0; t < 1; t += 0.25) { n++; if (inside(p[i][0] + (p[i + 1][0] - p[i][0]) * t, p[i][1] + (p[i + 1][1] - p[i][1]) * t)) k++; } return k < n * 0.6; });
     // direction of travel allowed on each road: 1 along its points (roads mapped as one way are stored in their direction of travel), 0 both ways
     this.dir = this.edges.map(e => e[5] ? 1 : 0);
@@ -36,7 +37,7 @@ export class Router {
   // from: only consider roads that can be reached from there
   nearestClear(x, z, grid, clear = 4, from = null) {
     const cand = [], at = from && this.nearest(from[0], from[1]), part = at ? this.part[this.edges[at.edge][0]] : null;
-    this.edges.forEach(e => { if (part !== null && this.part[e[0]] !== part) return; for (const p of e[4]) cand.push([Math.hypot(p[0] - x, p[1] - z), p[0], p[1]]); });
+    this.edges.forEach(e => { if (part !== null && this.part[e[0]] !== part) return; for (const p of e[4]) if (!this.rounds.some(r => Math.hypot(p[0] - r.x, p[1] - r.z) < r.r)) cand.push([Math.hypot(p[0] - x, p[1] - z), p[0], p[1]]); });
     cand.sort((a, b) => a[0] - b[0]);
     const hardNear = (px, pz) => { for (let a = 0; a < 12; a++) for (const r of [clear * 0.5, clear]) { const qx = px + Math.cos(a * Math.PI / 6) * r, qz = pz + Math.sin(a * Math.PI / 6) * r; const k = grid.idx(qx, qz); if (k < 0 || grid.solid[k] === 1) return true; } return false; };
     for (let i = 0; i < Math.min(cand.length, 400); i++) if (!hardNear(cand[i][1], cand[i][2])) return [cand[i][1], cand[i][2]];

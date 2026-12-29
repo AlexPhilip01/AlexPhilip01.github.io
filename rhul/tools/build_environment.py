@@ -261,6 +261,28 @@ for c in Q['crossings']:
     q = on_road(c['x'], c['z'], 9)
     if q and all(math.dist(q[:2], o[:2]) > 5 for o in out['crossings']): out['crossings'].append([*q, c['c'], 1 if c['s'] == 'table' else 0, 1 if any(math.dist((c['x'], c['z']), t) < 1 for t in Q3['tactile']) else 0])
     else: miss.append((c['x'], c['z'], c['c']))
+# two crossings corrected from the aerial photograph (Bing Maps, read 29 December 2026) and the May 2022 ground photograph
+for c in out['crossings']:
+    if math.dist(c[:2], (-213.9, -69.5)) < 6:   # mapped as "marked", but neither photograph shows stripes: tactile paving only, at the two kerbs of mapped footway 335
+        u = (.75, -.66); k = [0, 0]
+        for n, sg in enumerate((1, -1)):
+            while k[n] < 9 and val(ROAD, -213.9 + u[0] * sg * k[n], -69.5 + u[1] * sg * k[n]): k[n] += .1
+        m = (k[0] - k[1]) / 2; c[:5] = [round(-213.9 + u[0] * m, 1), round(-69.5 + u[1] * m, 1), round(math.atan2(-u[1], u[0]), 2), round(k[0] + k[1], 1), 'courtesy']
+out['crossings'] = [c for c in out['crossings'] if math.dist(c[:2], (-143.6, -137.5)) > 9]
+_a, _b = (-151.8, -130.2), (-136.2, -144.0)                       # mapped footway 334: one long zebra across the open mouth of the road by the Windsor Building
+_u = ((_b[0] - _a[0]) / math.dist(_a, _b), (_b[1] - _a[1]) / math.dist(_a, _b)); _s = [k * .25 for k in range(int(math.dist(_a, _b) * 4) + 1) if val(ROAD, _a[0] + _u[0] * k * .25, _a[1] + _u[1] * k * .25)]
+_m = (_s[0] + _s[-1]) / 2; out['crossings'].append([round(_a[0] + _u[0] * _m, 1), round(_a[1] + _u[1] * _m, 1), round(math.atan2(-_u[1], _u[0]), 2), round(_s[-1] - _s[0], 1), 'zebra', 0, 1])
+# ---- surfaces and paint at the main gate and the two mini-roundabouts (sizes: tools/road_network.py, ROUNDS and GATE_DISC)
+out['discs'] = [[*r['c'], r['disc'], r['island']] for r in RN.ROUNDS + [RN.GATE_DISC]]
+def give_way_triangle(c, ang, r0=6.8, r1=8.8, off=1.5, half=.62):
+    """on the left of the approach, point towards the driver"""
+    u = (math.cos(ang), math.sin(ang)); l = (-u[1], u[0]); at = lambda r, s: (c[0] + u[0] * r + l[0] * s, c[1] + u[1] * r + l[1] * s); p = [at(r0, off - half), at(r0, off + half), at(r1, off)]
+    return [[*map(lambda v: round(v, 2), (*a, *b)), .14] for a, b in zip(p, p[1:] + p[:1])]
+_F = RN.ROUNDS[0]['c']; out['road_paint'] = [s for q in ((-192.5, -80.7), (-229.2, -46.6)) for s in give_way_triangle(_F, math.atan2(q[1] - _F[1], q[0] - _F[0]))]   # both seen in May 2022
+def arrow(a, b): d = math.dist(a, b); u = ((b[0] - a[0]) / d, (b[1] - a[1]) / d); n = (-u[1], u[0]); return [[*a, *b, .14]] + [[*b, round(b[0] - u[0] * .9 + n[0] * s * .5, 2), round(b[1] - u[1] * .9 + n[1] * s * .5, 2), .18] for s in (-1, 1)]
+out['road_paint'] += arrow((-240.2, -91.6), (-240.5, -88.8)) + arrow((-233.9, -93.0), (-231.9, -90.8))   # aerial photograph; set on the middle of the mapped lanes
+# paving of the ways near the main gate, where photographs show it: red-brown block paving, or grey tarmac
+out['path_paving'] = [dict(p=RN.foot_line(i), w=RN.foot_width(RN.WAYS[i])[0], k=k, way=i) for i, k in ((117, 'brick'), (335, 'brick'), (27, 'grey'))]
 deg = [0] * len(C['roads']['nodes'])
 for e in C['roads']['edges']: deg[e[0]] += 1; deg[e[1]] += 1
 J = [n for n, k in zip(C['roads']['nodes'], deg) if k > 2]; out['give_way'] = []

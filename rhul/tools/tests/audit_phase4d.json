@@ -1,9 +1,9 @@
 {
 "count": {
 "openings": 15,
-"road_edges": 162,
-"road_m": 8331,
-"junctions": 83,
+"road_edges": 186,
+"road_m": 8417,
+"junctions": 99,
 "barriers": 83,
 "barrier_m": 4380,
 "mapped_roads": 117,

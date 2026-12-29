@@ -50,6 +50,21 @@ CLIP = {3: lambda x, z: x > -469.4, 714: lambda x, z: x < 236, 693: lambda x, z:
 SHORT = {'service': (3.6, 6.5), 'residential': (5.0, 7.0), 'unclassified': (4.0, 6.5), 'tertiary': (5.5, 7.5), 'primary': (7.0, 10.0)}
 
 
+# ---- mini-roundabouts. Centres: OpenStreetMap points tagged mini_roundabout, clockwise (both edited 2 March 2026). Sizes: measured on an aerial photograph
+#      (Bing Maps, 0.1 m a pixel, read 29 December 2026), so image-derived, give or take 0.5 m; ways 21, 46 and 461 meet at the first, 116, 554 and 555 at the second.
+#      disc: coloured surface; island: centre circle; kerb: clear tarmac round the centre; drive: circle followed by the car (a modelling choice: its tightest turn is 4.65 m)
+ROUNDS = [dict(id='founders', c=(-208.9, -64.8), disc=6.0, island=.75, kerb=7.6, drive=5.0, arm=9.0, look='red disc, stone edge, stone centre'),
+          dict(id='students-union', c=(136.5, -306.3), disc=0, island=1.65, kerb=6.8, drive=4.9, arm=9.0, look='painted circle')]
+GATE_DISC = dict(id='main-gate', c=(-240.8, -99.0), disc=6.3, island=0, look='red surface with stone edges, cut off by the kerbs')   # a surface, not a roundabout: one way in
+GATE_ISLAND = 491        # kerbed island between the two roads inside the main gate (mapped)
+OPEN_TARMAC = [467]      # the mouth of the road beside the Windsor Building: one open area of tarmac on the aerial photograph, no island inside the mapped loop
+# grass that the campus map tracing had as paving: the verge between road 461 and the path beside it, and the lawn along the front of Founder's either side
+# of the entrance arch (ground photographs of May 2019 and May 2022, both aerial photographs). Only cells classed as paving change.
+VERGES = [[(-204, -80.5), (-178, -106), (-172, -100), (-198, -74.5)], [(-207.5, -76.5), (-200, -84.5), (-194, -79), (-201, -71)], [(-231, -61), (-222, -68), (-214, -62), (-222, -52)], [(-240, -52), (-231, -61), (-222, -52), (-232, -42)],
+          [(-201, -72), (-174, -98.5), (-164, -89), (-191, -62)], [(-216, -57.5), (-246, -28.5), (-236, -18), (-206, -47)]]
+FOOT_WIDTH = {117: 2.5, 335: 2.5, 27: 2.0}   # measured on the aerial photograph, give or take 0.4 m
+
+
 def seglen(p): return sum(math.dist(a, b) for a, b in zip(p, p[1:]))
 
 
@@ -219,7 +234,37 @@ def graph(W):
     for e in edges: arms[e[0]] = arms.get(e[0], 0) + 1; arms[e[1]] = arms.get(e[1], 0) + 1
     for e in edges:
         if e[5] and 1 in (arms[e[0]], arms[e[1]]): e[5] = 0   # a one-way road to a dead end (Penrose, way 526): cars must come back, so both ways
-    return dict(nodes=nodes, edges=edges)
+    for r in ROUNDS: roundabout(nodes, edges, r)
+    return dict(nodes=nodes, edges=edges, rounds=[dict(id=r['id'], x=r['c'][0], z=r['c'][1], disc=r['disc'], island=r['island'], r=r['arm']) for r in ROUNDS])
+
+
+def trim(p, c, r):
+    """polyline p without its last part inside the circle (c, r); p ends in the circle"""
+    k = len(p) - 1
+    while k > 0 and math.dist(p[k - 1], c) < r: k -= 1
+    if k == 0: raise ValueError('road lies inside the roundabout')
+    a, b = p[k - 1], p[k]; lo, hi = 0., 1.
+    for _ in range(40): m = (lo + hi) / 2; q = (a[0] + (b[0] - a[0]) * m, a[1] + (b[1] - a[1]) * m); lo, hi = (m, hi) if math.dist(q, c) > r else (lo, m)
+    q = [round(a[0] + (b[0] - a[0]) * lo, 1), round(a[1] + (b[1] - a[1]) * lo, 1)]; return [list(v) for v in p[:k]] + ([q] if math.dist(q, p[k - 1]) > .2 else [])
+
+
+def roundabout(nodes, edges, r):
+    """replaces the crossing point of the roads by a one-way circle, clockwise seen from above, with an entry and an exit curve on each arm"""
+    c, R = r['c'], r['drive']; at = [i for i, n in enumerate(nodes) if math.dist(n, c) < .3]; assert len(at) == 1, r; n0 = at[0]; arms = []
+    for e in [e for e in edges if n0 in (e[0], e[1])]:
+        assert e[0] != e[1] and not e[5]; back = e[0] == n0; p = trim(e[4][::-1] if back else e[4], c, r['arm']); q = p[-1]
+        if not arms: nodes[n0] = list(q); k = n0
+        else: nodes.append(list(q)); k = len(nodes) - 1
+        e[4] = p[::-1] if back else p; e[2] = round(seglen(p), 1); e[0 if back else 1] = k; arms.append((math.atan2(q[1] - c[1], q[0] - c[0]), k, e[3], e[6]))
+    arms.sort(); pt = lambda rad, a: (c[0] + rad * math.cos(a), c[1] + rad * math.sin(a)); f = math.radians(42); ring = []
+    bez = lambda a, b, d: [[round(v, 2) for v in ((1 - t) ** 2 * a[0] + 2 * t * (1 - t) * b[0] + t * t * d[0], (1 - t) ** 2 * a[1] + 2 * t * (1 - t) * b[1] + t * t * d[1])] for t in (0, .2, .4, .6, .8, 1)]
+    def add(a, b, p, src): edges.append([a, b, round(seglen(p), 1), 4.0, p, 1, sorted(set(src))])
+    for a, k, w, src in arms:
+        A = nodes[k]; out, in_ = pt(R, a - f), pt(R, a + f); mid = pt(R / math.cos(f), a); ids = []
+        for q in (out, in_): nodes.append([round(v, 2) for v in q]); ids.append(len(nodes) - 1)
+        add(k, ids[1], bez(A, mid, in_), src); add(ids[0], k, bez(out, mid, A), src); ring += [(a - f, ids[0], src), (a + f, ids[1], src)]
+    for (a, i, s1), (b, j, s2) in zip(ring, ring[1:] + ring[:1]):
+        b = b if b > a else b + 2 * math.pi; n = max(2, math.ceil((b - a) * R / 1.2)); add(i, j, [[round(v, 2) for v in pt(R, a + (b - a) * k / n)] for k in range(n + 1)], s1 + s2)
 
 
 # ---- everything a pedestrian can use out of doors
@@ -236,6 +281,7 @@ def on_campus(p):
     return not _outline or LineString(p).intersects(_outline[0])
 def foot_width(w):
     t = w['t']
+    if w['i'] in FOOT_WIDTH: return FOOT_WIDTH[w['i']], 'measured on an aerial photograph'
     try: return float(t['width'].replace('m', '').strip()), 'mapped'
     except Exception: return ({'pedestrian': 3.0, 'cycleway': 2.5, 'steps': 1.8}.get(w['k'], 2.0), 'estimated')
 
@@ -278,7 +324,7 @@ widths_used = {}
 def paint(cls, to_grid, cell, bcells, nearest_from, is_road):
     """replaces the traced carriageway (3) and footpaths (7) in the class raster; returns the widths used and a short report"""
     import cv2
-    from shapely.geometry import LineString, Polygon
+    from shapely.geometry import LineString, Point, Polygon
     from shapely.ops import unary_union
     W = widths(is_road); widths_used.update(W)
     def mask(geom):
@@ -288,11 +334,16 @@ def paint(cls, to_grid, cell, bcells, nearest_from, is_road):
             f = lambda r: np.round(np.array([to_grid(x, z) for x, z in r.coords]) * 16).astype(np.int32)
             cv2.fillPoly(m, [f(g.exterior)] + [f(h) for h in g.interiors], 1, cv2.LINE_8, 4)
         return m > 0
-    road = unary_union([LineString(line(i)).buffer(W[i][0] / 2, cap_style=2 if i in (302,) else 1) for i in W] + [Polygon(WAYS[i]['p']).buffer(.3) for i in list(OUTLINES) + PARKING + GRAVEL if on_campus(WAYS[i]['p'])])
+    road = unary_union([LineString(line(i)).buffer(W[i][0] / 2, cap_style=2 if i in (302,) else 1) for i in W] + [Polygon(WAYS[i]['p']).buffer(.3) for i in list(OUTLINES) + PARKING + GRAVEL if on_campus(WAYS[i]['p'])]
+                       + [Point(r['c']).buffer(r['kerb']) for r in ROUNDS] + [Polygon(WAYS[i]['p']).buffer(.3) for i in OPEN_TARMAC])
     road = road.buffer(1.5).buffer(-1.5)                      # rounded inside corners at junctions, no slivers between a road and its bays
     road = road.difference(unary_union([LineString(p).buffer(.85, cap_style=2) for b in barriers() for p in b['parts']]))   # a road never runs under a mapped wall, fence or hedge
+    island = Polygon(WAYS[GATE_ISLAND]['p']).buffer(.15); road = road.difference(island)
     old = cls == 3; old7 = cls == 7; new = mask(road) & (bcells == 0); hit = mask(road) & (bcells > 0)
     nearest_from(old | old7, (1, 2, 5))
+    verge = np.zeros(cls.shape, bool)
+    for v in VERGES: verge |= mask(Polygon(v))
+    cls[verge & (cls == 5) & (bcells == 0)] = 1
     foot = np.zeros(cls.shape, bool); area = np.zeros(cls.shape, bool)
     for w in WAYS:
         if not outdoors(w) or not on_campus(w['p']): continue
@@ -301,7 +352,7 @@ def paint(cls, to_grid, cell, bcells, nearest_from, is_road):
     cls[area & (bcells == 0) & np.isin(cls, (1, 2))] = 5
     cls[foot & (bcells == 0) & np.isin(cls, (0, 1, 2))] = 7
     edge_ = mask(unary_union([LineString(p).buffer(.3, cap_style=2) for b in barriers() for p in b['parts']])); new &= ~edge_   # the cells a wall itself stands on
-    cls[new] = 3
+    cls[new] = 3; cls[mask(island)] = 5
     k = cell * cell
     print('mapped roads: %.0f m2 of carriageway (%.0f m2 before), %.0f m2 the same, %.0f m2 of road over buildings left out' % (new.sum() * k, old.sum() * k, (new & old).sum() * k, hit.sum() * k))
     return W
@@ -329,6 +380,7 @@ def centre_dashes(seen):
         if cover < .35: continue
         for s in np.arange(5, g.length - 4, 6):
             if min(abs(s - v) for v in near) > 14: continue
+            if any(math.dist(r['c'], g.interpolate(s).coords[0]) < r['arm'] for r in ROUNDS): continue
             a, b = g.interpolate(s - .6), g.interpolate(s + .6); m = g.interpolate(s); out.append([round(m.x, 2), round(m.y, 2), round(math.atan2(b.x - a.x, b.y - a.y), 4)])
     return out
 
