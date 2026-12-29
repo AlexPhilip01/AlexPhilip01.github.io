@@ -180,7 +180,7 @@ export function buildTrees(data, env, lc, founders, terrain, { phone = false } =
   // switch chunks between detailed and simple crowns by distance from the camera
   function update(p) {
     const up = Math.max(0, p.y - terrain.sample(p.x, p.z)); if (up < 60) refill(p); else for (const k in fresh) fresh[k].visible = false; if (up >= 60) nx = 1e9;
-    for (const L of lods) { const d = Math.max(0, Math.hypot(L.centre.x - p.x, L.centre.z - p.z) - CH * 0.7), e = Math.hypot(d, up * 0.7), far = e > (phone ? 60 : 160), close = e < 6 && nearR > 40; if (close !== L.close) { L.close = close; for (const [m, f, q] of L.fine) { m.visible = !close; f.visible = q.visible = close; } } L.hi.visible = !far; L.lo.visible = far; }
+    for (const L of lods) { const d = Math.max(0, Math.hypot(L.centre.x - p.x, L.centre.z - p.z) - CH * 0.7), e = Math.hypot(d, up * 0.7), far = e > (phone ? 60 : 125), close = e < 6 && nearR > 40; if (close !== L.close) { L.close = close; for (const [m, f, q] of L.fine) { m.visible = !close; f.visible = q.visible = close; } } L.hi.visible = !far; L.lo.visible = far; }
   }
   // every chunk with its simple crowns only, while a reflection is drawn
   let saved = null; function simple(on) { if (on) { saved = lods.map(L => [L.hi.visible, L.lo.visible]); for (const L of lods) { L.hi.visible = false; L.lo.visible = true; } for (const k in fresh) fresh[k].count0 = fresh[k].visible, fresh[k].visible = false; } else { lods.forEach((L, i) => { [L.hi.visible, L.lo.visible] = saved[i]; }); for (const k in fresh) fresh[k].visible = fresh[k].count0; } }
