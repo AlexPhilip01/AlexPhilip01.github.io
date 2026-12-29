@@ -12,7 +12,7 @@
 |---|---|
 | Branch | `rhul-phase4e-sports-activities` |
 | Starts from | `rhul-contribution-wall`, which starts from `rhul-phase4e-live-campus-traffic` |
-| Final code commit | `@@SHA@@` |
+| Final code commit | `b5d3f19fa4c1a4373a41447b048ff344fb770cbe` |
 | Untouched | `main` and every earlier phase |
 
 ![Tennis](docs/phase4e-tennis.jpg)
@@ -65,11 +65,42 @@ The ground was not levelled or moved: it falls about 1.3 m from west to east. Tr
 
 ## 4. Tests
 
-@@TESTS@@
+Run in an emulated browser on the final code.
+
+| Check | Result |
+|---|---|
+| Tennis, 30 minutes of play on two courts | 146 serves, 1,390 shots: 775 forehands and 615 backhands |
+| Ball lands inside the lines | 1,335 of 1,335 bounces during rallies. 55 shots were hit into the net, on purpose |
+| Ball and players inside the fence | Always |
+| Racket meets the ball | Middle of the strings within 11 cm on average, 18 cm at most |
+| American football, 30 minutes | 93 plays: 63 passes, 48 of them caught, 29 runs, 64 tackles, 12 touchdowns |
+| Ball | Never below the ground, never lost, never jumps |
+| Field | 109.73 by 48.77 m |
+| Feet | The lower foot is set on the ground in every frame |
+| People watching and walking, 20 minutes | Never on a road, never inside anything solid |
+| Drive There, to and from every building | 117 of 117, both ways |
+| Guided tour with everything moving | 17 of 17 |
+| Roads, each direction, and turns | 279 of 279; 384 of 384 |
+| Footpaths, gates, roundabouts, Car Park 9, football, junction, shuttle, security cars | Same results as before |
+| Buttons on five emulated screens | No overlap |
+| Script errors | None |
 
 ## 5. Performance
 
-@@PERF@@
+Chrome on the owner's Mac (Apple M4 Pro), hosted page. Milliseconds of work per frame, median of 50 frames, before → after; lower is better.
+
+| | Full | Light | Off |
+|---|---|---|---|
+| Main gate | 12.4 → 12.8 | 12.3 → 12.5 | 12.8 → 13.0 |
+| Tennis, at the fence | 10.7 → 11.3 | 10.7 → 11.2 | 11.0 → 11.5 |
+| Tennis, from above | 10.3 → 10.7 | 10.2 → 10.5 | 10.3 → 10.6 |
+| Eastfield, at the sideline | 11.1 → 11.8 | 11.1 → 11.7 | 11.5 → 12.2 |
+| Eastfield, from above | 10.1 → 10.7 | 9.9 → 10.6 | 10.1 → 10.9 |
+
+* The cost is about 0.3 to 0.8 ms a frame. The rendering settings are unchanged.
+* An earlier round, taken while the Mac ran at half speed, gave 20 to 25 ms for both builds and up to 3.8 ms more at Eastfield.
+* First visits took 17 s before and 11 s after. The preview host was slow and had stopped answering a few minutes earlier, so these say nothing about the scene itself.
+* No script errors.
 
 ## 6. Limitations
 

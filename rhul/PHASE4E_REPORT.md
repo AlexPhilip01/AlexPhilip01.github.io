@@ -142,3 +142,7 @@ Done on its own branch, `rhul-contribution-wall`. The brief's "Contribution Wall
 * Vehicles still pass the gate, and the footpath test is unchanged.
 
 ![Before and after](docs/contribution-wall.jpg)
+
+## 11. Sports facilities
+
+Done on its own branch, `rhul-phase4e-sports-activities`: games on the tennis courts and American football on Eastfield. See [report and evidence](PHASE4E_SPORTS.md).

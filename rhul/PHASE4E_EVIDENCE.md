@@ -58,3 +58,7 @@ The page given in the brief for public transport could not be opened at that add
 | Exact places of signal posts | Estimated beside the traced stop lines and refuges | Low |
 | Order and length of the phases, amber and clearance times | **Simulated** | – |
 | Traffic, turning shares, people on foot | **Simulated** | – |
+
+## 6. Sports facilities
+
+Tennis courts and the American football field have their own evidence tables: [PHASE4E_SPORTS.md](PHASE4E_SPORTS.md), section 2.
