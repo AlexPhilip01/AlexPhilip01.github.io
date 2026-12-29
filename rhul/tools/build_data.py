@@ -584,6 +584,8 @@ FOUNDERS = dict(centre=[round(fc[0], 2), round(fc[1], 2)], axis=[round(axis[0], 
 print('founders', FOUNDERS)
 
 # reclassify the old Founder's blob: paving towards the entrance (NW) and Founder's Square (NE), lawn elsewhere
+import building_names as BN
+BN.apply(buildings_out)   # Phase 4D: names checked against the university's current maps
 fpoly = np.array([new_to_grid(*p) for p in next(b for b in buildings_out if b['id'] == 'B25')['o']]).round().astype(np.int32)
 fmask = np.zeros_like(cls); cv2.fillPoly(fmask, [fpoly], 1)
 for hh in OLD_BUILDINGS[25]['h']:
@@ -648,6 +650,18 @@ def _is_road(x, z):
 RN.widths_used.update(RN.widths(_is_road)); RN.set_buildings([b['o'] for b in buildings_out if b['id'] != 'B25'])
 RN.set_outline([P(x, z, 1) for x, z in MAP['outline']]); RN.set_ponds([p['o'] for p in M26['ponds']])
 RWIDTH = RN.paint(cls, new_to_grid, CELL_M, bcells, nearest_from, _is_road)
+# Car Park 9: opened under the rear of Gowar (tools/car_park9.py)
+import car_park9 as CP9
+_gw = next(b for b in buildings_out if b['id'] == 'B64'); _gd = BT.load('dtm_1m.png'); _gx, _gz = BT.CROP['e0'] - BT.E_ORG, BT.N_ORG - BT.CROP['n1']
+_gw['undercroft'] = CP9.undercroft(_gw['o'], lambda x, z: float(_gd[int(z - _gz), int(x - _gx)])); _re = CP9.rear_edges(_gw["o"], RN.WAYS[605]["p"]); _gw["rear"] = list(range(min(_re), max(_re) + 2))
+_m = np.zeros(cls.shape, np.uint8)
+for q in CP9.tarmac(_gw['o']): cv2.fillPoly(_m, [np.round(np.array([new_to_grid(x, z) for x, z in q.exterior.coords]) * 16).astype(np.int32)], 1, cv2.LINE_8, 4)
+_u = np.zeros(cls.shape, np.uint8)
+for q in _gw['undercroft']: cv2.fillPoly(_u, [np.round(np.array([new_to_grid(x, z) for x, z in q['o']]) * 16).astype(np.int32)], 1, cv2.LINE_8, 4)
+cls[(_m > 0) & ((bcells == 0) | (cv2.dilate(_u, np.ones((7, 7), np.uint8)) > 0))] = 3   # no sliver of paving along the edge of the overhang
+cls[_u > 0] = 3
+_d = np.zeros(cls.shape, np.uint8); cv2.fillPoly(_d, [np.round(np.array([new_to_grid(x, z) for x, z in CP9.DISPUTED]) * 16).astype(np.int32)], 1, cv2.LINE_8, 4); cls[(_d > 0) & (bcells == 0) & (cls != 3)] = 5
+print('car park 9:', [(q['way'], q['ground'], q['soffit'], len(q['cut']), len(q['walls'])) for q in _gw['undercroft']], 'road cells added', int(((_m > 0) | (_u > 0)).sum()))
 for r in access:
     if r['id'] == 'founders-se': r['pts'][0] = [-138.6, 94.6]   # begins at the mapped removable bollard where the road ends
     if r['id'] == 'founders-sw': r['pts'] = RN.trim(RN.WAYS[21]['p'], RN.ROUNDS[0]['c'], RN.ROUNDS[0]['arm']); r['w'] = 7   # up to the roundabout, not across it
@@ -950,5 +964,6 @@ os.makedirs(OUT, exist_ok=True)
 json.dump(campus, open(os.path.join(OUT, 'campus.json'), 'w'), separators=(',', ':'))
 cv2.imwrite(os.path.join(OUT, 'landcover.png'), cls)
 print('wrote campus.json (%.0f KB) and landcover.png' % (os.path.getsize(os.path.join(OUT, 'campus.json')) / 1024))
+print('names:', {k: sum(b.get('name_status') == k for b in buildings_out) for k in ('Verified', 'Secondary source only', 'Unverified')})
 print('outline methods:', {m: sum(1 for b in buildings_out if b['outline'] == m) for m in {b['outline'] for b in buildings_out}})
 print('map symbols removed from the buildings:', removed_symbols)

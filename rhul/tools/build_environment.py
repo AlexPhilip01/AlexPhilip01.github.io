@@ -203,6 +203,15 @@ for n in RN.POINTS:
     i, (ax, az), (bx, bz) = min(((i, p, q) for i in RN.widths_used for p, q in zip(RN.WAYS[i]['p'], RN.WAYS[i]['p'][1:])), key=lambda s: LineString(s[1:]).distance(__import__('shapely.geometry', fromlist=['Point']).Point(n['x'], n['z'])))
     out['lift_gates'].append([n['x'], n['z'], round(math.atan2(bx - ax, bz - az), 3), RN.widths_used[i][0], 1 if n['t'].get('locked') == 'yes' else 0])
 print('gate posts', len(out['gate_posts']), 'lift gates', out['lift_gates'])
+# ---- Nobles Field: grass pitches traced from the lines still faintly visible on the aerial photograph (Bing Maps, summer, read 29 December 2026)
+#      west: centre circle, both penalty arcs, one touchline and part of the other, both goal-area lines. east: centre circle, halfway line, one penalty arc; its width is not visible
+out['football'] = [dict(id='nobles-west', c=[436.5, 108.2], u=[.326, -.945], L=101, W=67, match=1, basis='image-derived: centre +-2 m, length +-2 m, width +-1 m'),
+                   dict(id='nobles-east', c=[543.6, 146.2], u=[.945, .326], L=101, W=67, match=0, basis='image-derived centre and direction; length from one penalty arc; width assumed equal to the west pitch')]
+import car_park9 as CP9
+_lay = CP9.layout(); _uc = [q for b in C['buildings'] if b['id'] == 'B64' for q in b['undercroft']]
+from shapely.geometry import Point as _Pt, Polygon as _Pg
+for p in _lay['piers']: q = min(_uc, key=lambda q: _Pg(q['o']).distance(_Pt(p[:2]))); p.append(round(q['soffit'] - val(DTM, p[0], p[1]) if _Pg(q['o']).contains(_Pt(p[:2])) else 2.8, 2)); p[3] = round(max(2.3, float(p[3])), 2)
+out['car_park9'] = dict(_lay, strips=[q['o'] for b in C['buildings'] if b['id'] == 'B64' for q in b['undercroft']], open=[list(map(list, CP9.OPEN['68']))])
 out['footbridge'], out['tennis'], out['pitches'] = O['footbridge'], O['tennis'], O['pitches']
 out['plazas'] = O['plazas']
 # beds: mapped gardens, and five more placed from photographs (extent estimated)
@@ -346,7 +355,13 @@ for cp in O['carparks']:
             if (k < n and good[k]) or (k > 0 and good[k - 1]):
                 u = -w / 2 + k * 2.5; bays.append([round(cx + ux * u + vx * (v + 2.4), 1), round(cz + uz * u + vz * (v + 2.4), 1), round(math.atan2(vx, vz), 3)])
         v += 4.8 + (6.4 if row % 2 == 0 else 0); row += 1
+q = seat(184.5, 126.5, 5); signs.append([float(q[0]), float(q[1]), 2.4, '9'])   # Car Park 9, on the verge opposite the bays
 out['parking_signs'], out['bays'] = signs, bays
+# the road behind Gowar: broken centre line (aerial photograph) and double yellow lines on both sides (AccessAble's photograph)
+from shapely.geometry import LineString as _LS
+_r = _LS(RN.line(605)); out['gowar_dashes'], out['gowar_yellow'] = [], []
+for s in np.arange(4, _r.length - 22, 6): a, b = _r.interpolate(s - .5), _r.interpolate(s + .5); m = _r.interpolate(s); out['gowar_dashes'].append([round(m.x, 2), round(m.y, 2), round(math.atan2(b.x - a.x, b.y - a.y), 3)])
+for sd in (-1, 1): out['gowar_yellow'].append([[round(v, 2) for v in p] for p in _r.parallel_offset(RN.widths_used.get(605, (6,))[0] / 2 - .35 if RN.widths_used else 2.65, 'left' if sd < 0 else 'right').simplify(.03).coords])
 cv2.imwrite(os.path.join(HERE, '../data/landcover.png'), LC)
 json.dump(out, open(os.path.join(HERE, '../data/environment.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
 print({k: len(v) for k, v in out.items() if hasattr(v, '__len__')}); print({k: len(v) for k, v in F.items()}, 'wall heights', sorted({w['h'] for w in out['walls']}), 'hedge', [h['h'] for h in out['hedges']])

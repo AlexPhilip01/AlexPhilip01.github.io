@@ -98,7 +98,7 @@ One row for each mapped road, barrier and gate in the model. Made by `tools/writ
 | 590 | Car park aisle | (196, -315) | (180, -343) | 31 m | 5 m | 43.5 to 45.6 | both | campus | both ends | – | 2026-08-13 |
 | 591 | Car park aisle | (199, -370) | (199, -370) | 211 m | 5 m | 45.9 to 45.9 | both | campus | both ends | – | 2026-08-13 |
 | 592 | Car park aisle | (222, -327) | (199, -370) | 49 m | 5 m | 44.6 to 45.9 | both | campus | both ends | – | 2026-08-13 |
-| 605 | Service road | (249, 158) | (152, 87) | 129 m | 6 m | 29.2 to 31.4 | both | campus | both ends | 0.9 m | 2026-02-07 |
+| 605 | Service road | (249, 158) | (152, 87) | 129 m | 6 m | 29.3 to 31.4 | both | campus | both ends | 0.9 m | 2026-02-07 |
 | 614 | Service road | (152, 87) | (148, 74) | 14 m | 6 m | 31.4 to 31.6 | both | campus | both ends | 0.9 m | 2026-03-27 |
 | 619 | Service road | (350, 48) | (322, 28) | 34 m | 6 m | 25.2 to 28.2 | both | campus | both ends | – | 2026-08-13 |
 | 621 | Car park aisle | (394, 54) | (444, 34) | 69 m | 5 m | 17.7 to 17.0 | both | private road, destinations only | one end | 1.1 m | 2020-07-23 |
@@ -123,7 +123,7 @@ One row for each mapped road, barrier and gate in the model. Made by `tools/writ
 | 823 | Service road | (190, -154) | (231, -154) | 41 m | 5 m | 43.1 to 41.8 | both | private road, destinations only | one end | – | 2022-09-24 |
 | 854 | Car park aisle | (232, -393) | (232, -393) | 89 m | 4.5 m | 46.3 to 46.3 | one way | campus | both ends | – | 2026-08-13 |
 | 855 | Car park aisle | (243, -399) | (250, -384) | 17 m | 4 m | 46.3 to 46.2 | one way | campus | both ends | – | 2026-08-13 |
-| 865 | Service road | (268, 187) | (249, 158) | 49 m | 6 m | 28.9 to 29.2 | both | campus | one end | – | 2026-02-08 |
+| 865 | Service road | (268, 187) | (249, 158) | 49 m | 6 m | 28.9 to 29.3 | both | campus | one end | – | 2026-02-08 |
 | 896 | Car park aisle | (190, -356) | (209, -322) | 39 m | 5 m | 45.7 to 44.0 | both | campus | both ends | – | 2026-08-13 |
 | 899 | Car park aisle | (212, -383) | (232, -393) | 22 m | 5 m | 46.0 to 46.3 | both | campus | both ends | – | 2026-08-13 |
 | 904 | Service road | (222, -419) | (242, -433) | 25 m | 5 m | 46.6 to 46.6 | both | restricted | one end | – | 2026-08-13 |

@@ -83,6 +83,15 @@ export class CampusMap {
       ctx.fillStyle = CAT[it.category] || CAT.unknown; ctx.fill(it.path, 'evenodd');
       ctx.strokeStyle = 'rgba(20,24,28,0.55)'; ctx.lineWidth = 0.8 / kk; ctx.stroke(it.path);
     }
+    // Car Park 9 lies partly under Gowar, so it is outlined on top of the building; grass football pitches
+    const poly = (o, close = true) => { ctx.beginPath(); o.forEach(([x, z], i) => i ? ctx.lineTo(x, z) : ctx.moveTo(x, z)); if (close) ctx.closePath(); };
+    const c9 = this.env && this.env.car_park9;
+    if (c9) for (const o of c9.strips.concat(c9.open)) { poly(o); ctx.fillStyle = '#80858f'; ctx.fill(); ctx.strokeStyle = '#f4f4f1'; ctx.lineWidth = 1.2 / kk; ctx.stroke(); }
+    for (const f of (this.env && this.env.football) || []) {
+      const v = [-f.u[1], f.u[0]], at = (a, b) => [f.c[0] + f.u[0] * a + v[0] * b, f.c[1] + f.u[1] * a + v[1] * b], L = f.L / 2, H = f.W / 2; ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 1.2 / kk;
+      poly([at(-L, -H), at(L, -H), at(L, H), at(-L, H)]); ctx.stroke(); poly([at(0, -H), at(0, H)], false); ctx.stroke(); ctx.beginPath(); ctx.arc(f.c[0], f.c[1], 9.15, 0, 7); ctx.stroke();
+      for (const s of [-1, 1]) { poly([at(s * L, -20.16), at(s * (L - 16.5), -20.16), at(s * (L - 16.5), 20.16), at(s * L, 20.16)], false); ctx.stroke(); }
+    }
     const sel = this.selected;
     if (sel && sel.path) { ctx.strokeStyle = '#ff7a1a'; ctx.lineWidth = 3.2 / kk; ctx.stroke(sel.path); ctx.fillStyle = 'rgba(255,122,26,0.25)'; ctx.fill(sel.path, 'evenodd'); }
     if (big && this.hover && this.hover !== sel) { ctx.strokeStyle = '#fff1df'; ctx.lineWidth = 2 / kk; ctx.stroke(this.hover.path); }

@@ -33,7 +33,7 @@ def features(bs):
 rows = {k: [] for k in KIND}
 for k, bs in G.items():
     b = bs[0]; e = b['evidence']; f = e['facade']; name = b.get('name') or 'Not named on the map'
-    if b.get('unit') and k != 'george-eliot-main': name += ', Block ' + b['unit']
+    if b.get('unit') and k != 'george-eliot-main' and 'Block' not in name: name += ', Block ' + b['unit']
     if k == 'B41': name = 'Penrose Court, with one Highfield Court block'
     unsure = e.get('uncertain') or {'photographs': 'Unseen sides repeat the seen ones', 'estimated': 'Façade'}.get(f, 'Windows')
     rows[f].append('| `%s` | %s%s | %s | %s | %s | %s |' % (k, name, ' (%d blocks)' % len(bs) if len(bs) > 1 else '', heights(bs), ' | '.join(features(bs)), e.get('reference') or '—', unsure[0].upper() + unsure[1:]))

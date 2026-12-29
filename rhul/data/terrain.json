@@ -31,7 +31,7 @@
    "ground_below_m": 26.98
   },
   "roads": {
-   "area_m2": 75678,
+   "area_m2": 76516,
    "change_median_m": 0.03,
    "change_p95_m": 0.15,
    "change_max_m": 3.78
@@ -62,6 +62,36 @@
    "surveyed_range_m": [
     52.74,
     54.92
+   ]
+  },
+  "car park 9, strip 1428194665": {
+   "level_m": [
+    31.37,
+    31.37
+   ],
+   "filled_in_before_m": [
+    31.45,
+    32.1
+   ]
+  },
+  "car park 9, strip 1428194667": {
+   "level_m": [
+    30.21,
+    31.43
+   ],
+   "filled_in_before_m": [
+    30.33,
+    31.64
+   ]
+  },
+  "car park 9, strip 1428194666": {
+   "level_m": [
+    29.07,
+    29.65
+   ],
+   "filled_in_before_m": [
+    29.11,
+    29.81
    ]
   },
   "pond Founder's Pond": {

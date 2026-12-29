@@ -1,6 +1,6 @@
 // Ground: the terrain mesh (terrain.js) with one material whose shader blends tiled surface textures by the campus land-cover map
 // (traced from the campus map; see tools/build_data.py), plus kerbs along every road edge and the road markings.
-import { T, Soup, distToSegment, instanced, mulberry32, offsetRing, ringBounds, pointInRing } from './util.js';
+import { T, clamp, Soup, distToSegment, instanced, mulberry32, offsetRing, ringBounds, pointInRing } from './util.js';
 import { settle } from './terrain.js';
 import * as MT from './materials.js';
 
@@ -33,7 +33,9 @@ function splatTextures(lc, cls, paving = []) {
     b[o] = c === 0 ? 255 : 0; b[o + 3] = 255;
   }
   // ways whose paving is known from photographs: green = red-brown blocks, blue = grey tarmac
-  for (const q of paving) for (let i = 1; i < q.p.length; i++) {
+  // alpha is taken away where the floor is concrete (Car Park 9)
+  for (const q of paving) if (q.o) { const B = ringBounds(q.o); for (let x = B.x0; x <= B.x1; x += 0.3) for (let z = B.z0; z <= B.z1; z += 0.3) if (pointInRing(x, z, q.o)) { const [gx, gy] = lc.toGrid(x, z); b[(Math.round(gy) * w + Math.round(gx)) * 4 + 3] = 0; } }
+  for (const q of paving) if (q.p) for (let i = 1; i < q.p.length; i++) {
     const [ax, az] = q.p[i - 1], [bx, bz] = q.p[i], L = Math.hypot(bx - ax, bz - az) || 1, r = q.w / 2 + 0.9;
     for (let s = 0; s <= L; s += 0.4) for (let u = -r; u <= r; u += 0.4) { const [gx, gy] = lc.toGrid(ax + (bx - ax) * s / L - (bz - az) / L * u, az + (bz - az) * s / L + (bx - ax) / L * u), k = Math.round(gy) * w + Math.round(gx); if (k >= 0 && k < n) b[k * 4 + (q.k === 'brick' ? 1 : 2)] = 255; }
   }
@@ -61,8 +63,9 @@ export function buildGround(data, lc, terrain, extra = {}) {
   const group = new T.Group(); group.name = 'ground';
   const look = lc.cls.slice(), paint = (ring, c, ok) => { const b = ringBounds(ring), s = 0.35; for (let x = b.x0; x <= b.x1; x += s) for (let z = b.z0; z <= b.z1; z += s) { if (!pointInRing(x, z, ring)) continue; const [gx, gy] = lc.toGrid(x, z), k = Math.round(gy) * lc.w + Math.round(gx); if (ok.includes(look[k])) look[k] = c; } };
   for (const p of extra.plazas || []) paint(p, CLS.PAVING, [CLS.LAWN, CLS.PATH]);
+  const pavings = (extra.path_paving || []).concat(extra.car_park9 ? extra.car_park9.strips.map(o => ({ k: 'concrete', o })) : []);
   for (const b of extra.beds || []) paint(b.p, CLS.WOOD, [CLS.LAWN, CLS.PATH, CLS.PAVING]);
-  const [s1, s2] = splatTextures(lc, look, extra.path_paving);
+  const [s1, s2] = splatTextures(lc, look, pavings);
   const discs = (extra.discs || []).slice(0, 3).map(d => new T.Vector4(...d)); while (discs.length < 3) discs.push(new T.Vector4(1e6, 1e6, 0, 0));
   const det = { grass: MT.grass('lawn', { base: '#56743a', tile: 3, dry: 0.16 }), litter: MT.leafLitter('wood', { tile: 4 }), asphalt: MT.asphalt('road', { base: '#575654', tile: 4 }), paving: MT.blockPaving('plaza', { base: '#a39079', tile: 2.4, vary: 0.2 }), gravel: MT.gravel('path', { base: '#a8957a', tile: 3 }) };
   const noise = (() => { // low-frequency colour variation to hide texture repetition
@@ -113,6 +116,7 @@ vec3 tex(sampler2D t, vec2 uv) { return sRGBToLinear(texture2D(t, uv)).rgb; }
     if (D.z > 0.0) { roadC = mix(roadC, roadC * vec3(1.55, 0.72, 0.62), 1.0 - smoothstep(D.z - e, D.z, d)); roadC = mix(roadC, stone, 1.0 - smoothstep(0.11, 0.11 + e, abs(d - D.z))); if (D.w > 0.0) roadC = mix(roadC, stone, 1.0 - smoothstep(D.w - e, D.w, d)); }
     else roadC = mix(roadC, vec3(0.62), 1.0 - smoothstep(0.07, 0.07 + e, abs(d - D.w)));
   }
+  roadC = mix(tex(tAsphalt, w / 3.1 + 0.4) * vec3(2.5, 2.38, 2.1) * (0.88 + 0.2 * nz2), roadC, smoothstep(0.35, 0.6, s2.a));
   float wOut = smoothstep(0.3, 0.7, outside), wWood = smoothstep(0.25, 0.75, s1.a), wPave = smoothstep(0.38, 0.62, s1.b), wPath = smoothstep(0.38, 0.62, s1.g), wRoad = smoothstep(0.44, 0.56, s1.r);
   vec3 col = grassC; roughOut = 1.0;
   col = mix(col, outsideC, wOut);
@@ -127,7 +131,7 @@ vec3 tex(sampler2D t, vec2 uv) { return sRGBToLinear(texture2D(t, uv)).rgb; }
   diffuseColor.rgb *= col;`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = roughOut;');
   };
-  m.customProgramCacheKey = () => 'rhul-ground-v3';
+  m.customProgramCacheKey = () => 'rhul-ground-v4';
   const ground = terrain.buildMesh(m); group.add(ground);
   return { group, ground };
 }
@@ -182,6 +186,7 @@ export function buildMarkings(data, terrain, env) {
   const yl = [];
   for (const l of F.yellow) for (let k = 0; k + 3 < l.length; k += 2) {
     const ax = l[k], az = l[k + 1], bx = l[k + 2], bz = l[k + 3], L = Math.hypot(bx - ax, bz - az); if (L < 0.05) continue;
+    if (env.gowar_yellow.some(q => q.some(([x, z], i) => { if (!i) return false; const [px, pz] = q[i - 1], dx = x - px, dz = z - pz, t = clamp(((ax + bx) / 2 - px) * dx + ((az + bz) / 2 - pz) * dz, 0, dx * dx + dz * dz) / (dx * dx + dz * dz || 1); return Math.hypot((ax + bx) / 2 - px - dx * t, (az + bz) / 2 - pz - dz * t) < 3.5; }))) continue; // replaced by the lines of the road behind Gowar
     const ry = Math.atan2(bx - ax, bz - az), nx = (bz - az) / L, nz = -(bx - ax) / L;
     for (const o of [-0.15, 0.15]) for (let n = Math.max(1, Math.ceil(L / 2)), q = 0; q < n; q++) { const t = (q + 0.5) / n; yl.push(lay({ x: ax + (bx - ax) * t + nx * o, z: az + (bz - az) * t + nz * o, sx: 0.1, sz: L / n + 0.05, ry }, 0.9)); }
   }
@@ -201,6 +206,17 @@ export function buildMarkings(data, terrain, env) {
   for (const t of tact) t.y += t.up;
   g.add(instanced(flat, white, stripes, { shadow: false })); g.add(instanced(flat, white, studs, { shadow: false })); g.add(instanced(flat, white, tables, { shadow: false }));
   g.add(instanced(flat, MT.std('tactile', { tex: MT.painted('tactile', 128, ({ a, h, r, w }) => { a.fillStyle = '#b79a72'; a.fillRect(0, 0, w, w); h.fillStyle = '#404040'; h.fillRect(0, 0, w, w); r.fillStyle = '#d8d8d8'; r.fillRect(0, 0, w, w); for (let i = 0; i < 6; i++) for (let j = 0; j < 12; j++) { const X = (i + 0.5) * w / 6, Y = (j + 0.5) * w / 12; a.fillStyle = '#c6aa82'; a.beginPath(); a.ellipse(X, Y, w / 20, w / 40, 0, 0, 7); a.fill(); h.fillStyle = '#d0d0d0'; h.beginPath(); h.ellipse(X, Y, w / 20, w / 40, 0, 0, 7); h.fill(); } }), rough: 0.85 }), tact, { shadow: false }));
+  // Car Park 9 and the road beside it (tools/car_park9.py; the ordinary bay lines are illustrative)
+  if (env.car_park9) {
+    const c9 = env.car_park9, L9 = c => c9.lines.filter(q => q[4] === c).map(([x, z, a, l]) => lay({ x, z, ry: a, sx: 0.1, sz: l }, 1.2)); g.add(instanced(flat, white, L9('w').concat(env.gowar_dashes.map(([x, z, a]) => lay({ x, z, ry: a, sx: 0.12, sz: 2 }, 1))), { shadow: false }));
+    const Y = L9('y').concat(c9.hatch.map(([ax, az, bx, bz]) => lay({ x: (ax + bx) / 2, z: (az + bz) / 2, ry: Math.atan2(bx - ax, bz - az), sx: 0.1, sz: Math.hypot(bx - ax, bz - az) }, 0.5)));
+    for (const l of env.gowar_yellow) for (let k = 0; k < l.length - 1; k++) { const [ax, az] = l[k], [bx, bz] = l[k + 1], L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(L / 2)), ry = Math.atan2(bx - ax, bz - az); for (let q = 0; q < n; q++) for (const o of [-0.13, 0.13]) { const t = (q + 0.5) / n; Y.push(lay({ x: ax + (bx - ax) * t + (bz - az) / L * o, z: az + (bz - az) * t - (bx - ax) / L * o, ry, sx: 0.09, sz: L / n + 0.03 }, 0.9)); } }
+    g.add(instanced(flat, yellow, Y, { shadow: false }));
+    const sign = (bg, fg) => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); if (bg) { x.fillStyle = bg; x.fillRect(0, 0, 128, 128); } x.strokeStyle = x.fillStyle = fg; x.lineWidth = 9; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.arc(52, 20, 9.5, 0, 7); x.fill(); x.beginPath(); x.moveTo(52, 38); x.lineTo(54, 70); x.lineTo(82, 70); x.lineTo(96, 104); x.lineTo(108, 99); x.stroke(); x.beginPath(); x.moveTo(53, 52); x.lineTo(78, 52); x.stroke(); x.lineWidth = 8; x.beginPath(); x.arc(54, 84, 28, -0.25, 3.95); x.stroke(); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return t; };
+    const flatPlane = new T.PlaneGeometry(1.25, 1.25); flatPlane.rotateX(-Math.PI / 2); flatPlane.rotateY(Math.PI); const ym = new T.MeshStandardMaterial({ map: sign(null, '#e0b92a'), transparent: true, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
+    const sy = instanced(flatPlane, ym, c9.symbols.map(([x, z, a]) => lay({ x, z, ry: a }, 0.8)), { shadow: false }); sy.name = 'blue badge symbols'; g.add(sy); g.add(instanced(new T.PlaneGeometry(0.42, 0.42), new T.MeshStandardMaterial({ map: sign('#1457a8', '#ffffff'), roughness: 0.6 }), c9.plates.map(([x, z, a]) => ({ x, z, ry: a, y: terrain.surface(x, z) + 1.7 })), { shadow: false }));
+    const pr = instanced(new T.BoxGeometry(0.6, 1, 0.5), MT.std('pilotis:gowar', { tex: MT.concrete('pier9', { base: '#a5a299', tile: 1.5 }), rough: 0.92 }), c9.piers.map(([x, z, a, h]) => { const y = terrain.surface(x, z); return { x, z, ry: a, y: y + h / 2 - 0.1, sy: h + 0.2 }; })); pr.name = 'car park 9 piers'; g.add(pr);
+  }
   // give-way triangles at the roundabout and lane arrows inside the main gate: [x, z, x, z, width]
   g.add(instanced(flat, white, (env.road_paint || []).map(([ax, az, bx, bz, w]) => lay({ x: (ax + bx) / 2, z: (az + bz) / 2, ry: Math.atan2(bx - ax, bz - az), sx: w, sz: Math.hypot(bx - ax, bz - az) + w * 0.6 }, 0.6)), { shadow: false }));
   // give-way lines on the left half of the road, facing the junction, at mapped points

@@ -111,6 +111,14 @@ def grade(dtm, dsm, campus, cls):
     # service-6: the survey's bare-ground layer took part of this building's low flat roof (55.0 m) for ground. Keep the ground under it no higher than the 54.1 m beside its west wall
     for b in campus['buildings']:
         if b['id'] == 'service-6': k = ndimage.binary_dilation(poly(b['o']), iterations=2); rep['service-6'] = dict(level_m=54.1, surveyed_range_m=[round(float(v), 2) for v in np.percentile(dtm[k], (5, 95))]); out = np.where(k, np.minimum(out, 54.1), out)
+    # Car Park 9, under Gowar: the ground inside follows the road in front of it. The survey has no ground under a building; it had been filled in from the higher courtyard side
+    for b in campus['buildings']:
+        for u in b.get('undercroft', []):
+            k = ndimage.binary_dilation(poly(u['o']), iterations=2) & (ndimage.binary_dilation(poly(b['o']), iterations=1)); fr = np.array([[b['o'][i][a] + (b['o'][(i + 1) % len(b['o'])][a] - b['o'][i][a]) * t for a in (0, 1)] for i, t0, t1 in u['cut'] for t in np.linspace(t0, t1, 24)])
+            c0 = np.mean(u['o'], 0); fr = fr[np.linalg.norm(fr - c0, axis=1) > 0]; jj, ii = np.where(k); lev = []
+            for j, i in zip(jj, ii):
+                q = fr[np.argmin((fr[:, 0] - X[j, i]) ** 2 + (fr[:, 1] - Z[j, i]) ** 2)]; lev.append(float(out[int(q[1] - R.z0), int(q[0] - R.x0)]))
+            lev = np.clip(lev, u['ground'][0] - .1, u['ground'][1] + .1); rep['car park 9, strip %d' % u['way']] = dict(level_m=[round(float(lev.min()), 2), round(float(lev.max()), 2)], filled_in_before_m=[round(float(v), 2) for v in np.percentile(out[k], (5, 95))]); out = out.copy(); out[jj, ii] = lev
     for p in campus['ponds']:
         k = poly(p['o']); ringd = ndimage.distance_transform_edt(~k); rim = (ringd > 1) & (ringd < 4); y = round(float(min(np.percentile(dtm[k], 40), np.percentile(dtm[rim], 15))), 2); p['level'] = y
         ins = ndimage.distance_transform_edt(k); out = np.where(k, np.minimum(out, y - np.clip(ins / 4, 0.12, 0.9)), out); out = np.where(rim | ((ringd > 0) & (ringd <= 1)), np.maximum(out, y + 0.06), out); rep['pond ' + p.get('name', p.get('id', ''))] = dict(water_level_m=y)

@@ -23,6 +23,9 @@ export const SRC = {
   rh_shilling: { label: 'Royal Holloway: the Beatrice Shilling Building', url: 'https://venue.royalholloway.ac.uk/student-life/our-campus/explore-the-campus/campus-investment/the-beatrice-shilling-building' },
   rh_isg: { label: 'Royal Holloway: history of the Information Security Group (PDF)', url: 'https://www.royalholloway.ac.uk/media/2019/historyofisg.pdf' },
   acc_sports: { label: "AccessAble: Founder's Square to the Sports Centre", url: 'https://www.accessable.co.uk/royal-holloway-university-of-london/access-guides/route-from-founders-square-to-sports-centre-via-accommodation-blocks-and-the-hub' },
+  rh_parking: { label: 'Royal Holloway car park map', url: 'https://www.royalholloway.ac.uk/media/bqnesw1s/9591-estates-car-park-map.pdf' },
+  acc_gowar: { label: 'AccessAble: Gowar', url: 'https://www.accessable.co.uk/royal-holloway-university-of-london/access-guides/gowar' },
+  osm: { label: 'OpenStreetMap', url: 'https://www.openstreetmap.org/relation/20173407' },
   acc_su: { label: "AccessAble: Students' Union", url: 'https://www.accessable.co.uk/royal-holloway-university-of-london/access-guides/students-union' },
   acc_bedford: { label: 'AccessAble: Bedford Building', url: 'https://www.accessable.co.uk/royal-holloway-university-of-london/access-guides/bedford-building' },
   wiki_founders: { label: "Wikipedia: Founder's Building", url: 'https://en.wikipedia.org/wiki/Founder%27s_Building' },
@@ -108,27 +111,27 @@ export const ENTRIES = [
     sig: 'Earlier versions of this model labelled the John Bowyer Building next door as Shilling. The rooftop wind turbine is not modelled.', sources: ['rh_shilling', 'vt_study', 'rh_map26']
   },
   {
-    id: 'union', name: "Students' Union and Union Plaza", ref: { building: 'union' }, conf: 'map', category: 'social',
+    id: 'union', name: "Students' Union", ref: { building: 'union' }, conf: 'map', category: 'social',
     func: "Students' Union: two floors with Tommy's Kitchen/bar and the Advice Centre; Union Plaza outside has food vans, benches and a permanent canopy.",
     text: ['A weekly street-food market runs at the Union. The student-run Insanity Radio broadcasts from the campus on 103.2 FM.'],
     sig: 'Earlier versions of this model placed the Union further north, beside car park 3. ', sources: ['vt_life', 'acc_su', 'rh_map26'], tour: true
   },
   {
-    id: 'pool', name: 'Victorian swimming pool (1893)', ref: { building: 'B28' }, conf: 'verified', category: 'historic',
-    func: 'Listed 1893 indoor swimming pool. Its present-day use was not confirmed for this build.',
+    id: 'pool', name: 'Jane Holloway Hall', ref: { building: 'B28' }, conf: 'verified', category: 'historic',
+    func: 'Built in 1893 as the college\'s indoor swimming pool. The campus maps now call it Jane Holloway Hall.',
     text: ['A single-storey building with a red-brick base, pebble-dash bands and a hipped tiled roof with a glazed section over the pool. The listing records its original filtration plant.'],
     sig: 'Grade II listed. Its grid reference matched this traced footprint to within 2 m and was used to fix the scale of the whole model.', sources: ['he_pool']
   },
   {
-    id: 'gates', name: 'Main entrance gates and lodge', ref: { place: 'gate' }, conf: 'verified', category: 'historic',
+    id: 'gates', name: 'Main entrance gates and Gate Lodge', ref: { place: 'gate' }, conf: 'verified', category: 'historic',
     func: 'The main entrance from Egham Hill (A30), with a bus stop in front of it.',
     text: ['Five stone piers topped with urns, joined by short quadrant walls of balusters, with plain iron gates finished in spear-head tips. The lodge is red brick with stone dressings, a splayed bay window, a tiled roof and two chimney stacks (c. 1880).'],
     sig: 'Grade II listed. The arrangement of piers and the lodge layout are simplified.', sources: ['he_gates', 'acc_bedford']
   },
   {
-    id: 'gowar', name: 'Gowar & Wedderburn halls', ref: { building: 'B66' }, conf: 'map', category: 'residential',
-    func: 'Self-catered halls with en-suite bedrooms and shared kitchen/diners: Gowar 217 rooms, Wedderburn 353 rooms.',
-    text: ['At the southern end of campus: Gowar is the northern block and Wedderburn the southern. Concrete blocks raised on columns over parking, as recorded in the original project.'],
+    id: 'gowar', name: 'Wedderburn Hall', ref: { building: 'B66' }, conf: 'map', category: 'residential',
+    func: 'Self-catered hall with en-suite bedrooms and shared kitchen/diners: 353 rooms. Gowar Hall, across the courtyard, has 217.',
+    text: ['At the southern end of campus: Gowar is the northern building and Wedderburn the southern. Car Park 9 runs along the back of Gowar, partly at ground level under the building.'],
     sources: ['vt_life', 'rh_map26', 'project'], tour: true
   },
   {
@@ -171,6 +174,22 @@ export const ENTRIES = [
     id: 'tennis', name: 'Tennis courts', ref: { place: 'tennis' }, conf: 'project', category: 'sport',
     func: 'Two tennis courts in a fenced enclosure.', text: ['The 2018 campus plan lists car park P12 as "Tennis Courts".'],
     sig: 'Position from the original project (campus video).', sources: ['project']
+  },
+  {
+    id: 'cp9', name: 'Car Park 9 (Gowar)', ref: { xz: [211, 136.9] }, conf: 'map', category: 'area',
+    func: 'Open-air surface car park for permit holders, along the back of Gowar Hall. Four Blue Badge bays at the western end.',
+    text: ['The bays are at ground level, most of them under the overhang of the building and open to the road. It is not an underground car park, and not Car Park 17, which is at the Sports Centre.'],
+    sig: 'No published source gives the number of ordinary bays, so the white bay lines are illustrative.', sources: ['rh_parking', 'acc_gowar', 'osm']
+  },
+  {
+    id: 'cp17', name: 'Car Park 17 (Sports Centre)', ref: { xz: [349, 215] }, conf: 'map', category: 'area',
+    func: 'Surface car park of the Sports Centre, reached from Prune Hill.', text: ['By road it is about 2 km from Car Park 9, although the two are only 190 m apart.'],
+    sources: ['rh_parking', 'acc_sports']
+  },
+  {
+    id: 'nobles', name: 'Nobles Field football pitches', ref: { xz: [436.5, 108.2] }, conf: 'map', category: 'sport',
+    func: 'Grass pitches beside the Sports Centre.', text: ['The western pitch is traced from the markings that show on an aerial photograph: about 101 by 67 m. The width of the eastern pitch is assumed to be the same.'],
+    sig: 'The match, the players and their colours are invented for this scene.', sources: ['rh_parking', 'rh_map26']
   }
 ];
 export const CONF_LABEL = { verified: 'Verified', probable: 'Probable', project: 'From the original project', candidate: 'Unconfirmed', area: 'Approximate area', map: 'Named on the campus map' };

@@ -137,6 +137,10 @@ const BAYS = {
     a.fillStyle = '#e4e2dc'; a.fillRect(0, 384, 512, 128); a.fillStyle = '#8d8a82'; a.fillRect(0, 378, 512, 6); a.fillStyle = '#6f7378'; a.fillRect(0, 0, 8, 512);
     for (const y of [30, 158, 286, 404]) { pane(a, h, r, 70, y, 130, 74, { frame: '#e9e8e4', fw: 6, mull: 1 }); pane(a, h, r, 312, y, 130, 74, { frame: '#e9e8e4', fw: 6, mull: 1 }); }
   },
+  gowar_rear: ({ a, h, r }) => { // the side facing the access road: pale render, a grey top storey (AccessAble's photographs of Car Park 9)
+    a.fillStyle = '#dcdbd2'; a.fillRect(0, 0, 512, 512); a.fillStyle = '#c3c6c4'; a.fillRect(0, 0, 512, 128); a.fillStyle = 'rgba(70,75,78,.55)'; for (const y of [126, 254, 382]) a.fillRect(0, y, 512, 3); a.fillRect(0, 0, 4, 512);
+    for (const y of [36, 164, 292, 420]) { pane(a, h, r, 60, y, 160, 60, { frame: '#5c6266', fw: 6, mull: 2 }); pane(a, h, r, 300, y, 160, 60, { frame: '#5c6266', fw: 6, mull: 2 }); }
+  },
   low_shed: ({ a, h, r }) => { a.fillStyle = '#7b8077'; a.fillRect(0, 0, 256, 256); for (let x = 0; x < 256; x += 16) { a.fillStyle = 'rgba(0,0,0,0.18)'; a.fillRect(x, 0, 3, 256); h.fillStyle = '#e0e0e0'; h.fillRect(x + 4, 0, 6, 256); } }
 };
 // the dark-framed panel system shared by McCrea, Queen's and Wolfson: bands of windows and white panels between brick piers
@@ -250,6 +254,7 @@ export function buildBuildings(data, founders, terrain) {
   const glassBal = MT.std('glass:balustrade', { color: '#9fb8c4', rough: 0.05, metal: 0.1, transparent: true, opacity: 0.35, envI: 1.4 });
   const roofMats = { white: MT.std('roof:white', { tex: MT.leadRoof('whiteroof', { base: '#dedfdc' }), rough: 0.6, metal: 0.1, envI: 0.5 }), brown: MT.std('roof:brown', { tex: MT.roofTiles('brownroof', { base: '#5f4a3c', tile: 1.4 }), rough: 0.85, envI: 0.2 }), slate: roofSlate, tile: roofTile, green: MT.std('roof:green', { color: '#5d6b45', rough: 1, envI: 0.2 }), pale: MT.std('roof:pale', { tex: MT.leadRoof('paleroof', { base: '#b4b7b6' }), rough: 0.5, metal: 0.35, envI: 0.6 }), copper: MT.std('roof:copper', { tex: MT.leadRoof('copperroof', { base: '#7a5a48' }), rough: 0.5, metal: 0.4, envI: 0.6 }), metal: MT.std('roof:metal', { tex: MT.leadRoof('metalroof', { base: '#6d7072' }), rough: 0.5, metal: 0.4, envI: 0.6 }) };
   const plinthM = MT.std('plinth', { tex: MT.concrete('plinth', { base: '#8b8880', tile: 3 }), rough: 0.95, envI: 0.2 });
+  const render9 = MT.std('render:gowar', { color: '#dcdbd2', rough: 0.9, envI: 0.3 }), soffit9 = MT.std('soffit:gowar', { color: '#a9a79f', rough: 0.95, envI: 0.25 }), block9 = MT.std('block:gowar', { tex: MT.blockPaving('block9', { base: '#8b8173', tile: 1.8, vary: 0.12 }), rough: 0.95, envI: 0.25 });
   const bronze = MT.std('bronze', { color: '#3f2a22', rough: 0.5, metal: 0.4, envI: 0.5 }), bigGlass = MT.glass('biggl', { color: '#31424a' });
   const fins = [];
   const lanterns = [], pilotis = [], dormers = [];
@@ -287,6 +292,11 @@ export function buildBuildings(data, founders, terrain) {
         const [x0, z0] = rg[i], [x1, z1] = rg[(i + 1) % rg.length], L = Math.hypot(x1 - x0, z1 - z0);
         if (L < 0.05) continue;
         const n = Math.max(1, Math.round(L / A.bay));
+        if (b.undercroft && rg === ring && b.rear.includes(i)) { // open at ground level where Car Park 9 runs underneath (tools/car_park9.py)
+          const M9 = S(bayMaterial('gowar_rear')), ux = (x1 - x0) / L, uz = (z1 - z0) / L, cuts = b.undercroft.flatMap(u => u.cut.filter(c => c[0] === i).map(c => [c[1] * L, c[2] * L, u.soffit - y0])).sort((p, q) => p[0] - q[0]); let at = 0;
+          const piece = (s, e, lo) => { if (e - s < 0.02) return; const p = [x0 + ux * s, z0 + uz * s, x0 + ux * e, z0 + uz * e], up = Math.max(sh, Math.ceil(lo / sh - 0.15) * sh); if (lo > 0) { M9.wall(...p, up, wallTop, s, n / L, 1 / wallTop); S(render9).wall(...p, lo, up, 0, 0.4, 0.4); } else { M9.wall(...p, 0, wallTop, s, n / L, 1 / wallTop); S(plinthM).wall(...p, gLo - y0 - 0.6, 0, 0, 1 / 3, 1 / 3); } };
+          for (const [s, e, lo] of cuts) { piece(at, s, 0); piece(s, e, lo); at = e; } piece(at, L, 0); continue;
+        }
         const vs = A.full ? 1 / wallTop : 1 / sh, wp = wallPlan(arch, b, L, (z1 - z0) / L, -(x1 - x0) / L, [x0, z0], [x1, z1], wallTop, sh);
         if (wp) drawPlan(S, bayMaterial, wp, [x0, z0], [x1, z1], L, wallTop, vs, sh, A.bay);
         else if (arch === 'library') {
@@ -298,6 +308,9 @@ export function buildBuildings(data, founders, terrain) {
         if (A.fins) for (let t = 0.4; t < L - 0.2; t += 0.62) { const ux = (x1 - x0) / L, uz = (z1 - z0) / L, c = FIN[(rnd() * FIN.length) | 0]; fins.push({ x: x0 + ux * t + uz * 0.4, z: z0 + uz * t - ux * 0.4, y: wallTop * 0.745, sy: wallTop * 0.47, ry: Math.atan2(ux, uz) + 0.5, color: new T.Color(c) }); }
         if (!pitched && A.parapet > 0) S(plainM).wall(x0, z0, x1, z1, wallTop, top, 0, 1 / 1.2, 1 / 1.2);
       }
+    }
+    if (b.undercroft) for (const u of b.undercroft) { // soffit, blockwork at the back, side walls
+      const y = u.soffit - y0; S(soffit9).cap(u.o, y, [], true, 1 / 3); for (const [ax, az, bx, bz] of u.walls) { S(block9).wall(bx, bz, ax, az, u.ground[0] - y0 - 0.4, y, 0, 1 / 1.8, 1 / 1.8); S(block9).wall(ax, az, bx, bz, u.ground[0] - y0 - 0.4, y, 0, 1 / 1.8, 1 / 1.8); }
     }
     if (lift) { // underside and columns (Gowar is raised over parking)
       S(MT.std('soffit', { color: '#8d8d87', rough: 0.9 })).cap(ring, lift, holes, true, 1 / 3);

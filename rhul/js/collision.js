@@ -2,7 +2,7 @@
 // Cells are 0.5 m. `solid` marks anything a car cannot pass through; `height` stores the top of buildings as an
 // elevation (decimetres above Ordnance Datum), read back in metres with the ground as the lower limit;
 // and `owner` the index of the building that covers a cell (for picking and the map).
-import { ringBounds } from './util.js';
+import { pointInRing, ringBounds } from './util.js';
 
 export class Grid {
   constructor(x0, z0, x1, z1, cell = 0.5, terrain = null) {
@@ -34,6 +34,12 @@ export class Grid {
         for (let i = i0; i <= i1; i++) { const k = j * this.w + i; if (solid) this.solid[k] = 1; if (height * 10 > this.height[k]) this.height[k] = Math.ceil(height * 10); if (owner >= 0) this.owner[k] = owner; }
       }
     }
+  }
+  // a space at ground level under a building: open to cars, closed again at its walls
+  openUnder(u) {
+    const xs = u.o.map(p => p[0]), zs = u.o.map(p => p[1]);
+    for (let z = Math.min(...zs) - 0.5; z <= Math.max(...zs) + 0.5; z += 0.25) for (let x = Math.min(...xs) - 0.5; x <= Math.max(...xs) + 0.5; x += 0.25) if (pointInRing(x, z, u.o)) { const k = this.idx(x, z); if (k >= 0) this.solid[k] = 0; }
+    for (const [ax, az, bx, bz] of u.walls) this.fillSegment(ax, az, bx, bz, 0.2);
   }
   fillCircle(x, z, r, soft = false) {
     const i0 = Math.floor((x - r - this.x0) / this.cell), i1 = Math.floor((x + r - this.x0) / this.cell), j0 = Math.floor((z - r - this.z0) / this.cell), j1 = Math.floor((z + r - this.z0) / this.cell);
