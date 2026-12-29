@@ -137,8 +137,8 @@ Five more gates are on footpaths only. Where the gate's design is not known, a p
 
 | Journey | By car | On foot |
 |---|---|---|
-| Gowar to Sports Centre | 2,175 m by Bakeham Lane and Prune Hill, arrives | 90 m, with steps |
-| Sports Centre to Gowar | 2,282 m, arrives | 90 m, with steps |
+| Gowar to Sports Centre | 2,158 m by Bakeham Lane and Prune Hill, arrives | 90 m, with steps |
+| Sports Centre to Gowar | 2,276 m, arrives | 90 m, with steps |
 | Runnymede 1 | – | 117 m, no steps |
 | The Hub | – | 267 m, or 326 m without steps |
 | Spring Rise Gate | – | 185 m, no steps, by a path missing from Phase 4C |
