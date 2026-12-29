@@ -196,5 +196,5 @@ export function buildTrees(data, env, lc, founders, terrain, { phone = false } =
     }
     return sum;
   }
-  return { group, update, simple, foliage, setNear, count: total, crowns: crownGrid };
+  return { group, update, simple, foliage, setNear, near: NR, count: total, crowns: crownGrid };
 }

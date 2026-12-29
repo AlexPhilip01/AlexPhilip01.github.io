@@ -1,6 +1,6 @@
 // The American football field on Eastfield, behind Gowar (data/environment.json, american_football: placed by the two goals on an aerial photograph, see PHASE4E_SPORTS.md), and a practice game.
 // Markings follow the college rules that British student leagues play under. Teams, colours, plays and results are invented.
-import { T, clamp, instanced, mulberry32 } from './util.js';
+import { T, clamp, instanced, mulberry32, heard } from './util.js';
 import * as MT from './materials.js';
 import { buildAthletes, kitParts } from './athletes.js';
 
@@ -51,11 +51,11 @@ export function buildGridiron(env, scene, terrain, phone) {
   }
   const phase = n => { S.phase = n; S.t = 0; S.log.push(n); if (S.log.length > 40) S.log.shift(); };
   function dead(a, why) { // the whistle
-    if (S.done) return; S.done = true; const s = dirOf(S.off); S.why = why; S.score = why === 'touchdown'; if (S.score) S.scores[S.off]++; if (why === 'incomplete') { S.down++; } else { S.los = clamp(a, -HL + YD, HL - YD); S.bb = clamp(B.b, -HASH, HASH); if ((S.los - S.need) * s >= 0) { S.down = 1; S.need = S.los + s * 10 * YD; S.firsts++; } else S.down++; }
+    if (S.done) return; S.done = true; const s = dirOf(S.off); S.why = why; S.score = why === 'touchdown'; { const [x, z] = at(B.a, B.b); heard('whistle', x, z); if (why === 'tackle') heard('thud', x, z); if (S.score) { heard('cheer', x, z); S.cheer = 4; } } if (S.score) S.scores[S.off]++; if (why === 'incomplete') { S.down++; } else { S.los = clamp(a, -HL + YD, HL - YD); S.bb = clamp(B.b, -HASH, HASH); if ((S.los - S.need) * s >= 0) { S.down = 1; S.need = S.los + s * 10 * YD; S.firsts++; } else S.down++; }
     if (S.score || S.down > 4) { if (!S.score) S.turnovers++; S.off = 1 - S.off; const q = dirOf(S.off); if (S.score) { S.los = -q * (HL - 25 * YD); S.bb = 0; } S.next = true; S.down = 1; S.need = S.los + q * 10 * YD; } if (Math.abs(S.need) > HL) S.need = Math.sign(S.need) * HL; phase('whistle');
   }
   function step(dt) {
-    S.t += dt; const s = dirOf(S.off), o = O(), d = D(), qb = o[9], rb = o[10], c = o[0], live = S.phase === 'play';
+    S.t += dt; if (S.cheer > 0) S.cheer -= dt; const s = dirOf(S.off), o = O(), d = D(), qb = o[9], rb = o[10], c = o[0], live = S.phase === 'play';
     if (S.phase === 'whistle' && S.t > (S.score ? 5 : 2.6)) { B.roll = null; phase('huddle'); const n = P.find(p => p.t === S.off && !p.i), D0 = Math.hypot(n.a - B.a, n.b - B.b); B.h = Math.max(B.h, 0.5); fly([n.a, n.b], clamp(D0 / 13, 0.5, 2.6), 1.2); } // tossed to the centre, who carries it to the next line
     else if (S.phase === 'huddle' && S.t > 5.5) { call(); phase('line'); }
     else if (S.phase === 'line') { const far = Math.max(...P.map(p => { const q = place(p); return Math.hypot(q[0] - p.a, q[1] - p.b); })); if ((far < 0.45 && S.t > 2) || S.t > 14) { P.forEach(p => { p.va = p.vb = 0; }); phase('set'); } }

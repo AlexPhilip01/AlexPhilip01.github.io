@@ -1,6 +1,6 @@
 // The four tennis courts by car park 12 (data/environment.json, tennis_courts: traced from an aerial photograph, see PHASE4E_SPORTS.md), a game of singles and a game of doubles.
 // Court sizes follow the rules of tennis. The players and the games are invented. A shot is a pair of exact flights, before and after the bounce, so the ball always meets the racket.
-import { T, clamp, instanced, mulberry32, Soup } from './util.js';
+import { T, clamp, instanced, mulberry32, Soup, heard } from './util.js';
 import * as MT from './materials.js';
 import { buildAthletes, kitParts } from './athletes.js';
 
@@ -58,11 +58,14 @@ export function buildTennis(env, scene, terrain, phone) {
       const score = need > 5.4 ? 20 + need : Math.abs(need - 3.2) + rnd(); if (!best || score < best.score) best = { score, f, who, need };
     }
     if (!best) { const f = flight(g, B.a, B.b, h0, -s * (serve ? SV - 1 : L - 3), serve ? -s * g.side * 2 : clamp(foes[0].b, -2, 2), serve ? 26 : 14); const who = serve ? g.rc : foes.reduce((m, o) => Math.hypot(f.a2 - o.a, f.b2 - o.b) < Math.hypot(f.a2 - m.a, f.b2 - m.b) ? o : m); best = { f, who, need: 0 }; }
-    g.f = best.f; g.ft = 0; g.hitter = best.who; g.from = p; g.phase = 'rally'; g.bounced = false; g.shots++; S.shots++; S.longest = Math.max(S.longest, g.shots); g.won = best.need > 5.6 || (!serve && g.shots > 9 && rnd() < 0.4); if (net) { const f = g.f, tn = f.t1 * -f.a0 / (f.a1 - f.a0); g.netAt = tn; f.vy = (0.55 - f.h0 + G * tn * tn / 2) / tn; } else g.netAt = null;
+    g.f = best.f; g.ft = 0; g.hitter = best.who; g.from = p; if (p.x !== undefined) heard('racket', p.x, p.z); g.phase = 'rally'; g.bounced = false; g.shots++; S.shots++; S.longest = Math.max(S.longest, g.shots); g.won = best.need > 5.6 || (!serve && g.shots > 9 && rnd() < 0.4); if (net) { const f = g.f, tn = f.t1 * -f.a0 / (f.a1 - f.a0); g.netAt = tn; f.vy = (0.55 - f.h0 + G * tn * tn / 2) / tn; } else g.netAt = null;
     const o = best.who, f = best.f, fb = f.b2 - o.b, back = (o.j + g.shots) % 3 === 0 ? fb * -o.s < 0.4 : fb * -o.s < -1.4; // right-handed: the forehand side is to the player's right
     o.back = back; S[back ? 'back' : 'fore']++; const right = -o.s; /* facing the net from the +a end, the right hand is towards -b */ const rc = reach(f.hc, back); o.ta = clamp(f.a2 + o.s * rc.f, 0.5 - g.court.lo, g.court.hi - 0.5); o.tb = f.b2 - right * (back ? -rc.l : rc.l); /* where the outstretched racket will be */ o.arrive = f.T - 0.12; if (g.won) { o.ta = o.a + (o.ta - o.a) * 0.6; o.tb = o.b + (o.tb - o.b) * 0.6; }
     for (const k of g.who.flat()) if (k !== o && k !== p) { if (g.who[0].length > 1) { k.tb = clamp(k.b + (f.b1 - k.b) * 0.12, -4, 4); } } p.ta = p.s * (g.who[0].length > 1 && Math.abs(p.a) < 6 ? 4 : L + 0.5); p.tb = g.who[0].length > 1 ? Math.sign(p.b || 1) * 2.4 : 0; if (serve) p.wait = 0.35;
   }
+  // the score, kept as in a real game: points, then games. A side is the pair of players at one end
+  const point = (g, p) => { const w = g.who[0].includes(p) ? 0 : 1, s = g.score || (g.score = { p: [0, 0], g: [0, 0] }); s.p[w]++; if (s.p[w] > 3 && s.p[w] - s.p[1 - w] > 1) { s.g[w]++; s.p = [0, 0]; if (s.g[w] > 5 && s.g[w] - s.g[1 - w] > 1) s.g = [0, 0]; } };
+  const CALL = [0, 15, 30, 40], score = () => games.map(g => { const s = g.score || { p: [0, 0], g: [0, 0] }, [a, b] = s.p; return { games: s.g.slice(), points: a > 2 && b > 2 ? (a === b ? 'deuce' : 'advantage') : CALL[Math.min(3, a)] + '–' + CALL[Math.min(3, b)], doubles: g.who[0].length > 1 }; });
   const end = (g, a) => a > 0 ? g.court.hi : g.court.lo;
   function step(dt) {
     for (const g of games) {
@@ -70,8 +73,8 @@ export function buildTennis(env, scene, terrain, phone) {
       if (g.phase === 'ready') { const all = g.who.flat(), far = Math.max(...all.map(p => Math.hypot(p.ta - p.a, p.tb - p.b))); if (g.t > 3.2 && far < 0.35) { g.phase = 'toss'; g.t = 0; S.serves++; } B.hold = g.sv; }
       else if (g.phase === 'toss') { const p = g.sv; p.serve = g.t; if (g.t > 0.35) { const u = g.t - 0.35; B.hold = null; B.live = true; B.a = p.a - p.s * 0.35; B.b = p.b + p.s * 0.12; B.h = 1.75 + 5.1 * u - G * u * u / 2; } if (g.t >= 1.18) { B.h = 2.5; send(g, p, B.h, true); } }
       else if (g.phase === 'rally') {
-        g.ft += dt; const f = g.f; if (g.netAt !== null && g.ft >= g.netAt) { g.phase = 'dead'; g.t = 0; S.nets++; B.va = Math.sign(-f.a0) * -0.5; B.vb = 0; B.vh = 0; B.a = -Math.sign(-f.a0) * 0.12; B.h = 0.55; }
-        else { if (!g.bounced && g.ft >= f.t1) { g.bounced = true; S.bounces++; if (Math.abs(f.a1) > L + 0.05 || Math.abs(f.b1) > g.W + 0.05) S.outs++; } [B.a, B.b, B.h] = ballAt(f, Math.min(g.ft, f.T)); const o = g.hitter; if (g.ft >= f.T) { if (g.won) { g.phase = 'dead'; g.t = 0; B.va = f.ka; B.vb = f.kb; B.vh = f.up - G * f.t2; } else { S.maxGap = Math.max(S.maxGap, Math.abs(Math.hypot(o.a - B.a, o.b - B.b))); B.h = f.hc; o.swing = 0.0001; o.hc = f.hc; o.wasBack = o.back; send(g, o, f.hc, false); } } }
+        g.ft += dt; const f = g.f; if (g.netAt !== null && g.ft >= g.netAt) { g.phase = 'dead'; g.t = 0; S.nets++; point(g, g.hitter); B.va = Math.sign(-f.a0) * -0.5; B.vb = 0; B.vh = 0; B.a = -Math.sign(-f.a0) * 0.12; B.h = 0.55; }
+        else { if (!g.bounced && g.ft >= f.t1) { g.bounced = true; S.bounces++; if (Math.abs(f.a1) > L + 0.05 || Math.abs(f.b1) > g.W + 0.05) S.outs++; const [x, z] = g.court.at(f.a1, f.b1); heard('bounce', x, z); } [B.a, B.b, B.h] = ballAt(f, Math.min(g.ft, f.T)); const o = g.hitter; if (g.ft >= f.T) { if (g.won) { g.phase = 'dead'; g.t = 0; point(g, g.from); B.va = f.ka; B.vb = f.kb; B.vh = f.up - G * f.t2; } else { S.maxGap = Math.max(S.maxGap, Math.abs(Math.hypot(o.a - B.a, o.b - B.b))); B.h = f.hc; o.swing = 0.0001; o.hc = f.hc; o.wasBack = o.back; send(g, o, f.hc, false); } } }
       } else if (g.phase === 'dead') { // it bounces to rest inside the fence; then somebody picks it up
         const st = B.h <= R + 0.001 && Math.abs(B.vh) < 0.4; if (!st) { B.vh -= G * dt; B.h += B.vh * dt; if (B.h < R) { B.h = R; B.vh = Math.abs(B.vh) < 0.8 ? 0 : -B.vh * 0.6; B.va *= 0.75; B.vb *= 0.75; } } else { B.h = R; B.vh = 0; const k = Math.max(0, 1 - 1.4 * dt); B.va *= k; B.vb *= k; } B.a += B.va * dt; B.b += B.vb * dt; { const e = end(g, B.a) - 0.15; if (Math.abs(B.a) > e) { B.a = Math.sign(B.a) * e; B.va *= -0.3; } } if (Math.abs(B.b) > 6.9) { B.b = Math.sign(B.b) * 6.9; B.vb *= -0.3; }
         if (g.t > 1.2) { const all = g.who.flat(); if (!g.fetch) g.fetch = all.filter(p => p.a * B.a > 0 || Math.abs(B.a) < 0.05).reduce((m, p) => !m || Math.hypot(p.a - B.a, p.b - B.b) < Math.hypot(m.a - B.a, m.b - B.b) ? p : m, null) || all[0]; const p = g.fetch, sd = p.s; p.ta = clamp(B.a + sd * 0.35, 0.45 - g.court.lo, g.court.hi - 0.45); p.tb = B.b; if (Math.hypot(p.a - p.ta, p.b - p.tb) < 0.3) { p.stoop = (p.stoop || 0) + dt; if (p.stoop > 0.7) { B.live = false; B.hold = p; p.stoop = 0; g.fetch = null; S.rallies++; if (S.rallies % 3 === 0) { g.server = 1 - g.server; g.first++; } begin(g); } } }
@@ -119,5 +122,5 @@ export function buildTennis(env, scene, terrain, phone) {
     if (!still) { let t = Math.min(dt, 0.1); while (t > 1e-4) { const h = Math.min(t, 1 / 60); step(h); t -= h; } } pose();
   }
   for (let i = 0; i < 1200; i++) step(1 / 60); pose();
-  return { update, step, pose, state: S, courts: list, solid, group, people };
+  return { update, step, pose, state: S, courts: list, solid, group, people, score };
 }

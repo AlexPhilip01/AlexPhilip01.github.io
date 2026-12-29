@@ -136,8 +136,8 @@ export const ENTRIES = [
   },
   {
     id: 'academic', name: 'Academic quarter', ref: { place: 'academic' }, conf: 'area', category: 'area',
-    func: 'Teaching and research buildings including Bedford (Computer Science, Electronic Engineering, Information Security, Mathematics, Physics), Bourne, McCrea and Moore.',
-    text: ['The Moore Building, a botanical laboratory in the 1890s, now houses the School of Business and Management behind a yellow and green façade. Computer Science, in the Bedford Building, was founded in 1968.',
+    func: 'Teaching and research buildings including Bedford (Computer Science), Bourne (Biological Sciences), McCrea and Moore (Business School).',
+    text: ['The Moore Building, a botanical laboratory in the 1890s, is now part of the Business School, behind a yellow and green façade. Computer Science, in the Bedford Building, was founded in 1968.',
       "The Information Security Group launched its MSc in Information Security in October 1992, the first of its kind in the world."],
     sig: 'Area marker; the individual buildings are named on the map.', sources: ['rh_map26', 'vt_study', 'acc_bedford', 'rh_isg'], tour: true
   },

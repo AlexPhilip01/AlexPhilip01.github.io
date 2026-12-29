@@ -1,7 +1,7 @@
 // The grass football pitches on Nobles Field, beside the Sports Centre, and a match on the western one.
 // Pitches: data/environment.json, football (traced from an aerial photograph; see PHASE4D_EVIDENCE.md). Markings and goals follow the Laws of the Game.
 // The match, the teams and their colours are invented for the scene. Everything is instanced and moves only while someone can see it.
-import { T, clamp, instanced, mulberry32 } from './util.js';
+import { T, clamp, instanced, mulberry32, heard } from './util.js';
 import * as MT from './materials.js';
 
 const GOAL_W = 7.32, GOAL_H = 2.44, POST = 0.12, BALL = 0.11, PEN = 11, R9 = 9.15;
@@ -76,7 +76,7 @@ export function buildFootball(env, scene, terrain, phone) {
   const B = { a: 0, b: 0, va: 0, vb: 0, owner: 9, to: null, hold: 1.5, shot: false, spin: new T.Quaternion() }, S = { players: P, ball: B, pitch, score: [0, 0], passes: 0, shots: 0, saves: 0, turnovers: 0, time: 0, pause: 0, net: 0, next: 0 };
   P[9].a = -0.6; P[9].b = 0;
   const near = (a, b, f) => { let best = null, d = 1e9; for (const p of P) { if (!f(p)) continue; const q = Math.hypot(p.a - a, p.b - b); if (q < d) { d = q; best = p; } } return [best, d]; };
-  const kick = (p, a, b, speed) => { const d = Math.hypot(a - B.a, b - B.b) || 1; B.va = (a - B.a) / d * speed; B.vb = (b - B.b) / d * speed; B.owner = null; p.kick = 0.35; B.last = p; };
+  const kick = (p, a, b, speed) => { const d = Math.hypot(a - B.a, b - B.b) || 1; heard('kick', p.x || 1e4, p.z || 1e4); B.va = (a - B.a) / d * speed; B.vb = (b - B.b) / d * speed; B.owner = null; p.kick = 0.35; B.last = p; };
   const take = p => { B.owner = P.indexOf(p); B.to = null; B.shot = false; B.tried = null; B.hold = p.gk ? 1.6 + rnd() : 0.7 + rnd() * 1.9; };
   const restart = t => { const p = P[t * 11 + 9]; S.pause = 4; B.a = B.b = B.va = B.vb = 0; B.owner = P.indexOf(p); B.to = null; B.shot = false; B.hold = 5; };
   const GRASS = 2.6; // m/s² the ball loses rolling on grass
@@ -101,7 +101,7 @@ export function buildFootball(env, scene, terrain, phone) {
     } else {
       const sp = Math.hypot(B.va, B.vb), ns = Math.max(0, sp - GRASS * dt), k = sp ? ns / sp : 0; B.va *= k; B.vb *= k; B.a += B.va * dt; B.b += B.vb * dt;
       // over a goal line: a goal between the posts, or a goal kick; a touchline just stops it, so the ball never leaves the pitch
-      if (Math.abs(B.a) > HL - BALL) { const e = Math.sign(B.a), def = P[(e > 0 ? 1 : 0) * 11]; if (S.net > 0) { if (Math.abs(B.a) > HL + 1.2) { B.a = e * (HL + 1.2); B.va = B.vb = 0; } B.b = clamp(B.b, -3.3, 3.3); } else if (B.shot && Math.abs(B.b) < GOAL_W / 2 - 0.15) { S.score[e > 0 ? 0 : 1]++; S.net = 3; S.next = e > 0 ? 1 : 0; S.pause = 3; B.to = null; } else { B.a = e * (HL - 0.4); B.va = B.vb = 0; B.shot = false; B.to = def; B.last = null; } }
+      if (Math.abs(B.a) > HL - BALL) { const e = Math.sign(B.a), def = P[(e > 0 ? 1 : 0) * 11]; if (S.net > 0) { if (Math.abs(B.a) > HL + 1.2) { B.a = e * (HL + 1.2); B.va = B.vb = 0; } B.b = clamp(B.b, -3.3, 3.3); } else if (B.shot && Math.abs(B.b) < GOAL_W / 2 - 0.15) { S.score[e > 0 ? 0 : 1]++; S.net = 3; { const [x, z] = pitch.at(B.a, B.b); heard('whistle', x, z); heard('cheer', x, z); } S.next = e > 0 ? 1 : 0; S.pause = 3; B.to = null; } else { B.a = e * (HL - 0.4); B.va = B.vb = 0; B.shot = false; B.to = def; B.last = null; } }
       if (Math.abs(B.b) > HW - BALL) { B.b = Math.sign(B.b) * (HW - BALL); B.vb *= -0.25; B.va *= 0.6; }
       const [p, d] = near(B.a, B.b, o => o !== B.last || sp < 3); const reach = p && p.gk ? 1.45 : B.to && p !== B.to ? 0.62 : 0.95;
       if (S.pause <= 0 && p && d < reach) { if (B.shot && !p.gk && p.t === (B.last || p).t) void 0; else if (B.shot && p.gk && p !== B.tried && rnd() > 0.9) B.tried = p; else if (B.shot && p === B.tried) void 0; else { if (B.shot && p.gk) S.saves++; if (B.last && p.t !== B.last.t) S.turnovers++; take(p); } }
@@ -130,7 +130,7 @@ export function buildFootball(env, scene, terrain, phone) {
   const joint = (out, parent, x, y, z, rx, rz = 0) => out.makeRotationFromEuler(e.set(rx, 0, rz)).setPosition(x, y, z).premultiply(parent);
   function pose() {
     P.forEach((p, k) => {
-      const [x, z] = pitch.at(p.a, p.b), run = clamp(p.v / 5.5, 0, 1), sw = Math.sin(p.ph), amp = 0.12 * Math.min(1, p.v) + 0.62 * run, bob = Math.abs(Math.cos(p.ph)) * 0.05 * run, hip = 0.93;
+      const [x, z] = pitch.at(p.a, p.b); p.x = x; p.z = z; p.y = 0; const run = clamp(p.v / 5.5, 0, 1), sw = Math.sin(p.ph), amp = 0.12 * Math.min(1, p.v) + 0.62 * run, bob = Math.abs(Math.cos(p.ph)) * 0.05 * run, hip = 0.93;
       // heading: p.h is measured in pitch axes (a along the goals, b across); in the scene a runs along u and b along v
       const fx = Math.sin(p.h) * pitch.u[0] + Math.cos(p.h) * pitch.v[0], fz = Math.sin(p.h) * pitch.u[1] + Math.cos(p.h) * pitch.v[1];
       R.compose(v3.set(x, terrain.surface(x, z) + bob * p.size, z), q.setFromEuler(e.set(0, Math.atan2(fx, fz), 0)), s3.set(p.size, p.size, p.size));

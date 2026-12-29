@@ -2,6 +2,8 @@
 // THREE (r128) is loaded globally by rhul.html.
 export const T = window.THREE;
 
+// sounds that something in the scene has just made, collected by main.js once a frame
+export const HEARD = []; export const heard = (k, x, z) => { if (HEARD.length < 24) HEARD.push({ k, x, z }); };
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const smoothstep = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };

@@ -1,12 +1,12 @@
 // RHUL Campus Drive: entry point. Builds the scene from rhul/data/campus.json and runs the app loop.
-import { dataFile, T, clamp, distToSegment, nextFrame, ringCentroid, pointInPoly, ringArea, flatten } from './util.js';
+import { dataFile, HEARD, T, clamp, distToSegment, nextFrame, ringCentroid, pointInPoly, ringArea, flatten, wrapAngle } from './util.js';
 import * as MT from './materials.js';
 import { makeLandcover, buildGround, buildKerbs, buildMarkings, buildPonds, CLS } from './ground.js';
 import { buildFounders } from './founders.js';
 import { buildBuildings, ARCH } from './buildings.js';
 import { buildFurniture, buildEntrance, buildExtras } from './landscape.js';
 import { buildTrees, campusTrees } from './trees.js';
-import { buildSky, TIMES } from './sky.js';
+import { buildSky, PRESETS } from './sky.js';
 import { Pipeline, Mirror, LEVELS } from './render.js';
 import { buildDetail } from './detail.js';
 import { buildEnvironment } from './environment.js';
@@ -14,6 +14,9 @@ import { Grid } from './collision.js';
 import { Terrain } from './terrain.js';
 import { buildCar, Driver } from './vehicle.js';
 import { CameraRig, MODES, MODE_LABEL } from './cameras.js';
+import { Walker } from './walk.js';
+import { Sound } from './audio.js';
+import { cardHTML, placesFrom, fillList, buildIndex, bindSearch, esc, icon } from './panels.js';
 import { buildTraffic } from './traffic.js';
 import { buildPeople } from './people.js';
 import { buildFleet } from './fleet.js';
@@ -25,12 +28,14 @@ import { buildOnlookers } from './onlookers.js';
 import { Router } from './router.js';
 import { Tour } from './tour.js';
 import { CampusMap } from './map.js';
-import { ENTRIES, SRC, CONF_LABEL } from './info.js';
+import { ENTRIES } from './info.js';
 
 const $ = id => document.getElementById(id);
 const isPhone = matchMedia('(max-width: 760px)').matches;
 const coarse = matchMedia('(pointer: coarse)').matches;
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// what the visitor chose last time, on this device only; missing or blocked storage changes nothing
+const saved = (() => { try { return JSON.parse(localStorage.getItem('rhul-drive') || '{}'); } catch (e) { return {}; } })(), save = o => { Object.assign(saved, o); try { localStorage.setItem('rhul-drive', JSON.stringify(saved)); } catch (e) { /* private browsing */ } };
+let reduceMotion = saved.still ?? matchMedia('(prefers-reduced-motion: reduce)').matches;
 const BASE = new URL('../', import.meta.url).href; // rhul/
 
 function progress(label, f) { performance.mark('rhul:' + label); const el = $('loadingBar'); if (el) el.style.width = Math.round(f * 100) + '%'; const t = $('loadingText'); if (t) t.textContent = label; }
@@ -42,7 +47,6 @@ async function loadImage(src) {
   const url = URL.createObjectURL(await r.blob());
   return new Promise((res, rej) => { const i = new Image(); i.onload = () => { URL.revokeObjectURL(url); res(i); }; i.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Could not decode ' + src)); }; i.src = url; });
 }
-function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
 async function main() {
   progress('Loading campus data…', 0.03);
@@ -50,6 +54,7 @@ async function main() {
   try {
     [data, img, terrain, env] = await Promise.all([dataFile(BASE, 'campus.json').then(r => r.json()), loadImage('landcover.png'), Terrain.load(BASE), dataFile(BASE, 'environment.json').then(r => r.json())]);
   } catch (e) { fail('The campus data could not be loaded (' + e.message + '). Please reload the page.'); return; }
+  const places = placesFrom(data); // the list of places works without the 3D view
 
   // Phase 4B (environment.json): access register entries replace or join the ones in campus.json
   data.access = (data.access || []).filter(a => !env.access.some(b => b.id === a.id)).concat(env.access);
@@ -58,7 +63,7 @@ async function main() {
   const canvas = $('scene');
   let renderer;
   try { renderer = new T.WebGLRenderer({ canvas, antialias: isPhone, powerPreference: 'high-performance', preserveDrawingBuffer: /[?&]capture/.test(location.search) }); }
-  catch (e) { document.body.classList.add('no-webgl'); fail('Your browser could not start WebGL, which this 3D campus needs.'); return; }
+  catch (e) { document.body.classList.add('no-webgl'); textOnly(places); return; }
   const maxPR = Math.min(devicePixelRatio || 1, 2);
   let pr = isPhone ? Math.min(maxPR, 1.5) : maxPR;
   renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false);
@@ -70,7 +75,7 @@ async function main() {
 
   // ---------------------------------------------------------------- sky, sun and environment (sky.js)
   const sky = buildSky(renderer, scene, { phone: isPhone }), sun = sky.sun, sunDir = sky.sunDir; sky.set('day');
-  const SH = isPhone ? 1024 : 2048, SHR = isPhone ? 60 : 95;
+  let SH = isPhone ? 1024 : 2048; const SHR = isPhone ? 60 : 95;
   sun.shadow.mapSize.set(SH, SH); Object.assign(sun.shadow.camera, { left: -SHR, right: SHR, top: SHR, bottom: -SHR, near: 1, far: 700 });
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
 
@@ -100,7 +105,10 @@ async function main() {
   const T4 = env.tennis, detail = isPhone ? null : buildDetail(lc, terrain, founders, env, (x, z) => pointInPoly(x, z, founders.outline) || pointInPoly(x, z, T4) || (env.pitches.artificial || []).concat(env.pitches.courts || []).some(p => pointInPoly(x, z, p)) || env.beds.some(b => pointInPoly(x, z, b.p)) || (env.football || []).concat(env.american_football ? [{ ...env.american_football, L: 118, W: 57 }] : []).some(f => { const dx = x - f.c[0], dz = z - f.c[1]; return Math.abs(dx * f.u[0] + dz * f.u[1]) < f.L / 2 + 3 && Math.abs(-dx * f.u[1] + dz * f.u[0]) < f.W / 2 + 2; }) || (env.car_park9 ? env.car_park9.strips : []).some(p => pointInPoly(x, z, p)) || (data.ponds || []).some(p => Math.hypot(x - p.o[0][0], z - p.o[0][1]) < 60 && pointInPoly(x, z, p.o)) || env.service_roads.some(r => r.p.some((q, i) => i && distToSegment(x, z, ...r.p[i - 1], ...q) < r.w / 2)));
   if (detail) scene.add(detail.group);
   if (look.ok && !isPhone) ponds.children.forEach(m => look.mirrors.push(new Mirror(m, m.userData.level, sky, [detail.group, surroundings.group, furniture], { lo: trees.simple, clear: (p, x, y, z) => grid.rayHeight(p.x, p.y, p.z, x, y + 0.6, z, 2) > 0.93 })));
-  look.setLevel(isPhone ? 'off' : coarse ? 'light' : 'full');
+  // Full, Light or Low: a suggestion from what the browser reveals about the device; the visitor can choose another in Settings
+  const gpu = (() => { try { const g = renderer.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return x ? String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)) : ''; } catch (e) { return ''; } })();
+  const advised = isPhone || !look.ok ? 'off' : coarse || /Intel(?!.*(Arc|Iris Xe))|Mali|Adreno|PowerVR/i.test(gpu) || (navigator.deviceMemory || 8) < 4 ? 'light' : 'full';
+  const firstLevel = LEVELS.includes(saved.gfx) && (look.ok || saved.gfx === 'off') ? saved.gfx : advised; look.setLevel(firstLevel);
 
   // ---------------------------------------------------------------- map items (shared by the map, picking, search and the info panel)
   const entryByRef = {}; ENTRIES.forEach(e => { if (e.ref.building) entryByRef[e.ref.building] = e; });
@@ -167,19 +175,22 @@ async function main() {
   const tennis = buildTennis(env, scene, terrain, isPhone), gridiron = buildGridiron(env, scene, terrain, isPhone), onlookers = buildOnlookers(env, data, scene, terrain, { lc, grid, phone: isPhone, gridiron }); for (const [x, z] of (tennis.solid || []).concat(gridiron.solid || [])) grid.fillCircle(x, z, 0.15, true);
   const football = buildFootball(env, scene, terrain, isPhone); for (const [x, z] of football.solid || []) grid.fillCircle(x, z, 0.15, true);
 
-  const people = buildPeople(data, env, scene, terrain, { lc, grid, phone: isPhone }); junction.share(people.onRoad);
+  const people = buildPeople(data, env, scene, terrain, { lc, grid, phone: isPhone });
   // the shuttle bus and the security cars. The logo is only shown if the owner has added the university's file (assets/README.md)
   const logo = await fetch('rhul/assets/vehicles.json').then(r => r.json()).then(c => c.securityLogo ? new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = 'rhul/assets/' + c.securityLogo; }) : null).catch(() => null);
   const fleet = buildFleet({ data, env, scene, terrain, router, lc, grid, junction, phone: isPhone, logo }); fleet.share(traffic.vehicles); driver.dyn = (x, z) => fleet.hits(x, z) || junction.onIsland(x, z) || onFoot(x, z);
+  const walker = new Walker({ grid, lc, terrain, blocked: (x, z) => { if (fleet.hits(x, z) || onFoot(x, z)) return true; const dx = x - driver.x, dz = z - driver.z; if (dx * dx + dz * dz > 9) return false; const s = Math.sin(driver.h), c = Math.cos(driver.h); return Math.abs(dx * s + dz * c) < driver.len / 2 && Math.abs(dx * c - dz * s) < 1; } });
+  // traffic, the shuttle and the security cars stop for people on the road, and for the visitor on foot
+  junction.share(() => { const o = people.onRoad(); if (rig.mode === 'walk' && [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => lc.at(walker.x + a, walker.z + b) === CLS.ROAD)) o.push({ x: walker.x, z: walker.z, h: walker.h, person: walker }); return o; });
   // nobody is driven through: people on campus, at the signals, watching or playing are solid to the visitor's car
-  const crowds = [people.all, junction.people, onlookers.people, fleet.people.people], onFoot = (x, z) => { for (const c of crowds) for (const p of c) if (p.y > -50 && Math.abs(p.x - x) < 0.34 && Math.abs(p.z - z) < 0.34 && p.state !== 'ride') return p.away !== true; return false; };
+  const crowds = [people.all, junction.people, onlookers.people, fleet.people.people, tennis.people || [], gridiron.players || [], (football.state || {}).players || []], onFoot = (x, z) => { for (const c of crowds) for (const p of c) if (p.x !== undefined && !(p.y < -50) && Math.abs(p.x - x) < 0.34 && Math.abs(p.z - z) < 0.34 && p.state !== 'ride') return p.away !== true; return false; };
   sky.onChange(n => { people.night(n); car.setNight(n); fleet.setNight(n); traffic.setNight(n); });
   // ---------------------------------------------------------------- cameras, map, tour
   const rig = new CameraRig(camera, canvas, grid, terrain);
   rig.pos.set(driver.x - 260, 270, driver.z + 160); rig.target.set(founders.features.lanternTower[0], founders.y0, founders.features.lanternTower[1]);
   camera.position.copy(rig.pos); camera.lookAt(rig.target);
-  rig.setMode('chase', { force: true }); rig.blend = reduceMotion ? 1 : 0;
-  const map = new CampusMap({ env, mini: $('minimap'), big: $('bigmap'), bigWrap: $('mapPanel'), data, lc, items, onSelect: (it, o) => selectItem(it, o), getCar: () => driver, getRoute: () => tour.route, getTraffic: () => traffic.vehicles.filter(v => v.mode !== 'away').map(v => ({ x: v.x, z: v.z })).concat(fleet.agents.filter(a => a.mode !== 'away').map((a, i) => ({ x: a.x, z: a.z, c: a === fleet.bus ? '#1f5fd0' : '#ffffff', r: a === fleet.bus ? 1.5 : 1.2 }))) });
+  rig.walker = walker; rig.still = reduceMotion; rig.setMode('chase', { force: true }); rig.blend = reduceMotion ? 1 : 0;
+  const map = new CampusMap({ env, mini: $('minimap'), big: $('bigmap'), bigWrap: $('mapPanel'), data, lc, items, onSelect: (it, o) => selectItem(it, o), onMark: m => showMark(m), getCar: () => rig.mode === 'walk' ? walker : rig.mode === 'drone' ? { x: rig.drone.pos.x, z: rig.drone.pos.z, h: rig.drone.yaw } : driver, getParked: () => rig.mode === 'walk' || rig.mode === 'drone' ? driver : null, getRoute: () => tour.route, getTraffic: () => traffic.vehicles.filter(v => v.mode !== 'away').map(v => ({ x: v.x, z: v.z })).concat(fleet.agents.filter(a => a.mode !== 'away').map((a, i) => ({ x: a.x, z: a.z, c: a === fleet.bus ? '#1f5fd0' : '#ffffff', r: a === fleet.bus ? 1.5 : 1.2 }))) });
   map.points = points;
   const tour = new Tour({ router, driver, rig, foliage: trees.foliage, junction, onStop: s => { showEntry(s.entry, { auto: true }); highlight(s.item || null); }, onState: st => tourUI(st) });
   const F = founders.features;
@@ -224,50 +235,54 @@ async function main() {
   }
   const card = $('card'), cardBody = $('cardBody');
   let shownKey = null, dismissed = null;
-  function sourcesHTML(list) { return '<p class="sources">Sources: ' + list.map(k => SRC[k]).filter(Boolean).map(s => `<a href="${s.url}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join(' · ') + '</p>'; }
-  // where its outline comes from, from the alignment record
-  function outlineNote(d) {
-    const m = (d.align && d.align.matched_to) || '';
-    return /^centre and direction/.test(m) ? 'published size, placed from the campus map; newer than the laser survey' : !m ? 'campus map outline, not confirmed by the survey' : /^OpenStreetMap/.test(m) ? (d.outline === 'survey' ? 'OpenStreetMap outline, fitted to the laser survey' : 'campus map outline, moved to match OpenStreetMap') : d.outline === 'survey' ? 'outline read from the laser survey' : 'campus map outline, fitted to survey data';
+  // the badges on the map, which the search also finds
+  const EXIT = [-378.5, 86], marks = [
+    ...env.car_parks.map(([x, z, name]) => ({ kind: 'parking', x, z, name, short: name.replace(/ \(.*/, '').replace('Car Park ', ''), sub: 'Car park', about: 'Named on the university\'s car park map or on OpenStreetMap. Permits and charges are set by the university; check before you travel.' })),
+    { kind: 'parking', x: 211, z: 136.9, name: 'Car Park 9 (Gowar)', short: '9', entry: ENTRIES.find(e => e.id === 'cp9') },
+    ...fleet.stops.map(q => ({ kind: 'bus', x: q.x, z: q.z, name: 'Bus stop: ' + q.name + (fleet.stops.filter(o => o.name === q.name).length > 1 ? ', ' + q.where.charAt(0).toLowerCase() + q.where.slice(1) : ''), short: q.name, sub: 'Bus stop', about: q.where + '. A mapped stop, used here by the simulated shuttle. Times shown in this model are invented; real times are published by the university and the bus companies.' })),
+    { kind: 'gate', x: entrance.gate.x, z: entrance.gate.z, name: 'Main entrance', entry: ENTRIES.find(e => e.id === 'gates') },
+    { kind: 'gate', out: true, x: EXIT[0], z: EXIT[1], name: 'Bakeham Lane exit', sub: 'Way out for vehicles', about: 'Exit only. Vehicles come in by the main entrance on Egham Hill and leave here.' },
+    ...tour.stops.map((q, i) => ({ kind: 'stop', n: i + 1, x: q.focus[0], z: q.focus[1], name: q.title, entry: q.entry }))];
+  map.marks = marks;
+  const metres = d => d < 95 ? 'under 100 m' : 'about ' + Math.round(d / 50) * 50 + ' m', closest = (kind, x, z) => marks.filter(m => m.kind === kind).map(m => ({ m, d: Math.hypot(m.x - x, m.z - z) })).sort((p, q) => p.d - q.d)[0];
+  const nearText = (x, z) => { const a = closest('parking', x, z), b = closest('bus', x, z); return [a && `${a.m.name.replace(/ \(.*/, '')} is ${metres(a.d)} away`, b && `the ${b.m.short} bus stop ${metres(b.d)}`].filter(Boolean).join(' and ') + ', in a straight line.'; };
+  // what is happening on a pitch or court, while it is shown
+  function liveText(id) {
+    if (id === 'tennis' && tennis.score) return '<b>Being played (simulated)</b><br>' + tennis.score().map((g, i) => `${g.doubles ? 'Doubles' : 'Singles'}, court ${i + 1}: ${g.games.join('–')}, ${g.points}`).join('<br>');
+    if (id === 'nobles' && football.state) return `<b>Football (simulated)</b><br>Red ${football.state.score[0]}–${football.state.score[1]} Blue`;
+    if (id === 'gridiron' && gridiron.state) { const q = gridiron.state; return `<b>American football (simulated)</b><br>${q.scores[0]}–${q.scores[1]} in touchdowns. ${['1st', '2nd', '3rd', '4th'][Math.min(3, q.down - 1)]} down.`; } return '';
   }
-  // what the model of this building rests on, from its evidence record
-  function evidenceNote(d) {
-    const v = d.evidence || {}, h = /^surveyed/.test(v.height || ''), f = v.facade;
-    return (h ? 'Height from the 2023 national laser survey' : d.published_height ? 'Height as published by Royal Holloway' : 'Height is an estimate') + (f === 'photographs' ? '; façade modelled from public photographs, simplified.' : f === 'aerial' ? '; colour and roof form from an aerial photograph or published description, windows and details estimated.' : '; the façade is a generic estimate.') + (v.uncertain ? ' Not confirmed: ' + v.uncertain + '.' : '');
+  let shownFor = null;
+  function showEntry(e, { auto = false, item = null, pt = null } = {}) {
+    if (!e && !item && !pt) { hideCard(); return; }
+    const key = e ? e.id : pt ? 'pt:' + pt.name : item.key; if (auto && dismissed === key) return; shownKey = key;
+    const it = item || (e && e.ref.building ? itemFor(e.ref.building) : null), p = it ? it.centre : pt ? [pt.x, pt.z] : entryPos(e), name = e ? e.name : pt ? pt.name : item.b.data.name || 'Building ' + item.key, liveId = e ? e.id : pt && /American/.test(pt.name) ? 'gridiron' : '';
+    cardBody.innerHTML = cardHTML({ e, item: it, pt, near: p ? nearText(p[0], p[1]) : '', live: liveText(liveId), archLabel: it && it.b ? (ARCH[it.b.arch] || {}).label : '' }); card.classList.add('on'); card.dataset.key = key; card.scrollTop = 0; shownFor = { live: liveId, p, name };
+    if (p) map.locate(cardBody.querySelector('.locator canvas'), p[0], p[1]);
+    const act = { focus: () => { map.setOpen(false); focusOn(e, it, p); }, drive: () => driveTo(p, name), walk: () => walkAt(it, p, name), map: () => { if (dialog !== 'mapPanel') openDialog('mapPanel', true); map.centreOn(p[0], p[1], 2.2); if (it) map.selected = it; }, close: () => { dismissed = key; hideCard(); highlight(null); } };
+    cardBody.querySelectorAll('[data-act]').forEach(b => { b.onclick = () => act[b.dataset.act](); });
   }
-  function showEntry(e, { auto = false, item = null } = {}) {
-    if (!e && !item) { hideCard(); return; }
-    const key = e ? e.id : item.key; if (auto && dismissed === key) return; shownKey = key;
-    let html;
-    if (e) {
-      html = `<p class="eyebrow"><span class="conf conf-${e.conf}">${esc(CONF_LABEL[e.conf])}</span></p><h2>${esc(e.name)}</h2>` +
-        `<p class="func">${esc(e.func)}</p>` + e.text.map(t => `<p>${esc(t)}</p>`).join('') + (e.sig ? `<p class="sig">${esc(e.sig)}</p>` : '') + (e.ref.building && itemFor(e.ref.building) && itemFor(e.ref.building).b ? `<p class="sig">${esc(evidenceNote(itemFor(e.ref.building).b.data))}</p>` : '') + sourcesHTML(e.sources);
-    } else {
-      const b = item.b, A = ARCH[b.arch] || {}, area = Math.round(Math.abs(ringArea(item.rings[0])));
-      const named = b.data.name, src = (b.data.evidence || {}).name || '';
-      html = `<p class="eyebrow"><span class="conf ${named ? 'conf-map' : 'conf-unnamed'}">${named ? (/^OpenStreetMap/.test(src) ? 'Named on OpenStreetMap' : esc(CONF_LABEL.map)) : 'Name unverified'}</span></p><h2>${named ? esc(named) : 'Building ' + esc(item.key)}</h2>` +
-        `<p class="func">${esc(A.label || 'Campus building')}</p><p>Footprint about ${area.toLocaleString()} m² (${outlineNote(b.data)}); modelled as ${b.storeys} storey${b.storeys > 1 ? 's' : ''}, about ${Math.round(item.height)} m tall.</p>` +
-        `<p class="sig">${named ? (/^OpenStreetMap/.test(src) ? 'Name from OpenStreetMap only: the university maps do not print one.' : 'Name from the university\'s ' + src + '.') : 'The campus map shows this building but does not name it.'} ${esc(evidenceNote(b.data))}</p>` + (named ? sourcesHTML(['rh_map26']) : '');
-    }
-    html += `<div class="card-actions"><button class="btn small" data-act="focus">Focus camera</button><button class="btn small" data-act="drive">Drive there</button><button class="btn small ghost" data-act="close" aria-label="Close panel">Close</button></div>`;
-    cardBody.innerHTML = html; card.classList.add('on'); card.dataset.key = key;
-    cardBody.querySelector('[data-act="focus"]').onclick = () => focusOn(e, item);
-    cardBody.querySelector('[data-act="drive"]').onclick = () => { const p = item ? item.centre : entryPos(e); if (p && tour.driveTo(p[0], p[1], e ? e.name : item.b.data.name || item.key)) { rig.setMode('chase'); toast('Driving to ' + (e ? e.name : item.b.data.name || 'building ' + item.key) + ' by road. Press any driving key to take over.'); } };
-    cardBody.querySelector('[data-act="close"]').onclick = () => { dismissed = key; hideCard(); highlight(null); };
+  function showMark(m) { highlight(m.entry && m.entry.ref.building ? itemFor(m.entry.ref.building) : null); if (m.entry) showEntry(m.entry); else showEntry(null, { pt: m }); }
+  function driveTo(p, name) { if (!p) return; if (rig.mode === 'walk') toast('Back to the car. '); if (tour.driveTo(p[0], p[1], name)) { map.setOpen(false); setMode('chase'); toast('Driving to ' + name + ' by road. Press any movement key to take over.'); } else toast('No road leads there. Try “Walk from here”.'); }
+  // on foot at the nearest mapped door that opens on to a path, or at the nearest place to stand
+  function walkAt(it, p, name) {
+    let at = null, face = p; if (it) { const ring = it.rings[0], door = env.entrances.map(([x, z, kind]) => { let d = 1e9; ring.forEach((a, i) => { const b = ring[(i + 1) % ring.length]; d = Math.min(d, distToSegment(x, z, a[0], a[1], b[0], b[1])); }); return { x, z, d: d + (kind === 'main' ? -2 : 0) }; }).filter(q => q.d < 1.6).sort((a, b) => a.d - b.d); for (const q of door) { at = walker.spot(q.x, q.z, { from: 2.5, to: 9, ok: (x, z) => grid.ownerAt(x, z) < 0 }); if (at) { face = [q.x, q.z]; break; } } }
+    if (!at) at = walker.spot(p[0], p[1], { ok: (x, z) => grid.ownerAt(x, z) < 0 }); if (!at) { toast('There is no room to stand there.'); return; }
+    map.setOpen(false); closeSide(); tour.stop(); walker.place(at[0], at[1], Math.atan2(face[0] - at[0], face[1] - at[1])); setMode('walk', { placed: true }); highlight(null); started(); toast('On foot at ' + name + '.');
   }
-  function hideCard() { card.classList.remove('on'); shownKey = null; }
-  function focusOn(e, item) {
+  function hideCard() { if (card.contains(document.activeElement)) canvas.focus({ preventScroll: true }); card.classList.remove('on'); shownKey = null; shownFor = null; }
+  function focusOn(e, item, at = null) {
     const it = item || (e && e.ref.building ? itemFor(e.ref.building) : null);
-    const p = it ? it.centre : entryPos(e); if (!p) return;
+    const p = it ? it.centre : e ? entryPos(e) : at; if (!p) return; if (tour.active) tour.stop();
     const rad = it ? Math.sqrt(Math.abs(ringArea(it.rings[0]))) * 0.7 : 25;
     rig.focus(p[0], p[1], Math.max(18, rad), it ? Math.min(it.height * 0.4, 14) : 4);
     setCamButton();
   }
   function selectItem(it, opts = {}) {
     if (!it) { highlight(null); return; }
-    if (it.entry && !it.kind) { const e = it.entry; showEntry(e); const bi = e.ref.building ? itemFor(e.ref.building) : null; highlight(bi); if (opts.fromSearch) focusOn(e, bi); return; }
+    if (it.entry && !it.kind) { const e = it.entry; showEntry(e); const bi = e.ref.building ? itemFor(e.ref.building) : null; highlight(bi); if (opts.fromSearch && !map.open) focusOn(e, bi); return; }
     highlight(it); showEntry(it.entry, { item: it.entry ? null : it }); if (it.entry) dismissed = null;
-    if (opts.fromSearch) focusOn(it.entry, it);
+    if (opts.fromSearch && !map.open) focusOn(it.entry, it);
   }
   // tap/click on a building in the 3D view selects it
   // (the camera rig's own pointerup handler is registered first, so lastTap is already set; it is read now, not after a
@@ -284,138 +299,163 @@ async function main() {
   const keys = {};
   const isTyping = e => { const t = e.target; return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable); };
   const DRIVE = { arrowup: 'up', w: 'up', arrowdown: 'down', s: 'down', arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right', ' ': 'space', shift: 'shift', q: 'q', e: 'e' };
+  const free = () => rig.mode === 'drone' || rig.mode === 'walk', onButton = e => e.target.closest && e.target.closest('button, a, summary, [role="button"]');
   addEventListener('keydown', e => {
-    if (isTyping(e)) { if (e.key === 'Escape') e.target.blur(); return; }
+    if (isTyping(e) && (e.key !== 'Escape' || e.target.type === 'search')) { if (e.key === 'Escape') { if (!dialog) canvas.focus({ preventScroll: true }); else if (!e.target.dataset.had) closeDialog(); } return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) return; // leave the browser's own shortcuts alone
     const k = e.key.toLowerCase();
-    if (DRIVE[k]) {
-      keys[DRIVE[k]] = true; if (k !== 'shift') e.preventDefault();
-      if (['up', 'down', 'left', 'right', 'space'].includes(DRIVE[k]) && rig.mode !== 'drone') takeOver();
-      started();
+    if (k === 'escape') { if (dialog) closeDialog(); else if (side) closeSide(); else if (document.body.classList.contains('more-open')) closeMore(); else { hideCard(); highlight(null); } return; }
+    if (dialog) return; // a dialog has the keyboard
+    if (DRIVE[k] && !(k === ' ' && onButton(e))) {
+      keys[DRIVE[k]] = true; keys.arrows = /^arrow/.test(k); if (k !== 'shift') e.preventDefault();
+      if (['up', 'down', 'left', 'right', 'space'].includes(DRIVE[k])) { if (!free()) takeOver(); started(); }
     }
     if (e.repeat) return;
-    if (k === 'c') { cycleCam(); }
-    else if (k >= '1' && k <= '4') { rig.setMode(MODES[+k - 1]); setCamButton(); }
-    else if (k === 'm') { map.setOpen(!map.open); }
-    else if (k === 'escape') { if (map.open) map.setOpen(false); else if ($('help').hidden === false) $('help').hidden = true; else { hideCard(); highlight(null); } }
-    else if (k === 'r') { tour.stop(); driver.resetToRoad(); toast('Car moved to the nearest road.'); }
-    else if (k === 't') { toggleTour(); }
-    else if (k === 'p' && tour.active) { tour.pause(); }
-    else if (k === 'n' && tour.active) { tour.skip(); }
-    else if (k === 'l') { timeBtn.click(); }
-    else if (k === 'g') { if (look.ok) lookBtn.click(); }
-    else if (k === 'f') { setRoadRules(!driver.roadRules); }
-    else if (k === 'h' || k === '?') { $('help').hidden = !$('help').hidden; }
+    if (/^[mbh?]$/.test(k)) e.preventDefault(); // or the letter would land in the search field that opens
+    if (k === 'c') cycleCam();
+    else if (k >= '1' && k <= '5') setMode(MODES[+k - 1]);
+    else if (k === 'm') openDialog('mapPanel');
+    else if (k === 'b') openDialog('places');
+    else if (k === '/') { e.preventDefault(); $('search').focus(); }
+    else if (k === 'r') resetCar();
+    else if (k === 'home') toGate();
+    else if (k === 't') toggleTour();
+    else if (k === 'p' && tour.active) tour.pause();
+    else if (k === 'n' && tour.active) tour.skip();
+    else if (k === 'l') nextTime();
+    else if (k === 'g') { if (look.ok) { setLook(LEVELS[(LEVELS.indexOf(look.level) + 1) % LEVELS.length]); toast('Graphics: ' + LOOK_LABEL[look.level]); } }
+    else if (k === 'f') setRoadRules(!driver.roadRules);
+    else if (k === 'u') { document.body.classList.toggle('clean'); }
+    else if (k === 'h' || k === '?') openDialog('help');
   });
   addEventListener('keyup', e => { const k = e.key.toLowerCase(); if (DRIVE[k]) keys[DRIVE[k]] = false; });
   addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
   const touch = { up: false, down: false, left: false, right: false };
   document.querySelectorAll('[data-pad]').forEach(b => {
     const k = b.dataset.pad;
-    const on = e => { e.preventDefault(); touch[k] = true; b.classList.add('on'); if (rig.mode !== 'drone') takeOver(); started(); };
+    const on = e => { e.preventDefault(); touch[k] = true; b.classList.add('on'); if (!free()) takeOver(); started(); };
     const off = e => { e.preventDefault(); touch[k] = false; b.classList.remove('on'); };
-    b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('pointerleave', off);
+    b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('pointerleave', off); b.addEventListener('contextmenu', e => e.preventDefault());
   });
   function takeOver() { if (tour.active || tour.autopilot) { tour.stop('takeover'); toast('You have the wheel.'); } }
   let hasStarted = false;
   function started() { if (!hasStarted) { hasStarted = true; $('hint').classList.add('hide'); if (shownKey === 'start') hideCard(); } }
 
-  // ---------------------------------------------------------------- HUD controls
-  const camBtn = $('camBtn');
-  function setCamButton() { camBtn.textContent = (isPhone ? '' : 'View: ') + MODE_LABEL[rig.mode]; camBtn.setAttribute('aria-label', 'Camera view: ' + MODE_LABEL[rig.mode] + '. Press to change.'); }
-  function cycleCam() { const i = MODES.indexOf(rig.mode); const m = MODES[(i + 1) % MODES.length]; if (m === 'orbit') rig.setMode('orbit', { target: [driver.x, 1.5, driver.z], dist: 30 }); else rig.setMode(m); setCamButton(); toast(MODE_LABEL[m] + ' view' + (m === 'drone' ? ': arrows or WASD to fly, Q/E down/up, drag to look' : m === 'orbit' ? ': drag to orbit, scroll or pinch to zoom' : '')); }
-  camBtn.addEventListener('click', () => { cycleCam(); started(); });
+  // ---------------------------------------------------------------- panels and dialogs: one of each at a time
+  let dialog = null, side = null, opener = null; const SIDES = { timePanel: 'timeBtn', setPanel: 'setBtn', busPanel: 'busBtn' };
+  function openDialog(id, keep = false) { if (!keep) hideCard(); if (dialog === id) { closeDialog(); return; } if (dialog) closeDialog(false); closeSide(); closeMore(); opener = document.activeElement; dialog = id; started(); for (const k in keys) keys[k] = false; if (id === 'mapPanel') { map.setOpen(true); document.body.classList.add('map-open'); } else $(id).hidden = false; const f = $(id).querySelector(coarse || id === 'help' ? '.box-head > button' : 'input, .box-head > button'); if (f) f.focus(); }
+  function closeDialog(back = true) { if (!dialog) return; const id = dialog; dialog = null; if (id === 'mapPanel') { if (map.open) map.setOpen(false); document.body.classList.remove('map-open'); } else $(id).hidden = true; if (back) (opener && opener.isConnected && opener !== document.body && opener.offsetParent ? opener : canvas).focus({ preventScroll: true }); }
+  map.onClose = () => { if (dialog === 'mapPanel') closeDialog(); };
+  // Tab stays inside a dialog; the information panel belongs to the map while the map is open
+  document.addEventListener('keydown', e => { if (e.key !== 'Tab' || !dialog) return; const f = [$(dialog), ...(dialog === 'mapPanel' && card.classList.contains('on') ? [card] : [])].flatMap(q => [...q.querySelectorAll('button, input, a[href], summary')]).filter(q => (q.checkVisibility ? q.checkVisibility() : q.offsetParent) && !q.disabled), i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); });
+  document.querySelectorAll('.dialog').forEach(d => {
+    d.addEventListener('pointerdown', e => { if (e.target === d) closeDialog(); });
+  });
+  for (const b of ['mapClose', 'placesClose', 'helpClose']) $(b).addEventListener('click', () => closeDialog());
+  // after a click or a touch the keyboard goes back to driving
+  document.querySelectorAll('.side input').forEach(i => i.addEventListener('pointerup', () => setTimeout(() => i.blur(), 0)));
+  $('mapBtn').addEventListener('click', () => openDialog('mapPanel')); $('placesBtn').addEventListener('click', () => openDialog('places')); $('helpBtn').addEventListener('click', () => openDialog('help'));
+  function openSide(id) { const was = side; closeSide(); if (was === id) return; side = id; $(id).hidden = false; $(SIDES[id]).setAttribute('aria-expanded', 'true'); document.body.classList.add('side-open'); closeMore(); busStatus(); $(id).querySelector('.panel-head button').focus({ preventScroll: true }); }
+  function closeSide() { if (!side) return; const b = $(SIDES[side]); if ($(side).contains(document.activeElement)) (b.offsetParent ? b : $('moreBtn').offsetParent ? $('moreBtn') : canvas).focus({ preventScroll: true }); $(side).hidden = true; b.setAttribute('aria-expanded', 'false'); side = null; document.body.classList.remove('side-open'); }
+  for (const [id, b] of Object.entries(SIDES)) { $(b).addEventListener('click', () => openSide(id)); $(id).querySelector('.panel-head button').addEventListener('click', closeSide); }
+  const moreBtn = $('moreBtn'); function closeMore() { document.body.classList.remove('more-open'); moreBtn.setAttribute('aria-expanded', 'false'); }
+  moreBtn.addEventListener('click', () => { const o = document.body.classList.toggle('more-open'); moreBtn.setAttribute('aria-expanded', String(o)); });
+
+  // ---------------------------------------------------------------- how you are exploring
+  const camBtn = $('camBtn'), modeBtns = [...document.querySelectorAll('[data-mode]')], HOW = { chase: 'Driving', driver: "Driver's view", walk: 'On foot. Drag or use the left and right arrows to look round; hold Shift to run', drone: 'Flying. Q and E go down and up', orbit: 'Orbiting. Drag to turn, scroll or pinch to zoom' };
+  function setCamButton() { const m = rig.mode, g = m === 'driver' ? 'chase' : m; modeBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === g))); camBtn.setAttribute('aria-pressed', String(m === 'driver')); }
+  function setMode(m, { placed = false } = {}) {
+    if (m === 'walk') { if (tour.active || tour.autopilot) tour.stop(); if (!placed && rig.mode !== 'walk') { const s = rig.mode === 'chase' || rig.mode === 'driver', x0 = s ? driver.x - Math.cos(driver.h) * 1.7 : rig.mode === 'orbit' ? rig.orbit.target.x : camera.position.x, z0 = s ? driver.z + Math.sin(driver.h) * 1.7 : rig.mode === 'orbit' ? rig.orbit.target.z : camera.position.z, at = walker.free(x0, z0) && s ? [x0, z0] : walker.spot(x0, z0, { ok: (x, z) => grid.ownerAt(x, z) < 0 }); if (!at) { toast('There is no room to stand here.'); return; } const d = rig.target, far = Math.hypot(d.x - at[0], d.z - at[1]); walker.place(at[0], at[1], s ? driver.h : far > 2 ? Math.atan2(d.x - at[0], d.z - at[1]) : 0); } rig.walkPitch = 0; rig.setMode('walk', { force: placed }); }
+    else if (m === 'orbit') { const on = rig.mode === 'walk' ? walker : driver; rig.setMode('orbit', { target: [on.x, 1.5, on.z], dist: 30 }); }
+    else rig.setMode(m);
+    setCamButton();
+  }
+  function cycleCam() { const m = MODES[(MODES.indexOf(rig.mode) + 1) % MODES.length]; setMode(m); toast(HOW[m] + '.'); }
+  modeBtns.forEach(b => b.addEventListener('click', () => { setMode(b.dataset.mode); if (!coarse || b.dataset.mode !== 'chase') toast(HOW[b.dataset.mode] + '.'); started(); }));
+  camBtn.addEventListener('click', () => { setMode(rig.mode === 'driver' ? 'chase' : 'driver'); started(); });
   setCamButton();
+  function resetCar() { tour.stop(); driver.resetToRoad(); toast('Car moved to the nearest road.'); }
+  function toGate() { tour.stop(); closeSide(); if (rig.mode === 'walk') { const at = walker.spot(entrance.start.x, entrance.start.z); if (at) walker.place(at[0], at[1], entrance.start.h); setMode('walk', { placed: true }); } else { driver.place(entrance.start.x, entrance.start.z, entrance.start.h); if (rig.mode !== 'driver') rig.setMode('chase', { force: true }); setCamButton(); } highlight(null); toast('Back at the main gate.'); }
+  $('gateBtn').addEventListener('click', () => { toGate(); started(); }); $('resetBtn').addEventListener('click', resetCar);
   const tourBtn = $('tourBtn');
-  function toggleTour() { started(); if (tour.active) tour.stop(); else { tour.start(0); toast('Guided tour: the car drives itself along campus roads. Use the arrow keys or WASD to take over at any time.'); } }
+  function toggleTour() { started(); if (tour.active) tour.stop(); else { closeSide(); tour.start(0); toast('The car drives itself round 17 stops. Press any movement key to take over.'); } }
   tourBtn.addEventListener('click', toggleTour);
   $('tourPause').addEventListener('click', () => tour.pause());
   $('tourSkip').addEventListener('click', () => tour.skip());
   $('tourStop').addEventListener('click', () => tour.stop());
   function tourUI(st) {
     const bar = $('tourBar'), on = st.active || !!st.autopilot;
-    bar.hidden = !on; tourBtn.setAttribute('aria-pressed', String(st.active)); tourBtn.textContent = st.active ? (isPhone ? 'Stop' : 'Stop tour') : (isPhone ? 'Tour' : 'Auto tour');
+    bar.hidden = !on; tourBtn.setAttribute('aria-pressed', String(st.active)); { const t = st.active ? 'Stop tour' : 'Guided tour'; tourBtn.querySelector('.t').textContent = t; tourBtn.title = t; }
     $('tourPause').hidden = !st.active; $('tourSkip').hidden = !st.active;
     $('tourPause').textContent = st.paused ? 'Resume' : 'Pause';
     if (st.autopilot) $('tourTitle').textContent = 'Driving to ' + st.autopilot.label;
     else if (st.active) $('tourTitle').textContent = `Stop ${st.k + 1} of ${st.n}: ${st.stop.title}`;
     if (st.reason && st.reason.startsWith('arrived:')) toast('Arrived: ' + st.reason.slice(8));
     if (st.reason === 'finished') toast('That was the tour. The car is yours.');
-    if (!on) { setCamButton(); }
+    setCamButton();
   }
   // tell the driver why the car stops at a pedestrian zone
   let lastZone = 0; const zoneNote = () => { if (driver.atNoEntry) { driver.atNoEntry = false; if (performance.now() - lastZone > 8000 && !tour.active && !tour.autopilot) toast(driver.noEntryText || 'Pedestrians only beyond this point.'); driver.noEntryText = null; lastZone = performance.now(); } };
-  $('mapBtn').addEventListener('click', () => { map.setOpen(!map.open); started(); });
-  $('mapClose').addEventListener('click', () => map.setOpen(false));
   $('mapFit').addEventListener('click', () => map.fitCampus());
-  $('mapMe').addEventListener('click', () => map.centreOn(driver.x, driver.z, 2.4));
+  $('mapMe').addEventListener('click', () => { const p = map.getCar(); map.centreOn(p.x, p.z, 2.4); });
   $('mapIn').addEventListener('click', () => { const r = $('bigmap').getBoundingClientRect(); map.zoomAt(r.left + r.width / 2, r.top + r.height / 2, 1.4); });
   $('mapOut').addEventListener('click', () => { const r = $('bigmap').getBoundingClientRect(); map.zoomAt(r.left + r.width / 2, r.top + r.height / 2, 1 / 1.4); });
-  $('minimap').addEventListener('click', () => { map.setOpen(true); started(); });
-  $('minimap').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); map.setOpen(true); } });
-  $('helpBtn').addEventListener('click', () => { $('help').hidden = !$('help').hidden; closeMore(); });
-  const moreBtn = $('moreBtn'); function closeMore() { document.body.classList.remove('more-open'); moreBtn.setAttribute('aria-expanded', 'false'); }
-  moreBtn.addEventListener('click', () => { const o = document.body.classList.toggle('more-open'); moreBtn.setAttribute('aria-expanded', String(o)); });
-  for (const id of ['timeBtn', 'lookBtn', 'rulesBtn', 'resetBtn', 'soundBtn']) $(id).addEventListener('click', () => setTimeout(closeMore, 400));
-  if (isPhone) tourBtn.textContent = 'Tour';
-  $('helpClose').addEventListener('click', () => { $('help').hidden = true; });
-  $('resetBtn').addEventListener('click', () => { tour.stop(); driver.resetToRoad(); toast('Car moved to the nearest road.'); });
-  function setRoadRules(v) { driver.roadRules = v; const b = $('rulesBtn'); b.setAttribute('aria-pressed', String(!v)); b.textContent = v ? 'Roads only' : 'Free roam'; toast(v ? 'Roads only: the car stays on campus roads and car parks.' : 'Free roam: footpaths, lawns and woods at walking pace.'); }
-  $('rulesBtn').addEventListener('click', () => setRoadRules(!driver.roadRules));
+  document.querySelectorAll('[data-layer]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.layer, v = map.show[k] = !map.show[k]; b.setAttribute('aria-pressed', String(v)); }));
+  $('minimap').addEventListener('click', () => openDialog('mapPanel'));
+  $('minimap').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); openDialog('mapPanel'); } });
+  function setRoadRules(v) { driver.roadRules = v; $('roadsOnly').checked = v; toast(v ? 'The car stays on roads and car parks.' : 'The car can use paths, lawns and woods at walking pace.'); }
+  $('roadsOnly').addEventListener('change', e => setRoadRules(e.target.checked));
   // time of day
-  const timeBtn = $('timeBtn'), TIME_LABEL = { day: 'Day', sunset: 'Sunset', evening: 'Evening' };
-  function setTime(name) { sky.set(name); timeBtn.textContent = TIME_LABEL[name]; timeBtn.setAttribute('aria-label', 'Time of day: ' + TIME_LABEL[name] + '. Press to change.'); }
-  timeBtn.addEventListener('click', () => { setTime(TIMES[(TIMES.indexOf(sky.mode) + 1) % TIMES.length]); toast(TIME_LABEL[sky.mode] + (sky.mode === 'evening' ? ': lamps on; which windows are lit is illustrative.' : ' light.')); });
-  // effects: full, light or off; stepped down by itself on slow devices until the visitor chooses
-  const lookBtn = $('lookBtn'), LOOK_LABEL = { full: 'Effects: full', light: 'Effects: light', off: 'Effects: off' }; let autoLook = true;
-  function setLook(l, auto = false) { if (!auto) autoLook = false; look.setLevel(l); if (detail) detail.set(look.level !== 'off'); lookBtn.textContent = LOOK_LABEL[look.level]; }
-  lookBtn.textContent = LOOK_LABEL[look.level]; if (!look.ok) lookBtn.hidden = true;
-  lookBtn.addEventListener('click', () => { setLook(LEVELS[(LEVELS.indexOf(look.level) + 1) % LEVELS.length]); toast(LOOK_LABEL[look.level] + (look.level === 'off' ? ' (fastest).' : look.level === 'light' ? ': glow and colour only.' : ': reflections, light shafts, glow and colour.')); });
+  const range = $('timeRange'); let running = false, clockAt = 0;
+  function showTime() { const h = sky.hour, m = Math.round(h * 60) % 1440, t = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'), e = sky.elevation; $('clock').textContent = t; range.value = h; const w = e < -12 ? 'Night' : e < -4 ? (h < 12 ? 'Before dawn' : 'Dusk') : e < 2 ? (h < 12 ? 'Sunrise' : 'Sunset') : e < 12 ? (h < 12 ? 'Early morning' : 'Golden hour') : h < 12 ? 'Morning' : 'Afternoon'; $('clockWord').textContent = w; range.setAttribute('aria-valuetext', t + ', ' + w); document.querySelectorAll('[data-time]').forEach(b => b.setAttribute('aria-pressed', String(Math.abs(PRESETS[b.dataset.time] - h) < 0.03))); }
+  function setHour(h, keep = false) { sky.setHour(((h % 24) + 24) % 24); if (!keep) { running = false; $('timeRun').checked = false; } showTime(); }
+  const setTime = n => setHour(PRESETS[n]);
+  const ORDER = ['morning', 'day', 'golden', 'sunset', 'dusk', 'evening'], NAMES = { morning: 'Morning', day: 'Day', golden: 'Golden hour', sunset: 'Sunset', dusk: 'Dusk', evening: 'Night' }; function nextTime() { const n = ORDER.find(o => PRESETS[o] > sky.hour + 0.03) || ORDER[0]; setTime(n); toast(NAMES[n]); }
+  showTime();
+  range.addEventListener('input', () => setHour(+range.value)); document.querySelectorAll('[data-time]').forEach(b => b.addEventListener('click', () => setTime(b.dataset.time))); $('timeRun').addEventListener('change', e => { running = e.target.checked; });
+  // graphics: Full, Light or Low. Stepped down by itself on slow devices until the visitor chooses
+  const LOOK_LABEL = { full: 'Full', light: 'Light', off: 'Low' }, NEAR = trees.near; let autoLook = !saved.gfx, basePR = maxPR;
+  function shadows(n) { n = Math.min(n, renderer.capabilities.maxTextureSize); if (sun.shadow.mapSize.x === n && SH === n) return; SH = n; sun.shadow.mapSize.set(n, n); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+  function setLook(l, auto = false) {
+    if (!auto) { autoLook = false; save({ gfx: l }); } look.setLevel(l); l = look.level; if (detail) detail.set(l !== 'off');
+    shadows(isPhone ? 1024 : { full: 4096, light: 2048, off: 1024 }[l]); trees.setNear(isPhone ? NEAR : { full: NEAR, light: NEAR * 0.75, off: 32 }[l]);
+    basePR = isPhone ? Math.min(maxPR, 1.5) : l === 'off' ? Math.min(maxPR, 1.25) : maxPR; pr = basePR; renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); showLook(auto);
+  }
+  function showLook(auto) { document.querySelectorAll('[name="gfx"]').forEach(i => { i.checked = i.value === look.level; i.disabled = !look.ok && i.value !== 'off'; }); $('gfxNote').textContent = { full: 'Reflections, light shafts, soft shading and the sharpest shadows.', light: 'Glow and colour, without reflections or soft shading.', off: 'The fastest: plain lighting, fewer leaves, smaller shadows.' }[look.level] + ' Suggested for this device: ' + LOOK_LABEL[advised] + '.' + (auto && look.level !== advised ? ' Lowered because the picture was slow.' : ''); }
+  document.querySelectorAll('[name="gfx"]').forEach(i => i.addEventListener('change', () => setLook(i.value))); setLook(look.level, true); autoLook = !saved.gfx;
   // how much traffic
-  const trafBtn = $('trafBtn'), LEVEL = ['low', 'normal', 'high']; const setTraffic = n => { traffic.density(n); junction.density(n); trafBtn.textContent = 'Traffic: ' + n; trafBtn.setAttribute('aria-label', 'Traffic: ' + n + '. Press to change.'); };
-  trafBtn.addEventListener('click', () => { setTraffic(LEVEL[(LEVEL.indexOf(traffic.level) + 1) % 3]); toast('Traffic: ' + traffic.level + '. Cars already on the road finish their journeys.'); }); setTraffic('normal');
+  const setTraffic = n => { traffic.density(n); junction.density(n); document.querySelectorAll('[name="traf"]').forEach(i => { i.checked = i.value === n; }); };
+  document.querySelectorAll('[name="traf"]').forEach(i => i.addEventListener('change', () => { setTraffic(i.value); save({ traf: i.value }); })); setTraffic(['low', 'normal', 'high'].includes(saved.traf) ? saved.traf : 'normal');
+  function setStill(v) { reduceMotion = v; rig.still = v; $('lessMotion').checked = v; document.body.classList.toggle('still', v); } setStill(reduceMotion);
+  $('lessMotion').addEventListener('change', e => { setStill(e.target.checked); save({ still: e.target.checked }); });
   // shuttle panel
-  const busPanel = $('busPanel'), busBtn = $('busBtn'), busList = $('busStops');
+  const busList = $('busStops');
   busList.innerHTML = ['<li>Egham Station <i>off the map</i></li>', ...fleet.stops.map(s => `<li>${s.name} <i>${s.where}</i></li>`), '<li>Egham Station <i>off the map</i></li>'].join('');
-  const openBus = v => { busPanel.hidden = !v; busBtn.setAttribute('aria-pressed', String(v)); if (v && innerWidth < 1061) hideCard(); busStatus(); };
   function busStatus() {
-    if (busPanel.hidden) return; const s = fleet.status(), i = s.mode === 'away' ? 0 : s.index < 0 || s.index >= fleet.stops.length ? fleet.stops.length + 1 : s.index + 1;
-    $('busNow').textContent = s.text + (s.mode === 'drive' ? ` · ${s.next} in ${s.metres > 950 ? (s.metres / 1000).toFixed(1) + ' km' : Math.round(s.metres / 10) * 10 + ' m'}` : ''); $('busWho').textContent = `${s.aboard} on board · ${s.waiting} waiting at the next stop`;
+    if (side !== 'busPanel') return; const s = fleet.status(), i = s.mode === 'away' ? 0 : s.index < 0 || s.index >= fleet.stops.length ? fleet.stops.length + 1 : s.index + 1;
+    const now = s.text + (s.mode === 'drive' ? `. ${s.next} in ${s.metres > 950 ? (s.metres / 1000).toFixed(1) + ' km' : Math.max(10, Math.round(s.metres / 10) * 10) + ' m'}` : ''); if ($('busNow').textContent !== now) $('busNow').textContent = now; $('busWho').textContent = `${s.aboard} on board, ${s.waiting} waiting at the next stop`;
     [...busList.children].forEach((li, k) => { li.className = k < i ? 'done' : k === i ? 'next' : ''; });
   }
-  busBtn.addEventListener('click', () => { openBus(busPanel.hidden); setTimeout(closeMore, 400); }); $('busClose').addEventListener('click', () => openBus(false));
   $('busWatch').addEventListener('click', () => { if (tour.active) tour.stop(); if (fleet.bus.mode === 'away') { toast('The shuttle is off the map, at Egham Station. It will be back in a few seconds.'); return; } rig.setMode('orbit', { target: [fleet.bus.x, 1.4, fleet.bus.z], dist: 19, yaw: fleet.bus.h + 0.9, force: true }); rig.orbit.pitch = 0.24; watching = true; setCamButton(); });
-  if (innerWidth > 1060) openBus(true);
-  // search
-  const searchIn = $('mapSearch'), results = $('mapResults');
-  const searchables = ENTRIES.map(e => ({ name: e.name, sub: CONF_LABEL[e.conf], entry: e })).concat(items.filter(i => !i.entry && i.kind === 'building' && !i.b.data.identities && (!i.b.data.name || i.label || i.b.data.group)).map(i => ({ name: i.b.data.name || 'Building ' + i.key, sub: (ARCH[i.b.arch] || {}).label || '', item: i })), identities.map(d => ({ name: d.name, sub: (ARCH[d.item.b.arch] || {}).label || '', item: d.item })));
-  function runSearch() {
-    const q = searchIn.value.trim().toLowerCase(); results.innerHTML = '';
-    if (!q) { results.hidden = true; return; }
-    const hits = searchables.filter(s => s.name.toLowerCase().includes(q) || (s.entry && (s.entry.func + ' ' + s.entry.text.join(' ')).toLowerCase().includes(q))).sort((x, y) => y.name.toLowerCase().includes(q) - x.name.toLowerCase().includes(q)).slice(0, 8);
-    results.hidden = false;
-    if (!hits.length) { results.innerHTML = '<li class="none">No match. Try part of the name, such as “Bourne” or “Reid”.</li>'; return; }
-    hits.forEach((h, i) => { const li = document.createElement('li'); li.innerHTML = `<button type="button"><b>${esc(h.name)}</b><span>${esc(h.sub)}</span></button>`; li.firstChild.onclick = () => choose(h); results.appendChild(li); if (!i) results.dataset.first = ''; });
-    results._hits = hits;
+  // one search for buildings, departments, facilities, car parks and bus stops: in the toolbar, on the map and in the list
+  if (env.american_football) marks.push({ kind: 'field', x: env.american_football.c[0], z: env.american_football.c[1], name: 'American football field', short: 'Field', sub: 'Sports ground', about: 'Marked out on the ground beside Eastfield. The game, teams and spectators are simulated.' });
+  places.push(...marks.filter(m => !m.entry || (m.kind === 'gate' && !m.out)).map(m => ({ id: 'pt:' + m.name, name: m.name, sub: m.sub || 'Entrance', about: m.about, alt: [], text: '', mark: m })), ...items.filter(i => i.kind === 'building' && !i.entry && !i.b.data.name && !i.b.data.identities).map(i => ({ id: i.key, name: 'Building ' + i.key, sub: 'Name not published', alt: [], text: '', item: i, quiet: true })));
+  const index = buildIndex(places), choose = p => { if (p.mark) { showMark(p.mark); if (map.open) map.centreOn(p.mark.x, p.mark.z, 2.2); else focusOn(p.mark.entry || null, null, [p.mark.x, p.mark.z]); return; } const e = p.entry, it = p.item || (e ? (e.ref.building ? itemFor(e.ref.building) : null) : itemFor(p.id)), at = it ? it.centre : entryPos(e); if (map.open && at) map.centreOn(at[0], at[1], 2.2); started(); selectItem(it || { entry: e }, { fromSearch: true }); };
+  bindSearch($('search'), $('searchHits'), index, choose); bindSearch($('mapSearch'), $('mapResults'), index, choose);
+  fillList(places.filter(p => !p.quiet), (k, p) => { closeDialog(false); choose(p); if (k !== 'show') setTimeout(() => { const b = cardBody.querySelector(`[data-act="${k}"]`); if (b) b.click(); }, 0); });
+  // sound: off until switched on
+  const audio = new Sound(), soundBtn = $('soundBtn'); audio.volume = saved.vol ?? 0.6; $('volume').value = audio.volume;
+  soundBtn.addEventListener('click', () => { try { audio.toggle(); } catch (e) { toast('This browser would not start sound.'); return; } const t = audio.on ? 'Sound on' : 'Sound off'; soundBtn.setAttribute('aria-pressed', String(audio.on)); soundBtn.title = t; soundBtn.innerHTML = icon(audio.on ? 'sound' : 'mute') + `<span class="t">${t}</span>`; });
+  $('volume').addEventListener('input', e => { audio.setVolume(+e.target.value); save({ vol: +e.target.value }); });
+  const ear = new T.Vector3(); function hear(dt) {
+    const ev = HEARD.splice(0); if (!audio.on) return; const p = camera.position; camera.getWorldDirection(ear); const g = terrain.sample(p.x, p.z), nearPeople = c => { let n = 0; for (const q of c) if (q.x !== undefined && !(q.y < -50) && Math.abs(q.x - p.x) < 24 && Math.abs(q.z - p.z) < 24) n++; return n; };
+    if (hear.t === undefined || (hear.t -= dt) < 0) { hear.t = 0.5; hear.n = p.y - g > 40 ? 0 : nearPeople(people.all) + nearPeople(onlookers.people) * 1.5 + nearPeople(junction.people); let bd = 1e9, b = null, n = 0; for (const v of traffic.vehicles) if (v.mode !== 'away') { const d = Math.hypot(v.x - p.x, v.z - p.z); if (d < bd) { bd = d; b = v; } if (d < 90) n++; } hear.b = b; hear.k = Math.min(1, 0.4 + n * 0.12); }
+    const b = hear.b, c = lc.at(walker.x, walker.z); audio.update(dt, { x: p.x, z: p.z, yaw: Math.atan2(ear.x, ear.z), height: Math.max(0, p.y - g), crowd: hear.n, traffic: b ? [b.x, b.z, hear.k * (0.35 + Math.min(1, Math.abs(b.v || 0) / 9))] : [1e5, 1e5, 0], speed: driver.v, driving: rig.mode !== 'walk' && rig.mode !== 'drone', bus: fleet.bus.mode === 'away' ? [1e5, 1e5, 0] : [fleet.bus.x, fleet.bus.z, fleet.bus.v], night: sky.look.night, hour: sky.hour, step: rig.mode === 'walk' ? walker.step : 0, soft: c === 1 || c === 2, events: ev });
   }
-  function choose(h) {
-    results.hidden = true; searchIn.value = h.name;
-    const it = h.item || (h.entry.ref.building ? itemFor(h.entry.ref.building) : null), p = it ? it.centre : entryPos(h.entry);
-    if (p) map.centreOn(p[0], p[1], 2.2);
-    if (it) selectItem(it, { fromSearch: true }); else { selectItem({ entry: h.entry }, { fromSearch: true }); }
-  }
-  searchIn.addEventListener('input', runSearch);
-  searchIn.addEventListener('keydown', e => { if (e.key === 'Enter' && results._hits && results._hits.length) { choose(results._hits[0]); } });
-  // sound (off until switched on)
-  let audio = null; const soundBtn = $('soundBtn');
-  soundBtn.addEventListener('click', () => {
-    if (!audio) { const ctx = new (window.AudioContext || window.webkitAudioContext)(); const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(); o1.type = 'sawtooth'; o2.type = 'square'; f.type = 'lowpass'; f.frequency.value = 500; g.gain.value = 0; o1.connect(f); o2.connect(f); f.connect(g); g.connect(ctx.destination); o1.start(); o2.start(); audio = { ctx, o1, o2, f, g, on: false }; }
-    audio.on = !audio.on; if (audio.on) audio.ctx.resume(); soundBtn.setAttribute('aria-pressed', String(audio.on)); soundBtn.textContent = audio.on ? 'Sound on' : 'Sound off';
-  });
-  function engineSound() { if (!audio) return; const t = audio.ctx.currentTime, v = Math.abs(driver.v), rpm = 38 + v * 6.5; audio.o1.frequency.setTargetAtTime(rpm, t, 0.08); audio.o2.frequency.setTargetAtTime(rpm * 0.5, t, 0.08); audio.f.frequency.setTargetAtTime(300 + v * 60, t, 0.1); audio.g.gain.setTargetAtTime(audio.on ? 0.05 + v * 0.004 : 0, t, 0.1); }
   let toastT = 0; function toast(msg) { const el = $('toast'); el.textContent = msg; el.classList.add('on'); toastT = performance.now(); setTimeout(() => { if (performance.now() - toastT >= 3900) el.classList.remove('on'); }, 4000); }
 
   // start card
-  cardBody.innerHTML = $('tpl-start').innerHTML; card.classList.add('on'); shownKey = 'start';
+  cardBody.innerHTML = $('tpl-start').innerHTML; card.classList.add('on'); shownKey = 'start'; cardBody.querySelector('[data-act="tour"]').onclick = toggleTour; cardBody.querySelector('[data-act="walk"]').onclick = () => { started(); hideCard(); setMode('walk'); toast(HOW.walk + '.'); }; $('startClose').onclick = () => { started(); hideCard(); };
   // proximity: show the card for the nearest landmark you drive up to (as in the original project)
   const prox = ENTRIES.filter(e => e.tour || e.ref.building).map(e => { const p = entryPos(e); const it = e.ref.building ? itemFor(e.ref.building) : null; const rad = it ? Math.sqrt(Math.abs(ringArea(it.rings[0]))) * 0.75 + 18 : e.ref.place ? ((data.places.find(q => q.id === e.ref.place) || {}).r || 60) : 40; return p ? { e, p, rad, it } : null; }).filter(Boolean);
   // a word when the visitor drives past a permit gate or on to a private road; these are not blocked, so that authorised use stays possible
@@ -423,8 +463,8 @@ async function main() {
   function permitNote() { const n = tour.active || tour.autopilot ? null : notices.find(q => q.near(driver.x, driver.z)) || null; if (n && n !== inNotice) toast(n.text); inNotice = n; }
   let proxCheck = 0;
   function proximity() {
-    if (!hasStarted || tour.active || map.open || selected) return;
-    let best = null, bd = 1e9; for (const q of prox) { const d = Math.hypot(q.p[0] - driver.x, q.p[1] - driver.z); if (d < q.rad && d < bd) { bd = d; best = q; } }
+    if (!hasStarted || tour.active || dialog || side || selected || rig.mode === 'orbit' || rig.mode === 'drone' || (shownKey && String(shownKey).startsWith('pt:'))) return; const me = rig.mode === 'walk' ? walker : driver;
+    let best = null, bd = 1e9; for (const q of prox) { const d = Math.hypot(q.p[0] - me.x, q.p[1] - me.z); if (d < q.rad && d < bd) { bd = d; best = q; } }
     if (best && shownKey !== best.e.id) { if (dismissed !== best.e.id) showEntry(best.e, { auto: true }); }
     else if (!best && shownKey && shownKey !== 'start' && !selected && card.dataset.auto !== 'pinned') { hideCard(); dismissed = null; }
   }
@@ -442,6 +482,20 @@ async function main() {
     const near = driver.v > 1 ? fleet.oncoming(driver) : 0; if (near) auto = { ...auto, steer: clamp(auto.steer + 0.35 + 0.35 * Math.min(1, near), -1, 1), throttle: driver.v > 3 ? 0 : auto.throttle, brake: driver.v > 4 ? 0.4 : auto.brake }; const fl = tour.autopilot ? tour.autopilot.follow : tour.follow, g = Math.min(fleet.ahead(driver, 18), fl && !driver.manoeuvring ? fleet.aheadOn(driver, fl, 18, junction.foot().map(p => ({ x: p.x, z: p.z, h: p.h, v: 0, len: 0.8, wid: 0.8 }))) : 18); if (g >= 18 || driver.v < 0 || driver.v <= Math.sqrt(4 * Math.max(0, g - 3)) - 0.2) return auto;
     const f = tour.autopilot ? tour.autopilot.follow : tour.follow; if (f) f.stuckT = 0; if (tour._q) tour._q.t = 0; return driver.v < 0.3 ? { brake: 0, handbrake: true } : { steer: auto.steer, throttle: 0, brake: 0.8 };
   }
+  // a car left in the road must not hold up the shuttle or the patrols for ever: a word first, then it is parked out of the way
+  let held = 0, heldTold = false, heldWho = null, heldCheck = 0;
+  const inWay = () => { if (tour.active || tour.autopilot || Math.abs(driver.v) > 0.3) return null; for (const a of fleet.agents.concat(traffic.vehicles)) { if (a.mode === 'away' || Math.abs(a.v) > 0.35 || (a.mode !== undefined && a.mode !== 'drive')) continue; const dx = driver.x - a.x, dz = driver.z - a.z, s = Math.sin(a.h), c = Math.cos(a.h), f = dx * s + dz * c - a.len / 2; if (f > -1 && f < 9.5 && Math.abs(dx * c - dz * s) < 3.4) return a; } return null; };
+  function parkClear() { // the nearest space where a car fits, off every line that the fleet and the traffic drive
+    const lines = fleet.agents.map(a => a.path || a.p).filter(Boolean).concat(Object.values(traffic.paths)).map(p => (p.path || p).pts).filter(Array.isArray), fits = (x, z, h) => { const s = Math.sin(h), c = Math.cos(h); for (const f of [-2.4, -1.2, 0, 1.2, 2.4]) for (const r of [-1, 0, 1]) { const X = x + s * f + c * r, Z = z + c * f - s * r; if (grid.isSolid(X, Z) || driver.dyn(X, Z) || noEntry(X, Z) || lc.at(X, Z) !== CLS.ROAD) return false; } return true; };
+    const clear = (x, z) => { for (const l of lines) for (let i = 1; i < l.length; i++) { const a = l[i - 1], b = l[i]; if (Math.abs(a[0] - x) > 30 || Math.abs(a[1] - z) > 30) continue; if (distToSegment(x, z, a[0], a[1], b[0], b[1]) < 3.6) return false; } return true; };
+    for (let r = 4; r < 420; r += 2) for (let k = 0, n = Math.ceil(r * 1.6); k < n; k++) { const q = k / n * 6.2832, x = driver.x + Math.cos(q) * r, z = driver.z + Math.sin(q) * r; if (lc.at(x, z) !== CLS.ROAD || !clear(x, z)) continue; for (const h of [driver.h, driver.h + 0.785, driver.h + 1.571, driver.h - 0.785]) if (fits(x, z, h)) { driver.place(x, z, h); return r; } } return 0;
+  }
+  function clearWay(dt) {
+    if ((heldCheck += dt) < 0.5) return; const step = heldCheck; heldCheck = 0; if (reduceMotion) return; const w = inWay(); if (w) heldWho = w; if (keys.up || keys.down || touch.up || touch.down) { if (!free()) held = Math.min(held, 8); } held = w ? held + step : Math.max(0, held - step * 1.5); if (!held) heldTold = false;
+    const who = heldWho === fleet.bus ? 'the shuttle' : fleet.agents.includes(heldWho) ? 'a security car' : 'traffic';
+    if (held > 8 && !heldTold) { heldTold = true; toast(`Your car is holding up ${who}. Please move it, or it will be parked for you.`); }
+    if (held > 30) { held = 0; heldTold = false; const far = parkClear(); if (far) { if (rig.mode === 'chase') rig.setMode('chase', { force: true }); toast(`Your car was in the way of ${who}, so it has been parked ${far < 50 ? 'close by' : 'about ' + Math.round(far / 10) * 10 + ' m away'}.`); } }
+  }
   let vWas = 0, watching = false;
   let slow = 0; // sustained slow frames: shorten the range of the leaf sprays as well
   let last = performance.now(), frameAvg = 16, lastAdapt = performance.now() + 5000, time = 0; // give the page five seconds to settle before judging its speed
@@ -452,7 +506,10 @@ async function main() {
     // driving
     let auto = tour.update(dt);
     auto = keepDistance(auto);
-    if (rig.mode === 'drone' && !auto) { rig.droneMove(dt, { ...keys, up: keys.up || touch.up, down: keys.down || touch.down, left: keys.left || touch.left, right: keys.right || touch.right }); driver.update(dt, { brake: 1 }); }
+    const pushed = { up: keys.up || touch.up, down: keys.down || touch.down, shift: keys.shift, q: keys.q, e: keys.e }, L = keys.left, Rr = keys.right, turn = (Rr && keys.arrows || touch.right ? 1 : 0) - (L && keys.arrows || touch.left ? 1 : 0); // on foot and in the air the arrows (and the touch pads) turn, A and D step sideways
+    if (free()) { pushed.left = L && !keys.arrows; pushed.right = Rr && !keys.arrows; pushed.turn = turn; }
+    if (rig.mode === 'walk' && !auto) { if (rig.blend >= 0.98) walker.update(dt, pushed, { fast: coarse ? 1.4 : 1 }); if (fleet.hits(walker.x, walker.z)) { const at = walker.spot(walker.x, walker.z, { from: 0.75, to: 8 }), v = walker.v; if (at) { walker.place(at[0], at[1], walker.h); walker.v = v; toast('You step out of the way.'); } } /* walked out too close for a vehicle to stop */ driver.update(dt, { brake: 0, handbrake: true }); }
+    else if (rig.mode === 'drone' && !auto) { rig.droneMove(dt, pushed); driver.update(dt, { brake: 0, handbrake: true }); }
     else if (auto) driver.update(dt, auto);
     else driver.update(dt, { throttle: (keys.up || touch.up) ? 1 : 0, brake: (keys.down || touch.down) ? 1 : 0, steer: ((keys.left || touch.left) ? 1 : 0) - ((keys.right || touch.right) ? 1 : 0), handbrake: keys.space });
     car.root.position.set(driver.x, driver.y, driver.z); car.root.rotation.set(driver.pitch, driver.h, driver.roll, 'YXZ');
@@ -461,21 +518,22 @@ async function main() {
     car.lights(driver.v < vWas - 0.6 * dt && driver.v > -0.1 && (keys.down || touch.down || keys.space || !!(auto && (auto.brake || auto.handbrake))), driver.v < -0.15); vWas = driver.v; car.occ.visible = car.glass.visible = rig.mode !== 'driver';
     if (!reduceMotion) { junction.update(dt, camera, traffic.vehicles.concat(fleet.agents)); traffic.update(dt, driver, camera, fleet.agents); fleet.update(dt, driver, camera, traffic.vehicles); people.update(dt, camera, [driver, ...traffic.vehicles, ...fleet.agents]); sky.tick(time); } else { fleet.show(camera); traffic.show(camera); junction.view(camera); people.update(0, camera, [], true); }
     if (watching) { if (rig.mode !== 'orbit') watching = false; else rig.orbit.target.set(fleet.bus.x, fleet.bus.y + 1.4, fleet.bus.z); } football.update(dt, camera, reduceMotion); tennis.update(dt, camera, reduceMotion); gridiron.update(dt, camera, reduceMotion); onlookers.update(dt, camera, reduceMotion); nearby(); surroundings.update(driver, dt);
-    rig.update(dt, driver);
+    if (running) { sky.setHour((sky.hour + dt * 0.1) % 24); if ((clockAt += dt) > 0.25) { clockAt = 0; if (side === 'timePanel') showTime(); } }
+    clearWay(dt); rig.update(dt, driver);
     trees.update(camera.position); founders.update(camera.position);
     if (selected) beacon.position.y = selected.y0 + selected.height + 6 + Math.sin(now / 300) * 0.8, beacon.rotation.y += dt;
     // shadows follow what the camera looks at; snap to texels to stop shimmering
-    const focus = rig.mode === 'chase' || rig.mode === 'driver' ? new T.Vector3(driver.x, driver.y, driver.z) : rig.target.clone().setY(terrain.sample(rig.target.x, rig.target.z));
+    const focus = rig.mode === 'chase' || rig.mode === 'driver' ? new T.Vector3(driver.x, driver.y, driver.z) : rig.mode === 'walk' ? new T.Vector3(walker.x, walker.y, walker.z) : rig.target.clone().setY(terrain.sample(rig.target.x, rig.target.z));
     const texel = (2 * SHR) / SH; focus.x = Math.round(focus.x / texel) * texel; focus.z = Math.round(focus.z / texel) * texel;
     fsun.copy(sunDir).multiplyScalar(300).add(focus); sun.position.copy(fsun); sun.target.position.copy(focus); sun.target.updateMatrixWorld();
     sky.sky.position.copy(camera.position);
-    if (now - proxCheck > 250) { proxCheck = now; proximity(); permitNote(); busStatus(); }
-    map.draw(); engineSound(); zoneNote();
-    speedEl.textContent = Math.round(Math.abs(driver.v) * 2.237) + ' mph';
+    if (now - proxCheck > 250) { proxCheck = now; proximity(); permitNote(); busStatus(); if (shownFor && shownFor.live) { const l = cardBody.querySelector('.live'); if (l) l.innerHTML = liveText(shownFor.live); } }
+    map.draw(); hear(dt); zoneNote();
+    { const t = rig.mode === 'walk' ? walker.v > 2.6 ? 'Running' : walker.v > 0.2 ? 'Walking' : 'On foot' : Math.round(Math.abs(driver.v) * 2.237) + ' mph'; if (speedEl.textContent !== t) speedEl.textContent = t; }
     if (tour.active || tour.autopilot) $('tourDist').textContent = tour.phase === 'drive' ? tour.remainingLabel() : 'Looking around';
     if (detail) detail.update(camera.position); look.render(camera);
     // adaptive resolution: keep frames under ~33 ms on slower devices
-    if (now - lastAdapt > 1500) { lastAdapt = now; const target = isPhone ? 30 : 22; if (frameAvg > target && autoLook && look.level !== 'off') { setLook(look.level === 'full' ? 'light' : 'off', true); frameAvg = 16; } else if (frameAvg > target && pr > maxPR * 0.55) { pr = Math.max(maxPR * 0.55, pr - 0.15); renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); if (++slow === 2) trees.setNear(50); else if (slow === 4) trees.setNear(28); } else if (frameAvg < 13 && pr < (isPhone ? Math.min(maxPR, 1.5) : maxPR)) { pr = Math.min(maxPR, pr + 0.1); renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); } }
+    if (now - lastAdapt > 1500) { lastAdapt = now; const target = isPhone ? 30 : 22; if (frameAvg > target && autoLook && look.level !== 'off') { setLook(look.level === 'full' ? 'light' : 'off', true); frameAvg = 16; } else if (frameAvg > target && pr > basePR * 0.55) { pr = Math.max(basePR * 0.55, pr - 0.15); renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); if (++slow === 2) trees.setNear(50); else if (slow === 4) trees.setNear(28); } else if (frameAvg < 13 && pr < basePR) { pr = Math.min(basePR, pr + 0.1); renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); } }
     requestAnimationFrame(frame);
   }
   addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); if (map.open) map.resizeBig(); });
@@ -499,9 +557,11 @@ async function main() {
     sky.sky.position.copy(camera.position); trees.update(camera.position); founders.update(camera.position); if (detail) detail.update(camera.position, true); camera.updateMatrixWorld(); football.update(0, camera); tennis.update(0, camera); gridiron.update(0, camera); onlookers.update(0, camera); people.update(0, camera, [], true); fleet.show(camera); traffic.show(camera); junction.view(camera); nearby(); car.root.visible = !hideCar;
     look.render(camera); const url = canvas.toDataURL('image/jpeg', 0.88); car.root.visible = true; return url;
   }
-  window.__rhul = { people, tennis, gridiron, onlookers, junction, fleet, keepDistance, car, traffic, football, env, start: entrance.start, THREE: T, renderer, scene, camera, driver, rig, tour, map, items, grid, lc, terrain, data, founders, keys, select: k => selectItem(itemFor(k)), entries: ENTRIES, frameAvg: () => frameAvg, trees, view, sun, sky, setTime, look, setLook, detail, lights: MT };
+  window.__rhul = { walker, setMode, toGate, walkAt, inWay, parkClear, clearWay, audio, setHour, marks, places, index, openDialog, openSide, advised, setStill, people, tennis, gridiron, onlookers, junction, fleet, keepDistance, car, traffic, football, env, start: entrance.start, THREE: T, renderer, scene, camera, driver, rig, tour, map, items, grid, lc, terrain, data, founders, keys, select: k => selectItem(itemFor(k)), entries: ENTRIES, frameAvg: () => frameAvg, trees, view, sun, sky, setTime, look, setLook, detail, lights: MT };
   if (/[?&]test\b/.test(location.search)) import('./devicetest.js').then(m => m.deviceTest(window.__rhul, setLook, readyAt)); // self-test for real devices
   void pointInPoly; void near;
 }
+// no WebGL: the campus as text
+function textOnly(places) { document.body.classList.add('no-webgl'); $('loading').hidden = true; fillList(places, null); $('places').hidden = false; $('placesClose').hidden = true; const p = document.createElement('p'); p.innerHTML = '<b>This browser could not start 3D graphics, so here is the campus as a list.</b>'; $('places').querySelector('.box-body').prepend(p); }
 function fail(msg) { const t = $('loadingText'); if (t) t.textContent = msg; const b = $('loadingBar'); if (b) b.style.background = '#c0392b'; }
 main().catch(e => { console.error(e); fail('Something went wrong while building the campus: ' + e.message); });

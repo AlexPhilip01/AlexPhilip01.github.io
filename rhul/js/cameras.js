@@ -1,9 +1,10 @@
-// Camera modes: chase, driver (first person), drone (elevated free look), orbit (architectural inspection) and
+// Camera modes: chase, driver (first person), walk (on foot), drone (elevated free look), orbit (architectural inspection) and
 // cinematic (driven by the guided tour). Switching blends smoothly from the previous view.
-import { T, clamp, lerp, wrapAngle } from './util.js';
+import { T, clamp, wrapAngle } from './util.js';
+import { EYE } from './walk.js';
 
-export const MODES = ['chase', 'driver', 'drone', 'orbit'];
-export const MODE_LABEL = { chase: 'Chase', driver: 'Driver', drone: 'Drone', orbit: 'Orbit', cinematic: 'Tour' };
+export const MODES = ['chase', 'driver', 'drone', 'orbit', 'walk'];
+export const MODE_LABEL = { chase: 'Chase', driver: 'Driver', drone: 'Drone', orbit: 'Orbit', walk: 'On foot', cinematic: 'Tour' };
 
 export class CameraRig {
   constructor(camera, dom, grid, terrain) {
@@ -15,13 +16,13 @@ export class CameraRig {
     this.cine = { pos: new T.Vector3(), target: new T.Vector3() };
     this.pos = new T.Vector3(); this.target = new T.Vector3();
     this.blend = 1; this.fromPos = new T.Vector3(); this.fromTarget = new T.Vector3();
-    this.drag = null; this.pinch = null;
+    this.drag = null; this.pinch = null; this.still = false; this.walker = null; this.walkPitch = 0;
     this.bindPointer();
   }
   gy(x, z) { return this.terrain ? this.terrain.sample(x, z) : 0; } // ground elevation
   setMode(m, opts = {}) {
     if (m === this.mode && !opts.force) return;
-    this.fromPos.copy(this.cam.position); this.fromTarget.copy(this.target); this.blend = 0;
+    this.fromPos.copy(this.cam.position); this.fromDir = new T.Vector3(0, 0, -1).applyQuaternion(this.cam.quaternion); this.blend = 0; this.arc = null;
     this.prevMode = this.mode; this.mode = m;
     if (m === 'drone' && !opts.keep) { this.drone.pos.copy(this.cam.position); this.drone.pos.y = Math.max(this.drone.pos.y, this.gy(this.drone.pos.x, this.drone.pos.z) + 55); const d = new T.Vector3().subVectors(this.target, this.cam.position); this.drone.yaw = Math.atan2(d.x, d.z); this.drone.pitch = -0.6; }
     if (m === 'orbit' && opts.target) { this.orbit.target.set(opts.target[0], this.gy(opts.target[0], opts.target[2]) + (opts.target[1] || 0), opts.target[2]); }
@@ -51,6 +52,7 @@ export class CameraRig {
   rotate(dx, dy) {
     const k = 0.0055;
     if (this.mode === 'orbit') { this.orbit.yaw -= dx * k; this.orbit.pitch = clamp(this.orbit.pitch + dy * k * 0.8, 0.05, 1.45); this.orbit.auto = false; this.orbit.idle = 0; }
+    else if (this.mode === 'walk') { this.walker.h -= dx * k; this.walkPitch = clamp(this.walkPitch - dy * k * 0.8, -1.1, 1.1); }
     else if (this.mode === 'drone') { this.drone.yaw -= dx * k; this.drone.pitch = clamp(this.drone.pitch - dy * k, -1.5, 0.3); }
     else { this.look.yaw -= dx * k; this.look.pitch = clamp(this.look.pitch + dy * k * 0.7, -0.5, 1.0); this.look.idle = 0; }
   }
@@ -62,6 +64,7 @@ export class CameraRig {
   droneMove(dt, keys) {
     const g0 = this.gy(this.drone.pos.x, this.drone.pos.z);
     const sp = (keys.shift ? 70 : 28) * dt * (1 + (this.drone.pos.y - g0) / 120), f = (keys.up ? 1 : 0) - (keys.down ? 1 : 0), s = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+    if (keys.turn) this.drone.yaw -= keys.turn * dt * 1.2;
     const fx = Math.sin(this.drone.yaw), fz = Math.cos(this.drone.yaw);
     this.drone.pos.x += (fx * f - fz * s) * sp; this.drone.pos.z += (fz * f + fx * s) * sp;
     if (keys.q) this.drone.pos.y = Math.max(g0 + 6, this.drone.pos.y - 20 * dt); if (keys.e) this.drone.pos.y = Math.min(g0 + 600, this.drone.pos.y + 20 * dt);
@@ -89,12 +92,14 @@ export class CameraRig {
       this.pos.set(car.x + rx * 0.37 - fx * 0.04, car.y + 1.19, car.z + rz * 0.37 - fz * 0.04);
       const yaw = car.h + this.look.yaw, pitch = -this.look.pitch * 0.6 - (car.pitch || 0) * Math.cos(this.look.yaw);
       this.target.set(this.pos.x + Math.sin(yaw) * 10, this.pos.y + Math.tan(pitch) * 10, this.pos.z + Math.cos(yaw) * 10);
+    } else if (this.mode === 'walk') {
+      const w = this.walker, c = Math.cos(this.walkPitch); this.pos.set(w.x, w.y + EYE + (this.still ? 0 : w.bob), w.z); this.target.set(w.x + Math.sin(w.h) * c * 10, this.pos.y + Math.sin(this.walkPitch) * 10, w.z + Math.cos(w.h) * c * 10);
     } else if (this.mode === 'drone') {
       const d = this.drone, gh = this.grid.heightAt(d.pos.x, d.pos.z); if (d.pos.y < gh + 4) d.pos.y = gh + 4;
       this.pos.copy(d.pos);
       this.target.set(d.pos.x + Math.sin(d.yaw) * Math.cos(d.pitch) * 20, d.pos.y + Math.sin(d.pitch) * 20, d.pos.z + Math.cos(d.yaw) * Math.cos(d.pitch) * 20);
     } else if (this.mode === 'orbit') {
-      const o = this.orbit; o.idle += dt; if (o.auto || o.idle > 6) o.yaw += dt * 0.09;
+      const o = this.orbit; o.idle += dt; if (!this.still && (o.auto || o.idle > 6)) o.yaw += dt * 0.09;
       Tg.copy(o.target);
       P.set(o.target.x + Math.sin(o.yaw) * Math.cos(o.pitch) * o.dist, o.target.y + Math.sin(o.pitch) * o.dist + 2, o.target.z + Math.cos(o.yaw) * Math.cos(o.pitch) * o.dist);
       const gh = this.grid.heightAt(P.x, P.z); if (P.y < gh + 3) P.y = gh + 3;
@@ -104,13 +109,16 @@ export class CameraRig {
       this.pos.lerp(this.cine.pos, this.blend < 1 ? 1 : k); this.target.lerp(this.cine.target, this.blend < 1 ? 1 : k);
       const gh = this.grid.heightAt(this.pos.x, this.pos.z); if (this.pos.y < gh + 2) this.pos.y = gh + 2;
     }
-    // blend from the previous view over about a second
+    // move from the previous view: longer for a longer way, over the roofs rather than through them; a plain cut when motion is reduced
+    if (this.still) this.blend = 1;
     if (this.blend < 1) {
-      this.blend = Math.min(1, this.blend + dt * 1.1); const s = this.blend * this.blend * (3 - 2 * this.blend);
-      this.cam.position.lerpVectors(this.fromPos, this.pos, s);
-      const tg = new T.Vector3().lerpVectors(this.fromTarget, this.target, s);
-      this.cam.lookAt(tg);
+      const A = this.fromPos, B = this.pos;
+      if (!this.arc) { const d = A.distanceTo(B); let lift = clamp((Math.hypot(A.x - B.x, A.z - B.z) - 30) * 0.12, 0, 45); for (let k = 1; k < 24 && d > 12; k++) { const s = k / 24, g = this.grid.heightAt(A.x + (B.x - A.x) * s, A.z + (B.z - A.z) * s) + 3, y = A.y + (B.y - A.y) * s; if (g > y && s > 0.06 && s < 0.94) lift = Math.max(lift, (g - y) / (4 * s * (1 - s))); } this.arc = { lift: Math.min(lift, 160), time: clamp(0.7 + d / 170, 0.7, 2.8) }; }
+      this.blend = Math.min(1, this.blend + dt / this.arc.time); const u = this.blend, s = u * u * u * (u * (u * 6 - 15) + 10);
+      this.cam.position.lerpVectors(A, B, s); this.cam.position.y += this.arc.lift * 4 * s * (1 - s); { const g = this.grid.heightAt(this.cam.position.x, this.cam.position.z) + 1; if (s > 0.03 && s < 0.97 && this.cam.position.y < g) this.cam.position.y = g; }
+      // turn the short way round, by direction, so the view never swings through the floor
+      const f = this.fromDir, t = new T.Vector3().subVectors(this.target, B).normalize(), y0 = Math.atan2(f.x, f.z), p0 = Math.asin(clamp(f.y, -1, 1)), y = y0 + wrapAngle(Math.atan2(t.x, t.z) - y0) * s, p = p0 + (Math.asin(clamp(t.y, -1, 1)) - p0) * s;
+      this.cam.lookAt(this.cam.position.x + Math.sin(y) * Math.cos(p), this.cam.position.y + Math.sin(p), this.cam.position.z + Math.cos(y) * Math.cos(p));
     } else { this.cam.position.copy(this.pos); this.cam.lookAt(this.target); }
-    void lerp; void wrapAngle;
   }
 }
