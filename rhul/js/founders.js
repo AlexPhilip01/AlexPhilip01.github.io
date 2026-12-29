@@ -207,7 +207,7 @@ export function buildFounders(data, terrain) {
     bal: new Kit('baluster', { stone: balusterGeo() }), ball: new Kit('urn', { stone: urnGeo() }), fin: new Kit('finial', { stone: finialGeo(2.2) }),
     col: new Kit('column', { stone: lathe([[0, 0], [0.34, 0], [0.34, 0.25], [0.24, 0.35], [0.2, 0.42], [0.18, 3.5], [0.27, 3.65], [0.34, 3.85], [0.34, 4.0], [0, 4.0]], 10) })
   };
-  const portals = [], archways = [], glazed = [], // portals: doorways and gate arches that entrances.js hangs doors and gates in
+  const planes = [], portals = [], archways = [], glazed = [], // portals: doorways and gate arches that entrances.js hangs doors and gates in
     dirOut = (nx, nz) => { const o = toScene(0, 0), p = toScene(nx, nz); return [p[0] - o[0], p[1] - o[1]]; }, portal = (kind, lx, lz, nx, nz, y, w, role, o) => { const [x, z] = toScene(lx, lz), n = dirOut(nx, nz); portals.push({ kind, x, z, nx: n[0], nz: n[1], y: y0 + y, w, role, ...o }); };
   const clockMat = new T.MeshStandardMaterial({ map: clockTexture(), roughness: 0.6 });
   const chimH = 6.2, bigH = D.pavChimney - D.pavEaves - 0.4;
@@ -322,6 +322,7 @@ export function buildFounders(data, terrain) {
       const X0 = sx * wo, len = b - a;
       // counted on photographs of the south-west front (see the head of this file); u runs towards the corner pavilion
       const at = u => zc + sz * u, X1 = X0 + sx * 0.35, rail = (u0, u1) => balustrade(X1, at(u0), X1, at(u1), D.wing + 0.1);
+      { const A = toScene(X0 + sx * 0.05, a), Bq = toScene(X0 + sx * 0.05, b), n = dirOut(sx, 0), L = Math.hypot(Bq[0] - A[0], Bq[1] - A[1]); planes.push({ x: A[0], z: A[1], ux: (Bq[0] - A[0]) / L, uz: (Bq[1] - A[1]) / L, nx: n[0], nz: n[1], d: A[0] * n[0] + A[1] * n[1], L, y0: y0, y1: y0 + D.wing, name: "Founder's wing" }); }
       windowsAt(X0, sx, OUT.map(at)); for (const u of BAY) canted(X0, at(u), sx, 0);
       rail(-len / 2, BAY[0] - 2.15); rail(BAY[0] + 2.15, DOOR - 3.3); rail(DOOR + 3.3, BAY[1] - 2.15); rail(BAY[1] + 2.15, len / 2);
       // the doorway bay: two quoined brick piers, each with a small oval opening on every floor; between them an open recess with paired
@@ -515,5 +516,5 @@ export function buildFounders(data, terrain) {
   const blockers = rects.map(rectToScene), outline = rectToScene([-HW - 2.5, HW + 2.5, -HL - 2.75, HL + 2.75]), quads = [-1, 1].map(sz => rectToScene([-qx, qx, sz * QC - Q / 2, sz * QC + Q / 2]));
   const features = { entrance: toScene(0, -HL - 4), clockTower: toScene(0, -HL + 6.5), northQuad: toScene(0, -QC), southQuad: toScene(0, QC), lanternTower: toScene(0, 0), chapel: toScene(21, 0), gallery: toScene(-21, 0), diningHall: toScene(0, 5), dragonTower: toScene(0, HL - 7), foundersSquareFront: toScene(HW + 2, 0), southFront: toScene(0, HL + 4) };
   g.updateMatrixWorld(true);
-  return { group: g, blockers, outline, quads, features, portals, toScene, update, y0, court, H: D.wing, dims: D };
+  return { group: g, blockers, outline, quads, features, portals, planes, toScene, update, y0, court, H: D.wing, dims: D };
 }

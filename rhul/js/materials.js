@@ -3,6 +3,21 @@
 // Colours are estimates from photographs and the Historic England list description, not measurements.
 import { T, mulberry32, clamp } from './util.js';
 
+// Bloom is selective: light sources write how strongly they shine into the spare alpha channel of the picture (1 = not a source, up to 2),
+// and render.js lets only those, and the hottest glints, glow. Drawn straight to the screen the value is cut to 1 and does nothing.
+const OUT = 'gl_FragColor = vec4( outgoingLight, diffuseColor.a );';
+for (const k of ['standard', 'physical']) T.ShaderLib[k].fragmentShader = T.ShaderLib[k].fragmentShader.replace(OUT, 'gl_FragColor = vec4( outgoingLight, diffuseColor.a >= 0.999 ? 1.0 + clamp( max( totalEmissiveRadiance.r, max( totalEmissiveRadiance.g, totalEmissiveRadiance.b ) ), 0.0, 1.0 ) : diffuseColor.a );');
+const OUT5 = T.ShaderLib.standard.fragmentShader.match(/gl_FragColor = vec4\( outgoingLight, diffuseColor\.a >= .*?\);\n/)[0];
+export function shine(m) { m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace(OUT, 'gl_FragColor = vec4( outgoingLight * 1.6, 1.0 + smoothstep( 0.35, 0.9, max( outgoingLight.r, max( outgoingLight.g, outgoingLight.b ) ) ) );'); }; m.customProgramCacheKey = () => 'shine'; return m; } // lamps drawn as plain coloured discs
+// One planar reflection serves the glass of whichever large façade is nearest (render.js, WallMirror); fragments that lie in its plane and are smooth take it up
+export const MIRROR = { uMirOn: { value: 0 }, uMirT: { value: null }, uMirM: { value: new T.Matrix4() }, uMirP: { value: new T.Vector4() } };
+const MIRROR_FN = 'uniform float uMirOn; uniform sampler2D uMirT; uniform mat4 uMirM; uniform vec4 uMirP;\n';
+const MIRROR_USE = `if (uMirOn > 0.0 && roughnessFactor < 0.34 && abs(dot(vNW, uMirP.xyz) - uMirP.w) < 0.42) { vec3 wn = inverseTransformDirection(normal, viewMatrix); float al = dot(wn, uMirP.xyz); if (al > 0.6) {
+    vec4 mq = uMirM * vec4(vNW, 1.0); vec2 mu = mq.xy / mq.w + (wn - uMirP.xyz * al).xz * 0.05 + vec2(0.0, sin(vNW.y * 1.9 + floor(vNW.x * 0.7) + floor(vNW.z * 0.7)) * 0.0012); vec2 me = smoothstep(vec2(0.0), vec2(0.03), mu) * smoothstep(vec2(0.0), vec2(0.03), 1.0 - mu);
+    float mf = 0.05 + 0.95 * pow(1.0 - clamp(dot(normalize(cameraPosition - vNW), wn), 0.0, 1.0), 5.0); outgoingLight = mix(outgoingLight, texture2D(uMirT, clamp(mu, 0.002, 0.998)).rgb * 0.9 + totalEmissiveRadiance, clamp(mf * 1.1 + 0.2, 0.0, 0.9) * uMirOn * me.x * me.y); } }
+  `;
+function mirrored(sh, own = false) { Object.assign(sh.uniforms, MIRROR); if (own) sh.vertexShader = 'varying vec3 vNW;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n  { vec4 q = vec4(transformed, 1.0);\n #ifdef USE_INSTANCING\n q = instanceMatrix * q;\n #endif\n vNW = (modelMatrix * q).xyz; }`); sh.fragmentShader = (own ? 'varying vec3 vNW;\n' : '') + MIRROR_FN + sh.fragmentShader.replace(OUT5, MIRROR_USE + OUT5); }
+
 let ANISO = 4;
 export function setAnisotropy(a) { ANISO = a; }
 
@@ -28,15 +43,31 @@ function tex(c, srgb, repeat = true) {
 // Paint albedo, height and roughness layers with one painter function and return the three textures.
 // The painter gets {a, h, r} 2D contexts (albedo / height / roughness), size, and an rng.
 const cache = new Map();
+// Painters report every window they draw (px in the texture), so that trim.js can set real sills and mullions on exactly the painted openings
+let noted = []; export function note(ctx, x, y, w, h, o = {}) { const m = ctx.getTransform(), X0 = m.a * x + m.e, X1 = m.a * (x + w) + m.e, Y0 = m.d * y + m.f, Y1 = m.d * (y + h) + m.f; noted.push({ x: Math.min(X0, X1), y: Math.min(Y0, Y1), w: Math.abs(X1 - X0), h: Math.abs(Y1 - Y0), ...o }); }
+export const isDark = hex => { const n = parseInt(hex.slice(1), 16); return (n >> 16 & 255) + (n >> 8 & 255) + (n & 255) < 330; };
+// One packed texture per surface: red = shading in the hollows (ambient occlusion, from the height layer), green = roughness, blue = bare metal (dark aluminium frames)
+function packed(Hc, R, panes) {
+  const w = Hc.width, h = Hc.height, H = Hc.getContext('2d', CPU).getImageData(0, 0, w, h).data, Q = R.getContext('2d', CPU).getImageData(0, 0, w, h).data, sm = canvas(w >> 3 || 1, h >> 3 || 1), sc = sm.getContext('2d', CPU); sc.imageSmoothingQuality = 'high'; sc.drawImage(Hc, 0, 0, sm.width, sm.height);
+  const up = canvas(w, h), uc = up.getContext('2d', CPU); uc.imageSmoothingEnabled = true; uc.drawImage(sm, 0, 0, w, h); const B = uc.getImageData(0, 0, w, h).data, out = canvas(w, h), oc = out.getContext('2d', CPU), im = oc.createImageData(w, h), d = im.data;
+  for (let i = 0; i < d.length; i += 4) { const k = Math.max(0, B[i] - H[i] - 6); d[i] = 255 - Math.min(150, k * 1.9); d[i + 1] = Q[i]; d[i + 2] = 0; d[i + 3] = 255; }
+  for (const p of panes) if (p.metal) for (let y = Math.max(0, p.y | 0); y < Math.min(h, p.y + p.h); y++) for (let x = Math.max(0, p.x | 0); x < Math.min(w, p.x + p.w); x++) { const i = (y * w + x) * 4; if (Q[i] > 40) { d[i + 2] = 110; d[i + 1] = Math.min(Q[i], 120); } }
+  oc.putImageData(im, 0, 0); return [out, H];
+}
 export function painted(key, size, painter, { normal = 2.0, w = size, h = size } = {}) {
   if (cache.has(key)) return cache.get(key);
   const A = canvas(w, h), Hc = canvas(w, h), R = canvas(w, h);
   const a = A.getContext('2d', CPU), hh = Hc.getContext('2d', CPU), r = R.getContext('2d', CPU);
   hh.fillStyle = '#808080'; hh.fillRect(0, 0, w, h); r.fillStyle = '#d0d0d0'; r.fillRect(0, 0, w, h);
-  painter({ a, h: hh, r, w, H: h, rnd: mulberry32(key.length * 977 + w) });
-  const out = { map: tex(A, true), normalMap: normal ? tex(heightToNormal(Hc, normal), false) : null, roughnessMap: tex(R, false), canvas: A };
+  noted = []; const rnd = mulberry32(key.length * 977 + w); painter({ a, h: hh, r, w, H: h, rnd }); const panes = noted; noted = [];
+  // rain streaks and dirt below each window, faint and always in the same places (illustrative)
+  if (key.startsWith('bay:')) for (const p of panes) { if (p.w > w * 0.7) continue; for (let k = 0; k < 9; k++) { const e = k < 4 ? (k % 2 ? p.w - rnd() * p.w * 0.12 : rnd() * p.w * 0.12) : rnd() * p.w, L = Math.min(h - p.y - p.h, h * (0.05 + rnd() * 0.13)); if (L < 4) continue; const g = a.createLinearGradient(0, p.y + p.h, 0, p.y + p.h + L); g.addColorStop(0, `rgba(48,42,34,${0.10 + rnd() * 0.08})`); g.addColorStop(1, 'rgba(48,42,34,0)'); a.fillStyle = g; a.fillRect(p.x + e, p.y + p.h, 1 + rnd() * 3, L); } }
+  const [orm, height] = packed(Hc, R, panes); let relief = null;
+  if (key.startsWith('bay:') && RELIEF.on && panes.length) { const D = new Uint8Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) D[(h - 1 - y) * w + x] = height[(y * w + x) * 4]; relief = new T.DataTexture(D, w, h, T.LuminanceFormat); relief.wrapS = relief.wrapT = T.RepeatWrapping; relief.magFilter = T.LinearFilter; relief.minFilter = T.LinearMipmapLinearFilter; relief.generateMipmaps = true; relief.unpackAlignment = 1; relief.needsUpdate = true; }
+  const out = { map: tex(A, true), normalMap: normal ? tex(heightToNormal(Hc, normal), false) : null, roughnessMap: tex(orm, false), canvas: A, panes, size: [w, h], relief };
   cache.set(key, out); return out;
 }
+export const RELIEF = { on: true, k: { value: 1 } }; // depth of window recesses, worked out per pixel near the camera (Full only)
 const rgb = (r, g, b) => `rgb(${r | 0},${g | 0},${b | 0})`;
 const gray = v => rgb(v, v, v);
 function jitterColor(hex, rnd, amt) {
@@ -193,21 +224,38 @@ const MACRO_FN = `float mh(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 7
 float mn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(mh(i), mh(i + vec3(1,0,0)), f.x), mix(mh(i + vec3(0,1,0)), mh(i + vec3(1,1,0)), f.x), f.y), mix(mix(mh(i + vec3(0,0,1)), mh(i + vec3(1,0,1)), f.x), mix(mh(i + vec3(0,1,1)), mh(i + vec3(1,1,1)), f.x), f.y), f.z); }
 vec3 weather(vec3 p){ float a = mn(p * 0.11), b = mn(p * vec3(1.3, 0.16, 1.3)); return vec3(0.90 + 0.20 * a) * (0.94 + 0.12 * b) * mix(vec3(1.0, 0.99, 0.965), vec3(0.985, 1.0, 1.02), a); }
 `;
-export function lightWindows(m, all = false) {
+// Relief: the eye's ray is followed into the wall until it meets the painted height layer, so window recesses have real sides that open and close as one passes.
+// Fades out between 26 and 44 m, where a recess is smaller than a pixel or two.
+const RELIEF_FN = `uniform sampler2D uHgt; uniform float uRel;
+vec2 sunk(vec2 uv, vec3 p, vec3 n) {
+  float z = length(p); vec2 u1 = dFdx(uv), u2 = dFdy(uv); vec3 q1 = dFdx(p), q2 = dFdy(p); if (uRel < 0.5 || z > 44.0) return uv; float det = u1.x * u2.y - u1.y * u2.x; if (abs(det) < 1e-12) return uv;
+  vec3 A = (q1 * u2.y - q2 * u1.y) / det, B = (q2 * u1.x - q1 * u2.x) / det, d = p / z; float c = max(0.22, -dot(d, n)); vec3 e = d + n * dot(-d, n);
+  vec2 st = vec2(dot(e, A) / dot(A, A), dot(e, B) / dot(B, B)) / c * 0.17 * (1.0 - smoothstep(26.0, 44.0, z)); float D = 0.0, was = 0.0; vec2 q = uv;
+  for (int i = 0; i < 10; i++) { was = max(0.0, 0.47 - textureGrad(uHgt, q, u1, u2).r); if (D >= was) break; D += 0.045; q = uv + st * D; }
+  D -= 0.0225; q = uv + st * max(0.0, D); D += textureGrad(uHgt, q, u1, u2).r < 0.47 - D ? 0.011 : -0.011; return uv + st * max(0.0, D);
+}
+`;
+export function lightWindows(m, all = false, t = null) {
+  const deep = !!(t && t.relief), ao = !!(t && t.roughnessMap), wall = !!(t && t.panes && t.panes.length);
   m.onBeforeCompile = sh => {
-    sh.uniforms.uNight = NIGHT; sh.uniforms.uMacro = MACRO;
-    sh.vertexShader = 'varying vec3 vNW;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vNW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.uniforms.uNight = NIGHT; sh.uniforms.uMacro = MACRO; if (deep) { sh.uniforms.uHgt = { value: t.relief }; sh.uniforms.uRel = RELIEF.k; }
+    sh.vertexShader = 'varying vec3 vNW;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n  { vec4 q = vec4(transformed, 1.0);\n #ifdef USE_INSTANCING\n q = instanceMatrix * q;\n #endif\n vNW = (modelMatrix * q).xyz; }`);
+    const C = k => T.ShaderChunk[k].replace(/texture2D\( ?(\w+), vUv ?\)/g, 'textureGrad($1, pUv, dFdx(vUv), dFdy(vUv))'); let f = sh.fragmentShader;
+    if (deep) { f = f.replace('#include <map_fragment>', 'vec2 pUv = sunk(vUv, -vViewPosition, normalize(vNormal));\n' + C('map_fragment')).replace('#include <roughnessmap_fragment>', C('roughnessmap_fragment')).replace('#include <metalnessmap_fragment>', C('metalnessmap_fragment')).replace('#include <normal_fragment_maps>', C('normal_fragment_maps')); }
     // façade textures repeat once per bay and storey, so one random number per repeat lights whole windows; separate glass glows softly and evenly
-    sh.fragmentShader = 'varying vec3 vNW; uniform float uNight, uMacro;\n' + MACRO_FN + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>' + (all ? '' : '\n  diffuseColor.rgb *= mix(vec3(1.0), weather(vNW), uMacro);')).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  if (uNight > 0.0) { ' + (all
+    const mapped = deep ? C('map_fragment') : '#include <map_fragment>';
+    f = f.replace(mapped, mapped + (all ? '' : '\n  diffuseColor.rgb *= mix(vec3(1.0), weather(vNW), uMacro);') + (wall ? '\n  { float dmp = (1.0 - smoothstep(0.0, 0.16, vUv.y + 0.05 * mn(vNW * 1.7))) * uMacro; diffuseColor.rgb *= 1.0 - dmp * vec3(0.20, 0.17, 0.19); }' : ''));
+    if (ao) f = f.replace('#include <aomap_fragment>', '#include <aomap_fragment>\n  { float cav = texelRoughness.r; reflectedLight.indirectDiffuse *= cav; reflectedLight.directDiffuse *= mix(1.0, cav, 0.35); }');
+    sh.fragmentShader = 'varying vec3 vNW; uniform float uNight, uMacro;\n' + MACRO_FN + (deep ? RELIEF_FN : '') + f.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  if (uNight > 0.0) { ' + (all
       ? 'totalEmissiveRadiance += uNight * vec3(1.0, 0.7, 0.4) * (0.22 + 0.12 * sin(vNW.x * 0.21) * sin(vNW.z * 0.17 + vNW.y * 0.3)); }'
       : `vec3 q = vec3(floor(vUv), floor(dot(floor(vNW.xz / 60.0), vec2(1.0, 7.0)))); float r = fract(sin(dot(q, vec3(12.99, 78.23, 37.72))) * 43758.5);
-    totalEmissiveRadiance += step(0.6, r) * uNight * (1.0 - smoothstep(0.16, 0.3, roughnessFactor)) * mix(vec3(1.0, 0.62, 0.28), vec3(1.0, 0.82, 0.58), fract(r * 7.0)) * (0.35 + 0.5 * fract(r * 13.0)); }`));
+    totalEmissiveRadiance += step(0.6, r) * uNight * (1.0 - smoothstep(0.16, 0.3, roughnessFactor)) * mix(vec3(1.0, 0.62, 0.28), vec3(1.0, 0.82, 0.58), fract(r * 7.0)) * (0.24 + 0.38 * fract(r * 13.0)) * (0.72 + 0.4 * fract(vUv.y * 2.0 + r)); }`)); if (all || wall) mirrored(sh);
   };
-  m.customProgramCacheKey = () => 'lit' + all; return m;
+  m.customProgramCacheKey = () => 'lit' + all + deep + ao + wall; return m;
 }
 // door and porch glass: dark by day with a clear coat of sky, a warm hall light behind it after dusk
 export function nightGlass(m) {
-  m.onBeforeCompile = sh => { sh.uniforms.uNight = NIGHT; sh.fragmentShader = 'uniform float uNight;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += uNight * vec3(1.0, 0.72, 0.42) * 0.42;'); };
+  m.onBeforeCompile = sh => { sh.uniforms.uNight = NIGHT; sh.fragmentShader = 'uniform float uNight;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += uNight * vec3(1.0, 0.72, 0.42) * 0.42;'); mirrored(sh, true); };
   m.customProgramCacheKey = () => 'nightglass'; return m;
 }
 const mats = new Map();
@@ -216,16 +264,17 @@ export function std(key, { color = '#ffffff', tex: t = null, rough = 0.85, metal
   return mat(key, () => {
     const m = new T.MeshStandardMaterial({ color, roughness: rough, metalness: metal, envMapIntensity: envI, vertexColors, transparent, opacity });
     if (t) { m.map = t.map; if (t.normalMap) { m.normalMap = t.normalMap; m.normalScale = new T.Vector2(1, 1); } m.roughnessMap = t.roughnessMap; }
-    if (t && t.roughnessMap) lightWindows(m);
+    if (t && t.panes && t.panes.some(p => p.metal)) { m.metalnessMap = t.roughnessMap; m.metalness = 1; } if (t && t.roughnessMap) lightWindows(m, false, t); if (t) m.userData.bay = t;
     if (side) m.side = side; if (emissive) m.emissive = new T.Color(emissive);
     return m;
   });
 }
 // window glass: dark, smooth, reflects the environment
 export function glass(key = 'glass', { color = '#2c3a44', rough = 0.08, envI = 1.3 } = {}) {
-  const fresh = !mats.has('glass:' + key), m = std('glass:' + key, { color, rough, metal: 0.4, envI }); if (fresh && !/traffic|bus|car|rooflight/.test(key)) lightWindows(m, true); return m;
+  const fresh = !mats.has('glass:' + key), m = mat('glass:' + key, () => new T.MeshPhysicalMaterial({ color, roughness: rough, metalness: 0.25, envMapIntensity: envI, clearcoat: 0.6, clearcoatRoughness: 0.03 })); if (fresh && !/traffic|bus|car|rooflight/.test(key)) lightWindows(m, true); return m;
 }
 export const PALETTE = {
   foundersBrick: '#ab4a2c', foundersStone: '#aba08a', foundersRoof: '#7c4b3c', lead: '#8d9592', mortar: '#c79c7e',
   buffBrick: '#c9a274', redBrick: '#9e4b38', orangeBrick: '#bd6b46', darkBrick: '#5a3a30'
 };
+export function names() { return mats; }

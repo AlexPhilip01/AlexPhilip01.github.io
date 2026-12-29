@@ -3,6 +3,7 @@
 // original project's observations from a drive round the campus; storey counts and heights are estimates.
 import { T, Soup, instanced, mulberry32, obb, offsetRing, ringArea, pointInRing, ringCentroid } from './util.js';
 import * as MT from './materials.js';
+import { buildTrim } from './trim.js';
 import { ARCH2, FULL512, PLAIN2, painters, wallPlan, drawPlan, boxRoof, buildMassing, features } from './facades.js';
 
 // Seated on the terrain: each building has a level floor (y0). Below it a plain plinth runs down to the lowest ground
@@ -48,7 +49,7 @@ function brickArea(a, h, x, y, w, hh, base, rnd, course = 7, mortar = 'rgba(235,
   }
 }
 // glass pane with frame; writes albedo, height (recessed) and roughness (smooth glass)
-function pane(a, h, r, x, y, w, hh, { frame = '#f1efe9', fw = 4, glass = '#2b3946', mull = 0, trans = 0 } = {}) {
+function pane(a, h, r, x, y, w, hh, { frame = '#f1efe9', fw = 4, glass = '#2b3946', mull = 0, trans = 0, quiet = false } = {}) {
   a.fillStyle = frame; a.fillRect(x, y, w, hh);
   const g = a.createLinearGradient(x, y, x + w * 0.4, y + hh); g.addColorStop(0, '#46596a'); g.addColorStop(0.5, glass); g.addColorStop(1, '#1e2730');
   a.fillStyle = g; a.fillRect(x + fw, y + fw, w - 2 * fw, hh - 2 * fw);
@@ -57,7 +58,7 @@ function pane(a, h, r, x, y, w, hh, { frame = '#f1efe9', fw = 4, glass = '#2b394
   if (trans) a.fillRect(x, y + hh * trans - fw / 3, w, fw * 0.66);
   h.fillStyle = '#303030'; h.fillRect(x + fw, y + fw, w - 2 * fw, hh - 2 * fw);
   h.fillStyle = '#a0a0a0'; h.fillRect(x, y, w, fw); h.fillRect(x, y + hh - fw, w, fw);
-  r.fillStyle = gray(18); r.fillRect(x + fw, y + fw, w - 2 * fw, hh - 2 * fw);
+  r.fillStyle = gray(18); r.fillRect(x + fw, y + fw, w - 2 * fw, hh - 2 * fw); if (!quiet) MT.note(a, x, y, w, hh, { mull, trans, frame, metal: MT.isDark(frame) });
 }
 // The painted bay texture for each archetype. Canvas is 256 x 256 = one bay x one storey.
 const BAYS = {
@@ -106,7 +107,7 @@ const BAYS = {
     a.fillStyle = '#b4b7bd'; a.fillRect(0, 0, 512, 512); a.fillStyle = 'rgba(0,0,0,0.13)'; for (let y = 0; y < 512; y += 73) a.fillRect(0, y, 512, 2); for (const x of [64, 292, 480]) a.fillRect(x, 0, 2, 512); r.fillStyle = gray(110); r.fillRect(0, 0, 512, 512);
     const wedge = (t0, t1, b0, b1) => {
       const P = c => { c.beginPath(); c.moveTo(t0, 0); c.lineTo(t1, 0); c.lineTo(b1, 512); c.lineTo(b0, 512); c.closePath(); };
-      a.fillStyle = '#272e39'; P(a); a.fill(); h.fillStyle = '#3c3c3c'; P(h); h.fill(); r.fillStyle = gray(80); P(r); r.fill(); a.save(); P(a); a.clip(); r.save(); P(r); r.clip(); pane(a, h, r, 0, 92, 512, 100, { frame: '#1b2028', fw: 5, mull: 7, glass: '#5b6d78' }); r.restore(); a.restore();
+      a.fillStyle = '#272e39'; P(a); a.fill(); h.fillStyle = '#3c3c3c'; P(h); h.fill(); r.fillStyle = gray(80); P(r); r.fill(); a.save(); P(a); a.clip(); r.save(); P(r); r.clip(); pane(a, h, r, 0, 92, 512, 100, { frame: '#1b2028', fw: 5, mull: 7, glass: '#5b6d78', quiet: true }); r.restore(); a.restore();
     };
     wedge(120, 212, 60, 262); wedge(330, 440, 352, 402);
   },
@@ -241,7 +242,7 @@ function skirtRoof(S, mats, bronze, glass, wallM, R, ring, holes, wallTop, box, 
 }
 
 // ------------------------------------------------------------------ geometry builder
-export function buildBuildings(data, founders, terrain) {
+export function buildBuildings(data, founders, terrain, { phone = false } = {}) {
   const group = new T.Group(); group.name = 'campus buildings';
   const soups = new Map(); // material -> Soup
   const S = m => { if (!soups.has(m)) soups.set(m, new Soup()); return soups.get(m); };
@@ -253,6 +254,7 @@ export function buildBuildings(data, founders, terrain) {
   const terraceDeck = MT.std('deck', { tex: MT.timber('deck', { base: '#8d6d4f', tile: 2 }), rough: 0.85 });
   const glassBal = MT.std('glass:balustrade', { color: '#9fb8c4', rough: 0.05, metal: 0.1, transparent: true, opacity: 0.35, envI: 1.4 });
   const roofMats = { white: MT.std('roof:white', { tex: MT.leadRoof('whiteroof', { base: '#dedfdc' }), rough: 0.6, metal: 0.1, envI: 0.5 }), brown: MT.std('roof:brown', { tex: MT.roofTiles('brownroof', { base: '#5f4a3c', tile: 1.4 }), rough: 0.85, envI: 0.2 }), slate: roofSlate, tile: roofTile, green: MT.std('roof:green', { color: '#5d6b45', rough: 1, envI: 0.2 }), pale: MT.std('roof:pale', { tex: MT.leadRoof('paleroof', { base: '#b4b7b6' }), rough: 0.5, metal: 0.35, envI: 0.6 }), copper: MT.std('roof:copper', { tex: MT.leadRoof('copperroof', { base: '#7a5a48' }), rough: 0.5, metal: 0.4, envI: 0.6 }), metal: MT.std('roof:metal', { tex: MT.leadRoof('metalroof', { base: '#6d7072' }), rough: 0.5, metal: 0.4, envI: 0.6 }) };
+  const rims = [], cs = S(coping), cap0 = cs.cap; cs.cap = function (r, h, ho, down, k) { if (!down && ho && ho.length) rims.push([r, this.p.length]); return cap0.call(this, r, h, ho, down, k); }; // roof edges, for trim.js
   const plinthM = MT.std('plinth', { tex: MT.concrete('plinth', { base: '#8b8880', tile: 3 }), rough: 0.95, envI: 0.2 });
   const render9 = MT.std('render:gowar', { color: '#dcdbd2', rough: 0.9, envI: 0.3 }), soffit9 = MT.std('soffit:gowar', { color: '#a9a79f', rough: 0.95, envI: 0.25 }), block9 = MT.std('block:gowar', { tex: MT.blockPaving('block9', { base: '#8b8173', tile: 1.8, vary: 0.12 }), rough: 0.95, envI: 0.25 });
   const bronze = MT.std('bronze', { color: '#3f2a22', rough: 0.5, metal: 0.4, envI: 0.5 }), bigGlass = MT.glass('biggl', { color: '#31424a' });
@@ -380,6 +382,7 @@ export function buildBuildings(data, founders, terrain) {
   // one merged, invisible mesh casts the shadow of every building: one draw call in the shadow pass instead of one per material
   { const solid = [...soups].filter(([m, s]) => !s.empty && !m.transparent), P = new Float32Array(solid.reduce((n, [, s]) => n + s.p.length, 0)); let o = 0; for (const [, s] of solid) { P.set(s.p, o); o += s.p.length; }
     const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.BufferAttribute(P, 3)); const sm = new T.Mesh(sg, new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); sm.castShadow = true; sm.name = 'buildings:shadow'; group.add(sm); }
+  const trim = buildTrim(soups, { rims: rims.map(([r, i]) => [r, cs.p[i + 1]]), fascia: S(bronze), doors: data.doors || [], signs: data.signs || [], terrain, phone }); group.add(trim.group);
   mergePlain(soups, group);
   for (const [m, s] of soups) { if (s.empty || m.userData.plain) continue; const mesh = new T.Mesh(s.geometry(), m); mesh.castShadow = false; mesh.receiveShadow = true; mesh.name = 'buildings:' + (m.name || ''); group.add(mesh); }
   if (fins.length) group.add(instanced(new T.BoxGeometry(0.06, 1, 0.42), MT.std('fins', { color: '#ffffff', rough: 0.5 }), fins, { color: true }));
@@ -392,5 +395,5 @@ export function buildBuildings(data, founders, terrain) {
   }
   void ringCentroid;
   const blockers = features(group, data, terrain, dormers);
-  return { group, list, blockers };
+  return { group, list, blockers, trim };
 }

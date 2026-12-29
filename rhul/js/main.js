@@ -7,7 +7,7 @@ import { buildBuildings, ARCH } from './buildings.js';
 import { buildFurniture, buildEntrance, buildExtras } from './landscape.js';
 import { buildTrees, campusTrees } from './trees.js';
 import { buildSky, TIMES } from './sky.js';
-import { Pipeline, Mirror, LEVELS } from './render.js';
+import { Pipeline, Mirror, WallMirror, LEVELS, PROFILES } from './render.js';
 import { buildDetail } from './detail.js';
 import { buildEntrances } from './entrances.js';
 import { buildEnvironment } from './environment.js';
@@ -84,7 +84,7 @@ async function main() {
   progress("Building Founder's Building…", 0.25); await nextFrame();
   const founders = buildFounders(data, terrain); founders.features.foundersSquare = founders.toScene(data.founders.dims.W / 2 + 24, 0); scene.add(founders.group);
   progress('Building the campus…', 0.45); await nextFrame();
-  const blds = buildBuildings(data, founders, terrain); scene.add(blds.group);
+  const blds = buildBuildings(data, founders, terrain, { phone: isPhone }); scene.add(blds.group);
   progress('Hanging the doors…', 0.55); await nextFrame();
   const entrances = buildEntrances(doorCfg, { data, terrain, lc, founders, list: blds.list, phone: isPhone }); scene.add(entrances.group); sky.onChange(n => entrances.setNight(n));
   progress('Planting trees…', 0.6); await nextFrame();
@@ -102,6 +102,10 @@ async function main() {
   const T4 = env.tennis, detail = isPhone ? null : buildDetail(lc, terrain, founders, env, (x, z) => pointInPoly(x, z, founders.outline) || pointInPoly(x, z, T4) || (env.pitches.artificial || []).concat(env.pitches.courts || []).some(p => pointInPoly(x, z, p)) || env.beds.some(b => pointInPoly(x, z, b.p)) || (env.football || []).concat(env.american_football ? [{ ...env.american_football, L: 118, W: 57 }] : []).some(f => { const dx = x - f.c[0], dz = z - f.c[1]; return Math.abs(dx * f.u[0] + dz * f.u[1]) < f.L / 2 + 3 && Math.abs(-dx * f.u[1] + dz * f.u[0]) < f.W / 2 + 2; }) || (env.car_park9 ? env.car_park9.strips : []).some(p => pointInPoly(x, z, p)) || (data.ponds || []).some(p => Math.hypot(x - p.o[0][0], z - p.o[0][1]) < 60 && pointInPoly(x, z, p.o)) || env.service_roads.some(r => r.p.some((q, i) => i && distToSegment(x, z, ...r.p[i - 1], ...q) < r.w / 2)));
   if (detail) scene.add(detail.group);
   if (look.ok && !isPhone) ponds.children.forEach(m => look.mirrors.push(new Mirror(m, m.userData.level, sky, [detail.group, surroundings.group, furniture], { lo: trees.simple, clear: (p, x, y, z) => grid.rayHeight(p.x, p.y, p.z, x, y + 0.6, z, 2) > 0.93 })));
+  if (look.ok && !isPhone) { // the glass of the nearest large front: glazed façades, Founder's long fronts and wide glazed entrances
+    const wide = entrances.doors.filter(d => !d.gate && d.look.w + (d.look.side || 0) * 1.4 >= 3 && d.building !== 'B25').map(d => { const o = d.F.at(0, (d.look.porch || 0) + 0.1), W = 5; return { x: o[0] - d.F.r[0] * W / 2, z: o[1] - d.F.r[1] * W / 2, ux: d.F.r[0], uz: d.F.r[1], nx: d.nx, nz: d.nz, d: o[0] * d.nx + o[1] * d.nz, L: W, y0: d.y, y1: d.y + 3, name: d.building + ' entrance' }; });
+    look.mirrors.push(new WallMirror([...blds.trim.planes, ...founders.planes, ...wide], [detail.group, blds.trim.group, furniture], { lo: trees.simple, clear: (p, w) => [0.2, 0.5, 0.8].some(t => { const x = w.x + w.ux * w.L * t + w.nx * 0.8, z = w.z + w.uz * w.L * t + w.nz * 0.8; return grid.rayHeight(p.x, p.y, p.z, x, (w.y0 + w.y1) / 2, z, 1) > 0.9; }) }));
+  }
   look.setLevel(isPhone ? 'off' : coarse ? 'light' : 'full');
 
   // ---------------------------------------------------------------- map items (shared by the map, picking, search and the info panel)
@@ -152,7 +156,7 @@ async function main() {
     grid.fillPolygon([[[box.min.x, box.min.z], [box.max.x, box.min.z], [box.max.x, box.max.z], [box.min.x, box.max.z]]], { height: Math.max(0, box.max.y) });
   });
   // bake small static props into one mesh per material (fewer draw calls)
-  flatten(entrance.group); flatten(extras); flatten(furniture); flatten(blds.group.getObjectByName('chimneys'));
+  flatten(entrance.group); flatten(extras); flatten(furniture); flatten(surroundings.group, { keep: o => surroundings.arms.includes(o) || o.isPoints || !!(o.userData && o.userData.keep) }); flatten(founders.group); flatten(blds.group.getObjectByName('chimneys'));
 
   // ---------------------------------------------------------------- car, traffic, people
   const car = buildCar(); scene.add(car.root);
@@ -314,6 +318,7 @@ async function main() {
     else if (k === 'p' && tour.active) { tour.pause(); }
     else if (k === 'n' && tour.active) { tour.skip(); }
     else if (k === 'l') { timeBtn.click(); }
+    else if (k === 'k') { if (look.ok) $('gradeBtn').click(); }
     else if (k === 'g') { if (look.ok) lookBtn.click(); }
     else if (k === 'f') { setRoadRules(!driver.roadRules); }
     else if (k === 'h' || k === '?') { $('help').hidden = !$('help').hidden; }
@@ -367,17 +372,21 @@ async function main() {
   $('helpBtn').addEventListener('click', () => { $('help').hidden = !$('help').hidden; closeMore(); });
   const moreBtn = $('moreBtn'); function closeMore() { document.body.classList.remove('more-open'); moreBtn.setAttribute('aria-expanded', 'false'); }
   moreBtn.addEventListener('click', () => { const o = document.body.classList.toggle('more-open'); moreBtn.setAttribute('aria-expanded', String(o)); });
-  for (const id of ['timeBtn', 'lookBtn', 'rulesBtn', 'resetBtn', 'soundBtn']) $(id).addEventListener('click', () => setTimeout(closeMore, 400));
+  for (const id of ['timeBtn', 'lookBtn', 'gradeBtn', 'rulesBtn', 'resetBtn', 'soundBtn']) $(id).addEventListener('click', () => setTimeout(closeMore, 400));
   if (isPhone) tourBtn.textContent = 'Tour';
   $('helpClose').addEventListener('click', () => { $('help').hidden = true; });
   $('resetBtn').addEventListener('click', () => { tour.stop(); driver.resetToRoad(); toast('Car moved to the nearest road.'); });
   function setRoadRules(v) { driver.roadRules = v; const b = $('rulesBtn'); b.setAttribute('aria-pressed', String(!v)); b.textContent = v ? 'Roads only' : 'Free roam'; toast(v ? 'Roads only: the car stays on campus roads and car parks.' : 'Free roam: footpaths, lawns and woods at walking pace.'); }
   $('rulesBtn').addEventListener('click', () => setRoadRules(!driver.roadRules));
   // time of day
-  const timeBtn = $('timeBtn'), TIME_LABEL = { day: 'Day', sunset: 'Sunset', evening: 'Evening' };
+  const timeBtn = $('timeBtn'), TIME_LABEL = { morning: 'Morning', day: 'Day', sunset: 'Sunset', evening: 'Evening' };
   function setTime(name) { sky.set(name); timeBtn.textContent = TIME_LABEL[name]; timeBtn.setAttribute('aria-label', 'Time of day: ' + TIME_LABEL[name] + '. Press to change.'); }
   timeBtn.addEventListener('click', () => { setTime(TIMES[(TIMES.indexOf(sky.mode) + 1) % TIMES.length]); toast(TIME_LABEL[sky.mode] + (sky.mode === 'evening' ? ': lamps on; which windows are lit is illustrative.' : ' light.')); });
   // effects: full, light or off; stepped down by itself on slow devices until the visitor chooses
+  // colour profiles, on top of the light of the hour
+  const gradeBtn = $('gradeBtn'), GRADES = Object.keys(PROFILES), GRADE_LABEL = { natural: 'Natural', cinematic: 'Cinematic', evening: 'Evening' };
+  function setGrade(k) { look.profile = k; gradeBtn.textContent = 'Colour: ' + GRADE_LABEL[k].toLowerCase(); } setGrade('natural'); if (!look.ok) gradeBtn.hidden = true;
+  gradeBtn.addEventListener('click', () => { setGrade(GRADES[(GRADES.indexOf(look.profile) + 1) % GRADES.length]); toast(look.level === 'off' ? 'Colour profiles need effects set to full or light.' : 'Colour: ' + GRADE_LABEL[look.profile] + '.'); });
   const lookBtn = $('lookBtn'), LOOK_LABEL = { full: 'Effects: full', light: 'Effects: light', off: 'Effects: off' }; let autoLook = true;
   function setLook(l, auto = false) { if (!auto) autoLook = false; look.setLevel(l); if (detail) detail.set(look.level !== 'off'); lookBtn.textContent = LOOK_LABEL[look.level]; }
   lookBtn.textContent = LOOK_LABEL[look.level]; if (!look.ok) lookBtn.hidden = true;
@@ -474,7 +483,7 @@ async function main() {
     if (!reduceMotion) { junction.update(dt, camera, traffic.vehicles.concat(fleet.agents)); traffic.update(dt, driver, camera, fleet.agents); fleet.update(dt, driver, camera, traffic.vehicles); walkers.update(dt); sky.tick(time); } else { fleet.show(camera); traffic.show(camera); junction.view(camera); }
     if (watching) { if (rig.mode !== 'orbit') watching = false; else rig.orbit.target.set(fleet.bus.x, fleet.bus.y + 1.4, fleet.bus.z); } football.update(dt, camera, reduceMotion); tennis.update(dt, camera, reduceMotion); gridiron.update(dt, camera, reduceMotion); onlookers.update(dt, camera, reduceMotion); nearby(); surroundings.update(driver, dt);
     rig.update(dt, driver);
-    trees.update(camera.position); founders.update(camera.position);
+    trees.update(camera.position); founders.update(camera.position); blds.trim.update(camera.position);
     if (selected) beacon.position.y = selected.y0 + selected.height + 6 + Math.sin(now / 300) * 0.8, beacon.rotation.y += dt;
     // shadows follow what the camera looks at; snap to texels to stop shimmering
     const focus = rig.mode === 'chase' || rig.mode === 'driver' ? new T.Vector3(driver.x, driver.y, driver.z) : rig.target.clone().setY(terrain.sample(rig.target.x, rig.target.z));
@@ -485,7 +494,7 @@ async function main() {
     map.draw(); engineSound(); zoneNote();
     speedEl.textContent = Math.round(Math.abs(driver.v) * 2.237) + ' mph';
     if (tour.active || tour.autopilot) $('tourDist').textContent = tour.phase === 'drive' ? tour.remainingLabel() : 'Looking around';
-    if (detail) detail.update(camera.position); look.render(camera);
+    if (detail) detail.update(camera.position); look.groundY = terrain.sample(camera.position.x, camera.position.z); look.render(camera);
     // adaptive resolution: keep frames under ~33 ms on slower devices
     if (now - lastAdapt > 1500) { lastAdapt = now; const target = isPhone ? 30 : 22; if (frameAvg > target && autoLook && look.level !== 'off') { setLook(look.level === 'full' ? 'light' : 'off', true); frameAvg = 16; } else if (frameAvg > target && pr > maxPR * 0.55) { pr = Math.max(maxPR * 0.55, pr - 0.15); renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); if (++slow === 2) trees.setNear(50); else if (slow === 4) trees.setNear(28); } else if (frameAvg < 13 && pr < (isPhone ? Math.min(maxPR, 1.5) : maxPR)) { pr = Math.min(maxPR, pr + 0.1); renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); } }
     requestAnimationFrame(frame);
@@ -494,7 +503,7 @@ async function main() {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   progress('Preparing the view…', 0.95); await nextFrame();
   { // build every shader and upload the textures now, so that new areas do not stutter when first seen
-    trees.update(camera.position); founders.update(camera.position); look.warm(camera); const seen = new Set(); scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'normalMap', 'roughnessMap']) if (m[k] && m[k].image && !seen.has(m[k])) { seen.add(m[k]); renderer.initTexture(m[k]); } });
+    trees.update(camera.position); founders.update(camera.position); blds.trim.update(camera.position); look.warm(camera); const seen = new Set(); scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'normalMap', 'roughnessMap']) if (m[k] && m[k].image && !seen.has(m[k])) { seen.add(m[k]); renderer.initTexture(m[k]); } });
   }
   progress('Ready', 1);
   $('loading').classList.add('done'); setTimeout(() => { $('loading').hidden = true; }, 600); const warm = () => { if (traffic.prepare()) setTimeout(warm, 120); }; setTimeout(warm, 300);
@@ -508,10 +517,10 @@ async function main() {
     camera.position.set(...pos); camera.lookAt(new T.Vector3(...target));
     const f = new T.Vector3(target[0], terrain.sample(target[0], target[2]), target[2]), texel = (2 * SHR) / SH; f.x = Math.round(f.x / texel) * texel; f.z = Math.round(f.z / texel) * texel;
     sun.position.copy(sunDir).multiplyScalar(300).add(f); sun.target.position.copy(f); sun.target.updateMatrixWorld();
-    sky.sky.position.copy(camera.position); trees.update(camera.position); founders.update(camera.position); if (detail) detail.update(camera.position, true); camera.updateMatrixWorld(); football.update(0, camera); tennis.update(0, camera); gridiron.update(0, camera); onlookers.update(0, camera); fleet.show(camera); traffic.show(camera); junction.view(camera); nearby(); car.root.visible = !hideCar;
-    look.render(camera); const url = canvas.toDataURL('image/jpeg', 0.88); car.root.visible = true; return url;
+    sky.sky.position.copy(camera.position); trees.update(camera.position); founders.update(camera.position); blds.trim.update(camera.position); if (detail) detail.update(camera.position, true); camera.updateMatrixWorld(); football.update(0, camera); tennis.update(0, camera); gridiron.update(0, camera); onlookers.update(0, camera); fleet.show(camera); traffic.show(camera); junction.view(camera); nearby(); car.root.visible = !hideCar;
+    look.groundY = terrain.sample(camera.position.x, camera.position.z); look.render(camera); const url = canvas.toDataURL('image/jpeg', 0.88); car.root.visible = true; return url;
   }
-  window.__rhul = { entrances, doorCfg, tennis, gridiron, onlookers, junction, fleet, keepDistance, car, traffic, football, env, start: entrance.start, THREE: T, renderer, scene, camera, driver, rig, tour, map, items, grid, lc, terrain, data, founders, keys, select: k => selectItem(itemFor(k)), entries: ENTRIES, frameAvg: () => frameAvg, trees, view, sun, sky, setTime, look, setLook, detail, lights: MT };
+  window.__rhul = { trim: blds.trim, entrances, doorCfg, tennis, gridiron, onlookers, junction, fleet, keepDistance, car, traffic, football, env, start: entrance.start, THREE: T, renderer, scene, camera, driver, rig, tour, map, items, grid, lc, terrain, data, founders, keys, select: k => selectItem(itemFor(k)), entries: ENTRIES, frameAvg: () => frameAvg, trees, view, sun, sky, setTime, setGrade, look, setLook, detail, lights: MT };
   if (/[?&]test\b/.test(location.search)) import('./devicetest.js').then(m => m.deviceTest(window.__rhul, setLook, readyAt)); // self-test for real devices
   void pointInPoly; void near;
 }

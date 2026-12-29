@@ -219,7 +219,7 @@ export function buildEnvironment(env, data, lc, founders, terrain, { phone = fal
   glow.add(new T.Points(pg, pm), instanced(disc, gm2, heads.map(([x, y, z]) => ({ x, y: terrain.surface(x, z) + 0.12, z, s: y * 3.4, ...terrain.tilt(x, z, 0, 3) })), { shadow: false, receive: false }));
   return {
     group,
-    update(car, dt) { for (const a of arms) if (a.locked) { const to = Math.hypot(car.x - a.x, car.z - a.z) < 13 ? 1.45 : 0, r = a.arm.rotation; r.z += Math.max(-dt * 1.2, Math.min(dt * 1.2, to - r.z)); } },
+    arms: arms.map(a => a.arm), update(car, dt) { for (const a of arms) if (a.locked) { const to = Math.hypot(car.x - a.x, car.z - a.z) < 13 ? 1.45 : 0, r = a.arm.rotation; r.z += Math.max(-dt * 1.2, Math.min(dt * 1.2, to - r.z)); } },
     setNight(n) { glow.visible = n > 0.05; pm.opacity = n; gm2.opacity = n * 0.75; },
     // Posts and other small props never close a road cell, because their mapped positions are only good to about a metre. Walls, fences and closed gates always do
     // (Phase 4D): a wall standing on a road must show up as a fault, not be driven through.

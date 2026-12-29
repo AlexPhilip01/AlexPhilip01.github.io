@@ -25,8 +25,8 @@ function row(e) { // blended look for a height of the sun
   if (e <= ROWS[0].e) return ROWS[0]; const n = ROWS.length; if (e >= ROWS[n - 1].e) return ROWS[n - 1]; let i = 0; while (ROWS[i + 1].e < e) i++; const a = ROWS[i], b = ROWS[i + 1], u = (e - a.e) / (b.e - a.e), t = u * u * (3 - 2 * u), o = {};
   for (const k in a) o[k] = a[k].isColor ? a[k].clone().lerp(b[k], t) : Array.isArray(a[k]) ? a[k].map((v, j) => v + (b[k][j] - v) * t) : a[k] + (b[k] - a[k]) * t; return o;
 }
-export const PRESETS = { morning: 9, day: 14.25, golden: 18.35, sunset: 19.15, dusk: 20, evening: 22 };
-export const TIMES = ['day', 'sunset', 'evening'];
+export const PRESETS = { morning: 8, day: 14.25, golden: 18.35, sunset: 19.15, dusk: 20, evening: 22 };
+export const TIMES = ['morning', 'day', 'sunset', 'evening'];
 // three.js r128 mixes fog in after tone mapping, so the fog must be the horizon colour as displayed: the same curve, worked out here
 function displayed(c, exposure) {
   const v = [c.r, c.g, c.b].map(x => x * exposure / 0.6), m = (M, a) => M.map(r => r[0] * a[0] + r[1] * a[1] + r[2] * a[2]);
@@ -92,5 +92,5 @@ export function buildSky(renderer, scene, { phone = false } = {}) {
     MT.NIGHT.value = M.night; if (Math.abs(before - M.night) > 0.002 || before < 0) for (const f of listeners) f(M.night);
   }
   const set = name => { if (PRESETS[name] !== undefined) setHour(PRESETS[name]); };
-  return { sky, sun, hemi, sunDir, set, setHour, get hour() { return hour; }, get elevation() { return elev; }, get azimuth() { return azim; }, get look() { return now; }, get mode() { return elev > 11 ? 'day' : elev > -4 ? 'sunset' : 'evening'; }, setLinear: v => { linear = v; if (now) fogColour(); }, onChange: f => { listeners.push(f); if (now) f(now.night); }, tick: t => { U.time.value = t; } };
+  return { sky, sun, hemi, sunDir, set, setHour, get hour() { return hour; }, get elevation() { return elev; }, get azimuth() { return azim; }, get look() { return now; }, get fog() { return scene.fog.color; }, get mist() { const f = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }; return hour === null ? 0 : f(5.5, 7, hour) * (1 - f(8.6, 10.5, hour)) + 0.3 * f(18.6, 19.6, hour) * (1 - f(20.5, 21.5, hour)); }, get mode() { return elev > 11 ? (hour < 10 ? 'morning' : 'day') : elev > -4 ? 'sunset' : 'evening'; }, setLinear: v => { linear = v; if (now) fogColour(); }, onChange: f => { listeners.push(f); if (now) f(now.night); }, tick: t => { U.time.value = t; } };
 }
