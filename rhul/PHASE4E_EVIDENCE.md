@@ -26,8 +26,10 @@ The page given in the brief for public transport could not be opened at that add
 | Item | Basis |
 |---|---|
 | The university has a security team on duty at all hours, with an office in Founder's East | Documented: [campus security](https://intranet.royalholloway.ac.uk/students/help-support/campus-security.aspx) |
-| Number, make, colour and markings of its vehicles | **No source found** |
-| Three white cars, SECURITY lettering, amber beacons, patrol routes | **Simulated**, as the brief asked |
+| White body, blue band with orange edges, CAMPUS WATCH SECURITY PATROL | A stock photograph supplied by the owner, not dated and not in the repository. Medium confidence that it is current |
+| Number of cars, amber beacons, patrol routes | **Simulated**, as the brief asked |
+| Band on the back of the car | Estimated: the photograph shows one side |
+| Telephone number | Visible in the photograph; left out until the owner authorises it |
 | University logo | Not included. The [logo page](https://www.royalholloway.ac.uk/about-us/our-brand/logo/) says that it must not be altered, and that outside partners request it from DesignStudio@rhul.ac.uk |
 
 ## 3. Visitor's car
@@ -44,3 +46,15 @@ The page given in the brief for public transport could not be opened at that add
 | Hedge beside the exit drive moved 0.8 m | Estimated, so that a bus fits. Its mapped line is in `tools/source/osm2026d.txt.gz`, way 50 | Low |
 | Traffic keeps left on the A30 | UK rule of the road | High |
 | Lane positions | Estimated from road widths, which are themselves estimates | Medium |
+
+## 5. The junction
+
+| Item | Basis | Confidence |
+|---|---|---|
+| Four arms, one-way carriageways, number of lanes | OpenStreetMap, read 29 December 2026 | High |
+| Signals on all four approaches, a signalled crossing on each arm | OpenStreetMap | High |
+| Kerbs, refuges, hatching, stop lines, arrows | Traced from Google and Bing aerial photographs; no image is stored. About ±0.5 m, ±1.5 m under trees | Medium |
+| Overall layout | Checked by eye against the owner's Google Maps screenshot | High |
+| Exact places of signal posts | Estimated beside the traced stop lines and refuges | Low |
+| Order and length of the phases, amber and clearance times | **Simulated** | – |
+| Traffic, turning shares, people on foot | **Simulated** | – |
