@@ -1,7 +1,7 @@
 // Phase 5A: building entrances and the name signs on the buildings, all from data/entrances.json (written by tools/entrances.py).
 // Every part of a door is a stretched copy of one box, tube or pane, so the whole campus takes a handful of draw calls. Doors stand on the surveyed
 // ground in front of the wall; a dark recess behind each hides the window pattern of the façade texture.
-import { T, Soup, instanced, clamp } from './util.js';
+import { T, Soup, instanced, clamp, distToSegment } from './util.js';
 import * as MT from './materials.js';
 import { CLS } from './ground.js';
 
@@ -114,11 +114,11 @@ export function buildEntrances(cfg, { data, terrain, lc, founders, list, phone =
   const add = (s, m, n) => { if (s.empty) return; const o = new T.Mesh(s.geometry(), m); o.receiveShadow = true; o.castShadow = n !== 'strips'; o.name = 'entrances:' + n; group.add(o); };
   add(ramps, MT.std('entrance:ramp', { tex: MT.concrete('ramp', { base: '#b0aca2', tile: 2 }), rough: 0.95, envI: 0.2 }), 'ramps'); { const m = MT.std('roof:slate').clone(); m.side = T.DoubleSide; add(roofs, m, 'roofs'); }
   { const m = MT.std('entrance:strip', { tex: MT.slabs('doorpath', { base: '#b3ada0', tile: 1.8, slab: 0.6, size: 256 }), rough: 0.92, envI: 0.2 }); m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4; add(strips, m, 'strips'); }
-  add(arch, MT.std('entrance:greenarch', { color: '#0c1f14', rough: 0.5, envI: 0.35 }), 'arches');
+  add(arch, MT.std('entrance:greenarch', { color: '#040c06', rough: 0.5, envI: 0.35 }), 'arches');
   const signs = buildSigns(cfg, { terrain, founders, byId, group, doors, frame });
-  const box3 = new T.Vector3(); void box3; void data;
+  const box3 = new T.Vector3(); void box3;
   return { group, doors, signs, parts: count, setNight(n) { M.lamp.emissiveIntensity = n * 2.6; signs.setNight(n); },
-    block(grid) { for (const [x, z, r] of solid) grid.fillCircle(x, z, r, false); }, near(x, z, r = 12) { let best = null, bd = r; for (const d of doors) { const e = Math.hypot(d.out[0] - x, d.out[1] - z); if (e < bd) { bd = e; best = d; } } return best; } };
+    block(grid) { const segs = data.paths.edges.flatMap(({ 4: p }) => p.slice(1).map((q, i) => [p[i], q])); for (const [x, z, r] of solid) if (!segs.some(([a, b]) => distToSegment(x, z, a[0], a[1], b[0], b[1]) < r + 0.55)) grid.fillCircle(x, z, r, false); }, near(x, z, r = 12) { let best = null, bd = r; for (const d of doors) { const e = Math.hypot(d.out[0] - x, d.out[1] - z); if (e < bd) { bd = e; best = d; } } return best; } };
 }
 
 // ---------------------------------------------------------------- name signs
