@@ -12,6 +12,8 @@ Each script is one expression that returns JSON. Open `rhul.html`, wait for it t
 | `acc.js` | Walking distance from every building to the Sports Centre, with and without steps |
 | `cp9.js` | Drives in and out of every bay line of Car Park 9, there from the main gate and on to the exit; checks headroom, walls and that Car Park 17 is separate |
 | `football.js` | Plays ten minutes of the match and checks players, ball and boundaries |
+| `fleet.js` | An hour of shuttle, security cars and traffic: stops, doors, passengers, clearances |
+| `together.js` | The tour and 30 Drive There journeys with every vehicle moving, and driving into the bus |
 | `hit.js` | Names whatever is solid within a car's width of each road |
 
 `../audit_connectivity.py` checks the data itself. Its results are `audit_phase4c.json` and `audit_phase4d.json`.
