@@ -31,9 +31,9 @@ const M = {
   glass: () => MT.std('veh:glass', { color: '#10161b', rough: 0.04, metal: 0.35, envI: 1.5, transparent: true, opacity: 0.66, side: T.DoubleSide }),
   amber: () => MT.std('veh:amber', { color: '#e08a1c', rough: 0.3, emissive: '#1c0d00' }), plateF: () => MT.std('veh:plateF', { color: '#f1f1ec', rough: 0.5 }), plateR: () => MT.std('veh:plateR', { color: '#e8c32c', rough: 0.5 })
 };
-const lamp = (color, emissive) => new T.MeshStandardMaterial({ color, emissive, roughness: 0.15, envMapIntensity: 1 }); // one set per vehicle, so that brakes work separately
+export const lamp = (color, emissive) => new T.MeshStandardMaterial({ color, emissive, roughness: 0.15, envMapIntensity: 1 }); // one set per vehicle, so that brakes work separately
 let beamT = null;
-function beam() { // a pool of light on the road, shown at sunset and in the evening; cheaper than real spotlights
+export function beam() { // a pool of light on the road, shown at sunset and in the evening; cheaper than real spotlights
   if (!beamT) { const c = document.createElement('canvas'); c.width = 64; c.height = 128; const x = c.getContext('2d'); for (const u of [25, 39]) { x.save(); x.translate(u, 66); x.scale(0.4, 1); const g = x.createRadialGradient(0, 14, 0, 0, 0, 60); g.addColorStop(0, 'rgba(255,240,205,.6)'); g.addColorStop(0.45, 'rgba(255,240,205,.22)'); g.addColorStop(1, 'rgba(255,240,205,0)'); x.fillStyle = g; x.fillRect(-62, -66, 124, 132); x.restore(); } beamT = new T.CanvasTexture(c); }
   const m = new T.Mesh(new T.PlaneGeometry(5.5, 13), new T.MeshBasicMaterial({ map: beamT, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0, fog: false })); m.rotation.x = -Math.PI / 2; m.rotation.z = Math.PI; m.visible = false; m.renderOrder = 3; return m;
 }
@@ -43,7 +43,7 @@ export function blob(w, l) { // soft contact shadow, for when the sun is high or
   const b = new T.Mesh(new T.PlaneGeometry(w, l), new T.MeshBasicMaterial({ map: blobT, transparent: true, depthWrite: false })); b.rotation.x = -Math.PI / 2; b.position.y = 0.02; return b;
 }
 const wheelGeo = {};
-function wheel(r, w, x) { // tyre, bright rim face and ten spokes
+export function wheel(r, w, x) { // tyre, bright rim face and ten spokes
   const key = r + ':' + w;
   if (!wheelGeo[key]) {
     const prof = [[r * 0.70, w / 2 - 0.012], [r * 0.93, w / 2], [r, w / 2 - 0.035], [r, -w / 2 + 0.035], [r * 0.93, -w / 2], [r * 0.70, -w / 2 + 0.012]].reverse().map(([a, b]) => new T.Vector2(a, b)), t = new T.LatheGeometry(prof, 28); t.rotateZ(-Math.PI / 2);
@@ -68,6 +68,11 @@ const SPEC = {
     top: [[-2.21, 0.95], [-2.12, 1.0], [-1.9, 1.02], [0.9, 1.06], [1.5, 1.01], [1.95, 0.93], [2.14, 0.84], [2.21, 0.72]], sh: [[-2.21, 0.86], [-2.05, 0.97], [-1.0, 1.0], [0.8, 0.98], [1.6, 0.93], [2.02, 0.85], [2.21, 0.66]],
     roof: [[-2.13, 1.02], [-1.98, 1.28], [-1.72, 1.52], [-1.3, 1.575], [-0.4, 1.60], [0.02, 1.575], [0.34, 1.49], [0.72, 1.27], [1.08, 1.05]], belt: 0.81, rw: 0.61, glass: [-1.62, 0.84], bars: [[-0.28, -0.19], [-1.06, -1.0]], screen: 0.3, back: -1.74, doors: [0.88, -0.23, -1.05], seam: 1.0, seats: true }
 };
+// other shapes for the traffic, ordinary in size and of no particular make: a small hatchback, a tall estate, a panel van and a taxi
+{ const P = SPEC.patrol, m = (l, kz, ky, dy) => l.map(([z, y]) => [z * kz, y * ky + dy]), vary = (L, hw, ky, dy, o) => { const k = L / P.L; return { ...P, L, hw, axles: P.axles.map(a => a * k), top: m(P.top, k, 1, dy), sh: m(P.sh, k, 1, dy), roof: m(P.roof, k, ky, dy), belt: P.belt * hw / P.hw, rw: P.rw * hw / P.hw, glass: P.glass.map(a => a * k), bars: P.bars.map(b => b.map(a => a * k)), screen: P.screen * k, back: P.back * k, doors: P.doors.map(a => a * k), ...o }; };
+  SPEC.hatch = vary(4.02, 0.87, 0.945, 0, { R: 0.315, tw: 0.2, arch: 0.37 }); SPEC.suv = vary(4.66, 0.94, 1.0, 0.1, { R: 0.37, arch: 0.435, yb: 0.31 }); SPEC.taxi = vary(4.6, 0.915, 1.03, 0, {});
+  SPEC.van = { L: 5.4, hw: 0.99, axles: [1.78, -1.55], R: 0.34, tw: 0.22, arch: 0.4, yb: 0.27, end: 0.07, top: [[-2.7, 1.16], [1.2, 1.17], [1.95, 1.1], [2.4, 0.98], [2.7, 0.8]], sh: [[-2.7, 1.06], [0, 1.1], [1.8, 1.02], [2.4, 0.9], [2.7, 0.7]],
+    roof: [[-2.68, 1.17], [-2.64, 2.2], [-2.45, 2.3], [0.5, 2.32], [1.0, 2.2], [1.45, 1.75], [2.0, 1.1]], belt: 0.95, rw: 0.87, glass: [0.5, 1.68], bars: [[0.44, 0.52]], screen: 1.02, back: -9, doors: [1.5, 0.44, -0.7], seam: 1.0, seats: true }; }
 export function buildCarModel(kind, { paint, trim = 'chrome', badge = true, livery = null, beacon = false, plates = true, sill = false } = {}) {
   const S = SPEC[kind], root = new T.Group(), body = new T.Group(); root.name = 'car'; root.rotation.order = 'YXZ'; root.add(body);
   const add = (g, m, x = 0, y = 0, z = 0, p = body) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; p.add(o); return o; };
@@ -174,9 +179,10 @@ export function buildBus() {
 export const vehMaterials = M;
 
 // The same bodies for ordinary traffic, drawn with instancing: one draw call per material for all the cars of a kind.
-const COLOURS = ['#c9ccd0', '#23262b', '#8b9096', '#f0f0ec', '#1f3a66', '#7a1a1f', '#4b5a3f', '#5d6470', '#101114', '#a7b4c2', '#30506b', '#d9d4c8'];
+const COLOURS = ['#b5321f', '#2f6f8f', '#c9ccd0', '#23262b', '#8b9096', '#f0f0ec', '#1f3a66', '#7a1a1f', '#4b5a3f', '#5d6470', '#101114', '#a7b4c2', '#30506b', '#d9d4c8'];
 export function buildTrafficCars(kind, count, scene) {
-  const paint = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.28, metalness: 0.25, envMapIntensity: 1 }), t = buildCarModel(kind, { paint, badge: false, plates: false }), parts = {}, inv = new T.Matrix4(); t.root.updateMatrixWorld(true); inv.copy(t.body.matrixWorld).invert();
+  const COL = kind === 'van' ? ['#f2f2ee', '#eceae4', '#c9ccd0', '#f2f2ee', '#23262b', '#1f3a66'] : kind === 'taxi' ? ['#101114', '#c9ccd0', '#23262b'] : COLOURS; const paint = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.28, metalness: 0.25, envMapIntensity: 1 }), t = buildCarModel(kind, { paint, badge: false, plates: false }), parts = {}, inv = new T.Matrix4(); t.root.updateMatrixWorld(true); inv.copy(t.body.matrixWorld).invert();
+  if (kind === 'taxi') { const o = new T.Mesh(new T.BoxGeometry(0.62, 0.15, 0.16), new T.MeshStandardMaterial({ color: '#f4d36a' })), p = new T.Mesh(new T.BoxGeometry(0.7, 0.03, 0.2), new T.MeshStandardMaterial({ color: '#222222' })); o.position.set(0, 1.74, -0.35); p.position.set(0, 1.65, -0.35); t.body.add(o, p); t.root.updateMatrixWorld(true); }
   const wheelParts = {}, w0 = t.wheels[1]; w0.w.traverse(o => { if (o.isMesh) { const g = o.geometry.clone(); g.applyMatrix4(new T.Matrix4().multiplyMatrices(new T.Matrix4().copy(w0.hub.matrixWorld).invert(), o.matrixWorld)); (wheelParts[o.material.uuid] = wheelParts[o.material.uuid] || { m: o.material, g: [] }).g.push(g); } });
   t.body.traverse(o => { if (!o.isMesh || t.wheels.some(w => { let q = o; while (q) { if (q === w.hub) return true; q = q.parent; } return false; })) return; const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); g.applyMatrix4(new T.Matrix4().multiplyMatrices(inv, o.matrixWorld));
     const k = o.material === paint ? 'paint' : o.name === 'glass' ? 'glass' : o.material === t.tail ? 'tail' : o.material === t.head ? 'head' : 'trim', c = o.material.color, n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute('color', new T.BufferAttribute(a, 3)); (parts[k] = parts[k] || []).push(g); });
@@ -184,7 +190,7 @@ export function buildTrafficCars(kind, count, scene) {
   const lampM = c => new T.MeshStandardMaterial({ color: '#202020', emissive: c, roughness: 0.2 });
   const P = { paint: mk(mergeGeometries(parts.paint), paint, count, true), glass: mk(mergeGeometries(parts.glass), MT.std('traffic:glass', { color: '#0d1216', rough: 0.06, metal: 0.4, envI: 1.4 }), count, false), trim: mk(mergeGeometries(parts.trim, { color: true }), new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.2 }), count, false), head: mk(mergeGeometries(parts.head), lampM('#6a747d'), count, false), tail: mk(mergeGeometries(parts.tail), new T.MeshBasicMaterial({ color: '#ffffff' }), count, false) };
   const W = Object.values(wheelParts).map(q => mk(mergeGeometries(q.g), q.m, count * 4, false)), hub = t.wheels.map(w => w.hub.position.clone()), O = new T.Object3D(), X = new T.Matrix4(), Y = new T.Matrix4(), hid = new T.Matrix4().makeScale(0, 0, 0), on = new T.Color('#ff2020'), off = new T.Color('#4a0408'), dusk = new T.Color('#a01016'), E = new T.Euler(), Q = new T.Quaternion(), one = new T.Vector3(1, 1, 1); let night = 0;
-  const cars = Array.from({ length: count }, (_, i) => { P.paint.setColorAt(i, new T.Color(COLOURS[(i * 5 + (kind === 'saloon' ? 3 : 0)) % COLOURS.length]).convertSRGBToLinear()); P.tail.setColorAt(i, off); const k = kind === 'saloon' ? 0.95 : [1, 0.93, 0.97][i % 3], root = new T.Object3D(); root.rotation.order = 'YXZ'; return { root, wheels: [], R: t.R * k, len: t.len * k, wid: t.wid * k, axles: t.axles.map(a => a * k), k, brake: false, steer: 0, spin: 0, shown: false, lights(b) { this.brake = b; }, setNight() {} }; });
+  const cars = Array.from({ length: count }, (_, i) => { P.paint.setColorAt(i, new T.Color(COL[(i * 5 + ({ saloon: 3, hatch: 7, suv: 1 }[kind] || 0)) % COL.length]).convertSRGBToLinear()); P.tail.setColorAt(i, off); const k = kind === 'van' ? [1, 0.94, 1.06][i % 3] : kind === 'saloon' ? 0.95 : [1, 0.93, 0.97][i % 3], root = new T.Object3D(); root.rotation.order = 'YXZ'; return { root, wheels: [], R: t.R * k, len: t.len * k, wid: t.wid * k, axles: t.axles.map(a => a * k), k, brake: false, steer: 0, spin: 0, shown: false, lights(b) { this.brake = b; }, setNight() {} }; });
   function sync(camera, range) {
     let any = false; cars.forEach((c, i) => {
       const p = c.root.position, vis = c.shown && (!camera || camera.position.distanceTo(p) < range); if (!vis) { for (const o of Object.values(P)) o.setMatrixAt(i, hid); for (const w of W) for (let k = 0; k < 4; k++) w.setMatrixAt(i * 4 + k, hid); return; } any = true;

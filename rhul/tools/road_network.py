@@ -32,6 +32,11 @@ WAYS, POINTS = load()
 WAYS[650]['p'] = WAYS[650]['p'][:2]   # only the fence beside the path from Prune Hill; the rest encloses a neighbouring field
 # ---- which mapped ways are carriageway in the model (numbers are lines of the extract)
 PUBLIC = [209, 210, 270, 433, 442, 441, 28, 114, 115, 434, 435, 436, 443, 444, 445, 446, 714, 272, 224, 368, 223, 274, 12, 217, 694, 693, 275, 276, 277, 279, 3, 23, 415]
+# Phase 5B: the public streets round the campus, as far as the fine ground survey reaches. Ways mapped access=private (Camellia Mews, Danehurst Close,
+# Furzedown Close, the end of Chestnut Drive) and drives stay out: they are drawn, not driven.
+AROUND = [207, 208, 88, 4, 5, 6, 7, 8, 22, 107, 18, 301, 16, 225, 545, 546, 547, 548, 549, 550, 551, 552, 567]
+PUBLIC += AROUND
+BOX = (-690, 790, -690, 430)      # x and z limits of the modelled streets
 CAMPUS = [2, 418, 526, 119, 121, 159, 168, 440, 319, 320, 321, 373, 250,                       # north side: Highfield, Penrose, car park 14
           302, 371, 47, 193, 370, 46, 369, 462, 48, 51, 87, 463, 273,                            # main gate, car park 12, way out to Bakeham Lane
           461, 116, 467, 284, 468, 333, 472, 350, 14, 104, 656, 636, 749, 553, 554, 555, 614,    # Founder's, Gardeners Lodge, spine
@@ -44,7 +49,8 @@ RESTRICTED = {21: 'founders-sw', 557: 'north-of-hub', 377: 'george-eliot', 278: 
 OUTLINES = {780: (565,), 678: (557,)}                                                             # the tarmac itself is mapped as an area
 PARKING = [w['i'] for w in WAYS if w['c'] == 'A' and w['k'] == 'parking' and w['i'] not in (221, 695)]
 GRAVEL = [695]                                                                                    # Sports Centre overflow car park
-CLIP = {3: lambda x, z: x > -469.4, 714: lambda x, z: x < 236, 693: lambda x, z: x < 345, 223: lambda x, z: z < 262,
+_in = lambda x, z: BOX[0] < x < BOX[1] and BOX[2] < z < BOX[3]
+CLIP = {**{i: _in for i in PUBLIC},
         526: lambda x, z: z > -116.4, 119: lambda x, z: z < -74.5,   # these two end against buildings that the survey puts a metre nearer
         572: lambda x, z: x < 215.6, 904: lambda x, z: x > 221.5}   # public roads end here in the model
 SHORT = {'service': (3.6, 6.5), 'residential': (5.0, 7.0), 'unclassified': (4.0, 6.5), 'tertiary': (5.5, 7.5), 'primary': (7.0, 10.0)}
@@ -184,6 +190,7 @@ def widths(is_road):
         if w['k'] == 'service': lo, hi = (3.6, 4.6) if one else (5.5, 7.0) if lanes == 2 else (3.8, 6.0)
         if w['k'] == 'primary': lo, hi = (9.0, 10.5) if lanes == 3 else (7.3, 9.0)
         if w['k'] == 'tertiary': lo, hi = (4.5, 5.5) if one else (8.0, 9.0) if lanes == 3 else (5.5, 7.0)
+        if t.get('width') and i in AROUND: res[i] = (float(t['width']), 'mapped width'); continue
         if i == 694: lo, hi = 3.8, 4.4   # one lane mapped
         if i in (302, 371): lo, hi = 5.0, 5.5   # through the main gate
         m = float(np.median(got)) if len(got) > 3 else None

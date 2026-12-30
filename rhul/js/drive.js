@@ -9,7 +9,7 @@ export function makePath(router, a30, way, { wb, lat = 1.2, side = 1, cruise = 6
   const res = (p, d) => { const out = [p[0].slice()]; let need = d; for (let i = 0; i + 1 < p.length; i++) { const [ax, az] = p[i], [bx, bz] = p[i + 1], L = Math.hypot(bx - ax, bz - az); let s = need; while (s <= L) { out.push([ax + (bx - ax) * s / L, az + (bz - az) * s / L]); s += d; } need = s - L; } return out; };
   let p = res(raw, STEP); const n = p.length, off = new Float64Array(n), on30 = new Uint8Array(n);
   const near = (x, z) => { let d = 1e9; for (let i = 0; i + 1 < a30.length; i++) if (Math.min(a30[i][0], a30[i + 1][0]) < x + 9 && Math.max(a30[i][0], a30[i + 1][0]) > x - 9) d = Math.min(d, distToSegment(x, z, ...a30[i], ...a30[i + 1])); return d; };
-  if (!fixed) p.forEach(([x, z], i) => { const q = router.nearest(x, z), e = router.edges[q.edge]; on30[i] = near(x, z) < 8 && e[3] >= 8 ? 1 : 0; const join = Math.hypot(x + 342.1, z + 57.3); off[i] = !fixed && e[5] && on30[i] && join < 40 ? 2.1 * side * (1 - join / 40) : e[5] || fixed || (lane && lane(x, z)) ? 0 : /* the two carriageways of the A30 run together at (-342, -57) */ clamp(e[3] / 2 - body - 0.35, 0, 2.4) * side; /* close to the left kerb: the visitor's car uses the middle when it drives itself */ });
+  if (!fixed) p.forEach(([x, z], i) => { const q = router.nearest(x, z), e = router.edges[q.edge]; on30[i] = near(x, z) < 8 && e[3] >= 8 ? 1 : 0; const join = Math.hypot(x + 342.1, z + 57.3); const split = Math.hypot(x + 225.5, z + 81.4); /* the two one-way roads inside the main gate run together here */ off[i] = e[5] && e[3] > 4.2 && split < 16 ? 1.15 * side : !fixed && e[5] && on30[i] && join < 40 ? 2.1 * side * (1 - join / 40) : e[5] || fixed || (lane && lane(x, z)) ? 0 : /* the two carriageways of the A30 run together at (-342, -57) */ clamp(e[3] / 2 - body - (e[3] < 5.2 ? 0.1 : 0.35), 0, 2.4) * side; /* close to the left kerb: the visitor's car uses the middle when it drives itself */ });
   const wrapI = i => loop ? (i + n) % n : clamp(i, 0, n - 1), blur = (a, r) => { const o = new Float64Array(n); for (let i = 0; i < n; i++) { let s = 0, w = 0; for (let k = -r; k <= r; k++) { const g = Math.exp(-2.2 * k * k / (r * r)); s += a[wrapI(i + k)] * g; w += g; } o[i] = s / w; } return o; };
   const sx = blur(p.map(q => q[0]), 5), sz = blur(p.map(q => q[1]), 5);
   if (grid) { // keep clear of walls, kerbside hedges and buildings: move towards the middle of the road where the lane is too close to one
@@ -39,6 +39,20 @@ export function makePath(router, a30, way, { wb, lat = 1.2, side = 1, cruise = 6
 const GIVE = [{ at: [-373.6, 83.2], x: -384, z: 86, near: 7, far: 80, gap: 7.5, skip: (x, z) => x > -375 && z < 85.5 && z > 40, only: null }, { at: [-263, -113.2], x: -255.5, z: -118.5, near: 5, far: 75, gap: 6.5, skip: (x, z) => z < -119.5 - (x + 255) * 0.7 - 1 && false, only: (path, s) => { const p = path.at(s - 12), q = path.at(s); return q[0] - p[0] > 0; } }];
 export function giveWays(path) { const out = []; for (const g of GIVE) { let bs = -1, bd = 3.2; for (let i = 0; i < path.pts.length; i++) { const p = path.pts[i], d = Math.hypot(p[0] - g.at[0], p[1] - g.at[1]); if (d < bd) { bd = d; bs = i * STEP; } } if (bs < 0) continue; const next = path.at(bs + 14); if (g.only ? !(g.only(path, bs) && Math.hypot(next[0] - (-254), next[1] - (-113)) < 9) : false) continue; out.push({ s: bs, ...g }); } return out; }
 
+// the mini-roundabouts: one moving vehicle at a time, the next waits at the line. Shared by the security cars and the traffic
+export function roundabouts(router) {
+  if (router._giveWay) return router._giveWay; const zones = (router.rounds || []).map(r => ({ x: r.x, z: r.z, r: 15, by: null })).concat([[-254, -498.3], [-331.3, -489.3], [-365.4, -242.7], [169, 250]].map(([x, z], i) => ({ x, z, r: i === 3 ? 20 : 9, by: null }))); // three tight corners in the streets to the north-west, and the narrow place on Prune Hill
+  return router._giveWay = a => {
+    let free = 99; a.zoneWait = null; for (const q of zones) {
+      if (Math.abs(a.x - q.x) + Math.abs(a.z - q.z) > 50) { if (q.by === a) q.by = null; continue; }
+      const d = u => { const p = a.path.at(a.s + u); return Math.hypot(p[0] - q.x, p[1] - q.z); }, inside = d(0) < q.r || d(-a.len - 1) < q.r;
+      if (q.by && (q.by.mode === 'away' || (q.by !== a && q.by.still > 4 && Math.hypot(q.by.x - q.x, q.by.z - q.z) > q.r + 4))) q.by = null;
+      if (q.by === a) { if (!inside && !(d(5) < q.r) && !(d(10) < q.r)) q.by = null; continue; }
+      let e = 0; while (e < 12 && d(e) >= q.r) e += 1; if (e >= 12) continue; if (!q.by) q.by = a; else if (!inside) { free = Math.min(free, e - 1); a.zoneWait = q.by; }
+    } return free;
+  };
+}
+
 export class Agent {
   constructor(name, model, path, terrain, prio) { Object.assign(this, { name, model, path, terrain, prio, lights: [], s: 0, v: 0, wheel: 0, held: 0, ghost: 0, blocked: null }); this.len = model.len; this.wid = model.wid; this.fa = model.axles[0]; this.wb = model.axles[0] - model.axles[1]; this.pose(0); }
   pose() {
@@ -51,7 +65,7 @@ export class Agent {
   clearAhead(others, look) {
     const front = this.fa === undefined ? 0 : this.len / 2 - this.fa; let best = look, who = null;
     for (const o of others) {
-      if (o === this || Math.abs(o.x - this.x) + Math.abs(o.z - this.z) > look + 26) continue; if (o.prio !== undefined && this.ghost > 0) continue;
+      if (o === this || Math.abs(o.x - this.x) + Math.abs(o.z - this.z) > look + 26) continue; if (this.ghost > 0 && o === this.ghostOf) continue;
       const moving = o.v > 0.6 && o.prio === undefined, sep = (this.wid + o.wid) / 2 + 0.36, hl = Math.max(0, o.len / 2 - o.wid / 2);
       for (let d = 0; d < best + front; d += 1) {
         const [px, pz] = this.path.at(this.s + d), ts = moving ? [0, 0.8, 1.6, 2.4] : [0]; let hit = false;
@@ -77,6 +91,6 @@ export class Agent {
       if (busy) { v = Math.min(v, Math.sqrt(2 * 1.8 * Math.max(0, d - 0.2))); if (d < 6) this.yielding = true; }
     } return v;
   }
-  drive(dt, target, acc = 1.0, dec = 1.6) { const was = this.v; this.v += clamp(target - this.v, -dec * dt, acc * dt); if (this.v < 0.02 && target < 0.05) this.v = 0; this.braking = this.v < was - 0.15 * dt || (target < 0.1 && this.v < 0.3); this.s += this.v * dt; if (this.path.loop) this.s %= this.path.L; this.wheel += this.v * dt / this.model.R; this.pose(); this.model.lights(this.braking, false); }
+  drive(dt, target, acc = 1.0, dec = 1.6) { const was = this.v; this.v += clamp(target - this.v, -dec * dt, acc * dt); if (this.v < 0.02 && target < 0.05) this.v = 0; this.still = this.v < 0.05 ? (this.still || 0) + dt : 0; this.braking = this.v < was - 0.15 * dt || (target < 0.1 && this.v < 0.3); this.s += this.v * dt; if (this.path.loop) this.s %= this.path.L; this.wheel += this.v * dt / this.model.R; this.pose(); this.model.lights(this.braking, false); }
 }
 

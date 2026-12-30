@@ -224,6 +224,6 @@ export function flatten(group, { keep = () => false } = {}) {
     buckets.get(key).list.push(g); remove.push(o);
   });
   for (const o of remove) o.parent.remove(o);
-  for (const b of buckets.values()) { const mesh = new T.Mesh(mergeGeometries(b.list), b.mat); mesh.castShadow = b.cast; mesh.receiveShadow = true; mesh.name = 'flat:' + (b.mat.name || ''); group.add(mesh); }
+  for (const b of buckets.values()) { const mesh = new T.Mesh(mergeGeometries(b.list, { color: b.list.some(g => g.attributes.color) }), b.mat); mesh.castShadow = b.cast; mesh.receiveShadow = true; mesh.name = 'flat:' + (b.mat.name || ''); group.add(mesh); }
   return group;
 }

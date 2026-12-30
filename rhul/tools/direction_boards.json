@@ -1,0 +1,545 @@
+{
+ "posts": [
+  {
+   "at": [
+    -241.1,
+    -79.5
+   ],
+   "arms": [
+    {
+     "t": "Founder's Building",
+     "m": 51,
+     "min": 1,
+     "to": "Founder's Building, north gate",
+     "dir": 134.3,
+     "steps": false
+    },
+    {
+     "t": "Windsor Building",
+     "m": 195,
+     "min": 2,
+     "to": "Windsor Building, Main entrance",
+     "dir": 134.3,
+     "steps": false
+    },
+    {
+     "t": "Library, Davison Building",
+     "m": 212,
+     "min": 3,
+     "to": "Davison Building, Main entrance",
+     "dir": 134.3,
+     "steps": true
+    },
+    {
+     "t": "Computer Centre",
+     "m": 241,
+     "min": 3,
+     "to": "Computer Centre, Main entrance",
+     "dir": 134.3,
+     "steps": false
+    },
+    {
+     "t": "Moore Building",
+     "m": 251,
+     "min": 3,
+     "to": "Moore Building, Main entrance",
+     "dir": 134.3,
+     "steps": false
+    },
+    {
+     "t": "The Hub",
+     "m": 597,
+     "min": 7,
+     "to": "The Hub, Main entrance",
+     "dir": 134.3,
+     "steps": true
+    },
+    {
+     "t": "Egham Hill bus stops",
+     "m": 71,
+     "min": 1,
+     "to": "Bus stop, Royal Holloway College at (-214, -138)",
+     "dir": 314.3,
+     "steps": false
+    },
+    {
+     "t": "George Eliot Reception",
+     "m": 260,
+     "min": 3,
+     "to": "George Eliot Centre and George Eliot, Block E, Main entrance and reception",
+     "dir": 314.3,
+     "steps": false
+    }
+   ]
+  },
+  {
+   "at": [
+    -234.3,
+    -97.5
+   ],
+   "arms": [
+    {
+     "t": "Founder's Building",
+     "m": 59,
+     "min": 1,
+     "to": "Founder's Building, north gate",
+     "dir": 134.3,
+     "steps": false
+    },
+    {
+     "t": "Egham Hill bus stops",
+     "m": 63,
+     "min": 1,
+     "to": "Bus stop, Royal Holloway College at (-214, -138)",
+     "dir": 315.1,
+     "steps": false
+    },
+    {
+     "t": "Windsor Building",
+     "m": 199,
+     "min": 2,
+     "to": "Windsor Building, Main entrance",
+     "dir": 335.3,
+     "steps": false
+    },
+    {
+     "t": "Library, Davison Building",
+     "m": 216,
+     "min": 3,
+     "to": "Davison Building, Main entrance",
+     "dir": 335.3,
+     "steps": true
+    },
+    {
+     "t": "Computer Centre",
+     "m": 245,
+     "min": 3,
+     "to": "Computer Centre, Main entrance",
+     "dir": 335.3,
+     "steps": false
+    },
+    {
+     "t": "George Eliot Reception",
+     "m": 253,
+     "min": 3,
+     "to": "George Eliot Centre and George Eliot, Block E, Main entrance and reception",
+     "dir": 315.1,
+     "steps": false
+    },
+    {
+     "t": "Moore Building",
+     "m": 255,
+     "min": 3,
+     "to": "Moore Building, Main entrance",
+     "dir": 335.3,
+     "steps": false
+    },
+    {
+     "t": "The Hub",
+     "m": 601,
+     "min": 8,
+     "to": "The Hub, Main entrance",
+     "dir": 335.3,
+     "steps": true
+    }
+   ]
+  },
+  {
+   "at": [
+    -177.3,
+    -109.3
+   ],
+   "arms": [
+    {
+     "t": "Founder's Building",
+     "m": 70,
+     "min": 1,
+     "to": "Founder's Building, north gate",
+     "dir": 225.3,
+     "steps": false
+    },
+    {
+     "t": "Egham Hill bus stops",
+     "m": 120,
+     "min": 2,
+     "to": "Bus stop, Royal Holloway College at (-214, -138)",
+     "dir": 249.4,
+     "steps": false
+    },
+    {
+     "t": "Windsor Building",
+     "m": 130,
+     "min": 2,
+     "to": "Windsor Building, Main entrance",
+     "dir": 44.7,
+     "steps": false
+    },
+    {
+     "t": "Library, Davison Building",
+     "m": 146,
+     "min": 2,
+     "to": "Davison Building, Main entrance",
+     "dir": 44.7,
+     "steps": true
+    },
+    {
+     "t": "Computer Centre",
+     "m": 168,
+     "min": 2,
+     "to": "Computer Centre, Main entrance",
+     "dir": 44.7,
+     "steps": false
+    },
+    {
+     "t": "Moore Building",
+     "m": 178,
+     "min": 2,
+     "to": "Moore Building, Main entrance",
+     "dir": 44.7,
+     "steps": false
+    },
+    {
+     "t": "Horton Building",
+     "m": 251,
+     "min": 3,
+     "to": "Horton Building, Main entrance",
+     "dir": 44.7,
+     "steps": false
+    },
+    {
+     "t": "The Hub",
+     "m": 535,
+     "min": 7,
+     "to": "The Hub, Main entrance",
+     "dir": 168.8,
+     "steps": true
+    }
+   ]
+  },
+  {
+   "at": [
+    -192.9,
+    -105.2
+   ],
+   "arms": [
+    {
+     "t": "Founder's Building",
+     "m": 76,
+     "min": 1,
+     "to": "Founder's Building, north gate",
+     "dir": 96.5,
+     "steps": false
+    },
+    {
+     "t": "Windsor Building",
+     "m": 142,
+     "min": 2,
+     "to": "Windsor Building, Main entrance",
+     "dir": 92.0,
+     "steps": false
+    },
+    {
+     "t": "Library, Davison Building",
+     "m": 159,
+     "min": 2,
+     "to": "Davison Building, Main entrance",
+     "dir": 92.0,
+     "steps": true
+    },
+    {
+     "t": "Computer Centre",
+     "m": 188,
+     "min": 2,
+     "to": "Computer Centre, Main entrance",
+     "dir": 92.0,
+     "steps": false
+    },
+    {
+     "t": "Moore Building",
+     "m": 198,
+     "min": 2,
+     "to": "Moore Building, Main entrance",
+     "dir": 92.0,
+     "steps": false
+    },
+    {
+     "t": "Horton Building",
+     "m": 272,
+     "min": 3,
+     "to": "Horton Building, Main entrance",
+     "dir": 92.0,
+     "steps": false
+    },
+    {
+     "t": "The Hub",
+     "m": 545,
+     "min": 7,
+     "to": "The Hub, Main entrance",
+     "dir": 92.0,
+     "steps": true
+    },
+    {
+     "t": "Egham Hill bus stops",
+     "m": 100,
+     "min": 1,
+     "to": "Bus stop, Royal Holloway College at (-214, -138)",
+     "dir": 274.1,
+     "steps": false
+    }
+   ]
+  },
+  {
+   "at": [
+    -135.5,
+    136.1
+   ],
+   "arms": [
+    {
+     "t": "Founder's Building",
+     "m": 112,
+     "min": 1,
+     "to": "Founder's Building, south gate",
+     "dir": 357.9,
+     "steps": true
+    },
+    {
+     "t": "Tennis courts",
+     "m": 281,
+     "min": 4,
+     "to": "Tennis courts",
+     "dir": 357.9,
+     "steps": true
+    },
+    {
+     "t": "Library, Davison Building",
+     "m": 294,
+     "min": 4,
+     "to": "Davison Building, Main entrance",
+     "dir": 357.9,
+     "steps": true
+    },
+    {
+     "t": "Windsor Building",
+     "m": 304,
+     "min": 4,
+     "to": "Windsor Building, Main entrance",
+     "dir": 357.9,
+     "steps": true
+    },
+    {
+     "t": "Egham Hill bus stops",
+     "m": 393,
+     "min": 5,
+     "to": "Bus stop, Royal Holloway College at (-214, -138)",
+     "dir": 357.9,
+     "steps": true
+    },
+    {
+     "t": "Computer Centre",
+     "m": 436,
+     "min": 5,
+     "to": "Computer Centre, Main entrance",
+     "dir": 357.9,
+     "steps": true
+    },
+    {
+     "t": "Bedford Building",
+     "m": 440,
+     "min": 5,
+     "to": "Bedford Building, Main entrance",
+     "dir": 357.9,
+     "steps": true
+    },
+    {
+     "t": "The Hub",
+     "m": 504,
+     "min": 6,
+     "to": "The Hub, Main entrance",
+     "dir": 357.9,
+     "steps": true
+    }
+   ]
+  },
+  {
+   "at": [
+    -43.9,
+    -166.1
+   ],
+   "arms": [
+    {
+     "t": "Windsor Building",
+     "m": 87,
+     "min": 1,
+     "to": "Windsor Building, Main entrance",
+     "dir": 213.8,
+     "steps": true
+    },
+    {
+     "t": "Library, Davison Building",
+     "m": 96,
+     "min": 1,
+     "to": "Davison Building, Main entrance",
+     "dir": 213.8,
+     "steps": false
+    },
+    {
+     "t": "Computer Centre",
+     "m": 103,
+     "min": 1,
+     "to": "Computer Centre, Main entrance",
+     "dir": 213.8,
+     "steps": false
+    },
+    {
+     "t": "Founder's Building",
+     "m": 258,
+     "min": 3,
+     "to": "Founder's Building, north gate",
+     "dir": 213.8,
+     "steps": false
+    },
+    {
+     "t": "The Hub",
+     "m": 416,
+     "min": 5,
+     "to": "The Hub, Main entrance",
+     "dir": 213.8,
+     "steps": true
+    },
+    {
+     "t": "Horton Building",
+     "m": 96,
+     "min": 1,
+     "to": "Horton Building, Main entrance",
+     "dir": 30.5,
+     "steps": false
+    },
+    {
+     "t": "Moore Building",
+     "m": 108,
+     "min": 1,
+     "to": "Moore Building, Main entrance",
+     "dir": 30.5,
+     "steps": true
+    },
+    {
+     "t": "Bedford Building",
+     "m": 155,
+     "min": 2,
+     "to": "Bedford Building, Main entrance",
+     "dir": 30.5,
+     "steps": true
+    }
+   ]
+  },
+  {
+   "at": [
+    169.1,
+    -66.9
+   ],
+   "arms": [
+    {
+     "t": "Shilling Building",
+     "m": 87,
+     "min": 1,
+     "to": "Shilling Building, Main entrance",
+     "dir": 16.5,
+     "steps": false
+    },
+    {
+     "t": "Queen's Building",
+     "m": 152,
+     "min": 2,
+     "to": "Queen's Building, Main entrance",
+     "dir": 16.5,
+     "steps": false
+    },
+    {
+     "t": "Bedford Building",
+     "m": 208,
+     "min": 3,
+     "to": "Bedford Building, Main entrance",
+     "dir": 16.5,
+     "steps": true
+    },
+    {
+     "t": "The Hub",
+     "m": 93,
+     "min": 1,
+     "to": "The Hub, Main entrance",
+     "dir": 163.5,
+     "steps": true
+    },
+    {
+     "t": "Runnymede 2",
+     "m": 175,
+     "min": 2,
+     "to": "Runnymede 2, Block V, Main entrance",
+     "dir": 141.2,
+     "steps": true
+    },
+    {
+     "t": "Medicine",
+     "m": 118,
+     "min": 1,
+     "to": "Medicine, Main entrance",
+     "dir": 214.8,
+     "steps": true
+    },
+    {
+     "t": "Founder's Building",
+     "m": 331,
+     "min": 4,
+     "to": "Founder's Building, south gate",
+     "dir": 297.5,
+     "steps": true
+    },
+    {
+     "t": "Library, Davison Building",
+     "m": 384,
+     "min": 5,
+     "to": "Davison Building, Main entrance",
+     "dir": 297.5,
+     "steps": true
+    }
+   ]
+  }
+ ],
+ "maps": [
+  [
+   -234.9,
+   -104,
+   3.075
+  ],
+  [
+   298.6,
+   -30.8,
+   2.249
+  ],
+  [
+   185.3,
+   -54,
+   -0.313
+  ],
+  [
+   209.3,
+   -33.8,
+   -0.278
+  ],
+  [
+   178.9,
+   162,
+   -2.542
+  ],
+  [
+   338.2,
+   36.6,
+   -1.957
+  ],
+  [
+   135.7,
+   -69.2,
+   0.325
+  ]
+ ]
+}

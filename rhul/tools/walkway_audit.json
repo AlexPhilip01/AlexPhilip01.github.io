@@ -5358,14 +5358,6 @@ null,
 "grade": 8.6
 },
 {
-"way": 711,
-"at": [
-247.2,
--462.5
-],
-"grade": 12.7
-},
-{
 "way": 713,
 "at": [
 150.1,
@@ -5452,14 +5444,6 @@ null,
 -270.9
 ],
 "grade": 13.2
-},
-{
-"way": 758,
-"at": [
-548.3,
-332.0
-],
-"grade": 9.7
 },
 {
 "way": 771,
@@ -6504,21 +6488,21 @@ null,
 "name": "George Eliot Centre and George Eliot, Block E, Rear doors to the garden",
 "kind": "door",
 "at": [
--167.3,
--222.9
+-168.3,
+-223.9
 ],
 "by": "path",
-"m": 3.5,
+"m": 3.4,
 "paved": 1.0,
 "to": [
--164.9,
--225.5
+-166.0,
+-226.5
 ],
 "building": "george-eliot-main",
-"m_gate": 238,
+"m_gate": 239,
 "road_m": 7,
 "steps": false,
-"m_no_steps": 238
+"m_no_steps": 239
 },
 {
 "name": "George Eliot Centre and George Eliot, Block E, Block E, doors E1 and E2",
@@ -8394,17 +8378,17 @@ null,
 -192.7
 ],
 "by": "road",
-"m": 10.1,
-"paved": 0.33,
+"m": 9.7,
+"paved": 0.36,
 "to": [
--466.3,
--196.5
+-479.1,
+-201.8
 ],
 "building": "B36",
-"m_gate": 366,
-"road_m": 201,
+"m_gate": 386,
+"road_m": 221,
 "steps": true,
-"m_no_steps": 561
+"m_no_steps": 514
 },
 {
 "name": "Highfield Close (no door known)",
@@ -8424,7 +8408,7 @@ null,
 "m_gate": 367,
 "road_m": 192,
 "steps": true,
-"m_no_steps": 580
+"m_no_steps": 553
 },
 {
 "name": "B38 (no door known)",
@@ -8444,27 +8428,27 @@ null,
 "m_gate": 344,
 "road_m": 181,
 "steps": true,
-"m_no_steps": 579
+"m_no_steps": 552
 },
 {
 "name": "Highfield Close (no door known)",
 "kind": "building",
 "at": [
--510.0,
--170.9
+-519.9,
+-170.1
 ],
 "by": "road",
-"m": 50.1,
-"paved": 0.57,
+"m": 13.7,
+"paved": 0.3,
 "to": [
--463.6,
--189.5
+-525.4,
+-182.7
 ],
 "building": "B39",
-"m_gate": 399,
-"road_m": 193,
+"m_gate": 440,
+"road_m": 271,
 "steps": true,
-"m_no_steps": 609
+"m_no_steps": 468
 },
 {
 "name": "Highfield Cottage (no door known)",
@@ -8950,21 +8934,21 @@ null,
 "name": "Highfield Close (no door known)",
 "kind": "building",
 "at": [
--504.4,
--142.8
+-513.7,
+-142.0
 ],
 "by": "road",
-"m": 58.1,
-"paved": 0.46,
+"m": 12.8,
+"paved": 0.42,
 "to": [
--454.9,
--173.4
+-524.4,
+-135.1
 ],
 "building": "B39-2",
-"m_gate": 388,
-"road_m": 175,
-"steps": true,
-"m_no_steps": 601
+"m_gate": 399,
+"road_m": 164,
+"steps": false,
+"m_no_steps": 399
 },
 {
 "name": "Boilerhouse (no door known)",

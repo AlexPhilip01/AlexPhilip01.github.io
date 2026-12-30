@@ -1284,8 +1284,8 @@
 "role": "Rear doors to the garden",
 "confidence": "high",
 "evidence": "AccessAble guide: George Eliot Houses E and F (photograph of the garden side: dark grey double doors with a round lamp beside them, next to Block E). That people leave by them is likely but not stated",
-"x": -168.35,
-"z": -221.85,
+"x": -169.38,
+"z": -222.88,
 "nx": 0.7071,
 "nz": -0.7071,
 "look": {
@@ -1300,16 +1300,16 @@
 "mapped": true,
 "floor": 0,
 "edge": [
-12.23,
-3.32
+10.77,
+4.79
 ],
-"moved": 0.0,
+"moved": 0.1,
 "path": {
-"m": 3.4,
+"m": 3.3,
 "kind": "path",
 "to": [
--164.94,
--225.48
+-166.02,
+-226.47
 ],
 "clear": true
 },
@@ -4406,11 +4406,11 @@
 "status": "Position inferred",
 "x": -480.75,
 "z": -177,
-"nx": 0.9433,
-"nz": -0.3319,
+"nx": -0.382,
+"nz": -0.9242,
 "edge": [
-2.86,
-2.86
+8.12,
+8.12
 ],
 "y": 1.75,
 "wall": 0,
@@ -4425,11 +4425,11 @@
 "status": "Position inferred",
 "x": -510.6,
 "z": -164.45,
-"nx": 0.9998,
-"nz": 0.0174,
+"nx": -0.0784,
+"nz": -0.9969,
 "edge": [
-5.75,
-5.75
+4.46,
+4.46
 ],
 "y": 2.4,
 "wall": 0,
@@ -5930,11 +5930,11 @@
 "status": "Position inferred",
 "x": -505.1,
 "z": -148.8,
-"nx": 0.9993,
-"nz": -0.037,
+"nx": -0.9996,
+"nz": 0.0286,
 "edge": [
-5.4,
-5.4
+5.25,
+5.25
 ],
 "y": 2.4,
 "wall": 0,

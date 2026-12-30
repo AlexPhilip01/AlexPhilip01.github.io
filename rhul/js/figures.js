@@ -2,7 +2,7 @@
 import { T, mulberry32, mergeGeometries } from './util.js';
 
 const box = (w, h, d, x = 0, y = 0, z = 0) => { const g = new T.BoxGeometry(w, h, d); g.translate(x, y, z); return g; }, cyl = (a, b, h, y) => { const g = new T.CylinderGeometry(a, b, h, 8); g.translate(0, y, 0); return g; }, ball = (r, y, sx = 1, sy = 1, sz = 1, z = 0) => { const g = new T.SphereGeometry(r, 10, 8); g.scale(sx, sy, sz); g.translate(0, y, z); return g; };
-const PARTS = { // every part hangs from its joint
+export const PARTS = { // every part hangs from its joint
   torso: () => mergeGeometries([cyl(0.2, 0.155, 0.46, 0.27), ball(0.2, 0.5, 1, 0.45, 0.8), cyl(0.155, 0.165, 0.12, 0.02)]), head: () => mergeGeometries([ball(0.105, 0.13, 0.9, 1.16, 1), cyl(0.048, 0.052, 0.1, 0.0)]), hair: () => ball(0.113, 0.165, 0.93, 0.95, 1.02, -0.014),
   thigh: () => cyl(0.082, 0.062, 0.44, -0.21), shin: () => mergeGeometries([cyl(0.058, 0.042, 0.42, -0.2)]), shoe: () => box(0.09, 0.07, 0.25, 0, -0.43, 0.05), arm: () => mergeGeometries([cyl(0.055, 0.04, 0.54, -0.25), ball(0.043, -0.55)]), bag: () => box(0.28, 0.4, 0.14, 0, 0.3, -0.24)
 };

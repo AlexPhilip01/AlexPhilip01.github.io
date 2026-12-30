@@ -648,6 +648,11 @@ for r in M26.get('surveyed_roads', []):
     m = np.zeros(cls.shape, np.uint8); cv2.polylines(m, [(np.array([new_to_grid(x, z) for x, z in r['pts']]) * 16).round().astype(np.int32)], False, 1, max(1, int(round(r['w'] / CELL_M))), cv2.LINE_8, 4); cls[(m > 0) & (bcells == 0) & ((cls != 0) | r.get('outside', False))] = 3
 # Phase 4D: the carriageway and the footpaths are drawn again from their mapped lines (tools/road_network.py); the trace above only lends its widths
 import road_network as RN
+# Phase 5B: the raster is widened to take in the streets round the campus (x -700 to 800, z -700 to 440); the cells themselves do not move
+_c = [new_to_grid(x, z) for x in (-700, 800) for z in (-700, 440)]; _l, _t = (max(0, math.ceil(-min(q[k] for q in _c))) for k in (0, 1)); _r, _b = max(0, math.ceil(max(q[0] for q in _c)) - GRID['w']), max(0, math.ceil(max(q[1] for q in _c)) - GRID['h'])
+_pad = lambda m, v=0: np.pad(m, ((_t, _b), (_l, _r)), constant_values=v)
+cls, bcells, keepout = _pad(cls), _pad(bcells), _pad(keepout); GRID['c'], GRID['f'] = GRID['c'] - GRID['a'] * _l - GRID['b'] * _t, GRID['f'] - GRID['d'] * _l - GRID['e'] * _t; GRID['h'], GRID['w'] = cls.shape; GH, GW = cls.shape
+for r in M26['access']: r['g'] = [[p[0] + _l, p[1] + _t] for p in r['g']]
 _c0 = cls.copy()
 def _is_road(x, z):
     gx, gy = new_to_grid(x, z); gx, gy = int(round(gx)), int(round(gy)); return 0 <= gx < cls.shape[1] and 0 <= gy < cls.shape[0] and _c0[gy, gx] == 3

@@ -10,17 +10,30 @@ One row for each mapped road, barrier and gate in the model. Made by `tools/writ
 
 | Way | Road | From | To | Length | Width | Elevation | Direction | Access | Joined at | Line eased | Mapped |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 3 | South Road | (-469, -206) | (-205, -303) | 282 m | 6.5 m | 61.8 to 59.2 | both | public | one end | – | 2025-05-05 |
+| 3 | South Road | (-548, -171) | (-205, -303) | 368 m | 6.5 m | 62.2 to 59.2 | both | public | both ends | – | 2025-05-05 |
+| 4 | Greenacre Court | (-497, -195) | (-480, -235) | 52 m | 6 m | 61.9 to 58.6 | both | public | one end | – | 2020-02-04 |
+| 5 | Alexandra Road | (-426, -222) | (-568, -404) | 275 m | 6 m | 61.4 to 63.7 | both | public | one end | – | 2026-07-10 |
+| 6 | Armstrong Road | (-365, -243) | (-452, -474) | 247 m | 6 m | 59.5 to 63.8 | both | public | both ends | – | 2025-05-05 |
+| 7 | Victoria Street | (-577, -458) | (-254, -498) | 326 m | 7 m | 64.1 to 61.7 | both | public | one end | – | 2025-05-05 |
+| 8 | Albert Road | (-275, -279) | (-331, -489) | 220 m | 6 m | 58.6 to 62.5 | both | public | both ends | – | 2025-05-05 |
 | 12 | Prune Hill | (-270, 230) | (-244, 228) | 26 m | 7 m | 55.6 to 55.0 | one way | public | both ends | – | 2018-11-05 |
+| 16 | Simons Walk | (-401, 54) | (-415, 62) | 16 m | 6 m | 59.1 to 59.1 | both | public | both ends | – | 2025-01-04 |
+| 18 | St. Cuthbert's Close | (-235, -445) | (-116, -476) | 129 m | 5 m | 59.9 to 60.0 | both | public | both ends | – | 2021-05-09 |
+| 22 | Harvest Road | (-205, -303) | (-254, -498) | 203 m | 6 m | 59.2 to 61.7 | both | public | both ends | – | 2025-05-05 |
 | 23 | Chestnut Drive | (-1, -327) | (-10, -340) | 16 m | 7 m | 53.7 to 54.9 | both | public | both ends | – | 2018-11-05 |
 | 28 | Egham Hill | (29, -341) | (194, -434) | 191 m | 8 m | 53.2 to 46.5 | both | public | both ends | – | 2026-02-25 |
+| 88 | Alexandra Court | (-511, -280) | (-452, -294) | 61 m | 6 m | 59.4 to 59.6 | both | public | one end | – | 2026-03-22 |
+| 107 | Harvest Road | (-254, -498) | (-320, -690) | 203 m | 6 m | 61.7 to 66.5 | both | public | one end | – | 2022-03-04 |
 | 114 | Egham Hill | (-342, -57) | (-429, 9) | 109 m | 9 m | 60.4 to 60.5 | one way | public | both ends | – | 2025-01-04 |
 | 115 | Egham Hill | (-413, -12) | (-342, -57) | 84 m | 9 m | 60.6 to 60.4 | one way | public | both ends | – | 2025-01-04 |
+| 207 | St Jude's Road | (-568, -201) | (-478, -63) | 164 m | 10 m | 62.5 to 61.2 | both | public | one end | – | 2025-01-04 |
+| 208 | Victoria Mews | (-478, -63) | (-519, -37) | 49 m | 6 m | 61.2 to 60.7 | both | public | one end | – | 2025-01-04 |
 | 209 | London Road | (-477, 35) | (-433, 3) | 54 m | 10 m | 60.5 to 60.5 | one way | public | both ends | – | 2025-01-04 |
 | 210 | London Road | (-525, 74) | (-477, 35) | 62 m | 8 m | 60.5 to 60.5 | one way | public | both ends | – | 2025-01-04 |
 | 217 | Prune Hill | (96, 243) | (-239, 226) | 338 m | 6.5 m | 37.9 to 54.8 | both | public | both ends | – | 2026-05-10 |
-| 223 | Bakeham Lane | (-381, 88) | (-241, 262) | 229 m | 7 m | 58.6 to 54.8 | both | public | one end | – | 2026-05-10 |
+| 223 | Bakeham Lane | (-381, 88) | (-258, 430) | 399 m | 7 m | 58.6 to 53.0 | both | public | one end | – | 2026-05-10 |
 | 224 | Bakeham Lane | (-383, 86) | (-401, 54) | 37 m | 8 m | 58.6 to 59.1 | both | public | both ends | – | 2026-05-10 |
+| 225 | Simons Walk | (-415, 62) | (-385, 430) | 420 m | 6 m | 59.1 to 56.6 | both | public | both ends | – | 2022-05-14 |
 | 270 | London Road | (-429, 9) | (-525, 74) | 116 m | 8 m | 60.5 to 60.5 | one way | public | both ends | – | 2025-01-04 |
 | 272 | Bakeham Lane | (-401, 54) | (-429, 9) | 53 m | 8 m | 59.1 to 60.5 | both | public | both ends | – | 2026-05-10 |
 | 274 | Prune Hill | (-239, 226) | (-255, 240) | 22 m | 7 m | 54.8 to 55.4 | both | public | both ends | – | 2018-11-05 |
@@ -28,21 +41,31 @@ One row for each mapped road, barrier and gate in the model. Made by `tools/writ
 | 276 | Harvest Road | (-181, -172) | (-190, -197) | 27 m | 5.5 m | 57.7 to 57.7 | one way | public | both ends | – | 2026-02-25 |
 | 277 | Harvest Road | (-190, -197) | (-196, -246) | 50 m | 6 m | 57.7 to 58.3 | both | public | both ends | – | 2018-11-05 |
 | 279 | Harvest Road | (-196, -246) | (-205, -303) | 58 m | 5.5 m | 58.3 to 59.2 | one way | public | both ends | – | 2022-05-14 |
+| 301 | St. Cuthbert's Close | (-116, -476) | (-99, -440) | 44 m | 5 m | 60.0 to 59.7 | both | public | one end | – | 2020-02-04 |
 | 368 | Bakeham Lane | (-383, 86) | (-381, 88) | 3 m | 6 m | 58.6 to 58.6 | both | public | both ends | – | 2021-09-20 |
 | 415 | Chestnut Drive | (-10, -340) | (-19, -388) | 52 m | 7 m | 54.9 to 57.6 | both | public | one end | – | 2023-12-17 |
 | 433 | St Jude's Road | (-456, -29) | (-433, 3) | 41 m | 8 m | 60.8 to 60.5 | one way | public | both ends | – | 2025-12-04 |
 | 434 | Egham Hill | (-433, 3) | (-413, -12) | 25 m | 9 m | 60.5 to 60.6 | one way | public | both ends | – | 2025-01-04 |
 | 435 | Egham Hill | (-342, -57) | (-257, -118) | 105 m | 9 m | 60.4 to 59.3 | both | public | both ends | – | 2025-01-05 |
 | 436 | St Jude's Road | (-433, 3) | (-429, 9) | 7 m | 10 m | 60.5 to 60.5 | both | public | both ends | – | 2025-01-05 |
-| 441 | St Jude's Road | (-478, -63) | (-456, -29) | 40 m | 10 m | 61.2 to 60.8 | both | public | one end | – | 2025-12-04 |
+| 441 | St Jude's Road | (-478, -63) | (-456, -29) | 40 m | 10 m | 61.2 to 60.8 | both | public | both ends | – | 2025-12-04 |
 | 442 | Primary | (-433, 3) | (-456, -29) | 42 m | 8 m | 60.5 to 60.8 | one way | public | both ends | – | 2025-12-04 |
 | 443 | Egham Hill | (-1, -327) | (29, -341) | 33 m | 9 m | 53.7 to 53.2 | both | public | both ends | – | 2026-02-25 |
 | 444 | Egham Hill | (-151, -196) | (-1, -327) | 199 m | 9 m | 56.7 to 53.7 | both | public | both ends | – | 2026-02-25 |
 | 445 | Egham Hill | (-181, -172) | (-151, -196) | 39 m | 9.5 m | 57.7 to 56.7 | both | public | both ends | – | 2026-02-25 |
 | 446 | Egham Hill | (-257, -118) | (-181, -172) | 92 m | 9 m | 59.3 to 57.7 | both | public | both ends | – | 2026-02-25 |
-| 693 | Prune Hill | (345, 280) | (323, 274) | 23 m | 5 m | 17.9 to 18.7 | both | public | one end | – | 2026-05-10 |
+| 545 | Spring Rise | (468, -59) | (767, -561) | 757 m | 4.9 m | 17.0 to 16.9 | both | public | one end | – | 2026-07-09 |
+| 546 | Ripley Avenue | (443, -244) | (680, -188) | 244 m | 6 m | 20.0 to 17.0 | both | public | both ends | – | 2020-01-15 |
+| 547 | Lynwood Avenue | (468, -59) | (577, -213) | 191 m | 6 m | 17.0 to 16.7 | both | public | both ends | – | 2020-01-15 |
+| 548 | The Crescent | (481, -362) | (733, -542) | 424 m | 4.7 m | 20.5 to 16.8 | both | public | both ends | – | 2022-03-13 |
+| 549 | Spring Avenue | (733, -542) | (573, -332) | 284 m | 6 m | 16.8 to 16.9 | both | public | both ends | – | 2022-03-13 |
+| 550 | Nobles Way | (511, 34) | (680, -188) | 281 m | 6 m | 16.5 to 17.0 | both | public | one end | – | 2023-04-22 |
+| 551 | Moore Grove Crescent | (581, -50) | (526, 20) | 246 m | 6 m | 16.4 to 16.4 | both | public | both ends | – | 2023-04-22 |
+| 552 | Nightingale Shott | (631, -109) | (676, -80) | 53 m | 6 m | 16.9 to 16.6 | both | public | one end | – | 2020-11-17 |
+| 567 | Prune Hill | (619, 430) | (544, 340) | 120 m | 5 m | 15.6 to 16.6 | both | public | one end | – | 2026-05-10 |
+| 693 | Prune Hill | (544, 340) | (323, 274) | 232 m | 5 m | 16.6 to 18.7 | both | public | both ends | – | 2026-05-10 |
 | 694 | Prune Hill | (323, 274) | (96, 243) | 231 m | 4.5 m | 18.7 to 37.9 | both | public | both ends | – | 2026-05-10 |
-| 714 | Egham Hill | (194, -434) | (236, -461) | 49 m | 9 m | 46.5 to 44.6 | both | public | one end | – | 2025-05-21 |
+| 714 | Egham Hill | (194, -434) | (400, -559) | 241 m | 9 m | 46.5 to 37.7 | both | public | one end | – | 2025-05-21 |
 | 2 | Highfield Road | (-469, -206) | (-260, -178) | 315 m | 4.5 m | 61.8 to 59.4 | one way | campus | both ends | – | 2026-10-23 |
 | 14 | Service road | (46, -276) | (69, -253) | 33 m | 5 m | 50.2 to 49.5 | both | public | one end | – | 2026-03-13 |
 | 21 | Service road | (-143, 88) | (-209, -65) | 214 m | 7 m | 53.1 to 56.7 | both | restricted | one end | – | 2026-11-13 |
@@ -162,8 +185,8 @@ Position and length: verified (mapped). Wall heights come from the laser survey 
 | 405 | hedge | (-75, -322) | (-67, -332) | 13 m | 13 m | 1.4 m | – | – | – | 5.9 m from way 278 | 2023-12-17 |
 | 408 | wall | (-131, -224) | (-15, -328) | 156 m | 155 m | 1.1 m | brick | verified (mapped) | (-131, -224) 2.3 m gate, private | 3.3 m from way 444 | 2023-12-17 |
 | 409 | wall | (-192, -244) | (-131, -224) | 116 m | 115 m | 1.0 m | brick | verified (mapped) | (-131, -224) 2.3 m gate, private | 0.2 m from way 377 | 2023-12-17 |
-| 410 | wall | (-192, -252) | (-203, -346) | 95 m | 95 m | 1.5 m | brick | verified (mapped) | – | 1.9 m from way 377 | 2023-12-17 |
-| 413 | fence | (-202, -333) | (-203, -346) | 53 m | 53 m | 1.25 m | metal railing | estimated | – | – | 2023-12-17 |
+| 410 | wall | (-192, -252) | (-203, -346) | 95 m | 95 m | 1.5 m | brick | verified (mapped) | – | 1.6 m from way 22 | 2023-12-17 |
+| 413 | fence | (-202, -333) | (-203, -346) | 53 m | 53 m | 1.25 m | metal railing | estimated | – | 1.9 m from way 22 | 2023-12-17 |
 | 416 | fence | (-15, -328) | (-16, -339) | 10 m | 10 m | 1.25 m | metal railing | estimated | – | 1.5 m from way 278 | 2023-12-17 |
 | 417 | fence | (-185, -253) | (-192, -252) | 7 m | 4 m | 1.25 m | metal railing | estimated | (-187, -253) 2.3 m way through | 2.4 m from way 279 | 2025-10-22 |
 | 432 | wall | (33, -351) | (55, -358) | 23 m | 23 m | 1.0 m | brick | estimated | – | 0.4 m from way 430 | 2025-01-03 |
@@ -182,7 +205,7 @@ Position and length: verified (mapped). Wall heights come from the laser survey 
 | 630 | guard rail | (141, 66) | (145, 74) | 9 m | 9 m | 1.25 m | metal railing | estimated | – | 0.0 m from way 555 | 2026-02-07 |
 | 631 | fence | (575, 222) | (322, 261) | 337 m | 329 m | 1.25 m | metal railing | estimated | (326, 262) 6.6 m gate | 0.0 m from way 760 | 2021-06-30 |
 | 638 | fence | (183, 60) | (183, 60) | 104 m | 100 m | 1.25 m | metal railing | estimated | (149, 40) 2.3 m way through; (161, 56) 2.3 m way through | 0.0 m from way 555 | 2026-02-28 |
-| 650 | fence | (540, 334) | (620, 174) | 178 m | 178 m | 2.0 m | metal railing | photographs | – | – | 2021-03-02 |
+| 650 | fence | (540, 334) | (620, 174) | 178 m | 178 m | 2.0 m | metal railing | photographs | – | 2.3 m from way 693 | 2021-03-02 |
 | 673 | guard rail | (150, 73) | (148, 64) | 9 m | 9 m | 1.25 m | metal railing | estimated | – | 0.0 m from way 555 | 2026-02-07 |
 | 677 | hedge | (127, -255) | (107, -275) | 30 m | 30 m | 1.7 m | – | – | – | 12.8 m from way 555 | 2021-02-27 |
 | 683 | wall | (154, -25) | (152, -26) | 3 m | 3 m | 0.9 m | brick | estimated | – | 0.0 m from way 555 | 2014-02-06 |
@@ -194,9 +217,9 @@ Position and length: verified (mapped). Wall heights come from the laser survey 
 | 783 | fence | (379, 92) | (396, 56) | 43 m | 40 m | 1.25 m | metal railing | estimated | (393, 62) 2.3 m gate, locked | 0.0 m from way 565 | 2021-06-30 |
 | 784 | fence | (376, 106) | (379, 98) | 8 m | 8 m | 1.25 m | metal railing | estimated | – | 4.4 m from way 565 | 2021-06-30 |
 | 785 | fence | (362, 124) | (371, 118) | 11 m | 11 m | 1.25 m | metal railing | estimated | – | 2.5 m from way 565 | 2021-06-30 |
-| 787 | fence | (361, 203) | (351, 276) | 92 m | 90 m | 1.25 m | metal railing | estimated | (369, 206) 2.3 m gate | 3.4 m from way 761 | 2021-06-30 |
-| 788 | fence | (460, -52) | (457, 26) | 142 m | 142 m | 1.25 m | metal railing | estimated | – | 10.9 m from way 621 | 2022-03-04 |
-| 789 | fence | (402, -40) | (456, -54) | 57 m | 57 m | 1.25 m | metal railing | estimated | – | – | 2021-06-30 |
+| 787 | fence | (361, 203) | (351, 276) | 92 m | 90 m | 1.25 m | metal railing | estimated | (369, 206) 2.3 m gate | 3.1 m from way 693 | 2021-06-30 |
+| 788 | fence | (460, -52) | (457, 26) | 142 m | 142 m | 1.25 m | metal railing | estimated | – | 6.3 m from way 545 | 2022-03-04 |
+| 789 | fence | (402, -40) | (456, -54) | 57 m | 57 m | 1.25 m | metal railing | estimated | – | 7.3 m from way 545 | 2021-06-30 |
 | 790 | fence | (407, -5) | (396, -34) | 48 m | 45 m | 1.25 m | metal railing | estimated | (401, -10) 2.3 m gate | – | 2021-06-30 |
 | 860 | wall | (171, -434) | (133, -403) | 50 m | 50 m | 1.5 m | brick | estimated | – | 0.0 m from way 686 | 2025-08-10 |
 | 861 | wall | (174, -437) | (210, -454) | 40 m | 40 m | 1.1 m | brick | estimated | – | 0.0 m from way 686 | 2025-08-10 |
@@ -206,7 +229,7 @@ Position and length: verified (mapped). Wall heights come from the laser survey 
 | 870 | guard rail | (156, 96) | (153, 86) | 10 m | 10 m | 1.25 m | metal railing | estimated | – | 0.0 m from way 605 | 2026-02-07 |
 | 902 | fence | (220, -414) | (242, -456) | 123 m | 123 m | 1.25 m | metal railing | estimated | – | 0.4 m from way 572 | 2026-08-21 |
 | 903 | fence | (214, -417) | (212, -436) | 23 m | 23 m | 1.25 m | metal railing | estimated | – | 0.4 m from way 572 | 2026-08-13 |
-| 905 | wall | (210, -423) | (242, -456) | 53 m | 53 m | 1.1 m | brick | verified (mapped) | – | 2.9 m from way 714 | 2026-08-21 |
+| 905 | wall | (210, -423) | (242, -456) | 53 m | 53 m | 1.1 m | brick | verified (mapped) | – | 2.8 m from way 714 | 2026-08-21 |
 
 ## Gates
 

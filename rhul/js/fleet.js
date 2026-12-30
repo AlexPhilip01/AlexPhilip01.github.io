@@ -2,7 +2,7 @@
 // visitor's car, moved to the left of two-way roads, and driven with the front axle on the path and the rear axle trailing behind it.
 // What is documented and what is invented for the scene is set out in PHASE4E_EVIDENCE.md.
 import { T, clamp } from './util.js';
-import { makePath, Agent, giveWays } from './drive.js';
+import { makePath, Agent, giveWays, roundabouts } from './drive.js';
 import * as MT from './materials.js';
 import { buildBus, buildCarModel, decal, BUS } from './vehicles.js';
 import { buildPassengers } from './passengers.js';
@@ -51,7 +51,7 @@ export function buildFleet({ data, env, scene, terrain, router, lc, grid, juncti
       bus.doors(B.door); }
   }
   // two of our vehicles waiting for each other: after a while one is let through
-  function hold(a, dt) { if (a.v < 0.1 && !a.red && a.blocked && !a.blocked.red && a.blocked.prio !== undefined && a.blocked.v < 0.1 && a.blocked.mode !== 'board' && !a.blocked.paused && !a.blocked.yielding && a.blocked.blocked === a) a.held += dt; else a.held = 0; if (a.held > 9) { a.held = 0; a.ghost = 4; a.ghosts = (a.ghosts || 0) + 1; } a.ghost = Math.max(0, a.ghost - dt); }
+  function hold(a, dt) { if (a.v < 0.1 && !a.red && a.blocked && !a.blocked.red && a.blocked.prio !== undefined && a.blocked.v < 0.1 && a.blocked.mode !== 'board' && !a.blocked.paused && !a.blocked.yielding && (a.blocked.blocked === a || a.blocked.zoneWait === a)) a.held += dt; else a.held = 0; if (a.held > 9) { a.held = 0; a.ghost = 4; a.ghostOf = a.blocked; a.ghosts = (a.ghosts || 0) + 1; } a.ghost = Math.max(0, a.ghost - dt); }
 
   // ---------------------------------------------------------------- three security cars, each with a patrol of its own
   const paint = MT.std('patrol:white', { color: '#f3f3f0', rough: 0.28, metal: 0.08, envI: 0.95 });
@@ -69,14 +69,7 @@ export function buildFleet({ data, env, scene, terrain, router, lc, grid, juncti
   const cars = patrols.map((q, i) => { const model = buildCarModel('patrol', { paint, trim: 'chrome', badge: false, livery, beacon: true, sill: true }); model.root.name = q.name; const p = makePath(router, a30, q.way, { wb: model.axles[0] - model.axles[1], grid, half: 1.25, junction, lat: 1.6, cruise: 6.2, fast: 10.5, loop: true }), a = new Agent(q.name, model, p, terrain, i + 1); a.where = q.where; a.s = p.nearest(...q.at); a.lights = junction.lightsOn(p); a.gives = giveWays(p); a.pauses = q.pause.map(w => ({ s: p.nearest(...w), t: 0 })); a.pose(); scene.add(model.root); return a; });
   const agents = [B, ...cars];
   // giving way at the mini-roundabouts: one security car at a time, the next waits at the line
-  const zones = (data.roads.rounds || []).map(r => ({ x: r.x, z: r.z, r: 15, by: null }));
-  function giveWay(a) {
-    let free = 99; for (const q of zones) {
-      const d = u => { const p = a.path.at(a.s + u); return Math.hypot(p[0] - q.x, p[1] - q.z); }, inside = d(0) < q.r || d(-a.len - 1) < q.r;
-      if (q.by === a) { if (!inside && !(d(5) < q.r) && !(d(10) < q.r)) q.by = null; continue; }
-      let e = 0; while (e < 12 && d(e) >= q.r) e += 1; if (e >= 12) continue; if (!q.by) q.by = a; else if (!inside) free = Math.min(free, e - 1);
-    } return free;
-  }
+  const giveWay = roundabouts(router);
   // a short stop at chosen places on the patrol, at the side of the road
   function halt(a, dt) { let v = 99; a.paused = a.pauses.some(q => q.t > 0); for (const q of a.pauses) { let d = q.s - a.s; if (d < -30) d += a.path.L; if (q.t > 0) { if (a.v < 0.05) q.t -= dt; if (q.t > 0) v = 0; else q.t = -1; } else if (q.t < 0) { if (d > 40 || d < -10) q.t = 0; } else if (d >= 0 && d < 30) { v = Math.min(v, Math.sqrt(2 * 1.3 * d)); if (d < 0.3) q.t = 12; } } return v; }
   function patrol(a, dt, others) { const cap = a.path.at(a.s)[3], clear = Math.min(a.clearAhead(others, 24), giveWay(a) + 2.5); a.drive(dt, Math.min(cap, a.atLights(), a.atGiveWays(others), halt(a, dt), Math.sqrt(2 * 1.8 * Math.max(0, clear - 2.5))), 1.3, 3.2); hold(a, dt); }

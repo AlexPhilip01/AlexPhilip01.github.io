@@ -10,7 +10,7 @@
   "step": 3.0,
   "w": 501,
   "h": 381,
-  "min_m": 15.21,
+  "min_m": 15.23,
   "max_m": 67.18,
   "mean_m": 42.31
  },
@@ -31,9 +31,9 @@
    "ground_below_m": 26.72
   },
   "roads": {
-   "area_m2": 79412,
-   "change_median_m": 0.03,
-   "change_p95_m": 0.15,
+   "area_m2": 117426,
+   "change_median_m": 0.029,
+   "change_p95_m": 0.13,
    "change_max_m": 2.6
   },
   "footpaths": {
@@ -111,8 +111,8 @@
   }
  },
  "resampling_change_m": {
-  "median": 0.006,
-  "p95": 0.06
+  "median": 0.007,
+  "p95": 0.07
  },
  "control_points": [
   {
