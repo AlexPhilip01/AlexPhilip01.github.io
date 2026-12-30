@@ -1,7 +1,7 @@
 // RHUL Campus Drive: entry point. Builds the scene from rhul/data/campus.json and runs the app loop.
 import { dataFile, T, clamp, distToSegment, nextFrame, ringCentroid, pointInPoly, ringArea, flatten } from './util.js';
 import * as MT from './materials.js';
-import { makeLandcover, buildGround, buildKerbs, buildMarkings, buildPonds, CLS } from './ground.js';
+import { makeLandcover, buildGround, buildKerbs, buildIronwork, buildMarkings, buildPonds, CLS } from './ground.js';
 import { buildFounders } from './founders.js';
 import { buildBuildings, ARCH } from './buildings.js';
 import { buildFurniture, buildEntrance, buildExtras } from './landscape.js';
@@ -89,7 +89,7 @@ async function main() {
   const under = env.underpass ? new Underpass(env.underpass, terrain) : null; // before the ground is drawn: it leaves out the cells over the path
   if (square) square.attach();
   const ground = buildGround(data, lc, terrain, env); scene.add(ground.group); if (under) { let gm = null; ground.group.traverse(o => { if (o.name === 'terrain:near') gm = gm || o.material; }); scene.add(under.build(gm)); ground.near = gm; }
-  scene.add(buildKerbs(data, terrain, env)); const markings = buildMarkings(data, terrain, env); scene.add(markings);
+  scene.add(buildKerbs(data, terrain, env)); if (!isPhone) scene.add(buildIronwork(data, terrain, lc)); const markings = buildMarkings(data, terrain, env); scene.add(markings);
   const nearby = () => { for (const [o, x, z, d] of markings.userData.near || []) o.visible = Math.hypot(camera.position.x - x, camera.position.y - terrain.surface(x, z), camera.position.z - z) < d; };
   const ponds = buildPonds(data, terrain); scene.add(ponds);
   progress("Building Founder's Building…", 0.25); await nextFrame();

@@ -91,6 +91,14 @@ uniform sampler2D tSplat, tSplat2, tGrass, tLitter, tAsphalt, tPaving, tGravel, 
 uniform vec4 gInv, gOff, gDisc[3]; uniform vec2 gFound;
 uniform float uRelief; float roughOut; vec4 gW; // weights of road, paving, path and wood, for the relief
 vec3 tex(sampler2D t, vec2 uv) { return sRGBToLinear(texture2D(t, uv)).rgb; }
+float wh(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float wn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(wh(i), wh(i + vec2(1.0, 0.0)), f.x), mix(wh(i + vec2(0.0, 1.0)), wh(i + vec2(1.0, 1.0)), f.x), f.y); }
+// wear of tarmac: x tone, y roughness. Reinstated patches with a sealed joint, narrow trenches, fine cracks, drips of oil. Where they lie is invented
+vec2 wear(vec2 w, float zd) { float tone = 1.0, ro = 0.0, aa = max(fwidth(w.x) + fwidth(w.y), 0.004);
+  for (int i = 0; i < 2; i++) { float S = i == 0 ? 17.0 : 41.0; vec2 c = floor(w / S), h = vec2(wh(c + 3.1), wh(c + 17.7)); if (h.x > (i == 0 ? 0.42 : 0.5)) continue; float a = floor(h.y * 8.0) * 0.3927 + 0.2, ca = cos(a), sa = sin(a); vec2 o = (c + 0.3 + 0.4 * vec2(h.y, fract(h.x * 13.7))) * S, q = w - o; q = vec2(ca * q.x + sa * q.y, -sa * q.x + ca * q.y); vec2 hs = i == 0 ? vec2(0.35 + 1.0 * fract(h.y * 7.3), 0.5 + 1.8 * fract(h.x * 31.0)) : vec2(0.22, 5.0 + 6.0 * fract(h.x * 9.0)); vec2 e = abs(q) - hs; float d = max(e.x, e.y); float in_ = 1.0 - smoothstep(-aa, aa, d); tone *= mix(1.0, 0.72 + 0.42 * fract(h.y * 19.0), in_); ro += in_ * 0.06; tone *= 1.0 - 0.45 * (1.0 - smoothstep(0.018, 0.022 + aa, abs(d + 0.4 * 0.05 * wn(w * 9.0)))); }
+  if (zd < 45.0) { float k = 1.0 - smoothstep(22.0, 45.0, zd), m = smoothstep(0.56, 0.74, wn(w / 9.0 + 4.0)); vec2 q = w * 0.9 + 0.7 * vec2(wn(w * 1.7), wn(w * 1.7 + 9.0)); float c = abs(wn(q) - 0.5) + 0.25 * abs(wn(q * 2.7 + 5.0) - 0.5); tone *= 1.0 - 0.42 * k * m * (1.0 - smoothstep(0.004, 0.012 + aa * 0.8, c)); }
+  { vec2 c = floor(w / 1.9), h = vec2(wh(c + 51.0), wh(c + 77.0)); if (h.x < 0.16) { float d = length(w - (c + 0.25 + 0.5 * vec2(h.y, fract(h.x * 57.0))) * 1.9); float k = 1.0 - smoothstep(0.02, 0.05 + 0.16 * fract(h.y * 5.0), d); tone *= 1.0 - 0.34 * k; ro -= 0.28 * k; } }
+  return vec2(tone, ro); }
 ` + sh.fragmentShader
       .replace('#include <map_fragment>', `
   vec2 rel = vWPos.xz - gOff.xy;
@@ -109,11 +117,13 @@ vec3 tex(sampler2D t, vec2 uv) { return sRGBToLinear(texture2D(t, uv)).rgb; }
   vec3 outsideC = mix(grassC * vec3(0.92, 0.95, 0.8), tex(tLitter, w / 9.0) * 0.85, 0.35 + 0.35 * smoothstep(0.35, 0.7, nz)) * (0.85 + 0.2 * nz2);
   vec3 woodC = mix(mix(tex(tLitter, w / 2.6), tex(tLitter, w / 6.1 + 0.3), 0.4) * vec3(1.05, 0.92, 0.78), grassC * 0.85, 0.55 * smoothstep(0.42, 0.68, nz2)) * (0.8 + 0.35 * nz);
   vec3 roadC = mix(tex(tAsphalt, w / 4.0), tex(tAsphalt, w / 9.7 + 0.31), 0.4) * (0.84 + 0.30 * nz2) * (0.95 + 0.10 * texture2D(tNoise, w / 6.1).r);
-  vec3 paveC = tex(tPaving, w / 2.4) * (0.9 + 0.15 * nz);
+  float zv = length(vViewPosition), road_ = max(s1.r, 0.6 * s1.g); vec2 wr = vec2(1.0, 0.0); if (road_ > 0.15) { wr = wear(w, zv); roadC *= wr.x; }
+  vec3 paveC = tex(tPaving, w / 2.4) * (0.9 + 0.15 * nz); { float mo = smoothstep(0.55, 0.8, nz2) * smoothstep(0.45, 0.7, texture2D(tNoise, w / 3.3).r); paveC = mix(paveC, paveC * vec3(0.62, 0.68, 0.50), 0.45 * mo); paveC *= 1.0 - 0.12 * smoothstep(0.5, 0.7, texture2D(tNoise, w / 7.7 + 0.2).r); }
   // footpaths: pale grey tarmac on the campus, buff bound gravel round Founder's (campus photographs, 2025 aerial photograph)
   vec3 pathC = mix(tex(tGravel, w / 3.0) * 0.95, tex(tAsphalt, w / 2.6 + 0.2) * vec3(2.05, 2.0, 1.9), smoothstep(125.0, 150.0, distance(w, gFound))) * (0.93 + 0.12 * nz2);
   pathC = mix(pathC, tex(tPaving, w / 1.6) * vec3(1.02, 0.62, 0.52) * (0.9 + 0.15 * nz), smoothstep(0.3, 0.6, s2.g));
   pathC = mix(pathC, tex(tAsphalt, w / 2.6 + 0.2) * vec3(1.5, 1.52, 1.56), smoothstep(0.3, 0.6, s2.b) * (1.0 - smoothstep(0.3, 0.6, s2.g)));
+  if (s1.g > 0.2) pathC *= mix(1.0, wr.x, 0.55 * smoothstep(125.0, 150.0, distance(w, gFound)));
   // mini-roundabouts and the gate: red surface inside a stone edge with a stone centre, or only a painted circle (no coloured disc)
   for (int i = 0; i < 3; i++) {
     vec4 D = gDisc[i]; float d = distance(w, D.xy), e = 0.02 + fwidth(d); vec3 stone = vec3(0.56, 0.54, 0.50) * (0.85 + 0.3 * nz2);
@@ -130,7 +140,7 @@ vec3 tex(sampler2D t, vec2 uv) { return sRGBToLinear(texture2D(t, uv)).rgb; }
   col = mix(col, pathC, wPath); col = mix(col, tex(tLitter, w / 1.9) * 0.8, edging * 0.55); gW = vec4(wRoad, wPave, wPath, max(wWood, wOut)); roughOut = mix(roughOut, 0.95, wPath);
   // a darker, wetter-looking strip along the road edge (gutter)
   float gutter = smoothstep(0.35, 0.5, s1.r) * (1.0 - smoothstep(0.5, 0.62, s1.r));
-  col = mix(col, roadC, wRoad); roughOut = mix(roughOut, 0.82, wRoad);
+  col = mix(col, roadC, wRoad); roughOut = mix(roughOut, clamp(0.84 + wr.y, 0.4, 1.0), wRoad); { float lf = smoothstep(0.52, 0.72, texture2D(tNoise, w / 1.3).r) * smoothstep(0.42, 0.62, nz2); col = mix(col, tex(tLitter, w / 1.9) * 0.75, gutter * lf * 0.75); } // leaves and grit gather by the kerb
   col *= 1.0 - 0.18 * gutter;
   diffuseColor.rgb *= col;`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = roughOut;')
@@ -140,7 +150,7 @@ vec3 tex(sampler2D t, vec2 uv) { return sRGBToLinear(texture2D(t, uv)).rgb; }
     for (int i = 0; i < 3; i++) { vec2 p = q + (i == 1 ? vec2(e, 0.0) : i == 2 ? vec2(0.0, e) : vec2(0.0)); float h = 0.0; if (gW.x > 0.02) h += gW.x * texture2D(tAsphalt, p / 4.0).a * 0.8; if (gW.y > 0.02) h += gW.y * texture2D(tPaving, p / 2.4).a * 1.3; if (gW.z > 0.02) h += gW.z * texture2D(tGravel, p / 3.0).a * 1.1; if (gr > 0.02) h += gr * mix(texture2D(tGrass, p / 3.0).a * 1.2, texture2D(tLitter, p / 2.6).a * 1.6, gW.w); if (i == 0) H.x = h; else if (i == 1) H.y = h; else H.z = h; }
     vec3 wn = vec3(H.x - H.y, 0.0, H.x - H.z) * 0.95 * (1.0 - smoothstep(14.0, 32.0, zd)); normal = normalize(normal + (viewMatrix * vec4(wn, 0.0)).xyz); } }`);
   };
-  m.customProgramCacheKey = () => 'rhul-ground-v5';
+  m.customProgramCacheKey = () => 'rhul-ground-v6';
   const ground = terrain.buildMesh(m); group.add(ground);
   return { group, ground };
 }
@@ -164,7 +174,9 @@ export function buildKerbs(data, terrain, env) {
       }
     }
   }
-  const mat = MT.std('kerb', { tex: MT.concrete('kerb', { base: '#8b877f', tile: 2 }), rough: 0.85 });
+  const mat = MT.std('kerb', { tex: MT.concrete('kerb', { base: '#8b877f', tile: 2 }), rough: 0.85 }), was = mat.onBeforeCompile; // stones 0.9 m long with mortar joints, darker towards the road
+  mat.onBeforeCompile = (sh, ...a) => { was && was.call(mat, sh, ...a); sh.vertexShader = 'varying vec3 vKW;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vKW = (modelMatrix * vec4(transformed, 1.0)).xyz;'); sh.fragmentShader = 'varying vec3 vKW;\nfloat kh(vec2 p) { return fract(sin(dot(p, vec2(12.99, 78.23))) * 43758.5); }\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  { float u = vUv.x * 2.0 / 0.914 * 1.0, k = max(fwidth(u), 0.0015), j = 1.0 - smoothstep(0.006, 0.006 + k, abs(fract(u) - 0.5) * -1.0 + 0.5), id = kh(floor(vec2(u, 0.0)) + floor(vKW.xz / 6.0)); diffuseColor.rgb *= (0.86 + 0.24 * id) * (1.0 - 0.55 * j * (1.0 - smoothstep(0.05, 0.4, k))); float n = kh(floor(vKW.xz * 40.0)); diffuseColor.rgb *= 0.95 + 0.08 * n; }`); }; mat.customProgramCacheKey = () => 'kerb-stones';
   const mesh = new T.Mesh(s.geometry(), mat); mesh.receiveShadow = true; mesh.castShadow = false; mesh.name = 'ground:kerbs';
   return mesh;
 }
@@ -189,6 +201,8 @@ export function buildMarkings(data, terrain, env) {
   const g = new T.Group(); g.name = 'road markings';
   const F = data.furniture;
   const white = MT.std('paint:white', { color: '#d2d1ca', rough: 0.7 }), yellow = MT.std('paint:yellow', { color: '#e0b92a', rough: 0.6 });
+  for (const m of [white, yellow]) if (!m.userData.worn) { m.userData.worn = true; const was = m.onBeforeCompile; m.onBeforeCompile = (sh, ...a) => { was.call(m, sh, ...a); sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  { float a = mn(vNW * 21.0), b = mn(vNW * 2.7), c = mn(vNW * 83.0), k = smoothstep(0.60, 0.74, a * 0.42 + b * 0.40 + c * 0.22); diffuseColor.rgb = mix(diffuseColor.rgb * (0.80 + 0.26 * b), vec3(0.085, 0.084, 0.082), k * 0.85); }`); }; m.customProgramCacheKey = () => 'worn paint'; } // thermoplastic paint, rubbed thin in places
   for (const m of [white, yellow]) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4; }
   const lay = (p, d) => ({ ...p, ...terrain.tilt(p.x, p.z, p.ry, d), y: terrain.surface(p.x, p.z) + 0.03 });
   const flat = new T.BoxGeometry(1, 0.02, 1);
@@ -249,4 +263,15 @@ export function buildMarkings(data, terrain, env) {
   const stex = new T.CanvasTexture(st); stex.encoding = T.sRGBEncoding;
   g.add(settle(instanced(new T.PlaneGeometry(0.7, 0.88), new T.MeshStandardMaterial({ map: stex, side: T.DoubleSide, roughness: 0.6 }), signs, { shadow: false }), terrain));
   return g;
+}
+
+// gullies along the kerbs and covers in the carriageway. Such ironwork is on every road; where it lies here is illustrative
+export function buildIronwork(data, terrain, lc) {
+  const rnd = mulberry32(606), gully = [], cover = [], road = (x, z) => lc.at(x, z) === CLS.ROAD, g = new T.Group(); g.name = 'road ironwork';
+  for (const l of data.road_edges) { let s = 12 + rnd() * 20; for (let i = 0; i + 1 < l.length; i++) { const [ax, az] = l[i], [bx, bz] = l[i + 1], L = Math.hypot(bx - ax, bz - az); while (s < L) { const x = ax + (bx - ax) * s / L - (bz - az) / L * 0.24, z = az + (bz - az) * s / L + (bx - ax) / L * 0.24, ry = Math.atan2(bx - ax, bz - az); if (road(x - (bz - az) / L * 0.6, z + (bx - ax) / L * 0.6)) gully.push({ x, z, y: terrain.surface(x, z) + 0.014, ...terrain.tilt(x, z, ry, 0.4), sx: 0.4, sz: 0.44 }); s += 28 + rnd() * 22; } s -= L; } }
+  for (const e of data.roads.edges) { let s = 15 + rnd() * 50; const p = e[4]; for (let i = 0; i + 1 < p.length; i++) { const [ax, az] = p[i], [bx, bz] = p[i + 1], L = Math.hypot(bx - ax, bz - az) || 1; while (s < L) { const o = (rnd() - 0.5) * e[3] * 0.5, x = ax + (bx - ax) * s / L + (bz - az) / L * o, z = az + (bz - az) * s / L - (bx - ax) / L * o; if ([0, 1.57, 3.14, 4.71].every(a => road(x + Math.cos(a), z + Math.sin(a)))) cover.push({ x, z, y: terrain.surface(x, z) + 0.012, ...terrain.tilt(x, z, rnd() * 6, 0.5), sx: 0.66, sz: 0.66 }); s += 55 + rnd() * 60; } s -= L; } }
+  const iron = (key, draw) => { const t = MT.painted(key, 128, ({ a, h, r, w }) => { a.fillStyle = '#3c3a37'; a.fillRect(0, 0, w, w); h.fillStyle = '#909090'; h.fillRect(0, 0, w, w); r.fillStyle = '#8c8c8c'; r.fillRect(0, 0, w, w); draw(a, h, w); }), m = MT.std(key, { tex: t, rough: 0.7 }); m.metalness = 0.35; m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4; return m; };
+  const grate = iron('iron:gully', (a, h, w) => { a.fillStyle = h.fillStyle = '#050505'; for (let i = 0; i < 6; i++) for (const c of [a, h]) { c.fillRect(w * 0.12, w * (0.13 + i * 0.128), w * 0.34, w * 0.062); c.fillRect(w * 0.54, w * (0.13 + i * 0.128), w * 0.34, w * 0.062); } a.strokeStyle = '#201f1d'; a.lineWidth = 5; a.strokeRect(2, 2, w - 4, w - 4); });
+  const lid = iron('iron:cover', (a, h, w) => { for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) { const k = (i + j) % 2; a.fillStyle = k ? '#4a4844' : '#33312f'; h.fillStyle = k ? '#d0d0d0' : '#606060'; for (const c of [a, h]) { c.save(); c.translate((i + 0.5) * w / 9, (j + 0.5) * w / 9); c.rotate(k ? 0.78 : -0.78); c.fillRect(-w / 24, -w / 60, w / 12, w / 30); c.restore(); } } a.strokeStyle = '#1b1a19'; a.lineWidth = 7; a.beginPath(); a.arc(w / 2, w / 2, w / 2 - 4, 0, 7); a.stroke(); });
+  const sq = new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), disc = new T.CircleGeometry(0.5, 28).rotateX(-Math.PI / 2); const G1 = instanced(sq, grate, gully, { shadow: false }), G2 = instanced(disc, lid, cover, { shadow: false }); for (const m of [G1, G2]) if (m) { m.receiveShadow = true; g.add(m); } g.userData.count = [gully.length, cover.length]; return g;
 }

@@ -4,6 +4,7 @@
 // Levels: full = everything; light = HDR, bloom and grading; off = draw straight to the screen, as in Phase 4 (phones and slow devices).
 import { T } from './util.js';
 import * as MT from './materials.js';
+import { viewCrowds } from './crowd.js';
 
 // Colour profiles, on top of the look of the hour. They change contrast, warmth and glow a little; Natural adds no tint of its own, so brick, stone and render keep the colours they were given.
 export const PROFILES = {
@@ -86,7 +87,7 @@ export class Pipeline {
   // build every shader in the form this level uses (three.js compiles for the current render target)
   warm(camera) { this.render(camera); const r = this.renderer; r.setRenderTarget(this.level !== 'off' ? this.rt : this.ownAA ? this.ldr : null); r.compile(this.scene, camera); r.setRenderTarget(null); }
   render(camera) {
-    const r = this.renderer; r.info.reset(); { // the sun's shadow map is drawn on every other frame, and at once after a jump or a change of light
+    viewCrowds(camera); const r = this.renderer; r.info.reset(); { // the sun's shadow map is drawn on every other frame, and at once after a jump or a change of light
       const p = camera.position, d = this.sky.sunDir, k = !this.shP || this.shP.distanceTo(p) > 2.5 || this.shD.distanceTo(d) > 1e-4 || !this.sky.sun.shadow.map; this.shN = (this.shN || 0) + 1; if (k || this.shN % 2 === 0) { r.shadowMap.autoUpdate = true; this.shP = (this.shP || new T.Vector3()).copy(p); this.shD = (this.shD || new T.Vector3()).copy(d); } else r.shadowMap.autoUpdate = false; } if (this.level === 'off' && this.ownAA) { this.plain(camera); return; } if (this.level === 'off') { r.setRenderTarget(null); r.render(this.scene, camera); return; }
     this.size(); const L = this.sky.look, full = this.level === 'full', ac = r.autoClear;
     if (this.on.reflections) { let best = null; for (const m of this.mirrors) { const d = m.wanted(camera); if (d < 1e8 && (!best || d < best[0])) best = [d, m]; } this.reflecting = best && best[1]; for (const m of this.mirrors) if (m instanceof Mirror) m.mesh.material = m.plain; /* no pond may show the picture that is being drawn */ if (best) best[1].update(r, this.scene, camera);

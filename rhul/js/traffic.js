@@ -1,5 +1,6 @@
 // Ordinary traffic: cars, vans and taxis on Egham Hill and the crossroads, in the streets round the campus and on the campus roads, and the public route 8
 // bus in both directions. Everything comes in at the edge of the map and leaves there. The journeys and the numbers are invented; the roads and rules are not.
+import { buildCrowd, looks, placeWalker, stride, hipHeight } from './crowd.js';
 import { T, mulberry32, clamp, distToSegment } from './util.js';
 import { makePath, Agent, giveWays, roundabouts } from './drive.js';
 import { buildTrafficCars } from './vehicles.js';
@@ -89,35 +90,26 @@ export function buildTraffic(data, scene, terrain, { env, junction, router, lc, 
 }
 
 // pedestrians: random walks along the footpath graph extracted from the campus map.
-// All walkers share five instanced meshes (legs, torso, head, bag) whose matrices are updated each frame.
+// Their bodies come from crowd.js.
 export function buildWalkers(data, scene, terrain, n, grid = null, open = [], road = null) {
   const P = data.paths, adj = P.nodes.map(() => []);
   // mapped paths that go through a building or a wall are left out: no inside is modelled. `open`: the footbridge, the underpass and the pedestrian gate
   const shut = P.edges.map(e => { if (!grid || open.includes(e[6])) return false; let m = 0; for (let i = 1; i < e[4].length; i++) { const [a, b] = [e[4][i - 1], e[4][i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let s = 0; s < L; s += 0.25) if (grid.isSolid(a[0] + (b[0] - a[0]) * s / L, a[1] + (b[1] - a[1]) * s / L, true) || (grid.taken && grid.taken(a[0] + (b[0] - a[0]) * s / L, a[1] + (b[1] - a[1]) * s / L))) m++; } return m > 2; });
   P.edges.forEach((e, i) => { if (e[2] > 0.3 && !shut[i]) { adj[e[0]].push(i); adj[e[1]].push(i); } });
   const rnd = mulberry32(99), walkers = [];
-  const cols = ['#eb641e', '#202a30', '#0a6ec4', '#00b585', '#f17cb0', '#b4c4d0', '#7a2e2e', '#3c3c44', '#c9b28a'];
-  const skin = ['#f1c9a5', '#d9a77f', '#a8714c', '#7a4b2e'], trousers = ['#1d1f26', '#2f3442', '#24324a', '#4a3f35'];
   const usable = P.edges.map((e, i) => i).filter(i => P.edges[i][2] > 8 && !shut[i]);
-  const mat = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.8 });
-  const legG = new T.BoxGeometry(0.15, 0.85, 0.17); legG.translate(0, -0.43, 0);
-  const parts = { legL: legG, legR: legG, torso: new T.BoxGeometry(0.46, 0.7, 0.28), head: new T.SphereGeometry(0.13, 10, 8), bag: new T.BoxGeometry(0.32, 0.42, 0.16) };
-  const meshes = {};
-  for (const [k, g] of Object.entries(parts)) { const m = new T.InstancedMesh(g, mat, Math.max(1, n)); m.castShadow = true; m.receiveShadow = false; m.frustumCulled = false; m.instanceMatrix.setUsage(T.DynamicDrawUsage); scene.add(m); meshes[k] = m; }
   for (let k = 0; k < n && usable.length; k++) {
-    const col = new T.Color(cols[k % cols.length]), tr = new T.Color(trousers[k % 4]), sk = new T.Color(skin[(k * 7) % 4]);
-    meshes.legL.setColorAt(k, tr); meshes.legR.setColorAt(k, tr); meshes.torso.setColorAt(k, col); meshes.head.setColorAt(k, sk);
-    const hasBag = rnd() < 0.6; meshes.bag.setColorAt(k, new T.Color(['#111111', '#5a3e2b', '#1b4f9c'][k % 3]));
+    const hasBag = rnd() < 0.6;
     const ei = usable[(rnd() * usable.length) | 0];
-    walkers.push({ edge: ei, t: rnd(), dir: rnd() < 0.5 ? 1 : -1, sp: 1.1 + rnd() * 0.4, ph: rnd() * 6, off: (rnd() - 0.5) * 1.2, hasBag, x: 0, z: 0, h: 0 });
+    walkers.push({ edge: ei, t: rnd(), dir: rnd() < 0.5 ? 1 : -1, sp: 1.1 + rnd() * 0.4, ph: rnd() * 6, off: (rnd() - 0.5) * 1.2, hasBag, x: 0, z: 0, h: 0, scale: 0.93 + ((k * 37) % 13) / 100 });
   }
-  for (const m of Object.values(meshes)) { m.count = walkers.length; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
+  const dress = mulberry32(4711), crowd = new T.Group(); crowd.name = 'walkers'; scene.add(crowd); const body = buildCrowd(crowd, walkers.map(() => looks(dress)), { name: 'walkers', phone: n < 20 }).M;
   const pointOn = (pts, s) => {
     let acc = 0;
     for (let i = 0; i < pts.length - 1; i++) { const l = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); if (acc + l >= s) { const f = (s - acc) / (l || 1); return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f, Math.atan2(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1])]; } acc += l; }
     const a = pts[pts.length - 2], b = pts[pts.length - 1]; return [b[0], b[1], Math.atan2(b[0] - a[0], b[1] - a[1])];
   };
-  const M = new T.Matrix4(), B = new T.Matrix4(), L = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), V = new T.Vector3(), S1 = new T.Vector3(1, 1, 1), S0 = new T.Vector3(0, 0, 0);
+  const O = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(0, 0, 0, 'YXZ'), V = new T.Vector3(), S1 = new T.Vector3(), g = {}, none = new T.Matrix4().makeScale(0, 0, 0), one = new T.Matrix4(); walkers.forEach((w, k) => body.bag.setMatrixAt(k, w.hasBag ? one : none));
   // nobody steps into the road in front of a vehicle, and vehicles stop for whoever is already crossing (onRoad)
   const coming = (x, z, cars) => cars.some(c => { if (c.mode === 'away' || Math.abs(c.v) < 1.2) return false; const dx = x - c.x, dz = z - c.z, r = Math.hypot(dx, dz); if (r > 34) return false; const f = dx * Math.sin(c.h) + dz * Math.cos(c.h), l = Math.abs(dx * Math.cos(c.h) - dz * Math.sin(c.h)); return f > -2 && l < 7 && f < 6 + c.v * 3.2; });
   function update(dt, cars = []) {
@@ -132,16 +124,10 @@ export function buildWalkers(data, scene, terrain, n, grid = null, open = [], ro
       }
       const Ed = P.edges[w.edge], [x, z, h] = pointOn(Ed[4], clamp(w.t, 0, 1) * Ed[2]), hh = w.dir > 0 ? h : h + Math.PI;
       w.x = x + Math.cos(hh) * w.off; w.z = z - Math.sin(hh) * w.off; w.h = hh; w.road = road ? road(w.x, w.z) : false;
-      B.compose(V.set(w.x, terrain.surface(w.x, w.z, Ed), w.z), Q.setFromEuler(E.set(0, hh, 0)), S1);
-      M.makeTranslation(0, 1.22, 0).premultiply(B); meshes.torso.setMatrixAt(k, M);
-      M.makeTranslation(0, 1.72, 0).premultiply(B); meshes.head.setMatrixAt(k, M);
-      if (w.hasBag) { M.makeTranslation(0, 1.25, -0.22).premultiply(B); } else M.compose(V.set(0, -10, 0), Q.identity(), S0);
-      meshes.bag.setMatrixAt(k, M);
-      const sw = Math.sin(w.ph) * 0.45;
-      L.makeRotationX(sw).premultiply(M.makeTranslation(-0.1, 0.86, 0)).premultiply(B); meshes.legL.setMatrixAt(k, L);
-      L.makeRotationX(-sw).premultiply(M.makeTranslation(0.1, 0.86, 0)).premultiply(B); meshes.legR.setMatrixAt(k, L);
+      if (w.face === undefined) { w.face = hh; w.go = 1; } let dh = hh - w.face; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); w.face += dh * Math.min(1, dt * 7); w.go += ((w.hold ? 0 : 1) - w.go) * Math.min(1, dt * 6); // the body turns smoothly and comes to a stand
+      const a = stride(w.ph, w.go, 0, g), y = terrain.surface(w.x, w.z, Ed); O.compose(V.set(w.x, y, w.z), Q.setFromEuler(E.set(0, w.face, 0)), S1.setScalar(w.scale));
+      placeWalker(body, k, O, { hip: hipHeight(a) - 0.004, lean: 0.03 * w.go, twist: a.twist, sway: a.sway, nod: 0.05, turn: w.hold ? Math.sin(w.t * 40 + k + performance.now() / 900) * 0.5 : Math.sin(w.ph * 0.13 + k) * 0.15, thigh: [-a.thigh[0], -a.thigh[1]], knee: a.knee, foot: [a.thigh[0] - a.knee[0] - a.foot[0], a.thigh[1] - a.knee[1] - a.foot[1]], arm: [-a.arm[0], -a.arm[1]], elbow: a.elbow });
     });
-    for (const m of Object.values(meshes)) m.instanceMatrix.needsUpdate = true;
   }
   return { walkers, update, onRoad: () => walkers.filter(w => w.road) };
 }

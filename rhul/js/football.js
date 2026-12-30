@@ -3,6 +3,7 @@
 // The match, the teams and their colours are invented for the scene. Everything is instanced and moves only while someone can see it.
 import { T, clamp, instanced, mulberry32 } from './util.js';
 import * as MT from './materials.js';
+import { buildCrowd, HAS } from './crowd.js';
 
 const GOAL_W = 7.32, GOAL_H = 2.44, POST = 0.12, BALL = 0.11, PEN = 11, R9 = 9.15;
 
@@ -49,30 +50,18 @@ export function buildFootball(env, scene, terrain, phone) {
 
   const pitch = pitches.find(p => p.match); if (!pitch) return { update() {}, state: null, pitches, solid };
   // ---------------------------------------------------------------- players: jointed figures 1.75 to 1.88 m tall, shared parts, one instanced mesh per part
-  const taper = (r0, r1, h, y, sx = 1, sz = 1, n = phone ? 6 : 8) => { const g = new T.CylinderGeometry(r1, r0, h, n); g.scale(sx, 1, sz); g.translate(0, y, 0); return g; };
-  const merge = gs => { const a = gs.map(g => g.index ? g.toNonIndexed() : g), out = new T.BufferGeometry(); for (const k of ['position', 'normal']) { const n = a.reduce((s, g) => s + g.attributes[k].array.length, 0), f = new Float32Array(n); let o = 0; for (const g of a) { f.set(g.attributes[k].array, o); o += g.attributes[k].array.length; } out.setAttribute(k, new T.BufferAttribute(f, 3)); } return out; };
-  const ball8 = (r, y, sx = 1, sy = 1, sz = 1, z = 0) => { const g = new T.SphereGeometry(r, phone ? 7 : 10, phone ? 5 : 8); g.scale(sx, sy, sz); g.translate(0, y, z); return g; };
-  const boot = new T.BoxGeometry(0.09, 0.075, 0.26); boot.translate(0, -0.445, 0.055);
-  const parts = { // each part hangs from its joint, facing +z
-    shirt: merge([taper(0.135, 0.185, 0.36, 0.2, 1.12, 0.68), ball8(0.185, 0.38, 1.16, 0.42, 0.68), taper(0.13, 0.135, 0.12, -0.02, 1.12, 0.7)]),
-    shorts: merge([taper(0.17, 0.145, 0.2, 0, 1.08, 0.74)]), leg: merge([taper(0.075, 0.095, 0.2, -0.13), taper(0.056, 0.074, 0.24, -0.33)]), hem: taper(0.1, 0.098, 0.2, -0.1),
-    sock: merge([taper(0.04, 0.056, 0.4, -0.21)]), boot, sleeve: merge([taper(0.052, 0.06, 0.2, -0.09), ball8(0.062, 0)]), arm: merge([taper(0.036, 0.043, 0.13, -0.24)]), fore: merge([taper(0.029, 0.037, 0.25, -0.13), ball8(0.042, -0.29, 0.8, 1.2, 0.8)]),
-    head: merge([ball8(0.105, 0.12, 0.88, 1.16, 1), taper(0.05, 0.05, 0.1, 0)]), hair: ball8(0.112, 0.155, 0.92, 0.98, 1.02, -0.012) };
   const KIT = [{ shirt: '#c8262e', shorts: '#f4f4f0', sock: '#c8262e' }, { shirt: '#1f56b5', shorts: '#12264d', sock: '#1f56b5' }], KEEP = [{ shirt: '#f2c21a', shorts: '#26282c', sock: '#f2c21a' }, { shirt: '#2fae5b', shorts: '#26282c', sock: '#2fae5b' }];
   const SKIN = ['#f0c6a2', '#d8a57c', '#a5704b', '#754829', '#e6b48f'], HAIR = ['#1b1512', '#3a2618', '#6b4a2a', '#0f0f10', '#a7803f'];
-  const N = 22, mat = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.78 }), TWO = { leg: 1, hem: 1, sock: 1, boot: 1, sleeve: 1, arm: 1, fore: 1 }, M = {};
-  for (const [k, g] of Object.entries(parts)) { const m = new T.InstancedMesh(g, mat, TWO[k] ? N * 2 : N); m.castShadow = !/hair|arm|fore|boot|hem/.test(k); m.receiveShadow = false; m.frustumCulled = false; m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.name = 'football:' + k; group.add(m); M[k] = m; }
   const ballTex = (() => { const c = document.createElement('canvas'); c.width = 128; c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#f7f7f4'; x.fillRect(0, 0, 128, 64); x.fillStyle = '#16181b'; for (const [u, v] of [[10, 32], [42, 18], [42, 46], [74, 32], [106, 18], [106, 46], [20, 4], [84, 4], [52, 62], [116, 62]]) { x.beginPath(); for (let i = 0; i < 5; i++) x.lineTo(u + Math.cos(i * 1.257) * 7, v + Math.sin(i * 1.257) * 6); x.fill(); } const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return t; })();
   const ballMesh = new T.Mesh(new T.SphereGeometry(BALL, 16, 12), new T.MeshStandardMaterial({ map: ballTex, roughness: 0.5 })); ballMesh.castShadow = true; ballMesh.frustumCulled = false; ballMesh.name = 'football:ball'; group.add(ballMesh);
 
   // ---------------------------------------------------------------- the match: a shape for each team that slides with the ball, one carrier, short passes, shots and saves
   const rnd = mulberry32(1893), HL = pitch.L / 2, HW = pitch.W / 2;
   const SHAPE = [[-0.96, 0], [-0.66, -0.62], [-0.72, -0.22], [-0.72, 0.22], [-0.66, 0.62], [-0.3, -0.66], [-0.38, -0.2], [-0.38, 0.2], [-0.3, 0.66], [0.06, -0.18], [0.1, 0.2]]; // 4-4-2, team attacking +a
-  const P = [];
+  const P = [], dress = [];
   for (let t = 0; t < 2; t++) for (let i = 0; i < 11; i++) { const s = t ? -1 : 1, k = P.length, kit = (i ? KIT : KEEP)[t]; P.push({ t, i, s, gk: !i, a: SHAPE[i][0] * HL * s, b: SHAPE[i][1] * HW * s, va: 0, vb: 0, h: 0, ph: rnd() * 6, wob: rnd() * 6, size: 0.965 + rnd() * 0.07, kick: 0, v: 0 });
-    const c = x => new T.Color(x).convertSRGBToLinear(), skin = c(SKIN[(rnd() * 5) | 0]), hair = c(HAIR[(rnd() * 5) | 0]); M.shirt.setColorAt(k, c(kit.shirt)); M.shorts.setColorAt(k, c(kit.shorts)); M.head.setColorAt(k, skin); M.hair.setColorAt(k, hair);
-    for (const q of [0, 1]) { const n = k * 2 + q; M.leg.setColorAt(n, skin); M.hem.setColorAt(n, c(kit.shorts)); M.sock.setColorAt(n, c(kit.sock)); M.boot.setColorAt(n, c(k % 3 ? '#17181a' : '#e8e8e4')); M.sleeve.setColorAt(n, c(kit.shirt)); M.arm.setColorAt(n, i ? skin : c(kit.shirt)); M.fore.setColorAt(n, i ? skin : c(kit.shirt)); } }
-  for (const m of Object.values(M)) m.instanceColor.needsUpdate = true;
+    dress.push({ fem: 0.05, girth: -0.15, mask: 2 ** HAS[k % 7 === 3 ? 'curly' : 'short'] + (k % 6 === 2 ? 2 ** HAS.beard : 0), top: kit.shirt, leg: kit.shorts, trim: kit.sock, skin: SKIN[(rnd() * 5) | 0], hair: HAIR[(rnd() * 5) | 0], shoe: k % 3 ? '#17181a' : '#e8e8e4', bag: '#000000', sleeve: i ? 1 : 0, legs: 3, pattern: 0, seed: (k * 0.377) % 1 }); }
+  const holder = new T.Group(); holder.name = 'football:people'; group.add(holder); const M = buildCrowd(holder, dress, { rig: 'player', name: 'football', phone, leftFirst: false }).M;
   const B = { a: 0, b: 0, va: 0, vb: 0, owner: 9, to: null, hold: 1.5, shot: false, spin: new T.Quaternion() }, S = { players: P, ball: B, pitch, score: [0, 0], passes: 0, shots: 0, saves: 0, turnovers: 0, time: 0, pause: 0, net: 0, next: 0 };
   P[9].a = -0.6; P[9].b = 0;
   const near = (a, b, f) => { let best = null, d = 1e9; for (const p of P) { if (!f(p)) continue; const q = Math.hypot(p.a - a, p.b - b); if (q < d) { d = q; best = p; } } return [best, d]; };
@@ -134,18 +123,17 @@ export function buildFootball(env, scene, terrain, phone) {
       // heading: p.h is measured in pitch axes (a along the goals, b across); in the scene a runs along u and b along v
       const fx = Math.sin(p.h) * pitch.u[0] + Math.cos(p.h) * pitch.v[0], fz = Math.sin(p.h) * pitch.u[1] + Math.cos(p.h) * pitch.v[1];
       R.compose(v3.set(x, terrain.surface(x, z) + bob * p.size, z), q.setFromEuler(e.set(0, Math.atan2(fx, fz), 0)), s3.set(p.size, p.size, p.size));
-      joint(J, R, 0, hip, 0, 0.05 + run * 0.17); M.shorts.setMatrixAt(k, J); joint(K, J, 0, 0.12, 0, 0); M.shirt.setMatrixAt(k, K); joint(O, K, 0, 0.49, 0, -run * 0.12); M.head.setMatrixAt(k, O); M.hair.setMatrixAt(k, O); const T1 = K.clone();
+      joint(J, R, 0, hip, 0, 0.05 + run * 0.17); M.hips.setMatrixAt(k, J); joint(K, J, 0, 0.12, 0, 0); M.torso.setMatrixAt(k, K); joint(O, K, 0, 0.49, 0, -run * 0.12); M.head.setMatrixAt(k, O); const T1 = K.clone();
       for (const n of [0, 1]) {
         const sd = n ? 1 : -1, i = k * 2 + n; let th = sd * sw * amp, kn = clamp(0.1 + run * 0.35 + (sd * Math.cos(p.ph) > 0 ? 1 : 0.15) * run * 1.0, 0.04, 1.6); if (p.kick > 0 && n) { th = -Math.sin((0.35 - p.kick) / 0.35 * Math.PI) * 1.0; kn = 0.2; }
-        joint(J, R, sd * 0.095, hip - 0.04, 0, -th); M.leg.setMatrixAt(i, J); M.hem.setMatrixAt(i, J); joint(K, J, 0, -0.44, 0, kn); M.sock.setMatrixAt(i, K); M.boot.setMatrixAt(i, K);
-        const gk = p.gk ? 0.5 : 0; joint(J, T1, sd * 0.215, 0.37, 0, sd * sw * amp * 0.95 - gk * 0.6, sd * (0.1 + gk * 0.7)); M.sleeve.setMatrixAt(i, J); M.arm.setMatrixAt(i, J); joint(K, J, 0, -0.29, 0, -(0.25 + run * 1.15 + gk)); M.fore.setMatrixAt(i, K);
+        joint(J, R, sd * 0.095, hip - 0.04, 0, -th); M.thigh.setMatrixAt(i, J); joint(K, J, 0, -0.44, 0, kn); M.shin.setMatrixAt(i, K); M.shoe.setMatrixAt(i, K);
+        const gk = p.gk ? 0.5 : 0; joint(J, T1, sd * 0.215, 0.37, 0, sd * sw * amp * 0.95 - gk * 0.6, sd * (0.1 + gk * 0.7)); M.upper.setMatrixAt(i, J); joint(K, J, 0, -0.29, 0, -(0.25 + run * 1.15 + gk)); M.fore.setMatrixAt(i, K);
       }
     });
-    for (const m of Object.values(M)) m.instanceMatrix.needsUpdate = true;
     const [bx, bz] = pitch.at(B.a, B.b); ballMesh.position.set(bx, terrain.surface(bx, bz) + BALL, bz);
   }
   const box = new T.Sphere(new T.Vector3(pitch.c[0], terrain.surface(...pitch.c), pitch.c[1]), 64), fr = new T.Frustum(), vp = new T.Matrix4(), ax = new T.Vector3(); let seen = false;
-  const movers = [...Object.values(M), ballMesh], show = on => { if (on !== seen) { seen = on; for (const m of movers) m.visible = on; } }; for (const m of movers) m.visible = false;
+  const movers = [holder, ballMesh], show = on => { if (on !== seen) { seen = on; for (const m of movers) m.visible = on; } }; for (const m of movers) m.visible = false;
   const RANGE = phone ? 260 : 420, FIELD = new T.Sphere(new T.Vector3(490, box.center.y, 127), 125); // players are under 3 px tall beyond that; the markings and goals show from further off
   function update(dt, camera, still = false) {
     const far = camera.position.distanceTo(box.center) > RANGE; vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); fr.setFromProjectionMatrix(vp); group.visible = camera.position.distanceTo(FIELD.center) < 750 && fr.intersectsSphere(FIELD); const on = !far && fr.intersectsSphere(box); show(on); if (!on) return;

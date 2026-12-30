@@ -4,7 +4,7 @@
 import { T, clamp } from './util.js';
 import { makePath, Agent, giveWays, roundabouts } from './drive.js';
 import * as MT from './materials.js';
-import { buildBus, buildCarModel, decal, BUS } from './vehicles.js';
+import { buildBus, buildCarModel, carPaint, decal, BUS } from './vehicles.js';
 import { buildPassengers } from './passengers.js';
 import { CLS } from './ground.js';
 
@@ -54,7 +54,7 @@ export function buildFleet({ data, env, scene, terrain, router, lc, grid, juncti
   function hold(a, dt) { if (a.v < 0.1 && !a.red && a.blocked && !a.blocked.red && a.blocked.prio !== undefined && a.blocked.v < 0.1 && a.blocked.mode !== 'board' && !a.blocked.paused && !a.blocked.yielding && (a.blocked.blocked === a || a.blocked.zoneWait === a)) a.held += dt; else if (a.v < 0.1 && !a.red && a.blocked && a.blocked.heldBy === a && Math.abs(a.blocked.v) < 0.1) a.held += dt; else a.held = 0; if (a.held > 9) { a.held = 0; a.ghost = 4; a.ghostOf = a.blocked; a.ghosts = (a.ghosts || 0) + 1; } a.ghost = Math.max(0, a.ghost - dt); }
 
   // ---------------------------------------------------------------- three security cars, each with a patrol of its own
-  const paint = MT.std('patrol:white', { color: '#f3f3f0', rough: 0.28, metal: 0.08, envI: 0.95 });
+  const paint = carPaint('#eeeeea', { metalness: 0.02 });
   // the band on the front doors, after the owner's photograph of a Campus Watch car: deep blue between two orange lines, orange capitals
   const BLUE = '#0b1f6b', ORANGE = '#c0622c', band = (w, h, text) => decal((x, W, H) => { x.fillStyle = ORANGE; x.fillRect(0, 0, W, H); x.fillStyle = BLUE; x.fillRect(0, H * 0.085, W, H * 0.83); if (!text) return; x.fillStyle = ORANGE; x.textAlign = 'center'; x.textBaseline = 'middle'; let f = H * 0.5; const s = f * 0.09, L = [...text]; do { x.font = `700 ${f}px "Gill Sans", "Gill Sans MT", Lato, Arial, sans-serif`; f *= 0.97; } while (x.measureText(text).width + s * L.length > W * 0.86); const total = L.reduce((a, c) => a + x.measureText(c).width + s, -s); let u = (W - total) / 2; x.textAlign = 'left'; for (const c of L) { x.fillText(c, u, H * 0.53); u += x.measureText(c).width + s; } }, w, h, 160);
   // the university's own logo file, if the owner has permission to use it and adds it (assets/README.md). It is shown whole, in its own colours and proportions
