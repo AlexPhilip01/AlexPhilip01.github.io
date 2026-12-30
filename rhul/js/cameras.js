@@ -16,7 +16,7 @@ export class CameraRig {
     this.cine = { pos: new T.Vector3(), target: new T.Vector3() };
     this.pos = new T.Vector3(); this.target = new T.Vector3();
     this.blend = 1; this.fromPos = new T.Vector3(); this.fromTarget = new T.Vector3();
-    this.drag = null; this.pinch = null; this.walker = null; this.foot = { pitch: 0.12, dist: 3.6, d: 3.6, side: 0.38 }; this.near = 12;
+    this.drag = null; this.pinch = null; this.walker = null; this.foot = { pitch: 0.2, dist: 3.7, d: 3.7, side: 0.55 }; this.near = 12;
     this.bindPointer();
   }
   gy(x, z) { return this.terrain ? this.terrain.sample(x, z) : 0; } // ground elevation
@@ -30,10 +30,10 @@ export class CameraRig {
     this.look.yaw = 0; this.look.pitch = 0; if (m !== 'orbit') this.near = 12;
   }
   // a closer look at one thing: from the front, near enough to see it, turning slowly until the visitor takes over
-  inspect(q, y) { this.near = 2.5; const o = this.orbit; this.setMode('orbit', { force: true }); this.near = 2.5; o.target.set(q.at[0], y + q.up, q.at[1]); o.dist = q.dist; o.pitch = q.pitch; if (q.yaw !== undefined) o.yaw = q.yaw; o.auto = false; o.idle = -8; }
+  inspect(q, y) { this.near = 2.5; const o = this.orbit; this.setMode('orbit', { force: true }); this.near = 2.5; o.target.set(q.at[0], y + q.up, q.at[1]); o.dist = q.dist; o.pitch = q.pitch; if (q.yaw !== undefined) o.yaw = q.yaw; const cy = Math.cos(o.pitch), py = o.target.y + Math.sin(o.pitch) * o.dist + 2, clear = a => this.grid.rayHeight(o.target.x, o.target.y + 0.5, o.target.z, o.target.x + Math.sin(a) * cy * o.dist, py, o.target.z + Math.cos(a) * cy * o.dist, 0.5) >= 1; for (const d of [0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1, 1.5, -1.5, 2, -2, 2.6, -2.6, 3.1]) if (clear(o.yaw + d)) { o.yaw += d; break; } /* from the front if there is a clear view, otherwise from the nearest side that has one */ o.auto = false; o.idle = -8; }
   // on foot: how far behind the visitor there is room for the camera. Nothing solid may stand between the two
   room(px, py, pz, dx, dy, dz, want) {
-    const U = this.under, low = this.walker.low && U; if (this.walker.high) return want; for (let s = 0.25; s <= want; s += 0.1) { const x = px + dx * s, y = py + dy * s, z = pz + dz * s; if (low && U.near(x, z, 0.3)) { if (U.wall(x, z) === true || (U.inside(x, z) && (y < U.floor(x, z) + 0.25 || (U.covered(x) && y > U.soffit - 0.2)))) return s - 0.25; continue; } const g = this.walker.w.surface(x, z); if (y < g + 0.22) return s - 0.15; const G = this.grid; for (const [a, b] of [[0, 0], [0.22, 0], [-0.22, 0], [0, 0.22], [0, -0.22]]) { const k = G.idx(x + a, z + b); if (k < 0) return s - 0.2; const v = G.solid[k]; if (v === 1 && (G.owner[k] >= 0 ? y < G.height[k] / 10 + 0.3 : y < g + (G.height[k] ? Math.max(0.5, G.height[k] / 10 - g + 0.2) : 2.1))) return s - 0.25; } } return want;
+    const U = this.under, low = this.walker.low && U; if (this.walker.high) return want; for (let s = 0.25; s <= want; s += 0.1) { const x = px + dx * s, y = py + dy * s, z = pz + dz * s; if (low && U.near(x, z, 0.3)) { if (U.wall(x, z) === true || (U.inside(x, z) && (y < U.floor(x, z) + 0.25 || (U.covered(x) && y > U.soffit - 0.2)))) return s - 0.25; continue; } const g = this.walker.w.surface(x, z); if (y < g + 0.22) return s - 0.15; const G = this.grid; for (const [a, b] of [[0, 0], [0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3], [0.55, 0], [-0.55, 0], [0, 0.55], [0, -0.55]]) { const k = G.idx(x + a, z + b); if (k < 0) return s - 0.2; const v = G.solid[k]; if (Math.abs(a + b) > 0.4 && G.owner[k] < 0) continue; /* the drawn walls of buildings stand out a little from their outline */ if (v === 1 && (G.owner[k] >= 0 ? y < G.height[k] / 10 + 0.3 : y < g + (G.height[k] ? Math.max(0.5, G.height[k] / 10 - g + 0.2) : 2.1))) return s - 0.25; } } return want;
   }
   focus(x, z, radius = 40, height = 0) {
     this.setMode('orbit', { force: true });

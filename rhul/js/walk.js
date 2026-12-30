@@ -9,12 +9,15 @@ export class Walker {
   constructor(world) { this.w = world; this.x = this.z = this.y = this.h = this.view = this.v = 0; this.vx = this.vz = 0; this.stride = 0; this.step = 0; this.metres = 0; this.len = 0.6; this.wid = 0.6; this.run = false; this.bump = 0; }
   place(x, z, h) { this.x = x; this.z = z; this.h = this.view = h; this.v = this.vx = this.vz = 0; this.wasIn = undefined; this.low = undefined; this.y = this.w.surface(x, z); this.y = this.ground(x, z); }
   ground(x, z) { const U = this.w.under; if (U) { U.level(this); if (this.low && U.inside(x, z)) return U.floor(x, z); } const B = this.w.bridge, h = B ? B.on(x, z, this.y) : null; return h !== null ? Math.max(h, this.w.surface(x, z)) : this.w.surface(x, z); }
-  get high() { const B = this.w.bridge, h = B ? B.on(this.x, this.z, this.y) : null; return h !== null && h - this.w.surface(this.x, this.z) > 0.6; } // on the footbridge or its steps
+  get above() { const B = this.w.bridge, h = B ? B.on(this.x, this.z, this.y) : null; return h !== null ? h - this.w.surface(this.x, this.z) : 0; }
+  get high() { return this.above > 0.6; } // on the footbridge or its steps
   clear(x, z) { // nothing solid at the feet or a little to either side
-    const U = this.w.under, low = this.low && U; if (this.w.bridge && this.high) return true; /* the railings are the edge: see ok() */ const hard = (X, Z) => { if (low) { const q = U.wall(X, Z); if (q !== null) return q; } return this.w.hard(X, Z); };
+    const U = this.w.under, low = this.low && U; if (this.w.bridge && this.above > 0.12) return true; /* the railings are the edge: see ok() */ const hard = (X, Z) => { if (low) { const q = U.wall(X, Z); if (q !== null) return q; } return this.w.hard(X, Z); };
     if (hard(x, z) || (!low && this.w.posts(x, z))) return false; for (let k = 0; k < 8; k++) { const a = k * 0.7854; if (hard(x + Math.cos(a) * R, z + Math.sin(a) * R)) return false; } return true;
   }
-  ok(x, z, y) { const g = this.ground(x, z), d = g - y, B = this.w.bridge, h = B ? B.height(x, z, y) : null; if (h !== null && h - y > 0.62 && h - y < 1.95) return false; /* no headroom under the steps of the footbridge */ return d < UP && d > -DOWN && this.clear(x, z) && !this.w.taken(x, z, this.squeeze > 0); }
+  // a slim thing does not hold anybody who is moving away from it
+  leaving(x, z) { const q = this.w.disc(x, z); return !!q && !this.w.hard(x, z) && Math.hypot(x - q[0], z - q[1]) > Math.hypot(this.x - q[0], this.z - q[1]) + 0.01; }
+  ok(x, z, y) { const g = this.ground(x, z), d = g - y, B = this.w.bridge, h = B ? B.height(x, z, y) : null; if (h !== null && h - y > 0.62 && h - y < 1.95) return false; /* no headroom under the steps of the footbridge */ return d < UP && d > -DOWN && (this.clear(x, z) || this.leaving(x, z)) && !this.w.taken(x, z, this.squeeze > 0); }
   // the nearest place with room to stand
   spot(x, z, { from = 0, to = 40, room = 0.5 } = {}) { const low = this.low; this.low = false; let r0 = null; for (let r = from; r <= to && !r0; r += r < 6 ? 0.5 : 1.5) for (let k = 0, n = Math.max(8, Math.ceil(r * 4)); k < n && !r0; k++) { const a = k / n * 6.2832, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r; if (this.clear(X, Z) && !this.w.taken(X, Z) && [0, 1.57, 3.14, 4.71].every(b => !this.w.solid(X + Math.cos(b) * room, Z + Math.sin(b) * room))) r0 = [X, Z]; } this.low = low; return r0; }
   // round something slim that stands in the way, a post, a tree or a person: along its edge, on the side that is nearer to where one is going
