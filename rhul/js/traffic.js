@@ -124,6 +124,7 @@ export function buildWalkers(data, scene, terrain, n, grid = null, open = [], ro
       }
       const Ed = P.edges[w.edge], [x, z, h] = pointOn(Ed[4], clamp(w.t, 0, 1) * Ed[2]), hh = w.dir > 0 ? h : h + Math.PI;
       w.x = x + Math.cos(hh) * w.off; w.z = z - Math.sin(hh) * w.off; w.h = hh; w.road = road ? road(w.x, w.z) : false;
+      if (w.face !== undefined && body.lazy(k)) return;
       if (w.face === undefined) { w.face = hh; w.go = 1; } let dh = hh - w.face; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); w.face += dh * Math.min(1, dt * 7); w.go += ((w.hold ? 0 : 1) - w.go) * Math.min(1, dt * 6); // the body turns smoothly and comes to a stand
       const a = stride(w.ph, w.go, 0, g), y = terrain.surface(w.x, w.z, Ed); O.compose(V.set(w.x, y, w.z), Q.setFromEuler(E.set(0, w.face, 0)), S1.setScalar(w.scale));
       placeWalker(body, k, O, { hip: hipHeight(a) - 0.004, lean: 0.03 * w.go, twist: a.twist, sway: a.sway, nod: 0.05, turn: w.hold ? Math.sin(w.t * 40 + k + performance.now() / 900) * 0.5 : Math.sin(w.ph * 0.13 + k) * 0.15, thigh: [-a.thigh[0], -a.thigh[1]], knee: a.knee, foot: [a.thigh[0] - a.knee[0] - a.foot[0], a.thigh[1] - a.knee[1] - a.foot[1]], arm: [-a.arm[0], -a.arm[1]], elbow: a.elbow });
