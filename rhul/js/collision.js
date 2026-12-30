@@ -36,6 +36,13 @@ export class Grid {
       }
     }
   }
+  // what the camera behind the visitor must stay out of: cells with a drawn wall between knee and lamp height. The outlines above are simpler than the walls, which have bays and turrets
+  walls(root) {
+    const W = this.drawn || (this.drawn = new Uint8Array(this.w * this.h)), v = [0, 0, 0, 0, 0, 0, 0, 0, 0]; root.updateMatrixWorld(true);
+    root.traverse(o => { if (!o.isMesh || o.isInstancedMesh || !o.geometry.attributes.position || (o.material && o.material.transparent)) return; const p = o.geometry.attributes.position.array, ix = o.geometry.index && o.geometry.index.array, n = ix ? ix.length : p.length / 3, e = o.matrixWorld.elements;
+      for (let i = 0; i < n; i += 3) { let lo = 1e9, hi = -1e9; for (let k = 0; k < 3; k++) { const j = (ix ? ix[i + k] : i + k) * 3, x = p[j], y = p[j + 1], z = p[j + 2]; v[k * 3] = e[0] * x + e[4] * y + e[8] * z + e[12]; const Y = v[k * 3 + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; v[k * 3 + 2] = e[2] * x + e[6] * y + e[10] * z + e[14]; if (Y < lo) lo = Y; if (Y > hi) hi = Y; } if (hi - lo < 0.25) continue; const g = this.terrain.sample(v[0], v[2]); if (lo > g + 3 || hi < g + 0.5) continue;
+        for (let k = 0; k < 3; k++) { const a = k * 3, b = (k + 1) % 3 * 3, L = Math.hypot(v[b] - v[a], v[b + 2] - v[a + 2]), m = Math.ceil(L / 0.4); for (let q = 0; q <= m; q++) { const c = this.idx(v[a] + (v[b] - v[a]) * q / (m || 1), v[a + 2] + (v[b + 2] - v[a + 2]) * q / (m || 1)); if (c >= 0) W[c] = 1; } } } });
+  }
   // a space at ground level under a building: open to cars, closed again at its walls
   openUnder(u) {
     const xs = u.o.map(p => p[0]), zs = u.o.map(p => p[1]);

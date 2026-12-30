@@ -174,6 +174,7 @@ function finish(v) {
   v.setNight = n => { night = n; was = ''; v.beamM.visible = n > 0.2; v.beamM.material.opacity = n > 0.2 ? 0.55 * Math.min(1, n + 0.1) : 0; };
   v.lights = (braking, reversing) => { const k = (braking ? 1 : 0) + ':' + (reversing ? 1 : 0); if (k === was) return; was = k; v.tail.emissive.set(braking ? '#ff1a1a' : night > 0.2 ? '#9c0a10' : '#260104'); v.tail.emissiveIntensity = braking ? 1.6 : 1; v.rev.emissive.set(reversing ? '#ffffff' : '#0a0a0a'); v.head.emissive.set(night > 0.2 ? '#fff4dc' : '#6a747d'); v.head.emissiveIntensity = night > 0.2 ? 2.2 : 1; };
   let bl = -1; v.indicate = (left, right) => { const k = (left ? 1 : 0) + (right ? 2 : 0); if (k === bl || !v.ind) return; bl = k; for (const [s, on] of [[1, left], [-1, right]]) { v.ind[s].emissive.set(on ? '#ff8a10' : '#1c0d00'); v.ind[s].emissiveIntensity = on ? 2.4 : 1; } };
+  if (v.ind) v.root.traverse(o => { if (o.isMesh && (o.material === v.ind[1] || o.material === v.ind[-1])) o.castShadow = false; });
   v.setNight(0); v.lights(false, false); v.indicate(false, false); return v;
 }
 
@@ -255,12 +256,12 @@ export function buildTrafficCars(kind, count, scene) {
   const hub = t.wheels.map(w => w.hub.position.clone()), O = new T.Object3D(), X = new T.Matrix4(), Y = new T.Matrix4(), on = new T.Color('#ff2020'), off = new T.Color('#5a060b'), BL = new T.Color(), dusk = new T.Color('#a01016'), E = new T.Euler(), Q = new T.Quaternion(), one = new T.Vector3(1, 1, 1); let night = 0;
   const cars = Array.from({ length: count }, (_, i) => { const k = kind === 'van' ? [1, 0.94, 1.06][i % 3] : kind === 'saloon' ? 0.95 : [1, 0.93, 0.97][i % 3], root = new T.Object3D(); root.rotation.order = 'YXZ'; return { root, col: new T.Color(COL[(i * 5 + ({ saloon: 3, hatch: 7, suv: 1 }[kind] || 0)) % COL.length]).convertSRGBToLinear(), wheels: [], R: t.R * k, len: t.len * k, wid: t.wid * k, axles: t.axles.map(a => a * k), k, brake: false, steer: 0, spin: 0, shown: false, left: false, right: false, lights(b) { this.brake = b; }, indicate(l, r) { this.left = l; this.right = r; }, setNight() {} }; });
   function sync(camera, range) {
-    for (const l of L) l.n = 0; for (const c of cars) {
+    for (const l of L) { l.n = 0; l.lit = false; } for (const c of cars) {
       const p = c.root.position, d = camera ? camera.position.distanceTo(p) : 0; if (!c.shown || d >= range) continue; const l = L[d < 38 ? 0 : 1], i = l.n++;
-      O.position.copy(p); O.quaternion.setFromEuler(c.root.rotation); O.scale.setScalar(c.k); O.updateMatrix(); for (const o of Object.values(l.P)) o.setMatrixAt(i, O.matrix); l.P.paint.setColorAt(i, c.col); l.P.tail.setColorAt(i, c.brake ? on : night > 0.2 ? dusk : off); if (l.P.ind) l.P.ind.setColorAt(i, BL.setRGB(c.left ? 1 : 0, c.right ? 1 : 0, 0));
+      O.position.copy(p); O.quaternion.setFromEuler(c.root.rotation); O.scale.setScalar(c.k); O.updateMatrix(); for (const o of Object.values(l.P)) o.setMatrixAt(i, O.matrix); l.P.paint.setColorAt(i, c.col); l.P.tail.setColorAt(i, c.brake ? on : night > 0.2 ? dusk : off); if (c.left || c.right) l.lit = true; if (l.P.ind) l.P.ind.setColorAt(i, BL.setRGB(c.left ? 1 : 0, c.right ? 1 : 0, 0));
       hub.forEach((h, k) => { const left = h.x > 0, f = h.z > 0; X.compose(h, Q.setFromEuler(E.set(0, (f ? c.steer : 0) + (left ? 0 : Math.PI), 0)), one); Y.makeRotationX(left ? c.spin : -c.spin); X.multiply(Y).premultiply(O.matrix); for (const w of l.W) w.setMatrixAt(i * 4 + k, X); });
     }
-    group.visible = L.some(l => l.n); for (const l of L) { for (const o of Object.values(l.P)) { o.count = l.n; o.visible = l.n > 0; o.instanceMatrix.needsUpdate = true; if (o.instanceColor) o.instanceColor.needsUpdate = true; } for (const w of l.W) { w.count = l.n * 4; w.visible = l.n > 0; w.instanceMatrix.needsUpdate = true; } }
+    group.visible = L.some(l => l.n); for (const l of L) { for (const o of Object.values(l.P)) { o.count = l.n; o.visible = l.n > 0 && (o !== l.P.ind || l === L[0] || l.lit); /* far away an indicator is only drawn while one is lit */ o.instanceMatrix.needsUpdate = true; if (o.instanceColor) o.instanceColor.needsUpdate = true; } for (const w of l.W) { w.count = l.n * 4; w.visible = l.n > 0; w.instanceMatrix.needsUpdate = true; } }
   }
   return { cars, sync, group, setNight: n => { night = n; headM.emissive.set(n > 0.2 ? '#fff2d6' : '#6a747d'); headM.emissiveIntensity = n > 0.2 ? 2 : 1; } };
 }
