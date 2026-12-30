@@ -20,18 +20,16 @@ export class Router {
   }
   // closest point on any road edge: { edge, seg, t, x, z, d }
   nearest(x, z) {
-    let best = null;
-    this.edges.forEach((e, i) => {
-      const p = e[4];
-      for (let k = 0; k < p.length - 1; k++) {
-        const d = distToSegment(x, z, p[k][0], p[k][1], p[k + 1][0], p[k + 1][1]);
-        if (!best || d < best.d) {
-          const dx = p[k + 1][0] - p[k][0], dz = p[k + 1][1] - p[k][1], L2 = dx * dx + dz * dz || 1, t = clamp(((x - p[k][0]) * dx + (z - p[k][1]) * dz) / L2, 0, 1);
-          best = { edge: i, seg: k, t, x: p[k][0] + dx * t, z: p[k][1] + dz * t, d };
-        }
-      }
-    });
-    return best;
+    if (!this.flat) { const f = []; this.edges.forEach((e, i) => { const p = e[4]; for (let k = 0; k < p.length - 1; k++) f.push(p[k][0], p[k][1], p[k + 1][0], p[k + 1][1], i, k); }); this.flat = Float64Array.from(f); }
+    const f = this.flat; let D = Infinity, b = -1; // stretches whose surrounding box is already further away than the best one are passed over
+    for (let j = 0; j < f.length; j += 6) {
+      const ax = f[j], az = f[j + 1], bx = f[j + 2], bz = f[j + 3];
+      if ((ax < bx ? ax : bx) - x > D || x - (ax > bx ? ax : bx) > D || (az < bz ? az : bz) - z > D || z - (az > bz ? az : bz) > D) continue;
+      const d = distToSegment(x, z, ax, az, bx, bz); if (d < D) { D = d; b = j; }
+    }
+    if (b < 0) return null;
+    const dx = f[b + 2] - f[b], dz = f[b + 3] - f[b + 1], L2 = dx * dx + dz * dz || 1, t = clamp(((x - f[b]) * dx + (z - f[b + 1]) * dz) / L2, 0, 1);
+    return { edge: f[b + 4], seg: f[b + 5], t, x: f[b] + dx * t, z: f[b + 1] + dz * t, d: D };
   }
   // nearest road point that has `clear` metres of space round it (no hard obstacles), for stopping and parking
   // from: only consider roads that can be reached from there
