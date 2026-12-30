@@ -15,7 +15,7 @@
 | 10 | Birds are simple shapes and look plain from close by. The wood pigeon looks too pale in shade | Seen mostly from far away |
 | 11 | Nobody passes through the revolving doors; the inner doors and the posters on the glass are missing | No interiors; posters are other people's designs |
 | 12 | Dogs and strangers can brush past each other (0.21 m between middles) | Narrow paths |
-| 13 | Founder's Pond and the woods are probably slower at Full than before | Measured once, with noisy readings; Light is the setting for slower computers |
+| 13 | Founder's Pond and the woods may be slower at Full than before | Readings of 18.0 and 16.7 ms, later 12.5 and 13.5 from another viewpoint, against 11.9 and 11.2 in Phase 5B; Light is the setting for slower computers |
 | 14 | No walking camera on this line of branches | It belongs to the Phase 5 branch, which was never joined to this one |
 | 15 | No test on a phone, tablet or touchscreen | None was available |
 

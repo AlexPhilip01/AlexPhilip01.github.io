@@ -85,4 +85,6 @@ Chrome on the owner's Mac, middle of the frame times in ms, Full / Light, an ear
 | Woods | 11.2 / 13.0 | **16.7** / 13.0 |
 | Main gate | 9.4 / 12.3 | 12.7 / 11.8 |
 
-The readings are noisy (Light sometimes reads slower than Full), so small differences mean nothing. The pond and woods are the places where the cost has probably gone up. The animals take under 1 ms of calculation per frame. **No phone, tablet or touchscreen was used**, so nothing is claimed for them.
+The final code (`929346c`) was opened from the hosted address on the same Mac: it loaded, the console showed no messages, and at Full the middle frame took 15.0 ms at the square, 12.5 at the pond, 13.5 in the woods and 9.4 at the main gate. The camera stood in other places than for the table, so the two sets cannot be compared directly.
+
+The readings are noisy (Light sometimes reads slower than Full), so small differences mean nothing. The pond and woods may cost more than before; the readings do not settle it. The animals take under 1 ms of calculation per frame. **No phone, tablet or touchscreen was used**, so nothing is claimed for them.
