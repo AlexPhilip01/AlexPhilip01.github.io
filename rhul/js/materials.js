@@ -64,7 +64,7 @@ export function painted(key, size, painter, { normal = 2.0, w = size, h = size }
   if (key.startsWith('bay:')) for (const p of panes) { if (p.w > w * 0.7) continue; for (let k = 0; k < 9; k++) { const e = k < 4 ? (k % 2 ? p.w - rnd() * p.w * 0.12 : rnd() * p.w * 0.12) : rnd() * p.w, L = Math.min(h - p.y - p.h, h * (0.05 + rnd() * 0.13)); if (L < 4) continue; const g = a.createLinearGradient(0, p.y + p.h, 0, p.y + p.h + L); g.addColorStop(0, `rgba(48,42,34,${0.10 + rnd() * 0.08})`); g.addColorStop(1, 'rgba(48,42,34,0)'); a.fillStyle = g; a.fillRect(p.x + e, p.y + p.h, 1 + rnd() * 3, L); } }
   const [orm, height] = packed(Hc, R, panes); let relief = null;
   if (key.startsWith('bay:') && RELIEF.on && panes.length) { const D = new Uint8Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) D[(h - 1 - y) * w + x] = height[(y * w + x) * 4]; relief = new T.DataTexture(D, w, h, T.LuminanceFormat); relief.wrapS = relief.wrapT = T.RepeatWrapping; relief.magFilter = T.LinearFilter; relief.minFilter = T.LinearMipmapLinearFilter; relief.generateMipmaps = true; relief.unpackAlignment = 1; relief.needsUpdate = true; }
-  const out = { map: tex(A, true), normalMap: normal ? tex(heightToNormal(Hc, normal), false) : null, roughnessMap: tex(orm, false), canvas: A, panes, size: [w, h], relief };
+  const out = { map: tex(A, true), normalMap: normal ? tex(heightToNormal(Hc, normal), false) : null, roughnessMap: tex(orm, false), canvas: A, height, panes, size: [w, h], relief };
   cache.set(key, out); return out;
 }
 export const RELIEF = { on: true, k: { value: 1 } }; // depth of window recesses, worked out per pixel near the camera (Full only)
@@ -184,7 +184,7 @@ export function grass(key = 'lawn', { base = '#5f8a3e', tile = 3, size = 512, dr
     for (let i = 0; i < w * 50; i++) {
       const x = rnd() * w, y = rnd() * w, l = 2 + rnd() * 5;
       a.strokeStyle = rnd() < dry ? jitterColor('#9a9a52', rnd, 0.3) : jitterColor(base, rnd, 0.45);
-      a.lineWidth = 0.8; a.beginPath(); a.moveTo(x, y); a.lineTo(x + (rnd() - 0.5) * 2, y - l); a.stroke();
+      const dx = (rnd() - 0.5) * 3; a.lineWidth = 0.9; a.beginPath(); a.moveTo(x, y); a.lineTo(x + dx, y - l); a.stroke(); h.strokeStyle = gray(90 + rnd() * 130); h.lineWidth = 0.9; h.beginPath(); h.moveTo(x, y); h.lineTo(x + dx, y - l); h.stroke();
     }
     for (let i = 0; i < 30; i++) { a.fillStyle = `rgba(${rnd() < 0.5 ? '40,60,20' : '140,160,70'},${0.05 * rnd()})`; a.beginPath(); a.arc(rnd() * w, rnd() * w, 10 + rnd() * 40, 0, 7); a.fill(); }
   }, { normal: 0.6 });
@@ -192,8 +192,8 @@ export function grass(key = 'lawn', { base = '#5f8a3e', tile = 3, size = 512, dr
 export function leafLitter(key = 'wood', { base = '#4f5a33', tile = 4, size = 512 } = {}) {
   return painted('litter:' + key, size, ({ a, h, r, w, rnd }) => {
     a.fillStyle = base; a.fillRect(0, 0, w, w); r.fillStyle = '#f0f0f0'; r.fillRect(0, 0, w, w);
-    const leaf = ['#6b5a34', '#7a6a3c', '#556b2f', '#3f4f26', '#8a7444', '#5d4a2c'];
-    for (let i = 0; i < w * 14; i++) { a.fillStyle = leaf[(rnd() * leaf.length) | 0]; a.globalAlpha = 0.5 + rnd() * 0.5; a.beginPath(); a.ellipse(rnd() * w, rnd() * w, 1 + rnd() * 3, 0.6 + rnd() * 1.5, rnd() * 3, 0, 7); a.fill(); }
+    const leaf = ['#5d4c33', '#6d5b3c', '#4c4a2f', '#43402b', '#7d6a48', '#523f2b', '#8a6f45', '#4a3a29'];
+    for (let i = 0; i < w * 16; i++) { const t = i / (w * 16), x = rnd() * w, y = rnd() * w, l = 1.6 + rnd() * 4.4, b = l * (0.35 + rnd() * 0.3), q = rnd() * 3.14; a.globalAlpha = 0.55 + rnd() * 0.45; for (const dx of [0, x > w - 7 ? -w : 0]) { a.fillStyle = jitterColor(leaf[(rnd() * leaf.length) | 0], rnd, 0.3); a.beginPath(); a.ellipse(x + dx, y, l, b, q, 0, 7); a.fill(); h.fillStyle = gray(70 + 130 * t + rnd() * 40); h.beginPath(); h.ellipse(x + dx, y, l, b, q, 0, 7); h.fill(); } }
     a.globalAlpha = 1;
   }, { normal: 0.8 });
 }
@@ -239,17 +239,17 @@ export function lightWindows(m, all = false, t = null) {
   const deep = !!(t && t.relief), ao = !!(t && t.roughnessMap), wall = !!(t && t.panes && t.panes.length);
   m.onBeforeCompile = sh => {
     sh.uniforms.uNight = NIGHT; sh.uniforms.uMacro = MACRO; if (deep) { sh.uniforms.uHgt = { value: t.relief }; sh.uniforms.uRel = RELIEF.k; }
-    sh.vertexShader = 'varying vec3 vNW;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n  { vec4 q = vec4(transformed, 1.0);\n #ifdef USE_INSTANCING\n q = instanceMatrix * q;\n #endif\n vNW = (modelMatrix * q).xyz; }`);
+    sh.vertexShader = 'varying vec3 vNW; varying float vSd;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n  { vec4 q = vec4(transformed, 1.0); vSd = 0.93;\n #ifdef USE_INSTANCING\n q = instanceMatrix * q; vSd = fract(sin(dot(floor(instanceMatrix[3].xyz * 4.0), vec3(12.99, 78.23, 37.72))) * 43758.5);\n #endif\n vNW = (modelMatrix * q).xyz; }`); // vSd: one random number per window
     const C = k => T.ShaderChunk[k].replace(/texture2D\( ?(\w+), vUv ?\)/g, 'textureGrad($1, pUv, dFdx(vUv), dFdy(vUv))'); let f = sh.fragmentShader;
     if (deep) { f = f.replace('#include <map_fragment>', 'vec2 pUv = sunk(vUv, -vViewPosition, normalize(vNormal));\n' + C('map_fragment')).replace('#include <roughnessmap_fragment>', C('roughnessmap_fragment')).replace('#include <metalnessmap_fragment>', C('metalnessmap_fragment')).replace('#include <normal_fragment_maps>', C('normal_fragment_maps')); }
     // façade textures repeat once per bay and storey, so one random number per repeat lights whole windows; separate glass glows softly and evenly
     const mapped = deep ? C('map_fragment') : '#include <map_fragment>';
-    f = f.replace(mapped, mapped + (all ? '' : '\n  diffuseColor.rgb *= mix(vec3(1.0), weather(vNW), uMacro);') + (wall ? '\n  { float dmp = (1.0 - smoothstep(0.0, 0.16, vUv.y + 0.05 * mn(vNW * 1.7))) * uMacro; diffuseColor.rgb *= 1.0 - dmp * vec3(0.20, 0.17, 0.19); }' : ''));
+    f = f.replace(mapped, mapped + (all ? '' : '\n  diffuseColor.rgb *= mix(vec3(1.0), weather(vNW), uMacro);\n  { float nd = length(vViewPosition); if (nd < 24.0) diffuseColor.rgb *= 1.0 + ((mn(vNW * 21.0) - 0.5) * 0.20 + (mn(vNW * 67.0) - 0.5) * 0.18) * (1.0 - smoothstep(7.0, 24.0, nd)); }') + (wall ? '\n  { float dmp = (1.0 - smoothstep(0.0, 0.16, vUv.y + 0.05 * mn(vNW * 1.7))) * uMacro; diffuseColor.rgb *= 1.0 - dmp * vec3(0.20, 0.17, 0.19); }' : ''));
     if (ao) f = f.replace('#include <aomap_fragment>', '#include <aomap_fragment>\n  { float cav = texelRoughness.r; reflectedLight.indirectDiffuse *= cav; reflectedLight.directDiffuse *= mix(1.0, cav, 0.35); }');
-    sh.fragmentShader = 'varying vec3 vNW; uniform float uNight, uMacro;\n' + MACRO_FN + (deep ? RELIEF_FN : '') + f.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  if (uNight > 0.0) { ' + (all
-      ? 'totalEmissiveRadiance += uNight * vec3(1.0, 0.7, 0.4) * (0.22 + 0.12 * sin(vNW.x * 0.21) * sin(vNW.z * 0.17 + vNW.y * 0.3)); }'
+    sh.fragmentShader = 'varying vec3 vNW; varying float vSd; uniform float uNight, uMacro;\n' + MACRO_FN + (deep ? RELIEF_FN : '') + f.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  if (uNight > 0.0) { ' + (all
+      ? 'lampOn = step(0.45, vSd) * uNight; totalEmissiveRadiance += lampOn * mix(vec3(1.0, 0.42, 0.11), vec3(1.0, 0.58, 0.25), fract(vSd * 9.0)) * (0.22 + 0.30 * fract(vSd * 17.0)) * (0.85 + 0.15 * sin(vNW.y * 2.1 + vSd * 6.0)); }'
       : `vec3 q = vec3(floor(vUv), floor(dot(floor(vNW.xz / 60.0), vec2(1.0, 7.0)))); float r = fract(sin(dot(q, vec3(12.99, 78.23, 37.72))) * 43758.5);
-    totalEmissiveRadiance += step(0.6, r) * uNight * (1.0 - smoothstep(0.16, 0.3, roughnessFactor)) * mix(vec3(1.0, 0.62, 0.28), vec3(1.0, 0.82, 0.58), fract(r * 7.0)) * (0.24 + 0.38 * fract(r * 13.0)) * (0.72 + 0.4 * fract(vUv.y * 2.0 + r)); }`)); if (all || wall) mirrored(sh);
+    totalEmissiveRadiance += step(0.6, r) * uNight * (1.0 - smoothstep(0.16, 0.3, roughnessFactor)) * mix(vec3(1.0, 0.44, 0.13), vec3(1.0, 0.64, 0.33), fract(r * 7.0)) * (0.10 + 0.22 * fract(r * 13.0)) * (0.72 + 0.4 * fract(vUv.y * 2.0 + r)); }`)); if (all) sh.fragmentShader = 'float lampOn = 0.0;\n' + sh.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n  reflectedLight.indirectSpecular *= 1.0 - 0.7 * lampOn;').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n  normal = normalize(normal + (viewMatrix * vec4(fract(vSd * 31.0) - 0.5, (fract(vSd * 53.0) - 0.5) * 0.7, fract(vSd * 71.0) - 0.5, 0.0)).xyz * 0.045);'); if (all || wall) mirrored(sh);
   };
   m.customProgramCacheKey = () => 'lit' + all + deep + ao + wall; return m;
 }
@@ -270,8 +270,8 @@ export function std(key, { color = '#ffffff', tex: t = null, rough = 0.85, metal
   });
 }
 // window glass: dark, smooth, reflects the environment
-export function glass(key = 'glass', { color = '#2c3a44', rough = 0.08, envI = 1.3 } = {}) {
-  const fresh = !mats.has('glass:' + key), m = mat('glass:' + key, () => new T.MeshPhysicalMaterial({ color, roughness: rough, metalness: 0.25, envMapIntensity: envI, clearcoat: 0.6, clearcoatRoughness: 0.03 })); if (fresh && !/traffic|bus|car|rooflight/.test(key)) lightWindows(m, true); return m;
+export function glass(key = 'glass', { color = '#27323a', rough = 0.08, envI = 1.1 } = {}) {
+  const fresh = !mats.has('glass:' + key), m = mat('glass:' + key, () => new T.MeshPhysicalMaterial({ color, roughness: rough, metalness: 0.1, envMapIntensity: envI, clearcoat: 0.6, clearcoatRoughness: 0.03 })); if (fresh && !/traffic|bus|car|rooflight/.test(key)) lightWindows(m, true); return m;
 }
 export const PALETTE = {
   foundersBrick: '#ab4a2c', foundersStone: '#aba08a', foundersRoof: '#7c4b3c', lead: '#8d9592', mortar: '#c79c7e',

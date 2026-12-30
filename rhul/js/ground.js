@@ -75,20 +75,21 @@ export function buildGround(data, lc, terrain, extra = {}) {
     for (let i = 0; i < 260; i++) { const v = (r() * 255) | 0; x.fillStyle = `rgba(${v},${v},${v},0.16)`; x.beginPath(); x.arc(r() * 256, r() * 256, 8 + r() * 40, 0, 7); x.fill(); }
     const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; return t;
   })();
-  for (const k in det) { det[k].map.encoding = T.LinearEncoding; det[k].map.needsUpdate = true; }
+  // colour and height travel in one texture (height in the alpha channel), so relief costs no extra texture units
+  const tall = {}; for (const k in det) { const c = det[k].canvas, W = c.width, a = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, W).data, h = det[k].height, o = new Uint8Array(a.length); for (let i = 0; i < a.length; i += 4) { o[i] = a[i]; o[i + 1] = a[i + 1]; o[i + 2] = a[i + 2]; o[i + 3] = h[i]; } const t = new T.DataTexture(o, W, W, T.RGBAFormat); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; tall[k] = t; }
   const m = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 1, metalness: 0, envMapIntensity: 0.35 });
   const G = lc.G, inv = lc.inv;
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, {
-      tSplat: { value: s1 }, tSplat2: { value: s2 }, tGrass: { value: det.grass.map }, tLitter: { value: det.litter.map }, tAsphalt: { value: det.asphalt.map },
-      tPaving: { value: det.paving.map }, tGravel: { value: det.gravel.map }, tNoise: { value: noise }, gFound: { value: new T.Vector2(data.places[0].x, data.places[0].z) },
+      tSplat: { value: s1 }, tSplat2: { value: s2 }, tGrass: { value: tall.grass }, tLitter: { value: tall.litter }, tAsphalt: { value: tall.asphalt }, uRelief: MT.RELIEF.k,
+      tPaving: { value: tall.paving }, tGravel: { value: tall.gravel }, tNoise: { value: noise }, gFound: { value: new T.Vector2(data.places[0].x, data.places[0].z) },
       gInv: { value: new T.Vector4(inv.a, inv.b, inv.d, inv.e) }, gOff: { value: new T.Vector4(G.c, G.f, G.w, G.h) }, gDisc: { value: discs }
     });
     sh.vertexShader = 'varying vec3 vWPos;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n  vWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = `varying vec3 vWPos;
 uniform sampler2D tSplat, tSplat2, tGrass, tLitter, tAsphalt, tPaving, tGravel, tNoise;
 uniform vec4 gInv, gOff, gDisc[3]; uniform vec2 gFound;
-float roughOut;
+uniform float uRelief; float roughOut; vec4 gW; // weights of road, paving, path and wood, for the relief
 vec3 tex(sampler2D t, vec2 uv) { return sRGBToLinear(texture2D(t, uv)).rgb; }
 ` + sh.fragmentShader
       .replace('#include <map_fragment>', `
@@ -96,16 +97,18 @@ vec3 tex(sampler2D t, vec2 uv) { return sRGBToLinear(texture2D(t, uv)).rgb; }
   vec2 g = vec2(gInv.x * rel.x + gInv.y * rel.y, gInv.z * rel.x + gInv.w * rel.y);
   vec2 suv = (g + 0.5) / gOff.zw;
   vec4 s1 = texture2D(tSplat, suv);
+  { // the edges of paths and woods wander a little, as they do where grass grows over them; roads and paving keep their mapped lines
+    vec2 e = vec2(texture2D(tNoise, vWPos.xz / 5.3).r + 0.6 * texture2D(tNoise, vWPos.zx / 1.7).r, texture2D(tNoise, vWPos.zx / 4.7 + 0.4).r + 0.6 * texture2D(tNoise, vWPos.xz / 1.9 + 0.7).r) - 0.8; vec4 q = texture2D(tSplat, suv + e * 1.1 * (1.0 - smoothstep(0.02, 0.2, s1.b + s1.r)) / gOff.zw); s1.ga = q.ga; }
   vec4 s2 = texture2D(tSplat2, suv); float outside = s2.r;
   if (suv.x < 0.0 || suv.y < 0.0 || suv.x > 1.0 || suv.y > 1.0) { s1 = vec4(0.0); outside = 1.0; }
   vec2 w = vWPos.xz;
   float nz = texture2D(tNoise, w / 90.0).r, nz2 = texture2D(tNoise, w / 23.0 + 0.37).r;
-  vec3 grassC = mix(tex(tGrass, w / 3.0), tex(tGrass, w / 7.3 + 0.5), 0.35) * (0.74 + 0.34 * nz) * (0.9 + 0.2 * nz2);
+  vec3 grassC = mix(tex(tGrass, w / 3.0), tex(tGrass, w / 7.3 + 0.5), 0.35) * (0.74 + 0.34 * nz) * (0.9 + 0.2 * nz2) * vec3(0.70, 0.62, 0.44);
   grassC = mix(grassC, grassC * vec3(1.16, 1.06, 0.72), smoothstep(0.5, 0.72, nz2) * 0.5);
   grassC = mix(grassC, vec3(dot(grassC, vec3(0.3, 0.59, 0.11))), 0.12);
   vec3 outsideC = mix(grassC * vec3(0.92, 0.95, 0.8), tex(tLitter, w / 9.0) * 0.85, 0.35 + 0.35 * smoothstep(0.35, 0.7, nz)) * (0.85 + 0.2 * nz2);
-  vec3 woodC = mix(tex(tLitter, w / 4.0), grassC * 0.7, 0.25 + 0.3 * nz2);
-  vec3 roadC = mix(tex(tAsphalt, w / 4.0), tex(tAsphalt, w / 9.7 + 0.31), 0.4) * (0.93 + 0.12 * nz2);
+  vec3 woodC = mix(mix(tex(tLitter, w / 2.6), tex(tLitter, w / 6.1 + 0.3), 0.4) * vec3(1.05, 0.92, 0.78), grassC * 0.85, 0.55 * smoothstep(0.42, 0.68, nz2)) * (0.8 + 0.35 * nz);
+  vec3 roadC = mix(tex(tAsphalt, w / 4.0), tex(tAsphalt, w / 9.7 + 0.31), 0.4) * (0.84 + 0.30 * nz2) * (0.95 + 0.10 * texture2D(tNoise, w / 6.1).r);
   vec3 paveC = tex(tPaving, w / 2.4) * (0.9 + 0.15 * nz);
   // footpaths: pale grey tarmac on the campus, buff bound gravel round Founder's (campus photographs, 2025 aerial photograph)
   vec3 pathC = mix(tex(tGravel, w / 3.0) * 0.95, tex(tAsphalt, w / 2.6 + 0.2) * vec3(2.05, 2.0, 1.9), smoothstep(125.0, 150.0, distance(w, gFound))) * (0.93 + 0.12 * nz2);
@@ -124,15 +127,20 @@ vec3 tex(sampler2D t, vec2 uv) { return sRGBToLinear(texture2D(t, uv)).rgb; }
   col = mix(col, woodC, wWood);
   col = mix(col, paveC, wPave); roughOut = mix(roughOut, 0.85, wPave);
   float edging = smoothstep(0.34, 0.42, s1.g) * (1.0 - smoothstep(0.46, 0.54, s1.g)) * (1.0 - wPave) * (1.0 - wRoad);
-  col = mix(col, pathC, wPath); col = mix(col, vec3(0.30, 0.29, 0.27), edging * 0.75); roughOut = mix(roughOut, 0.95, wPath);
+  col = mix(col, pathC, wPath); col = mix(col, tex(tLitter, w / 1.9) * 0.8, edging * 0.55); gW = vec4(wRoad, wPave, wPath, max(wWood, wOut)); roughOut = mix(roughOut, 0.95, wPath);
   // a darker, wetter-looking strip along the road edge (gutter)
   float gutter = smoothstep(0.35, 0.5, s1.r) * (1.0 - smoothstep(0.5, 0.62, s1.r));
   col = mix(col, roadC, wRoad); roughOut = mix(roughOut, 0.82, wRoad);
   col *= 1.0 - 0.18 * gutter;
   diffuseColor.rgb *= col;`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = roughOut;');
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = roughOut;')
+      // relief of the surface itself (chippings, blocks, gravel, leaves): the height layer gives the slope, near the camera only
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+  { float zd = length(vViewPosition); if (uRelief > 0.5 && zd < 32.0) { vec2 q = vWPos.xz; const float e = 0.011; vec3 H = vec3(0.0); float gr = max(0.0, 1.0 - gW.x - gW.y - gW.z);
+    for (int i = 0; i < 3; i++) { vec2 p = q + (i == 1 ? vec2(e, 0.0) : i == 2 ? vec2(0.0, e) : vec2(0.0)); float h = 0.0; if (gW.x > 0.02) h += gW.x * texture2D(tAsphalt, p / 4.0).a * 0.8; if (gW.y > 0.02) h += gW.y * texture2D(tPaving, p / 2.4).a * 1.3; if (gW.z > 0.02) h += gW.z * texture2D(tGravel, p / 3.0).a * 1.1; if (gr > 0.02) h += gr * mix(texture2D(tGrass, p / 3.0).a * 1.2, texture2D(tLitter, p / 2.6).a * 1.6, gW.w); if (i == 0) H.x = h; else if (i == 1) H.y = h; else H.z = h; }
+    vec3 wn = vec3(H.x - H.y, 0.0, H.x - H.z) * 0.95 * (1.0 - smoothstep(14.0, 32.0, zd)); normal = normalize(normal + (viewMatrix * vec4(wn, 0.0)).xyz); } }`);
   };
-  m.customProgramCacheKey = () => 'rhul-ground-v4';
+  m.customProgramCacheKey = () => 'rhul-ground-v5';
   const ground = terrain.buildMesh(m); group.add(ground);
   return { group, ground };
 }

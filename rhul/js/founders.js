@@ -184,7 +184,7 @@ export function buildFounders(data, terrain) {
   g.position.set(F.centre[0], y0, F.centre[1]); g.rotation.y = ry;
 
   const M = {
-    brick: MT.std('f:brick', { tex: MT.brick('founders', { base: '#a34a31', mortar: MT.PALETTE.mortar, tile: S.brickTile }), rough: 0.9 }),
+    brick: MT.std('f:brick', { tex: MT.brick('founders', { base: '#994731', vary: 0.17, burnt: 0.035, mortar: MT.PALETTE.mortar, tile: S.brickTile }), rough: 0.9 }),
     stone: MT.std('f:stone', { tex: MT.stone('founders', { base: MT.PALETTE.foundersStone, tile: S.stoneTile }), rough: 0.78 }),
     roof: MT.std('f:roof', { tex: MT.roofTiles('founders', { base: MT.PALETTE.foundersRoof, tile: 1.0 }), rough: 0.88, envI: 0.2 }),
     lead: MT.std('f:lead', { tex: MT.leadRoof('founders', { base: MT.PALETTE.lead }), rough: 0.6, metal: 0.25, envI: 0.45 }),
@@ -511,7 +511,7 @@ export function buildFounders(data, terrain) {
 
   // courtyard ground: grass quarters, pale paths with red bands and a circle round each statue (as photographed)
   const quadGround = new T.Group(); quadGround.name = 'founders:courtyards'; g.add(quadGround);
-  const lawnM = MT.std('f:lawn', { tex: MT.grass('quad', { base: '#567a3c', tile: 3, dry: 0.2 }), rough: 0.95, envI: 0.2 }), pathM = MT.std('f:path', { tex: MT.concrete('quadpath', { base: '#8f8b82', tile: 3 }), rough: 0.95 }), redM = MT.std('f:pathred', { color: '#7a3528', rough: 0.95 });
+  const lawnM = MT.std('f:lawn', { tex: MT.grass('quad', { base: '#4a5c30', tile: 3, dry: 0.2 }), rough: 0.95, envI: 0.2 }), pathM = MT.std('f:path', { tex: MT.concrete('quadpath', { base: '#8f8b82', tile: 3 }), rough: 0.95 }), redM = MT.std('f:pathred', { color: '#7a3528', rough: 0.95 });
   for (const sz of [-1, 1]) {
     const zc = sz * QC, za = zc - 17, zb = zc + 17, ya = lvl(14, za), yb = lvl(14, zb), Y = z => ya + (yb - ya) * (z - za) / (zb - za) + 0.07, w = WQ, d = Q - 0.6, ps = new Soup(), ls = new Soup(), rs = new Soup(), sl = Math.atan2(ya - yb, zb - za);
     const q = (s, x0, x1, z0, z1, up) => s.quad([x0, Y(z0) + up, z0], [x0, Y(z1) + up, z1], [x1, Y(z1) + up, z1], [x1, Y(z0) + up, z0], [x0 / 3, z0 / 3], [x0 / 3, z1 / 3], [x1 / 3, z1 / 3], [x1 / 3, z0 / 3]);

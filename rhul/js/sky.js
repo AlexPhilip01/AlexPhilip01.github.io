@@ -25,8 +25,8 @@ function row(e) { // blended look for a height of the sun
   if (e <= ROWS[0].e) return ROWS[0]; const n = ROWS.length; if (e >= ROWS[n - 1].e) return ROWS[n - 1]; let i = 0; while (ROWS[i + 1].e < e) i++; const a = ROWS[i], b = ROWS[i + 1], u = (e - a.e) / (b.e - a.e), t = u * u * (3 - 2 * u), o = {};
   for (const k in a) o[k] = a[k].isColor ? a[k].clone().lerp(b[k], t) : Array.isArray(a[k]) ? a[k].map((v, j) => v + (b[k][j] - v) * t) : a[k] + (b[k] - a[k]) * t; return o;
 }
-export const PRESETS = { morning: 8, day: 14.25, golden: 18.35, sunset: 19.15, dusk: 20, evening: 22 };
-export const TIMES = ['morning', 'day', 'sunset', 'evening'];
+export const PRESETS = { morning: 8, midday: 12.75, afternoon: 14.25, golden: 18.35, sunset: 19.15, dusk: 20, night: 22, day: 14.25, evening: 22 };
+export const TIMES = ['morning', 'midday', 'afternoon', 'golden', 'sunset', 'dusk', 'night'];
 // three.js r128 mixes fog in after tone mapping, so the fog must be the horizon colour as displayed: the same curve, worked out here
 function displayed(c, exposure) {
   const v = [c.r, c.g, c.b].map(x => x * exposure / 0.6), m = (M, a) => M.map(r => r[0] * a[0] + r[1] * a[1] + r[2] * a[2]);
@@ -81,16 +81,19 @@ export function buildSky(renderer, scene, { phone = false } = {}) {
   // drawing straight to the screen, fog is mixed in after tone mapping; in the HDR pipeline it is mixed in before
   const fogColour = () => { const M = now, f = U.low.value.clone().lerp(U.anti.value, 0.45); scene.fog.density = M.fogD * (linear ? 0.62 : 1); if (linear) scene.fog.color.copy(f).lerp(U.mid.value, 0.05); else scene.fog.color.copy(displayed(f, M.expo)); };
   const aim = (v, az, el) => v.set(Math.sin(az * D) * Math.cos(el * D), Math.sin(el * D), -Math.cos(az * D) * Math.cos(el * D)).normalize();
-  function setHour(h) {
+  function setHour(h, { env = true } = {}) {
     h = ((h % 24) + 24) % 24; const M = row((([azim, elev] = sunAt(h)), elev)), before = now ? now.night : -1; hour = h; now = M;
     // the light comes from the sun until it is well down, then from the moon; both are at nothing when they change over. The moon's place is fixed and invented
     if (elev > -4.5) aim(sunDir, azim, Math.max(elev, 1.2)); else aim(sunDir, ...MOON);
     for (const k of ['top', 'mid', 'low', 'anti', 'c0', 'c1']) U[k].value.copy(M[k]).multiplyScalar(1.12 / M.expo); U.night.value = M.night;
     const cut = elev > -4.5 ? Math.min(1, Math.max(0, (elev + 1.2) / 2.4)) : Math.min(1, (-4.5 - elev) / 1.5);
     sun.color.copy(M.sun).convertLinearToSRGB(); sun.intensity = M.sunI * cut; hemi.color.copy(M.sky).convertLinearToSRGB(); hemi.groundColor.copy(M.ground).convertLinearToSRGB(); hemi.intensity = M.hemiI;
-    fogColour(); renderer.toneMappingExposure = M.expo; scene.environment = environment(elev < -10 ? 'night' : [Math.round(elev < 12 ? elev / 3 : 4 + (elev - 12) / 7), Math.round(sunDir.x * 2), Math.round(sunDir.z * 2)].join(), M);
+    fogColour(); renderer.toneMappingExposure = M.expo; if (env || !scene.environment) scene.environment = environment(elev < -10 ? 'night' : [Math.round(elev < 12 ? elev / 3 : 4 + (elev - 12) / 7), Math.round(sunDir.x * 2), Math.round(sunDir.z * 2)].join(), M);
     MT.NIGHT.value = M.night; if (Math.abs(before - M.night) > 0.002 || before < 0) for (const f of listeners) f(M.night);
   }
+  // pass from one time of day to another in about three seconds, forwards round the clock; the light in reflections is worked out again twice on the way and once at the end
+  let glide = null; const go = (name, secs = 3) => { const to = PRESETS[name]; if (to === undefined) return; if (hour === null || !secs) { glide = null; setHour(to); return; } glide = { from: hour, len: ((to - hour) % 24 + 24) % 24, t: 0, secs, env: 0 }; };
+  function step(dt) { if (!glide) return; const g = glide; g.t = Math.min(1, g.t + Math.min(dt, 0.06) / g.secs); const e = g.t * g.t * (3 - 2 * g.t), q = Math.floor(e * 3); setHour(g.from + g.len * e, { env: q > g.env || g.t >= 1 }); g.env = q; if (g.t >= 1) glide = null; }
   const set = name => { if (PRESETS[name] !== undefined) setHour(PRESETS[name]); };
-  return { sky, sun, hemi, sunDir, set, setHour, get hour() { return hour; }, get elevation() { return elev; }, get azimuth() { return azim; }, get look() { return now; }, get fog() { return scene.fog.color; }, get mist() { const f = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }; return hour === null ? 0 : f(5.5, 7, hour) * (1 - f(8.6, 10.5, hour)) + 0.3 * f(18.6, 19.6, hour) * (1 - f(20.5, 21.5, hour)); }, get mode() { return elev > 11 ? (hour < 10 ? 'morning' : 'day') : elev > -4 ? 'sunset' : 'evening'; }, setLinear: v => { linear = v; if (now) fogColour(); }, onChange: f => { listeners.push(f); if (now) f(now.night); }, tick: t => { U.time.value = t; } };
+  return { sky, sun, hemi, sunDir, set, setHour, get hour() { return hour; }, get elevation() { return elev; }, get azimuth() { return azim; }, get look() { return now; }, get fog() { return scene.fog.color; }, get mist() { const f = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }; return hour === null ? 0 : f(5.5, 7, hour) * (1 - f(8.6, 10.5, hour)) + 0.3 * f(18.6, 19.6, hour) * (1 - f(20.5, 21.5, hour)); }, get mode() { return hour < 4.5 || hour >= 21 ? 'night' : hour < 10.5 ? 'morning' : hour < 13.5 ? 'midday' : hour < 17.4 ? 'afternoon' : hour < 18.8 ? 'golden' : hour < 19.55 ? 'sunset' : 'dusk'; }, go, step, get gliding() { return !!glide; }, setLinear: v => { linear = v; if (now) fogColour(); }, onChange: f => { listeners.push(f); if (now) f(now.night); }, tick: t => { U.time.value = t; } };
 }

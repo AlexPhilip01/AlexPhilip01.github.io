@@ -400,9 +400,10 @@ async function main() {
   function setRoadRules(v) { driver.roadRules = v; const b = $('rulesBtn'); b.setAttribute('aria-pressed', String(!v)); b.textContent = v ? 'Roads only' : 'Free roam'; toast(v ? 'Roads only: the car stays on campus roads and car parks.' : 'Free roam: footpaths, lawns and woods at walking pace.'); }
   $('rulesBtn').addEventListener('click', () => setRoadRules(!driver.roadRules));
   // time of day
-  const timeBtn = $('timeBtn'), TIME_LABEL = { morning: 'Morning', day: 'Day', sunset: 'Sunset', evening: 'Evening' };
-  function setTime(name) { sky.set(name); timeBtn.textContent = TIME_LABEL[name]; timeBtn.setAttribute('aria-label', 'Time of day: ' + TIME_LABEL[name] + '. Press to change.'); }
-  timeBtn.addEventListener('click', () => { setTime(TIMES[(TIMES.indexOf(sky.mode) + 1) % TIMES.length]); toast(TIME_LABEL[sky.mode] + (sky.mode === 'evening' ? ': lamps on; which windows are lit is illustrative.' : ' light.')); });
+  const timeBtn = $('timeBtn'), TIME_LABEL = { morning: 'Morning', midday: 'Midday', afternoon: 'Afternoon', golden: 'Golden hour', sunset: 'Sunset', dusk: 'Dusk', night: 'Night' }, ALIAS = { day: 'afternoon', evening: 'night' };
+  let timeNow = 'afternoon';
+  function setTime(name, glide = 0) { name = ALIAS[name] || name; if (TIME_LABEL[name] === undefined) return; timeNow = name; sky.go(name, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : glide); timeBtn.textContent = TIME_LABEL[name]; timeBtn.setAttribute('aria-label', 'Time of day: ' + TIME_LABEL[name] + '. Press to change.'); }
+  timeBtn.addEventListener('click', () => { setTime(TIMES[(TIMES.indexOf(timeNow) + 1) % TIMES.length], 3); toast(TIME_LABEL[timeNow] + (timeNow === 'dusk' || timeNow === 'night' ? ': lamps on; which windows are lit is illustrative.' : '.')); });
   // effects: full, light or off; stepped down by itself on slow devices until the visitor chooses
   // colour profiles, on top of the light of the hour
   const gradeBtn = $('gradeBtn'), GRADES = Object.keys(PROFILES), GRADE_LABEL = { natural: 'Natural', cinematic: 'Cinematic', evening: 'Evening' };
@@ -411,7 +412,7 @@ async function main() {
   const lookBtn = $('lookBtn'), LOOK_LABEL = { full: 'Effects: full', light: 'Effects: light', off: 'Effects: off' }; let autoLook = true;
   function setLook(l, auto = false) { if (!auto) autoLook = false; look.setLevel(l); if (detail) detail.set(look.level !== 'off'); lookBtn.textContent = LOOK_LABEL[look.level]; }
   lookBtn.textContent = LOOK_LABEL[look.level]; if (!look.ok) lookBtn.hidden = true;
-  lookBtn.addEventListener('click', () => { setLook(LEVELS[(LEVELS.indexOf(look.level) + 1) % LEVELS.length]); toast(LOOK_LABEL[look.level] + (look.level === 'off' ? ' (fastest).' : look.level === 'light' ? ': glow and colour only.' : ': reflections, light shafts, glow and colour.')); });
+  lookBtn.addEventListener('click', () => { setLook(LEVELS[(LEVELS.indexOf(look.level) + 1) % LEVELS.length]); toast(LOOK_LABEL[look.level] + (look.level === 'off' ? ' (fastest).' : look.level === 'light' ? ': smaller reflections and softer shafts.' : ': reflections, light shafts, glow and colour.')); });
   // how much traffic
   const trafBtn = $('trafBtn'), LEVEL = ['low', 'normal', 'high']; const setTraffic = n => { traffic.density(n); junction.density(n); trafBtn.textContent = 'Traffic: ' + n; trafBtn.setAttribute('aria-label', 'Traffic: ' + n + '. Press to change.'); };
   trafBtn.addEventListener('click', () => { setTraffic(LEVEL[(LEVEL.indexOf(traffic.level) + 1) % 3]); toast('Traffic: ' + traffic.level + '. Cars already on the road finish their journeys.'); }); setTraffic('normal');
@@ -514,7 +515,7 @@ async function main() {
     const focus = rig.mode === 'chase' || rig.mode === 'driver' ? new T.Vector3(driver.x, driver.y, driver.z) : rig.target.clone().setY(terrain.sample(rig.target.x, rig.target.z));
     const texel = (2 * SHR) / SH; focus.x = Math.round(focus.x / texel) * texel; focus.z = Math.round(focus.z / texel) * texel;
     fsun.copy(sunDir).multiplyScalar(300).add(focus); sun.position.copy(fsun); sun.target.position.copy(focus); sun.target.updateMatrixWorld();
-    sky.sky.position.copy(camera.position);
+    sky.step(dt); sky.sky.position.copy(camera.position);
     if (now - proxCheck > 250) { proxCheck = now; proximity(); permitNote(); busStatus(); }
     map.draw(); engineSound(); zoneNote();
     speedEl.textContent = Math.round(Math.abs(driver.v) * 2.237) + ' mph';
