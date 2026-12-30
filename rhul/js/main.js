@@ -91,7 +91,7 @@ async function main() {
   const ground = buildGround(data, lc, terrain, env); scene.add(ground.group); if (under) { let gm = null; ground.group.traverse(o => { if (o.name === 'terrain:near') gm = gm || o.material; }); scene.add(under.build(gm)); ground.near = gm; }
   scene.add(buildKerbs(data, terrain, env)); const markings = buildMarkings(data, terrain, env); scene.add(markings);
   const nearby = () => { for (const [o, x, z, d] of markings.userData.near || []) o.visible = Math.hypot(camera.position.x - x, camera.position.y - terrain.surface(x, z), camera.position.z - z) < d; };
-  const ponds = buildPonds(data); scene.add(ponds);
+  const ponds = buildPonds(data, terrain); scene.add(ponds);
   progress("Building Founder's Building…", 0.25); await nextFrame();
   const founders = buildFounders(data, terrain); founders.features.foundersSquare = founders.toScene(data.founders.dims.W / 2 + 24, 0); scene.add(founders.group);
   progress('Building the campus…', 0.45); await nextFrame();
@@ -427,6 +427,7 @@ async function main() {
   busBtn.addEventListener('click', () => { openBus(busPanel.hidden); setTimeout(closeMore, 400); }); $('busClose').addEventListener('click', () => openBus(false));
   $('busWatch').addEventListener('click', () => { if (tour.active) tour.stop(); if (fleet.bus.mode === 'away') { toast('The shuttle is off the map, at Egham Station. It will be back in a few seconds.'); return; } rig.setMode('orbit', { target: [fleet.bus.x, 1.4, fleet.bus.z], dist: 19, yaw: fleet.bus.h + 0.9, force: true }); rig.orbit.pitch = 0.24; watching = true; setCamButton(); });
   $('bus8Watch').addEventListener('click', () => { if (tour.active) tour.stop(); const b = traffic.buses.find(q => q.mode !== 'away'); if (!b) { toast('No number 8 is on the map at the moment. The next one comes within two minutes.'); return; } rig.setMode('orbit', { target: [b.x, 1.4, b.z], dist: 21, yaw: b.h + 0.9, force: true }); rig.orbit.pitch = 0.24; watching = b; setCamButton(); });
+  const belowBar = () => document.body.style.setProperty('--below-bar', Math.ceil(document.querySelector('.hud-top .tools').getBoundingClientRect().bottom + 12) + 'px'); belowBar(); addEventListener('resize', belowBar); if (document.fonts && document.fonts.ready) document.fonts.ready.then(belowBar);
   if (innerWidth > 1060) openBus(true);
   // search
   const searchIn = $('mapSearch'), results = $('mapResults');

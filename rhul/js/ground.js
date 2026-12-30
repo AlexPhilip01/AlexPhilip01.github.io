@@ -162,14 +162,16 @@ export function buildKerbs(data, terrain, env) {
 }
 
 // ponds: still water just above the grass, outlined from the campus map
-export function buildPonds(data) {
+export function buildPonds(data, terrain = null) {
   const g = new T.Group(); g.name = 'ponds';
   const water = MT.std('water:pond', { color: '#1f3029', rough: 0.2, metal: 0, envI: 0.18, transparent: true, opacity: 0.8 }), bank = MT.std('water:bank', { color: '#6b6048', rough: 0.95, envI: 0.2 });
   const flat = (ring, y, m) => {
     const sh = new T.Shape(ring.map(([x, z]) => new T.Vector2(x, -z))), geo = new T.ShapeGeometry(sh); geo.rotateX(-Math.PI / 2);
     const o = new T.Mesh(geo, m); o.position.y = y; o.receiveShadow = true; o.userData.level = y; o.name = 'pond'; g.add(o);
   };
-  for (const p of data.ponds || []) flat(offsetRing(p.o, 1.2), p.level, water); // the terrain dips below this level inside the pond (tools/build_terrain.py)
+  // the sheet of water runs on under the bank until the ground stands above it, 1.2 m at most; where the bank is lower it stops at the mapped edge
+  const shore = p => { if (!terrain) return offsetRing(p.o, 1.2); const o = [], sg = Math.sign(p.o.reduce((a, q, i) => { const n = p.o[(i + 1) % p.o.length]; return a + q[0] * n[1] - n[0] * q[1]; }, 0)); p.o.forEach((a, i) => { const b = p.o[(i + 1) % p.o.length], z = p.o[(i + p.o.length - 1) % p.o.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / 0.8)); for (let k = 0; k < n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, y = a[1] + (b[1] - a[1]) * k / n; let nx = (b[1] - a[1]) / L * sg, nz = -(b[0] - a[0]) / L * sg; if (!k) { const l = Math.hypot(a[0] - z[0], a[1] - z[1]) || 1; nx += (a[1] - z[1]) / l * sg; nz -= (a[0] - z[0]) / l * sg; const m = Math.hypot(nx, nz) || 1; nx /= m; nz /= m; } let d = 0.12; for (let t = 0.1; t <= 1.2; t += 0.1) if (terrain.surface(x + nx * t, y + nz * t) > p.level + 0.015) { d = t + 0.05; break; } o.push([x + nx * d, y + nz * d]); } }); return o; };
+  for (const p of data.ponds || []) flat(shore(p), p.level, water); // the terrain dips below this level inside the pond (tools/build_terrain.py)
   void bank;
   return g;
 }
