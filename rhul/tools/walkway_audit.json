@@ -6744,17 +6744,17 @@ null,
 -231.1
 ],
 "by": "road",
-"m": 0.5,
-"paved": 1.0,
+"m": 3.5,
+"paved": 0.8,
 "to": [
-179.8,
--231.5
+177.5,
+-233.3
 ],
 "building": "service-4",
-"m_gate": 576,
-"road_m": 16,
+"m_gate": 578,
+"road_m": 9,
 "steps": true,
-"m_no_steps": 603
+"m_no_steps": 606
 },
 {
 "name": "The Hub, Main entrance",

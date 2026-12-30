@@ -76,7 +76,8 @@ def seglen(p): return sum(math.dist(a, b) for a, b in zip(p, p[1:]))
 
 # the lane between the Hub ramp (mapped November 2026) and Tuke: 4.1 m wide between the two; the mapped centre line clips both, so the car's line swings
 # up to 2.9 m on to ground the 2023 survey shows open
-SWING = {723: [(216.6, -36.9), (219.6, -31.3), (224.6, -25.8), (227.5, -21.8), (227.9, -18.2), (229.0, -14.4), (232.6, -11.6), (248.0, 3.1)]}
+SWING = {636: [(175.1, -228.5), (175.9, -231.3), (178.3, -234.3), (181.4, -236.9), (184.6, -237.2), (188.5, -235.6), (191.8, -233.9), (199.1, -231.8)],   # Phase 5B: midway between the two surveyed service buildings; the mapped line touches the corner of one
+         723: [(216.6, -36.9), (219.6, -31.3), (224.6, -25.8), (227.5, -21.8), (227.9, -18.2), (229.0, -14.4), (232.6, -11.6), (248.0, 3.1)]}
 
 
 def clip(w):

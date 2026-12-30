@@ -36,7 +36,7 @@ export function makePath(router, a30, way, { wb, lat = 1.2, side = 1, cruise = 6
 }
 
 // where moving vehicles have to give way: coming out of the campus on to Bakeham Lane, and turning right off Egham Hill into the main gate
-const GIVE = [{ at: [-373.6, 83.2], x: -384, z: 86, near: 7, far: 80, gap: 7.5, skip: (x, z) => x > -375 && z < 85.5 && z > 40, only: null }, { at: [-263, -113.2], x: -255.5, z: -118.5, near: 5, far: 75, gap: 6.5, skip: (x, z) => z < -119.5 - (x + 255) * 0.7 - 1 && false, only: (path, s) => { const p = path.at(s - 12), q = path.at(s); return q[0] - p[0] > 0; } }];
+const GIVE = [{ at: [-373.6, 83.2], x: -384, z: 86, near: 7, far: 80, gap: 7.5, brisk: 6, /* whoever has just left the lights is still gathering speed */ skip: (x, z) => x > -375 && z < 85.5 && z > 40, only: null }, { at: [-263, -113.2], x: -255.5, z: -118.5, near: 5, far: 75, gap: 6.5, skip: (x, z) => z < -119.5 - (x + 255) * 0.7 - 1 && false, only: (path, s) => { const p = path.at(s - 12), q = path.at(s); return q[0] - p[0] > 0; } }];
 export function giveWays(path) { const out = []; for (const g of GIVE) { let bs = -1, bd = 3.2; for (let i = 0; i < path.pts.length; i++) { const p = path.pts[i], d = Math.hypot(p[0] - g.at[0], p[1] - g.at[1]); if (d < bd) { bd = d; bs = i * STEP; } } if (bs < 0) continue; const next = path.at(bs + 14); if (g.only ? !(g.only(path, bs) && Math.hypot(next[0] - (-254), next[1] - (-113)) < 9) : false) continue; out.push({ s: bs, ...g }); } return out; }
 
 // the mini-roundabouts: one moving vehicle at a time, the next waits at the line. Shared by the security cars and the traffic
@@ -71,7 +71,7 @@ export class Agent {
         const [px, pz] = this.path.at(this.s + d), ts = moving ? [0, 0.8, 1.6, 2.4] : [0]; let hit = false;
         for (const t of ts) { if (t && Math.abs(d - this.v * t) > 7) continue; const ox = o.x + Math.sin(o.h) * o.v * t, oz = o.z + Math.cos(o.h) * o.v * t, s = Math.sin(o.h), c = Math.cos(o.h); if (distToSegment(px, pz, ox - s * hl, oz - c * hl, ox + s * hl, oz + c * hl) < sep) { hit = true; break; } }
         if (hit) { // two of our own vehicles meeting: the one with the lower number has priority unless the other is straight ahead
-          const g = d - front; if (o.prio !== undefined && o.prio > this.prio && Math.cos(o.h - this.h) < 0.5 && g > 5) break; if (g < best) { best = Math.max(0, g); who = o; } break; }
+          const g = d - front; if (o.prio !== undefined && o.prio > this.prio && o.v > 1.2 && Math.cos(o.h - this.h) < 0.5 && g > 5) break; if (g < best) { best = Math.max(0, g); who = o; } break; }
       }
     }
     this.blocked = who; return best;
@@ -87,8 +87,10 @@ export class Agent {
     let v = 99; this.yielding = false; const front = this.len / 2 - this.fa;
     for (const g of this.gives || []) {
       let d = g.s - this.s; if (this.path.loop && d < -30) d += this.path.L; d -= front; if (d < -0.8 || d > 40) continue;
-      const busy = others.some(o => { if (o === this || o.mode === 'away') return false; const dx = g.x - o.x, dz = g.z - o.z, r = Math.hypot(dx, dz), hx = Math.sin(o.h), hz = Math.cos(o.h); if (g.skip(o.x, o.z)) return false; if (r < g.near + o.len / 2) return Math.cos(o.h - this.h) < 0.95 || o.v < 2; return r < g.far && o.v > 0.8 && (dx * hx + dz * hz) / r > 0.55 && r / o.v < g.gap; });
-      if (busy) { v = Math.min(v, Math.sqrt(2 * 1.8 * Math.max(0, d - 0.2))); if (d < 6) this.yielding = true; }
+      const busy = others.some(o => { if (o === this || o.mode === 'away') return false; const dx = g.x - o.x, dz = g.z - o.z, r = Math.hypot(dx, dz), hx = Math.sin(o.h), hz = Math.cos(o.h); if (g.skip(o.x, o.z)) return false; if (r < g.near + o.len / 2) return Math.cos(o.h - this.h) < 0.95 || o.v < 2; return r < g.far && (o.v > 0.4 || (g.brisk && r < 30)) && (dx * hx + dz * hz) / r > 0.55 && r / Math.max(o.v, g.brisk || 0) < g.gap; });
+      // nobody pulls out into a queue: the place beyond the line has to be empty as well
+      const full = !busy && d < 7 && others.some(o => { if (o === this || o.mode === 'away' || o.v > (g.brisk ? 5.5 : 1.5) || Math.hypot(o.x - g.x, o.z - g.z) > 34) return false; for (const u of g.brisk ? [4, 7, 10, 13, 16, 19, 22] : [4, 7, 10, 13]) { const p = this.path.at(g.s + u), s = Math.sin(o.h), c = Math.cos(o.h), hl = Math.max(0, o.len / 2 - o.wid / 2); if (distToSegment(p[0], p[1], o.x - s * hl, o.z - c * hl, o.x + s * hl, o.z + c * hl) < (o.wid + this.wid) / 2 + 0.3) return true; } return false; });
+      if (busy || full) { v = Math.min(v, Math.sqrt(2 * 1.8 * Math.max(0, d - 0.2))); if (d < 6) this.yielding = true; }
     } return v;
   }
   drive(dt, target, acc = 1.0, dec = 1.6) { const was = this.v; this.v += clamp(target - this.v, -dec * dt, acc * dt); if (this.v < 0.02 && target < 0.05) this.v = 0; this.still = this.v < 0.05 ? (this.still || 0) + dt : 0; this.braking = this.v < was - 0.15 * dt || (target < 0.1 && this.v < 0.3); this.s += this.v * dt; if (this.path.loop) this.s %= this.path.L; this.wheel += this.v * dt / this.model.R; this.pose(); this.model.lights(this.braking, false); }

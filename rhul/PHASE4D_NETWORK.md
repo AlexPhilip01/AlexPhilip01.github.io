@@ -133,7 +133,7 @@ One row for each mapped road, barrier and gate in the model. Made by `tools/writ
 | 621 | Car park aisle | (394, 54) | (444, 34) | 69 m | 5 m | 17.7 to 17.0 | both | private road, destinations only | one end | 1.1 m | 2020-07-23 |
 | 624 | Driveway | (336, 140) | (347, 142) | 11 m | 5 m | 19.7 to 19.3 | both | private road, destinations only | one end | – | 2021-06-30 |
 | 634 | Service road | (300, -38) | (307, -116) | 82 m | 4 m | 34.8 to 34.5 | both | private road, destinations only | one end | – | 2022-09-24 |
-| 636 | Driveway | (175, -228) | (230, -233) | 57 m | 5 m | 43.6 to 40.3 | both | public | one end | 1.8 m | 2026-08-25 |
+| 636 | Driveway | (175, -228) | (230, -233) | 60 m | 5 m | 43.6 to 40.3 | both | public | one end | 1.8 m | 2026-08-25 |
 | 656 | Service road | (181, -220) | (163, -205) | 28 m | 6 m | 43.5 to 43.5 | both | private road, destinations only | one end | 0.2 m | 2026-08-25 |
 | 686 | Service road | (176, -430) | (132, -462) | 86 m | 6 m | 47.3 to 49.6 | both | private road, destinations only | one end | 0.3 m | 2024-06-28 |
 | 687 | Service road | (200, -429) | (194, -434) | 8 m | 5 m | 46.5 to 46.5 | both | public | both ends | – | 2026-02-08 |

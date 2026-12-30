@@ -114,7 +114,7 @@ for k in ('bins', 'postboxes', 'gritbins', 'picnic', 'guideposts', 'maps'): F[k]
 F['bollards'] = [q for p in O['bollards_black'] if far(p, C['furniture']['bollards'], 1.5) for q in [seat(*p, 1.0)] if q]
 F['lamps'] = [q for p in O['lamps_led'] if far(p, C['furniture']['lamps'], 7) for q in [seat(*p)] if q]
 F['cycle'] = [[*q, facing(*q), n] for x, z, n in O['cycle'] for q in [seat(x, z, 4)] if q]
-F['steles'] = [[*q, facing(*q), t] for x, z, t in O['steles'] for q in [seat(x, z)] if q]
+F['steles'] = [[*q, facing(*q), t.split(' / ')[0]] for x, z, t in O['steles'] for q in [seat(x, z)] if q]
 def toward_road(x, z):
     best = (99, 0.0)
     for k in range(32):

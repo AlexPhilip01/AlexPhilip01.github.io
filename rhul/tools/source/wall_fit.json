@@ -40,6 +40,28 @@
 "davison|Main entrance|-72": -1.2,
 "davison|Second entrance|-26": 0,
 "estates|Entrance|224": 0,
+"george-eliot-10|Block H, front doors|-190": 0,
+"george-eliot-11|Block Q, front doors|-137": 0,
+"george-eliot-12|Block G, front doors|-188": 0,
+"george-eliot-13|Block N, front doors|-149": 0,
+"george-eliot-14|Block P, front doors|-131": 0,
+"george-eliot-15|Block F, front doors|-153": 0,
+"george-eliot-1|Block V, front doors|-56": 0,
+"george-eliot-2|Block K, front doors|-169": 0,
+"george-eliot-3|Block R, front doors|-136": -0.01,
+"george-eliot-4|Block U, front doors|-91": 0,
+"george-eliot-5|Block S, front doors|-104": 0,
+"george-eliot-6|Block L, front doors|-161": 0,
+"george-eliot-7|Block J, front doors|-177": 0,
+"george-eliot-8|Block T, front doors|-92": 0,
+"george-eliot-9|Block M, front doors|-164": 0,
+"george-eliot-main|Block E, doors E1 and E2|-163": 0,
+"george-eliot-main|Main entrance and reception|-184": 0,
+"george-eliot-main|Rear doors to the garden|-169": 0,
+"george-eliot-main|Side door beside the main entrance|-186": 0,
+"harvest-1|Block A, front doors|-210": 0,
+"harvest-2|Block B, front doors|-209": 0,
+"harvest-3|Block C, front doors|-208": 0,
 "horton|Main entrance|27": 0,
 "hub-south|Main entrance|160": 0,
 "hub|Main entrance|218": 0,
@@ -72,6 +94,8 @@
 "runnymede-7|Flat entrance|301": 0,
 "runnymede-7|Flat entrance|316": 0,
 "runnymede-8|Main entrance|325": 0,
+"service-2|Service door|168": 0,
+"service-4|Store doors|181": 0,
 "shilling|Main entrance|199": 0,
 "sports|Main entrance|372": 0,
 "theatre|Caryl Churchill Theatre entrance|159": 0,
@@ -145,23 +169,23 @@
 "B37|Highfield Close": {
 "bad": 0,
 "off": 0,
-"x": -480.75,
-"y": 1.75,
-"z": -177
+"x": -489.2,
+"y": 2.4,
+"z": -176.6
 },
 "B39-2|Highfield Close": {
 "bad": 0,
 "off": 0,
-"x": -505.1,
+"x": -513.35,
 "y": 2.4,
-"z": -148.8
+"z": -147.95
 },
 "B39|Highfield Close": {
 "bad": 0,
 "off": 0,
-"x": -510.6,
+"x": -514.95,
 "y": 2.4,
-"z": -164.45
+"z": -169.85
 },
 "B40|Penrose Court": {
 "bad": 2,
@@ -382,122 +406,122 @@
 },
 "george-eliot-10|George Eliot, Block H": {
 "bad": 0,
-"off": -0.01,
-"x": -190.06,
+"off": 0,
+"x": -189.41,
 "y": 2.4,
-"z": -278.77
+"z": -272.43
 },
 "george-eliot-11|George Eliot, Block Q": {
 "bad": 0,
 "off": 0,
-"x": -126.81,
+"x": -136.93,
 "y": 2.4,
-"z": -279.4
+"z": -270.65
 },
 "george-eliot-12|George Eliot, Block G": {
 "bad": 0,
-"off": 0.05,
-"x": -188,
+"off": 0.06,
+"x": -187.65,
 "y": 2.4,
-"z": -260.69
+"z": -255.11
 },
 "george-eliot-13|George Eliot, Block N": {
 "bad": 0,
 "off": 0.05,
-"x": -150.62,
+"x": -147.33,
 "y": 2.4,
-"z": -254.03
+"z": -257.7
 },
 "george-eliot-14|George Eliot, Block P": {
 "bad": 0,
-"off": 0.05,
-"x": -126.02,
-"y": 2.4,
-"z": -257.77
+"off": 0,
+"x": -129.44,
+"y": 2.8,
+"z": -244.16
 },
 "george-eliot-15|George Eliot, Block F": {
 "bad": 0,
 "off": 0.05,
-"x": -150.19,
-"y": 2.4,
-"z": -236.73
+"x": -151.04,
+"y": 2.8,
+"z": -220.28
 },
 "george-eliot-1|George Eliot, Block V": {
 "bad": 0,
 "off": 0.05,
-"x": -50.41,
+"x": -58.2,
 "y": 2.4,
-"z": -346.42
+"z": -342.76
 },
 "george-eliot-2|George Eliot, Block K": {
 "bad": 0,
 "off": 0.05,
-"x": -171.13,
+"x": -166.05,
 "y": 2.4,
-"z": -321.58
+"z": -322.02
 },
 "george-eliot-3|George Eliot, Block R": {
 "bad": 0,
-"off": 0,
-"x": -139.09,
-"y": 2,
-"z": -320.18
+"off": -0.01,
+"x": -135.05,
+"y": 2.4,
+"z": -315.08
 },
 "george-eliot-4|George Eliot, Block U": {
 "bad": 0,
 "off": 0.05,
-"x": -88.78,
+"x": -92.43,
 "y": 2.4,
-"z": -316.35
+"z": -311.44
 },
 "george-eliot-5|George Eliot, Block S": {
 "bad": 0,
 "off": 0,
-"x": -106.75,
+"x": -102.07,
 "y": 2.4,
-"z": -307.65
+"z": -309.94
 },
 "george-eliot-6|George Eliot, Block L": {
 "bad": 0,
-"off": 0.05,
-"x": -161.69,
+"off": 0.04,
+"x": -160.97,
 "y": 2.4,
-"z": -310.94
+"z": -303.54
 },
 "george-eliot-7|George Eliot, Block J": {
 "bad": 0,
-"off": 0.04,
-"x": -177.08,
+"off": 0.05,
+"x": -177.65,
 "y": 2.4,
-"z": -306.48
+"z": -314.15
 },
 "george-eliot-8|George Eliot, Block T": {
 "bad": 0,
-"off": 0.06,
-"x": -80.25,
+"off": 0,
+"x": -91.7,
 "y": 2.4,
-"z": -289.13
+"z": -282.19
 },
 "george-eliot-9|George Eliot, Block M": {
 "bad": 0,
 "off": 0.05,
-"x": -161.67,
-"y": 2.4,
-"z": -288.54
+"x": -165.49,
+"y": 2,
+"z": -285.05
 },
 "george-eliot-main|George Eliot Centre": {
 "bad": 0,
 "off": 0,
-"x": -189.95,
-"y": 2.4,
-"z": -229.5
+"x": -186.8,
+"y": 1.75,
+"z": -238
 },
 "george-eliot-main|George Eliot, Block E": {
 "bad": 0,
 "off": 0,
-"x": -190.02,
-"y": 1.75,
-"z": -231.25
+"x": -186.3,
+"y": 2.8,
+"z": -242.7
 },
 "greenhouses|Greenhouses": {
 "bad": 0,
@@ -516,23 +540,23 @@
 "harvest-1|George Eliot, Block A": {
 "bad": 0,
 "off": 0,
-"x": -209.53,
+"x": -209.87,
 "y": 2.4,
-"z": -285.81
+"z": -291.18
 },
 "harvest-2|George Eliot, Block B": {
 "bad": 0,
-"off": 0.04,
-"x": -209.12,
+"off": 0,
+"x": -209.7,
 "y": 3.2,
-"z": -269.37
+"z": -275.42
 },
 "harvest-3|George Eliot, Block C": {
 "bad": 0,
-"off": 0,
-"x": -211,
+"off": 0.05,
+"x": -206.22,
 "y": 3.2,
-"z": -244.17
+"z": -244.83
 },
 "horton|Horton Building": {
 "bad": 0,
