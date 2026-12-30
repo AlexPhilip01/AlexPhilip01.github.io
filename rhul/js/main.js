@@ -500,7 +500,7 @@ async function main() {
     const q = searchIn.value.trim().toLowerCase(); results.innerHTML = '';
     const known = s => { const f = FACTS[s.item ? s.item.key : s.entry && s.entry.ref.building] || {}; return (f.F || []).concat(f.D || []); };
     if (!q) { const hits = OFTEN.map(n => searchables.find(s => s.name === n)).filter(Boolean); results.hidden = !hits.length; fill(hits); return; }
-    const ask = ALSO[q] || [q], hits = searchables.map(s => { const n = s.name.toLowerCase(), f = known(s).find(t => ask.some(w => t.toLowerCase().includes(w))); return n.includes(q) ? { ...s, w: n.startsWith(q) ? 3 : 2.5 } : f ? { ...s, sub: f, w: 2 } : s.entry && (s.entry.func + ' ' + s.entry.text.join(' ')).toLowerCase().includes(q) ? { ...s, w: 1 } : null; }).filter(Boolean).sort((x, y) => y.w - x.w).slice(0, 8);
+    const ask = ALSO[q] || [q], hits = searchables.map(s => { const n = s.name.toLowerCase(), f = known(s).find(t => ask.some(w => t.toLowerCase().includes(w))); return f && f.toLowerCase() === q ? { ...s, sub: f, w: 4 } : n.includes(q) ? { ...s, w: n.startsWith(q) ? 3 : 2.5 } : f ? { ...s, sub: f, w: 2 } : s.entry && (s.entry.func + ' ' + s.entry.text.join(' ')).toLowerCase().includes(q) ? { ...s, w: 1 } : null; }).filter(Boolean).sort((x, y) => y.w - x.w).slice(0, 8);
     results.hidden = false;
     if (!hits.length) { results.innerHTML = '<li class="none">No match. Try part of the name, such as “Bourne” or “Reid”.</li>'; return; }
     fill(hits);
