@@ -1,4 +1,5 @@
 // RHUL Campus Drive: entry point. Builds the scene from rhul/data/campus.json and runs the app loop.
+import { PREP } from './crowd.js';
 import { dataFile, T, clamp, distToSegment, nextFrame, ringCentroid, pointInPoly, ringArea, flatten } from './util.js';
 import * as MT from './materials.js';
 import { makeLandcover, buildGround, buildKerbs, buildIronwork, buildMarkings, buildPonds, CLS } from './ground.js';
@@ -531,7 +532,7 @@ async function main() {
   progress('Planning the traffic…', 0.93); await nextFrame(); for (let t0 = performance.now(); traffic.prepare();) if (performance.now() - t0 > 60) { await nextFrame(); t0 = performance.now(); } // every route is worked out now, so that no frame waits for one later
   progress('Preparing the view…', 0.95); await nextFrame();
   { // build every shader and upload the textures now, so that new areas do not stutter when first seen
-    trees.update(camera.position); founders.update(camera.position); blds.trim.update(camera.position); look.warm(camera); { const off = []; scene.traverse(o => { if (o.isMesh && o.frustumCulled) { o.frustumCulled = false; off.push(o); } }); look.render(camera); for (const o of off) o.frustumCulled = true; } /* and send every shape to the graphics card */ const seen = new Set(); scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'normalMap', 'roughnessMap']) if (m[k] && m[k].image && !seen.has(m[k])) { seen.add(m[k]); renderer.initTexture(m[k]); } });
+    trees.update(camera.position); founders.update(camera.position); blds.trim.update(camera.position); look.warm(camera); { const off = []; scene.traverse(o => { if (o.isMesh && o.frustumCulled) { o.frustumCulled = false; off.push(o); } }); const shy = [], open = o => { for (; o; o = o.parent) if (!o.visible) { o.visible = true; shy.push(o); } }; scene.traverse(o => { if (o.isMesh && (/:(near|middle|far)$/.test(o.name) || o.parent && /^traffic:/.test(o.parent.name))) open(o); }); PREP.on = true; /* people, players and traffic of every level of detail too, although nobody of that kind is in view */ look.render(camera); PREP.on = false; for (const o of shy) o.visible = false; for (const o of off) o.frustumCulled = true; } /* and send every shape to the graphics card */ const seen = new Set(); scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'normalMap', 'roughnessMap']) if (m[k] && m[k].image && !seen.has(m[k])) { seen.add(m[k]); renderer.initTexture(m[k]); } });
   }
   progress('Ready', 1);
   $('loading').classList.add('done'); setTimeout(() => { $('loading').hidden = true; }, 600);
