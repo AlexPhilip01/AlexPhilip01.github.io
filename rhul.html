@@ -118,6 +118,8 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
   kbd { border: 1px solid var(--grey); padding: 1px 5px; font: 500 11px 'JetBrains Mono', monospace; border-radius: 2px; }
   #busPanel { position: fixed; right: 16px; top: calc(max(12px, env(safe-area-inset-top)) + 66px); z-index: 5; width: 262px; background: var(--glass); color: var(--almond); border: 2px solid var(--orange); padding: 12px 14px; font: 13px/1.4 Manrope, sans-serif; }
   #busPanel h2 { margin: 0 0 6px; font: 700 14px/1.3 Manrope, sans-serif; color: var(--orange); } #busPanel h2 small { font-weight: 600; opacity: .8; } #busPanel p { margin: 0 0 4px; } #busPanel .note { font-size: 11px; opacity: .75; margin: 6px 0 8px; }
+  @media (min-width: 1061px) { #busPanel { max-height: calc(100vh - 280px); overflow: auto; } #busStops li { padding-bottom: 4px; } }
+  @media (min-width: 1061px) and (max-height: 860px) { #busStops li i { display: none; } }
   #busPanel h2.b8 { margin-top: 10px; border-top: 1px solid rgba(255,255,255,.18); padding-top: 8px; color: #c79bf0; } #bus8Now { list-style: none; margin: 0 0 4px; padding: 0; } #bus8Now b { font-weight: 700; }
   #busStops { list-style: none; margin: 8px 0 0; padding: 0; } #busStops li { position: relative; padding: 0 0 7px 18px; opacity: .8; } #busStops li i { font-style: normal; font-size: 11px; opacity: .75; display: block; line-height: 1.2; } #busStops li::before { content: ''; position: absolute; left: 2px; top: 5px; width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--almond); box-sizing: border-box; } #busStops li::after { content: ''; position: absolute; left: 5px; top: 13px; bottom: -5px; width: 2px; background: var(--almond); opacity: .4; } #busStops li:last-child::after { display: none; } #busStops li.done::before { background: var(--almond); } #busStops li.next { opacity: 1; font-weight: 700; } #busStops li.next::before { background: var(--orange); border-color: var(--orange); }
   #enter { position: fixed; left: 50%; bottom: calc(150px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 5; display: flex; align-items: center; gap: 12px; background: var(--slate); border: 2px solid var(--orange); padding: 7px 8px 7px 14px; font: 700 14px Manrope, sans-serif; color: var(--almond); max-width: calc(100vw - 24px); }
@@ -220,10 +222,10 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
   <h2>University shuttle <small>RHU</small></h2>
   <p id="busNow" role="status"></p><p id="busWho"></p>
   <ol id="busStops"></ol>
-  <p class="note">Simulated service. Stops are the mapped ones; times and passengers are invented.</p>
+  <p class="note">Simulated. Times and passengers are invented.</p>
   <h2 class="b8">Public bus 8 <small>First Bus</small></h2>
   <ul id="bus8Now"></ul>
-  <p class="note">Slough, Windsor, Egham, Staines, Heathrow Terminal 5. It stops on Egham Hill and does not enter the campus. Times here are invented: check First Bus.</p>
+  <p class="note">Slough to Heathrow T5. It stops on Egham Hill, not on the campus. Times here are invented: check First Bus.</p>
   <button class="btn small" id="busWatch" type="button">Watch shuttle</button> <button class="btn small" id="bus8Watch" type="button">Watch 8</button> <button class="btn small ghost" id="busClose" type="button">Close</button>
 </section>
 <canvas id="minimap" role="button" tabindex="0" aria-label="Map of the campus around you (press to open the full map)"></canvas>
@@ -257,6 +259,7 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
       <div class="row"><i style="background:#4f6f94"></i>Academic · <i style="background:#8f8478"></i>Residential</div>
       <div class="row"><i style="background:#d9762f"></i>Social · <i style="background:#9a9ea6"></i>Other / unidentified</div>
       <div class="row"><i style="background:#e0303f;border-radius:50%;width:10px"></i>Traffic · <i style="background:#1f5fd0;border-radius:50%;width:10px"></i>Shuttle · <i style="background:#fff;border-radius:50%;width:10px"></i>Security · <span style="color:#eb641e">▲</span> You · <span style="color:#eb641e">- - -</span> Route</div>
+      <div class="row"><i style="background:#7b3fb0;width:10px"></i>Bus stop, route 8 · <i style="background:#ff7a1a;border-radius:50%;width:10px"></i>Entrance · <i style="background:#2b3136;width:10px"></i>Direction board (zoom in)</div>
     </details></div>
     <div class="map-note">Names checked against the university’s 2025–26 maps. Italic labels are approximate areas.</div>
   </div>

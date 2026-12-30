@@ -58,6 +58,6 @@ What the building is used for, and the look of its walls, were not found. The un
 | Street routes | 17 of 17 linked streets, both ways |
 | Layouts from 320 to 1180 px | No button off the screen or overlapping |
 
-These ran in Chrome with software rendering. **No phone or tablet was used.** HOSTED
+These ran in Chrome with software rendering. **No phone or tablet was used.** The hosted page was opened on the owner's Mac in Chrome: it loaded without errors, and at Full the middle frame took 11.3 to 13.4 ms at three places, against 10.9 to 12.5 ms for Phase 5A at the same places a minute later.
 
 Open points: [PHASE5B_DEFECTS.md](PHASE5B_DEFECTS.md).
