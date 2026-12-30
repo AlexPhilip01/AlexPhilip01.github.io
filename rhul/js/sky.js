@@ -66,7 +66,7 @@ export function buildSky(renderer, scene, { phone = false } = {}) {
   const sky = new T.Mesh(new T.SphereGeometry(1800, 32, 16), mk(U)); sky.frustumCulled = false; sky.renderOrder = 5; sky.name = 'sky'; scene.add(sky); // drawn last among the solid things, so hidden sky costs nothing
   scene.fog = new T.FogExp2('#c3d3df', 0.0006);
   const hemi = new T.HemisphereLight('#fff', '#666', 0.4), sun = new T.DirectionalLight('#fff', 2); sun.castShadow = true; scene.add(hemi, sun, sun.target);
-  const sunDir = U.sunDir.value, envs = {};
+  const sunDir = U.sunDir.value, envs = {}; let PM = null;
   // image-based light for reflections: the same sky over a ground disc, prefiltered once per setting
   function environment(name, M) {
     if (envs[name]) { const t = envs[name]; delete envs[name]; envs[name] = t; return t.texture; } // last used, last dropped
@@ -75,7 +75,7 @@ export function buildSky(renderer, scene, { phone = false } = {}) {
     const gc = M.belt.clone().convertLinearToSRGB(), g = new T.Mesh(new T.CircleGeometry(100, 32), new T.MeshBasicMaterial({ color: gc })); g.rotation.x = -Math.PI / 2; g.position.y = -2; s.add(g);
     // a low belt of trees round the horizon, so that windows reflect more than bare sky
     const belt = new T.Mesh(new T.CylinderGeometry(90, 90, 16, 48, 1, true), new T.MeshBasicMaterial({ color: gc.clone().multiplyScalar(0.55), side: T.BackSide })), bp = belt.geometry.attributes.position; for (let i = 0; i < bp.count; i++) if (bp.getY(i) > 0) bp.setY(i, 5 + 6 * Math.abs(Math.sin(i * 2.3)) + 3 * Math.sin(i * 0.7)); s.add(belt);
-    const tm = renderer.toneMapping; renderer.toneMapping = T.NoToneMapping; const pm = new T.PMREMGenerator(renderer); envs[name] = pm.fromScene(s, 0.04); pm.dispose(); s.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); renderer.toneMapping = tm; return envs[name].texture;
+    const tm = renderer.toneMapping; renderer.toneMapping = T.NoToneMapping; PM = PM || new T.PMREMGenerator(renderer); /* kept: making it anew each time builds its shaders again */ envs[name] = PM.fromScene(s, 0.04); s.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); renderer.toneMapping = tm; return envs[name].texture;
   }
   let hour = null, now = null, linear = false, elev = 0, azim = 0; const listeners = [], MOON = [236, 34];
   // drawing straight to the screen, fog is mixed in after tone mapping; in the HDR pipeline it is mixed in before

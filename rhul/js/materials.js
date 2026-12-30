@@ -16,7 +16,7 @@ const MIRROR_USE = `if (uMirOn > 0.0 && roughnessFactor < 0.34 && abs(dot(vNW, u
     vec4 mq = uMirM * vec4(vNW, 1.0); vec2 mu = mq.xy / mq.w + (wn - uMirP.xyz * al).xz * 0.05 + vec2(0.0, sin(vNW.y * 1.9 + floor(vNW.x * 0.7) + floor(vNW.z * 0.7)) * 0.0012); vec2 me = smoothstep(vec2(0.0), vec2(0.03), mu) * smoothstep(vec2(0.0), vec2(0.03), 1.0 - mu);
     float mf = 0.05 + 0.95 * pow(1.0 - clamp(dot(normalize(cameraPosition - vNW), wn), 0.0, 1.0), 5.0); outgoingLight = mix(outgoingLight, texture2D(uMirT, clamp(mu, 0.002, 0.998)).rgb * 0.9 + totalEmissiveRadiance, clamp(mf * 1.1 + 0.2, 0.0, 0.9) * uMirOn * me.x * me.y); } }
   `;
-function mirrored(sh, own = false) { Object.assign(sh.uniforms, MIRROR); if (own) sh.vertexShader = 'varying vec3 vNW;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n  { vec4 q = vec4(transformed, 1.0);\n #ifdef USE_INSTANCING\n q = instanceMatrix * q;\n #endif\n vNW = (modelMatrix * q).xyz; }`); sh.fragmentShader = (own ? 'varying vec3 vNW;\n' : '') + MIRROR_FN + sh.fragmentShader.replace(OUT5, MIRROR_USE + OUT5); }
+function mirrored(sh, own = false) { Object.assign(sh.uniforms, MIRROR); if (own) sh.vertexShader = 'varying vec3 vNW;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n  { vec4 q = vec4(transformed, 1.0);\n #ifdef USE_INSTANCING\n q = instanceMatrix * q;\n #endif\n vNW = (modelMatrix * q).xyz; }`); sh.fragmentShader = MIRROR_FN + sh.fragmentShader.replace(OUT5, MIRROR_USE + OUT5); }
 
 let ANISO = 4;
 export function setAnisotropy(a) { ANISO = a; }
@@ -220,6 +220,13 @@ export function timber(key, { base = '#5a4434', tile = 2, size = 256, board = 0.
 export const NIGHT = { value: 0 };
 // slow variation across a wall or roof (1 to 12 m patches, faint vertical streaks), so that tiled textures do not read as tiles
 export const MACRO = { value: 1 };
+// What one sees through a lit window: a plain room about 3 m deep, worked out from the angle one looks in at. Wall, ceiling and floor differ in brightness and a lamp hangs somewhere under the ceiling. Illustrative
+const ROOM_FN = `float room(vec2 p, vec3 V, vec3 n, float s){ vec3 t = normalize(cross(vec3(0.0, 1.0, 0.0), n)); float k = (2.4 + 1.4 * fract(s * 5.0)) / max(0.3, -dot(V, n)); vec2 q = p + vec2(dot(V, t), V.y) * k;
+  float w = mix(0.45, 0.95, smoothstep(-1.9, 1.3, q.y)) * clamp(1.15 - 0.16 * abs(q.x), 0.45, 1.0); w = mix(w, 1.15, smoothstep(1.35, 1.5, q.y)); w = mix(w, 0.30, smoothstep(-1.55, -1.75, q.y)); if (fract(s * 23.0) > 0.45) w *= mix(1.0, 0.45, step(q.y, 0.1 + fract(s * 11.0)) * step(-1.7, q.y) * step(0.25, fract(q.x * 0.31 + s * 7.0)));
+  vec2 l = (q - vec2((fract(s * 37.0) - 0.5) * 1.6, 0.95)) * vec2(1.0, 1.3); return w + 1.5 * exp(-dot(l, l) * 5.0); }
+`;
+const ROOM_AT = `float roomAt(vec2 uv, float r, vec3 n) { vec3 V = normalize(vNW - cameraPosition), t = normalize(cross(vec3(0.0, 1.0, 0.0), n)); if (abs(n.y) > 0.7) return 1.0; float u = dot(vNW, t); return room(vec2((fract(u / 3.4) - 0.5) * 3.4, (fract(uv.y) - 0.5) * 3.2), V, n, r); }
+`;
 const MACRO_FN = `float mh(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
 float mn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(mh(i), mh(i + vec3(1,0,0)), f.x), mix(mh(i + vec3(0,1,0)), mh(i + vec3(1,1,0)), f.x), f.y), mix(mix(mh(i + vec3(0,0,1)), mh(i + vec3(1,0,1)), f.x), mix(mh(i + vec3(0,1,1)), mh(i + vec3(1,1,1)), f.x), f.y), f.z); }
 vec3 weather(vec3 p){ float a = mn(p * 0.11), b = mn(p * vec3(1.3, 0.16, 1.3)); return vec3(0.90 + 0.20 * a) * (0.94 + 0.12 * b) * mix(vec3(1.0, 0.99, 0.965), vec3(0.985, 1.0, 1.02), a); }
@@ -239,32 +246,45 @@ export function lightWindows(m, all = false, t = null) {
   const deep = !!(t && t.relief), ao = !!(t && t.roughnessMap), wall = !!(t && t.panes && t.panes.length);
   m.onBeforeCompile = sh => {
     sh.uniforms.uNight = NIGHT; sh.uniforms.uMacro = MACRO; if (deep) { sh.uniforms.uHgt = { value: t.relief }; sh.uniforms.uRel = RELIEF.k; }
-    sh.vertexShader = 'varying vec3 vNW; varying float vSd;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n  { vec4 q = vec4(transformed, 1.0); vSd = 0.93;\n #ifdef USE_INSTANCING\n q = instanceMatrix * q; vSd = fract(sin(dot(floor(instanceMatrix[3].xyz * 4.0), vec3(12.99, 78.23, 37.72))) * 43758.5);\n #endif\n vNW = (modelMatrix * q).xyz; }`); // vSd: one random number per window
+    sh.vertexShader = 'varying vec3 vNW; varying float vSd; ' + (all ? 'varying vec3 vLP;' : '') + '\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n  ${all ? 'vLP = position;' : ''} { vec4 q = vec4(transformed, 1.0); vSd = 0.93;\n #ifdef USE_INSTANCING\n q = instanceMatrix * q; vSd = fract(sin(dot(floor(instanceMatrix[3].xyz * 4.0), vec3(12.99, 78.23, 37.72))) * 43758.5);\n #endif\n vNW = (modelMatrix * q).xyz; }`); // vSd: one random number per window
     const C = k => T.ShaderChunk[k].replace(/texture2D\( ?(\w+), vUv ?\)/g, 'textureGrad($1, pUv, dFdx(vUv), dFdy(vUv))'); let f = sh.fragmentShader;
     if (deep) { f = f.replace('#include <map_fragment>', 'vec2 pUv = sunk(vUv, -vViewPosition, normalize(vNormal));\n' + C('map_fragment')).replace('#include <roughnessmap_fragment>', C('roughnessmap_fragment')).replace('#include <metalnessmap_fragment>', C('metalnessmap_fragment')).replace('#include <normal_fragment_maps>', C('normal_fragment_maps')); }
     // façade textures repeat once per bay and storey, so one random number per repeat lights whole windows; separate glass glows softly and evenly
     const mapped = deep ? C('map_fragment') : '#include <map_fragment>';
     f = f.replace(mapped, mapped + (all ? '' : '\n  diffuseColor.rgb *= mix(vec3(1.0), weather(vNW), uMacro);\n  { float nd = length(vViewPosition); if (nd < 24.0) diffuseColor.rgb *= 1.0 + ((mn(vNW * 21.0) - 0.5) * 0.20 + (mn(vNW * 67.0) - 0.5) * 0.18) * (1.0 - smoothstep(7.0, 24.0, nd)); }') + (wall ? '\n  { float dmp = (1.0 - smoothstep(0.0, 0.16, vUv.y + 0.05 * mn(vNW * 1.7))) * uMacro; diffuseColor.rgb *= 1.0 - dmp * vec3(0.20, 0.17, 0.19); }' : ''));
     if (ao) f = f.replace('#include <aomap_fragment>', '#include <aomap_fragment>\n  { float cav = texelRoughness.r; reflectedLight.indirectDiffuse *= cav; reflectedLight.directDiffuse *= mix(1.0, cav, 0.35); }');
-    sh.fragmentShader = 'varying vec3 vNW; varying float vSd; uniform float uNight, uMacro;\n' + MACRO_FN + (deep ? RELIEF_FN : '') + f.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  if (uNight > 0.0) { ' + (all
-      ? 'lampOn = step(0.45, vSd) * uNight; totalEmissiveRadiance += lampOn * mix(vec3(1.0, 0.42, 0.11), vec3(1.0, 0.58, 0.25), fract(vSd * 9.0)) * (0.22 + 0.30 * fract(vSd * 17.0)) * (0.85 + 0.15 * sin(vNW.y * 2.1 + vSd * 6.0)); }'
+    sh.fragmentShader = 'varying vec3 vNW; varying float vSd; uniform float uNight, uMacro; ' + (all ? 'varying vec3 vLP;' : '') + '\n' + MACRO_FN + ROOM_FN + (all ? '' : ROOM_AT) + (deep ? RELIEF_FN : '') + f.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  if (uNight > 0.0) { ' + (all
+      ? `lampOn = step(0.45, vSd) * uNight; if (lampOn > 0.0) { vec3 V = normalize(vNW - cameraPosition), wn = inverseTransformDirection(normal, viewMatrix), tint = mix(vec3(1.0, 0.42, 0.11), vec3(1.0, 0.60, 0.27), fract(vSd * 9.0)); float e = 1.0;
+      if (abs(vSd - 0.93) > 1e-5) { e = room(vLP.xy, V, wn, vSd); float half_ = mix(0.20, 0.62, fract(vSd * 41.0)), fold = 0.80 + 0.20 * sin(vLP.x * 55.0 + vSd * 40.0); if (fract(vSd * 13.0) < 0.55 && abs(vLP.x) > half_) { e = 0.42 * fold; tint = mix(tint, vec3(0.95, 0.50, 0.30), 0.5); } else if (fract(vSd * 13.0) > 0.80 && vLP.y > mix(-0.5, 0.7, fract(vSd * 19.0))) { e = 0.55; tint = mix(tint, vec3(1.0, 0.68, 0.42), 0.6); } }
+      else e = 0.75 + 0.35 * smoothstep(-0.2, 0.9, sin(vNW.y * 1.9)); totalEmissiveRadiance += lampOn * tint * (0.30 + 0.36 * fract(vSd * 17.0)) * e; } }`
       : `vec3 q = vec3(floor(vUv), floor(dot(floor(vNW.xz / 60.0), vec2(1.0, 7.0)))); float r = fract(sin(dot(q, vec3(12.99, 78.23, 37.72))) * 43758.5);
-    totalEmissiveRadiance += step(0.6, r) * uNight * (1.0 - smoothstep(0.16, 0.3, roughnessFactor)) * mix(vec3(1.0, 0.44, 0.13), vec3(1.0, 0.64, 0.33), fract(r * 7.0)) * (0.10 + 0.22 * fract(r * 13.0)) * (0.72 + 0.4 * fract(vUv.y * 2.0 + r)); }`)); if (all) sh.fragmentShader = 'float lampOn = 0.0;\n' + sh.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n  reflectedLight.indirectSpecular *= 1.0 - 0.7 * lampOn;').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n  normal = normalize(normal + (viewMatrix * vec4(fract(vSd * 31.0) - 0.5, (fract(vSd * 53.0) - 0.5) * 0.7, fract(vSd * 71.0) - 0.5, 0.0)).xyz * 0.045);'); if (all || wall) mirrored(sh);
+    totalEmissiveRadiance += step(0.6, r) * uNight * (1.0 - smoothstep(0.16, 0.3, roughnessFactor)) * mix(vec3(1.0, 0.44, 0.13), vec3(1.0, 0.64, 0.33), fract(r * 7.0)) * (0.13 + 0.25 * fract(r * 13.0)) * (r >= 0.6 && uNight > 0.0 ? roomAt(vUv, r, normalize(vec3(inverseTransformDirection(normalize(vNormal), viewMatrix).xz, 0.0).xzy)) : 1.0); }`)); if (all) sh.fragmentShader = 'float lampOn = 0.0;\n' + sh.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n  reflectedLight.indirectSpecular *= 1.0 - 0.7 * lampOn;').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n  normal = normalize(normal + (viewMatrix * vec4(fract(vSd * 31.0) - 0.5, (fract(vSd * 53.0) - 0.5) * 0.7, fract(vSd * 71.0) - 0.5, 0.0)).xyz * 0.045);'); if (all || wall) mirrored(sh);
   };
   m.customProgramCacheKey = () => 'lit' + all + deep + ao + wall; return m;
 }
 // door and porch glass: dark by day with a clear coat of sky, a warm hall light behind it after dusk
 export function nightGlass(m) {
-  m.onBeforeCompile = sh => { sh.uniforms.uNight = NIGHT; sh.fragmentShader = 'uniform float uNight;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += uNight * vec3(1.0, 0.72, 0.42) * 0.42;'); mirrored(sh, true); };
+  m.onBeforeCompile = sh => { sh.uniforms.uNight = NIGHT; sh.fragmentShader = 'uniform float uNight; varying vec3 vNW;\n' + ROOM_FN + ROOM_AT + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  if (uNight > 0.0) totalEmissiveRadiance += uNight * vec3(1.0, 0.60, 0.30) * 0.24 * roomAt(vec2(0.0, vNW.y / 3.2), 0.31, inverseTransformDirection(normalize(vNormal), viewMatrix));'); mirrored(sh, true); };
   m.customProgramCacheKey = () => 'nightglass'; return m;
 }
 const mats = new Map();
 export function mat(key, make) { if (!mats.has(key)) mats.set(key, make()); return mats.get(key); }
+// Surfaces without a painted texture (metalwork, timber, painted steel, plastic, kerb stones, markings): the shader itself gives them a fine grain, uneven roughness, a slight unevenness of the
+// surface and some dirt low down, in the world's own scale, so nothing is a perfectly even colour. Close by only; one program serves them all.
+export function surface(m) {
+  m.onBeforeCompile = sh => { sh.uniforms.uMacro = MACRO;
+    sh.vertexShader = 'varying vec3 vNW;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n  { vec4 q = vec4(transformed, 1.0);\n #ifdef USE_INSTANCING\n q = instanceMatrix * q;\n #endif\n vNW = (modelMatrix * q).xyz; }`);
+    sh.fragmentShader = 'varying vec3 vNW; uniform float uMacro; float gF = 0.0, gA = 0.5, gB = 0.5;\n' + MACRO_FN + sh.fragmentShader
+      .replace('#include <map_fragment>', '#include <map_fragment>\n  { float nd = length(vViewPosition); gF = (1.0 - smoothstep(8.0, 30.0, nd)) * uMacro; if (gF > 0.0) { gA = mn(vNW * 9.0); gB = mn(vNW * vec3(61.0, 47.0, 61.0)); diffuseColor.rgb *= 1.0 + gF * ((gA - 0.5) * 0.16 + (gB - 0.5) * 0.10); } }')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = clamp(roughnessFactor + gF * ((gA - 0.5) * 0.22 + (gB - 0.5) * 0.12), 0.04, 1.0);')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n  if (gF > 0.0) { vec3 p = vNW * 34.0; float h = mn(p); normal = normalize(normal + (viewMatrix * vec4(h - mn(p + vec3(0.35, 0.0, 0.0)), h - mn(p + vec3(0.0, 0.35, 0.0)), h - mn(p + vec3(0.0, 0.0, 0.35)), 0.0)).xyz * 0.10 * gF); }'); };
+  m.customProgramCacheKey = () => 'surface'; return m;
+}
 export function std(key, { color = '#ffffff', tex: t = null, rough = 0.85, metal = 0, envI = 0.6, side, vertexColors = false, transparent = false, opacity = 1, emissive } = {}) {
   return mat(key, () => {
     const m = new T.MeshStandardMaterial({ color, roughness: rough, metalness: metal, envMapIntensity: envI, vertexColors, transparent, opacity });
     if (t) { m.map = t.map; if (t.normalMap) { m.normalMap = t.normalMap; m.normalScale = new T.Vector2(1, 1); } m.roughnessMap = t.roughnessMap; }
-    if (t && t.panes && t.panes.some(p => p.metal)) { m.metalnessMap = t.roughnessMap; m.metalness = 1; } if (t && t.roughnessMap) lightWindows(m, false, t); if (t) m.userData.bay = t;
+    if (t && t.panes && t.panes.some(p => p.metal)) { m.metalnessMap = t.roughnessMap; m.metalness = 1; } if (t && t.roughnessMap) lightWindows(m, false, t); if (t) m.userData.bay = t; else if (!transparent) surface(m);
     if (side) m.side = side; if (emissive) m.emissive = new T.Color(emissive);
     return m;
   });

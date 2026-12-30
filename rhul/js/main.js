@@ -480,14 +480,15 @@ async function main() {
   const speedEl = $('speed');
   // when the car drives itself: stay behind the shuttle or a security car, and wait while it waits
   function keepDistance(auto) {
+    driver.heldBy = null;
     if (!auto || auto.steer === undefined) return auto;
     for (const l of tour.lights) { // red lights
       const dx = l.x - driver.x, dz = l.z - driver.z, s = Math.sin(driver.h), c = Math.cos(driver.h), f = dx * s + dz * c - driver.len / 2 - 0.6; if (f < -1.5 || f > 40 || Math.abs(dx * c - dz * s) > 6 || driver.v < 0) continue; const st = l.state(); if (st === 'green' || (st === 'amber' && f < driver.v * driver.v / 6)) continue;
       if (driver.v > Math.sqrt(2 * 2.4 * Math.max(0, f)) - 0.2) { const w = tour.autopilot ? tour.autopilot.follow : tour.follow; if (w) w.stuckT = 0; if (tour._q) tour._q.t = 0; return driver.v < 0.4 ? { brake: 0, handbrake: true } : { steer: auto.steer, throttle: 0, brake: 0.85 }; }
     }
     if (driver.manoeuvring && fleet.approaching(driver, 26)) { const w = tour.autopilot ? tour.autopilot.follow : tour.follow; if (w) w.stuckT = 0; if (tour._q) tour._q.t = 0; return Math.abs(driver.v) < 0.4 ? { brake: 0, handbrake: true } : { steer: auto.steer, throttle: 0, brake: 0, handbrake: true }; } // turning round in the road: let the traffic pass
-    const near = driver.v > 1 ? fleet.oncoming(driver) : 0; if (near) auto = { ...auto, steer: clamp(auto.steer + 0.35 + 0.35 * Math.min(1, near), -1, 1), throttle: driver.v > 3 ? 0 : auto.throttle, brake: driver.v > 4 ? 0.4 : auto.brake }; const fl = tour.autopilot ? tour.autopilot.follow : tour.follow, g = Math.min(fleet.ahead(driver, 18), fl && !driver.manoeuvring ? fleet.aheadOn(driver, fl, 18) : 18); if (g >= 18 || driver.v < 0 || driver.v <= Math.sqrt(4 * Math.max(0, g - 3)) - 0.2) return auto;
-    const f = tour.autopilot ? tour.autopilot.follow : tour.follow; if (f) f.stuckT = 0; if (tour._q) tour._q.t = 0; return driver.v < 0.3 ? { brake: 0, handbrake: true } : { steer: auto.steer, throttle: 0, brake: 0.8 };
+    const near = driver.v > 1 ? fleet.oncoming(driver) : 0; if (near) auto = { ...auto, steer: clamp(auto.steer + 0.35 + 0.35 * Math.min(1, near), -1, 1), throttle: driver.v > 3 ? 0 : auto.throttle, brake: driver.v > 4 ? 0.4 : auto.brake }; const fl = tour.autopilot ? tour.autopilot.follow : tour.follow, g1 = fleet.ahead(driver, 18), g2 = fl && !driver.manoeuvring ? fleet.aheadOn(driver, fl, 18) : 18, g = Math.min(g1, g2); if (g >= 18 || driver.v < 0 || driver.v <= Math.sqrt(4 * Math.max(0, g - 3)) - 0.2) return auto;
+    driver.heldBy = g1 <= g2 ? driver.inFront : driver.waitsOn; /* so that a vehicle that is waiting for us in its turn can tell, and go first */ const f = tour.autopilot ? tour.autopilot.follow : tour.follow; if (f) f.stuckT = 0; if (tour._q) tour._q.t = 0; return driver.v < 0.3 ? { brake: 0, handbrake: true } : { steer: auto.steer, throttle: 0, brake: 0.8 };
   }
   let vWas = 0, watching = false;
   let slow = 0; // sustained slow frames: shorten the range of the leaf sprays as well
@@ -527,12 +528,13 @@ async function main() {
   }
   addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); if (map.open) map.resizeBig(); });
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  progress('Planning the traffic…', 0.93); await nextFrame(); for (let t0 = performance.now(); traffic.prepare();) if (performance.now() - t0 > 60) { await nextFrame(); t0 = performance.now(); } // every route is worked out now, so that no frame waits for one later
   progress('Preparing the view…', 0.95); await nextFrame();
   { // build every shader and upload the textures now, so that new areas do not stutter when first seen
-    trees.update(camera.position); founders.update(camera.position); blds.trim.update(camera.position); look.warm(camera); const seen = new Set(); scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'normalMap', 'roughnessMap']) if (m[k] && m[k].image && !seen.has(m[k])) { seen.add(m[k]); renderer.initTexture(m[k]); } });
+    trees.update(camera.position); founders.update(camera.position); blds.trim.update(camera.position); look.warm(camera); { const off = []; scene.traverse(o => { if (o.isMesh && o.frustumCulled) { o.frustumCulled = false; off.push(o); } }); look.render(camera); for (const o of off) o.frustumCulled = true; } /* and send every shape to the graphics card */ const seen = new Set(); scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'normalMap', 'roughnessMap']) if (m[k] && m[k].image && !seen.has(m[k])) { seen.add(m[k]); renderer.initTexture(m[k]); } });
   }
   progress('Ready', 1);
-  $('loading').classList.add('done'); setTimeout(() => { $('loading').hidden = true; }, 600); const warm = () => { if (traffic.prepare()) setTimeout(warm, 120); }; setTimeout(warm, 300);
+  $('loading').classList.add('done'); setTimeout(() => { $('loading').hidden = true; }, 600);
   const readyAt = performance.now();
   requestAnimationFrame(frame);
   if (coarse) document.body.classList.add('touch');
