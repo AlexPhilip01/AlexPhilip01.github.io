@@ -1,6 +1,6 @@
 // People notice what is coming: they look at it, stop if it is close, and step out of its way. Used by everybody who walks about on the campus.
 import { clamp, wrapAngle } from './util.js';
-export const crossing = (x, z, cars) => cars.some(c => { if (c.mode === 'away' || Math.abs(c.v) < 1.2) return false; const dx = x - c.x, dz = z - c.z, r = Math.hypot(dx, dz); if (r > 34) return false; const f = dx * Math.sin(c.h) + dz * Math.cos(c.h), l = Math.abs(dx * Math.cos(c.h) - dz * Math.sin(c.h)); return f > -2 && l < 7 && f < 6 + c.v * 3.2; });
+export const crossing = (x, z, cars, need = 3.2) => /* need: seconds clear of a vehicle */ cars.some(c => { if (c.mode === 'away' || Math.abs(c.v) < 1.2) return false; const dx = x - c.x, dz = z - c.z, r = Math.hypot(dx, dz); if (r > 10 + need * 9) return false; const f = dx * Math.sin(c.h) + dz * Math.cos(c.h), l = Math.abs(dx * Math.cos(c.h) - dz * Math.sin(c.h)); return f > -2 && l < 7 && f < 6 + c.v * need; });
 // p: { x, z, h }: where somebody is and faces. movers: cars { x, z, h, v, wid } and people { x, z, h, v, foot: true }. ok(x, z): is there room?
 // Sets p.sx, p.sz (how far they have stepped aside), p.glance (how far the head turns) and p.fright (0..1: stand still)
 export function notice(p, dt, movers, ok, moved = false) { // moved: p.x and p.z already include the step aside

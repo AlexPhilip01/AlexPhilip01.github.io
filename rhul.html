@@ -204,6 +204,8 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
     .pad { bottom: calc(12px + env(safe-area-inset-bottom)); } .pad.left { left: max(14px, env(safe-area-inset-left)); bottom: calc(12px + env(safe-area-inset-bottom)); } .pad.right { right: max(14px, env(safe-area-inset-right)); flex-direction: row-reverse; }
     #tourBar, #guideBar { top: auto; bottom: calc(8px + env(safe-area-inset-bottom)); max-width: calc(100vw - 320px); flex-wrap: wrap; } body.touch #tourBar, body.touch #guideBar { z-index: 7; }
   }
+  body.more-open .pad, body.more-open .dash { visibility: hidden; }
+  @media (max-width: 760px) { body.touch:not(.on-foot) .dash { bottom: calc(100px + env(safe-area-inset-bottom)); } }
   body.no-webgl #card { transform: none; }
   @media (min-width: 1061px) and (pointer: coarse) { #busPanel { right: 98px; } } /* clear of the driving pads */
   @media (min-width: 1061px) { #busPanel .acts { position: sticky; bottom: -12px; margin: 0 -14px -12px; padding: 8px 14px 12px; background: #1f272d; } }

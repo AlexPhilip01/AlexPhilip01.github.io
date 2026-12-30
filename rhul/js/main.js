@@ -515,7 +515,7 @@ async function main() {
     results.hidden = true; searchIn.value = h.name;
     const it = h.item || (h.entry.ref.building ? itemFor(h.entry.ref.building) : null), p = it ? it.centre : entryPos(h.entry);
     if (p) map.centreOn(p[0], p[1], 2.2); map.selected = it || null; const open = () => { map.setOpen(false); if (it) selectItem(it, { fromSearch: true }); else selectItem({ entry: h.entry }, { fromSearch: true }); };
-    if (p && map.open) pick({ name: h.name, building: it ? it.key : undefined, x: p[0], z: p[1] }, h.name, open); else open();
+    if (p && map.open) { selectItem(it || { entry: h.entry }); pick({ name: h.name, building: it ? it.key : undefined, x: p[0], z: p[1] }, h.name, open); } else open();
   }
   searchIn.addEventListener('input', runSearch); searchIn.addEventListener('focus', runSearch); $('bigmap').addEventListener('pointerdown', () => { results.hidden = true; });
   searchIn.addEventListener('keydown', e => { if (e.key === 'Enter' && results._hits && results._hits.length) { choose(results._hits[0]); } });
