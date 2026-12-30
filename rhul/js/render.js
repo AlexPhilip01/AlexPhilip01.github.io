@@ -102,13 +102,13 @@ export class Mirror {
   constructor(mesh, level, sky, hide = [], hooks = {}) {
     this.hooks = hooks; // hooks.clear(camera, x, z, y): is anything in the way? hooks.lo(on): simple trees while the reflection is drawn
     Object.assign(this, { mesh, level, hide, plain: mesh.material, cam: new T.PerspectiveCamera(), tm: new T.Matrix4(), fr: new T.Frustum(), rt: null }); mesh.geometry.computeBoundingSphere(); this.sphere = mesh.geometry.boundingSphere.clone().applyMatrix4(mesh.matrixWorld);
-    this.mat = new T.ShaderMaterial({ fog: true, toneMapped: false, uniforms: T.UniformsUtils.merge([T.UniformsLib.fog, { t: { value: null }, tm: { value: new T.Matrix4() }, time: { value: 0 }, deep: { value: new T.Color('#10201a') }, sunDir: { value: new T.Vector3() }, light: { value: 1 } }]),
+    this.mat = new T.ShaderMaterial({ fog: true, toneMapped: false, transparent: true, uniforms: T.UniformsUtils.merge([T.UniformsLib.fog, { t: { value: null }, tm: { value: new T.Matrix4() }, time: { value: 0 }, deep: { value: new T.Color('#10201a') }, sunDir: { value: new T.Vector3() }, light: { value: 1 } }]),
       vertexShader: 'varying vec4 vR; varying vec3 vW; uniform mat4 tm;\n#include <fog_pars_vertex>\nvoid main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vR = tm * w; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}',
       fragmentShader: `varying vec4 vR; varying vec3 vW; uniform sampler2D t; uniform float time, light; uniform vec3 deep, sunDir;
 #include <fog_pars_fragment>
       void main(){ vec2 p = vW.xz; vec3 n = vec3(0.0); n.xz = 0.012 * vec2(sin(p.x * 2.1 + time * 1.1) + sin(p.x * 3.7 + p.y * 2.9 - time * 1.6), sin(p.y * 2.4 - time * 0.9) + sin(p.y * 4.3 - p.x * 2.2 + time * 1.4)); n.y = 1.0; n = normalize(n); vec3 v = normalize(cameraPosition - vW);
         float f = 0.03 + 0.97 * pow(1.0 - max(dot(v, n), 0.0), 5.0); vec2 uv = vR.xy / vR.w + n.xz * 0.45; vec3 r = texture2D(t, clamp(uv, 0.002, 0.998)).rgb; vec3 c = mix(deep * light, r * 0.92, clamp(f * 1.15 + 0.05, 0.0, 1.0));
-        gl_FragColor = vec4(c, 1.0);
+        gl_FragColor = vec4(c, clamp(0.5 + f * 1.8, 0.0, 1.0)); // one can see a little way down when looking steeply into it
 #include <fog_fragment>
       }` }); this.sky = sky;
   }

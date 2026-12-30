@@ -37,8 +37,7 @@
 "butler|Block entrance|266": 0,
 "butler|Block entrance|284": 0,
 "computer-centre|Main entrance|-76": 0,
-"davison|Main entrance|-72": -1.2,
-"davison|Second entrance|-26": 0,
+"davison|Rear entrance|-27": 0,
 "estates|Entrance|224": 0,
 "george-eliot-10|Block H, front doors|-190": 0,
 "george-eliot-11|Block Q, front doors|-137": 0,
@@ -368,13 +367,6 @@
 "x": -75.77,
 "y": 1.75,
 "z": -180.4
-},
-"davison|Emily Wilding Davison Building": {
-"bad": 15,
-"off": -1.2,
-"x": -70.39,
-"y": 1.75,
-"z": -82.18
 },
 "derbyshire|Derbyshire Building": {
 "bad": 0,

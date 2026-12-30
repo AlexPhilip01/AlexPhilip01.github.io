@@ -93,7 +93,7 @@ export function buildTraffic(data, scene, terrain, { env, junction, router, lc, 
 export function buildWalkers(data, scene, terrain, n, grid = null, open = [], road = null) {
   const P = data.paths, adj = P.nodes.map(() => []);
   // mapped paths that go through a building or a wall are left out: no inside is modelled. `open`: the footbridge, the underpass and the pedestrian gate
-  const shut = P.edges.map(e => { if (!grid || open.includes(e[6])) return false; let m = 0; for (let i = 1; i < e[4].length; i++) { const [a, b] = [e[4][i - 1], e[4][i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let s = 0; s < L; s += 0.25) if (grid.isSolid(a[0] + (b[0] - a[0]) * s / L, a[1] + (b[1] - a[1]) * s / L, true)) m++; } return m > 2; });
+  const shut = P.edges.map(e => { if (!grid || open.includes(e[6])) return false; let m = 0; for (let i = 1; i < e[4].length; i++) { const [a, b] = [e[4][i - 1], e[4][i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let s = 0; s < L; s += 0.25) if (grid.isSolid(a[0] + (b[0] - a[0]) * s / L, a[1] + (b[1] - a[1]) * s / L, true) || (grid.taken && grid.taken(a[0] + (b[0] - a[0]) * s / L, a[1] + (b[1] - a[1]) * s / L))) m++; } return m > 2; });
   P.edges.forEach((e, i) => { if (e[2] > 0.3 && !shut[i]) { adj[e[0]].push(i); adj[e[1]].push(i); } });
   const rnd = mulberry32(99), walkers = [];
   const cols = ['#eb641e', '#202a30', '#0a6ec4', '#00b585', '#f17cb0', '#b4c4d0', '#7a2e2e', '#3c3c44', '#c9b28a'];

@@ -21,8 +21,8 @@ GREY, DARK, SILVER, BLACK = '#5b6067', '#2f3338', '#a5acb1', '#17191b'
 # look: leaves, w (m, clear opening), c (leaf), f (frame), glass, side (glazed side panels), top (light above), canopy {t, c, w, d}, steps, ramp ('left', 'right', 'front'), rail (colour)
 D = []
 def door(bid, where, role, conf, ev, sign=None, **look): D.append((bid, where, role, look, ev, conf, sign))
-door('davison', (-72.0, -84.1), 'Main entrance', 'high', AA + 'Emily Wilding Davison Building (photographs; level, automatic, revolving door beside it)', leaves=2, w=1.6, c='#8f8272', f='#8f8272', side=2, top=1, inset=1.2, auto=1)
-door('davison', (-26.4, -115.4), 'Second entrance', 'medium', 'Not photographed: plain glazed door assumed', leaves=2, w=1.5, c=GREY, f=GREY, top=1, inset=1.2)
+door('davison', (-67.85, -79.45), 'Main entrance', 'high', AA + 'Emily Wilding Davison Building (photographs; level; two revolving doors, and beside them this automatic door, 110 cm, opened from a keypad post)', leaves=1, w=1.1, c='#8f8272', f='#8f8272', side=0, top=1, inset=3.4, auto=1)
+door('davison', (-26.4, -115.4), 'Rear entrance', 'high', AA + 'Emily Wilding Davison Building (photographs; automatic double doors, 200 cm, four steps with a central handrail, and a ramp on the right under the overhang)', leaves=2, w=2.0, c='#5f6d68', f='#8f8272', side=1, top=1, auto=1, inset=0, steps=4, ramp='right', steprail='centre', rail='#5f6d68', sill=55.0, landing=2.3, flight=3.6, run=7.6, rampw=1.9, plain=1)
 door('windsor', (-82.7, -102.4), 'Main entrance', 'high', AA + 'Windsor Building (photographs; two steps with a ramp beside them)', leaves=2, w=1.7, c=DARK, f=DARK, side=1, top=1)
 door('windsor', (-79.4, -103.3), 'Main entrance, second doors', 'high', AA + 'Windsor Building (photographs)', leaves=2, w=1.7, c=DARK, f=DARK, side=1, top=1)
 door('shilling', (199.4, -129.4), 'Main entrance', 'high', AA + 'Shilling Building (photographs; level, automatic, 185 cm)', leaves=2, w=1.85, c='#3b404c', f='#3b404c', side=2, top=1, auto=1, panel='#d8351f')
@@ -215,11 +215,12 @@ for bid, nn in ((i, v) for i, v in names.items() if i not in SAME):
                 c = [e for e in edges(b) if (7 < e['L'] < 22 if at == 'gable' else e['L'] > 9) and clear(e, .5, 6)]
                 e = min(c, key=lambda e: min(seg(*[e['m'][i] + e['n'][i] * 2 for i in (0, 1)], *s)[0] for s, g in NET if g == 'roads')) if at == 'gable' or not d else max(c, key=lambda e: (e['n'][0] * d['nx'] + e['n'][1] * d['nz'] > .9) * e['L'])
                 t = e['L'] * (.5 if at == 'gable' else .72 if bid == 'union' else .2); q = (e['a'][0] + e['u'][0] * t, e['a'][1] + e['u'][1] * t); r.update(x=R2(q[0]), z=R2(q[1]), nx=round(e['n'][0], 4), nz=round(e['n'][1], 4), room=R2(e['L']))
+        if bid == 'davison': continue   # Phase 5C: five photographs of the front show no name over or beside the doors; the building's name is on the dark totems at the steps and at the rear ramp
         signs.append(r)
 # measured against the drawn walls (tools/fit_walls.js): wall depth at each door, and board places clear of windows
 FIT = os.path.join(HERE, 'source', 'wall_fit.json'); FIT = json.load(open(FIT)) if os.path.exists(FIT) else dict(doors={}, signs={})
 for d in doors:
-    if 'x' in d: d['wall'] = FIT['doors'].get(f"{d['building']}|{d['role']}|{math.floor(d['x'] + .5)}", 0); d['look'].pop('inset', None)
+    if 'x' in d: d['wall'] = FIT['doors'].get(f"{d['building']}|{d['role']}|{math.floor(d['x'] + .5)}", 0); d['wall'] = -3.36 if d['building'] == 'davison' and 'Main' in d['role'] else 0.0 if d['building'] == 'davison' else d['wall']; d['look'].pop('inset', None)   # Phase 5C: the front stands 3.4 m back under the bar
 for r in signs:
     f = FIT['signs'].get(r['building'] + '|' + r['name'])
     if f and r['style'] == 'board' and r.get('on') != 'door': r.update(x=f['x'], z=f['z'], y=f['y'], wall=f['off'], over_window=f['bad'] > 0)

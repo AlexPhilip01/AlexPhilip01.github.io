@@ -159,6 +159,11 @@ def set_ponds(rings):
 # mapped paths that clip the surveyed outline of a building: how far the line may be moved to run beside it instead (metres; 1.5 elsewhere)
 FOOT_MOST = {611: 3.8, 251: 4, 259: 6.5, 260: 6, 181: 3, 358: 3, 595: 3, 324: 4, 407: 4, 262: 4, 612: 3.5, 805: 4, 501: 4, 512: 3, 615: 4, 745: 4, 746: 4, 832: 3, 574: 3, 699: 3, 864: 3, 304: 3, 355: 3, 872: 3, 0: 3, 102: 3, 9: 3}
 WAYS[260]['p'][1] = (-189.0, -250.9)   # round the corner of George Eliot Block G instead of through it (mapped 2.9 m further east, inside the surveyed roof)
+# Phase 5C, round the library. 312: the ramp through the front steps, along the middle of its two legs; its ends stay on the mapped points. 337, 227: the rear ramp, along the slate wall under
+# the overhang as photographed (mapped as passing below the building), up to the landing at the head of the rear steps
+WAYS[312]['p'] = [(-78.2, -84.4), (-78.81, -83.27), (-65.37, -65.58), (-64.5, -64.0), (-65.0, -62.9), (-67.14, -63.82), (-84.82, -77.25), (-84.3, -78.0)]
+WAYS[337]['p'] = [(-37.8, -128.8), (-33.3, -126.1), (-31.26, -123.73), (-28.35, -120.38)]; WAYS[337]['t'].pop('layer', None)
+WAYS[227]['p'] = [(-28.35, -120.38), (-26.2, -117.9), (-24.1, -118.3), (-6.2, -106.7)]
 _vm = {}
 def _strong(q):   # a corner shared by several paths moves the same way for all of them, so that they stay joined
     if not _vm:

@@ -164,7 +164,7 @@ export function buildKerbs(data, terrain, env) {
 // ponds: still water just above the grass, outlined from the campus map
 export function buildPonds(data) {
   const g = new T.Group(); g.name = 'ponds';
-  const water = MT.std('water:pond', { color: '#1f3029', rough: 0.2, metal: 0, envI: 0.18 }), bank = MT.std('water:bank', { color: '#6b6048', rough: 0.95, envI: 0.2 });
+  const water = MT.std('water:pond', { color: '#1f3029', rough: 0.2, metal: 0, envI: 0.18, transparent: true, opacity: 0.8 }), bank = MT.std('water:bank', { color: '#6b6048', rough: 0.95, envI: 0.2 });
   const flat = (ring, y, m) => {
     const sh = new T.Shape(ring.map(([x, z]) => new T.Vector2(x, -z))), geo = new T.ShapeGeometry(sh); geo.rotateX(-Math.PI / 2);
     const o = new T.Mesh(geo, m); o.position.y = y; o.receiveShadow = true; o.userData.level = y; o.name = 'pond'; g.add(o);

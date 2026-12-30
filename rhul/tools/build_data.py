@@ -543,13 +543,18 @@ def part(b, name, ring): return dict(name=name, o=ring if ring_area(ring) > 0 el
 for b in buildings_out:
     if b['id'] == 'davison':
         px = lambda *q: [[round(-83 + x / 7, 2), round(-143 + z / 7, 2)] for x, z in q]
-        bar = Polygon(px((55, 390), (122, 462), (392, 188), (325, 116))); hi = Polygon(px((238, 60), (340, 120), (405, 195), (415, 220), (502, 268), (312, 615), (243, 505), (205, 452), (122, 462), (108, 330), (133, 285)))
-        foot = hi.union(bar).union(Polygon(b['o'])).buffer(0); low = foot.difference(hi.buffer(0.3)).difference(bar.buffer(0.3)); low = max(getattr(low, 'geoms', [low]), key=lambda g: g.area).simplify(0.6); body = hi.difference(bar); body = max(getattr(body, 'geoms', [body]), key=lambda g: g.area)
+        bar = Polygon(px((55, 390), (122, 462), (392, 188), (325, 116))); hi = Polygon(px((238, 60), (340, 120), (405, 195), (415, 220), (502, 268), (312, 615), (243, 505), (177, 404), (122, 462), (108, 330), (133, 285)))
+        court = Polygon([(-65.5, -76.9), (-57.75, -85.2), (-48.6, -71.2), (-49.4, -66.0), (-56.0, -69.0)])   # Phase 5C: the terrace runs in to a point between the bar and the slanting glass wall (aerial photograph); it had been filled in
+        foot = hi.union(bar).union(Polygon(b['o'])).buffer(0).difference(court); foot = max(getattr(foot, 'geoms', [foot]), key=lambda g: g.area); low = foot.difference(hi.buffer(0.3)).difference(bar.buffer(0.3)); low = max(getattr(low, 'geoms', [low]), key=lambda g: g.area).simplify(0.6); body = hi.difference(bar); body = max(getattr(body, 'geoms', [body]), key=lambda g: g.area)
         rr = lambda g: [[round(x, 2), round(z, 2)] for x, z in list(g.exterior.coords)[:-1]]; b['floor'] = round(float(DTM[int(-74 - ZZ), int(-64 - ZX)]), 2) + 0.15
         b['parts'] = []
-        for name, g in (('bar', bar), ('body', hi), ('terrace', low)):
+        front = Polygon([(-65.0, -76.4), (-75.7, -87.9), (-72.6, -90.8), (-61.9, -79.3)])   # Phase 5C: the ground floor is set back under the front of the bar, so nothing of the body stands there
+        for name, g in (('bar', bar), ('body', max(getattr(hi.difference(front), 'geoms', [hi.difference(front)]), key=lambda g: g.area)), ('terrace', low)):
             m = np.zeros(DSM.shape, np.uint8); cv2.fillPoly(m, [np.round((np.array(rr(g)) - [ZX + .5, ZZ + .5]) * 16).astype(np.int32)], 1, shift=4); m = ndimage.binary_erosion(m > 0, iterations=2); b['parts'].append(dict(part(b, name, rr(g)), top=round(float(np.nanpercentile(DSM[m], 60)), 2)))
-        u = foot.buffer(0.4).buffer(-0.4).simplify(0.4); b['o'] = rr(u) if ring_area(rr(u)) > 0 else rr(u)[::-1]; print('davison', b['floor'], [(q['name'], q['top']) for q in b['parts']])
+        u = foot.buffer(0.4).buffer(-0.4).simplify(0.4); b['o'] = rr(u) if ring_area(rr(u)) > 0 else rr(u)[::-1]; b['recess'] = 3.4; b['floor_level'] = 55.0
+        _q = (-25.86, -115.97); _n = (.7557, -.6549); _r = (-.6549, -.7557); _o = [[round(_q[0] + _r[0] * s + _n[0] * n, 2), round(_q[1] + _r[1] * s + _n[1] * n, 2)] for s, n in ((4.1, -.3), (4.1, 3.8), (13.6, 3.6), (13.6, -.3))]   # Phase 5C: upper floors that stand out over the rear ramp (photograph; aerial photograph and 2023 surface survey for plan and height)
+        b['overhang'] = dict(o=_o if ring_area(_o) > 0 else _o[::-1], base=3.45, top=64.3)
+        print('davison', b['floor'], [(q['name'], q['top']) for q in b['parts']])
     if b['id'] == 'sports':
         px = lambda *q: [[round(337 + x / 7, 2), round(141 + (z - 700) / 7, 2)] for x, z in q]
         b['parts'] = [dict(part(b, 'hall', px((68, 790), (212, 792), (203, 1030), (60, 1028))), style='sports_hall', top=26.2, ridge=28.1), dict(part(b, 'low wing', px((212, 796), (286, 800), (290, 880), (283, 940), (262, 974), (205, 975))), style='sports_wing', top=round(float(np.nanmedian(DSM[int(141 + 180 / 7 - ZZ), int(337 + 235 / 7 - ZX):int(337 + 265 / 7 - ZX)])), 2))]; print('sports', [(q['name'], q['top']) for q in b['parts']])
@@ -889,7 +894,8 @@ for i, j in zip(py, px_):
     if have.query([x, z])[0] < 5 or not out_poly.contains(Point(x, z)): continue
     kept.append([round(x, 1), round(z, 1), round(min(2.6, float(peak_free[i, j]) / SIZE), 2)]); added += 1
 all_trees = kept; print('trees: %d symbols without a canopy dropped, %d surveyed trees added' % (bare, added))
-trees = [t for t in all_trees if not in_solid(t[0], t[1])]
+import founders_square as FS
+trees = FS.trees([t for t in all_trees if not in_solid(t[0], t[1])])
 print('trees: %d kept, %d of them restored, %d removed from under buildings and ponds' % (len(trees), len(OLD_TREES), len(all_trees) - len(trees)))
 routes = dict(A30=RN.a30(), loop=[P(x, z, 1) for x, z in ROUTES['TOUR']],
               gate=P(*ROUTES['gate']), inner=P(*ROUTES['inner']))
@@ -969,6 +975,7 @@ campus = dict(
     removed_map_symbols=removed_symbols,
     founders=dict(FOUNDERS, square=SQUARE), outline=outline, buildings=buildings_out, trees=trees, routes=routes, furniture=furn, ponds=M26['ponds'], access=access, alignment=dict(check=ALIGN['check'], control_points=len(ALIGN['control_points']), about=ALIGN['about']), sources=dict(map=M26['source'], method=M26['method'], road_links=[dict(name=r['name'], width_m=r['w'], width='estimated', basis=r['basis']) for r in M26['roads'] + M26.get('surveyed_roads', [])]),
     places=places, road_register=road_register, roads=roads, paths=paths, road_edges=road_edges, extras=extras)
+FS.paint(cls, fill); furn['lamps'] = [q for q in furn['lamps'] if math.dist(q[:2], (-94.0, -58.7)) > 1]   # Phase 5C: the square as mapped and photographed; no lamp stands in the middle of it
 os.makedirs(OUT, exist_ok=True)
 json.dump(campus, open(os.path.join(OUT, 'campus.json'), 'w'), separators=(',', ':'))
 cv2.imwrite(os.path.join(OUT, 'landcover.png'), cls)

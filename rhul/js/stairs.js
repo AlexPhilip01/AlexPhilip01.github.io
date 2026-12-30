@@ -38,7 +38,7 @@ export function buildStairs(terrain, { data, lc = null, phone = false } = {}) {
     let N = o.force || clamp(o.count || Math.round(H / 0.15), Math.ceil(H / RISE[1] - 0.01), Math.max(1, Math.floor(H / RISE[0] + 0.01))); N = Math.max(1, N); const r = H / N, st = STYLES[o.style || 'path'];
     const at = s => { let i = 1; while (i < P.length - 1 && seg[i] < s) i++; const l = seg[i] - seg[i - 1], t = (s - seg[i - 1]) / l, ux = (P[i][0] - P[i - 1][0]) / l, uz = (P[i][1] - P[i - 1][1]) / l; return [P[i - 1][0] + (P[i][0] - P[i - 1][0]) * t, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * t, ux, uz]; };
     // going, and how the steps are grouped into flights: never more than 14 in one, fewer where the slope is long
-    const D = o.topDepth || 0, run = L - D; let g = clamp(run / N, 0.27, o.timber ? 9 : 0.36); if (g * N > run + 1e-3) g = run / N; if (g < 0.23) { N = Math.max(1, Math.floor(run / 0.25)); g = run / N; }
+    const D = o.topDepth || 0, run = L - D; let g = clamp(run / N, 0.27, o.timber ? 9 : o.going || 0.36); if (g * N > run + 1e-3) g = run / N; if (g < 0.23) { N = Math.max(1, Math.floor(run / 0.25)); g = run / N; }
     let R = H / N; if (R > 0.19) { ya = yb - 0.185 * N; R = 0.185; } // the landing at the foot then slopes the little that is left
     if (o.rails === 'auto') { o.rails = N >= 4 ? 'both' : 'none'; rec.rails = N >= 4 ? 'both (inferred)' : 'none'; } if (N <= 2 && !D) { o.walls = 'none'; o.noPad = true; } const spare = run - N * g;
     // width: as wide as given, narrower or moved aside only where a building stands in the way

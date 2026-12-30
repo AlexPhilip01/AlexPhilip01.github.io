@@ -22,6 +22,11 @@ export const SRC = {
   rh_ewd: { label: 'Royal Holloway news: opening of the Emily Wilding Davison Building', url: 'https://www.royalholloway.ac.uk/about-us/news/hrh-the-princess-royal-opens-the-new-emily-wilding-davison-building-at-royal-holloway' },
   rh_shilling: { label: 'Royal Holloway: the Beatrice Shilling Building', url: 'https://venue.royalholloway.ac.uk/student-life/our-campus/explore-the-campus/campus-investment/the-beatrice-shilling-building' },
   rh_isg: { label: 'Royal Holloway: history of the Information Security Group (PDF)', url: 'https://www.royalholloway.ac.uk/media/2019/historyofisg.pdf' },
+  acc_square: { label: "AccessAble: Sports Centre to Founder's Square", url: 'https://www.accessable.co.uk/royal-holloway-university-of-london/access-guides/route-from-sports-centre-via-accommodation-blocks-and-the-hub-to-the-founders-square' },
+  acc_ewd: { label: 'AccessAble: Emily Wilding Davison Building', url: 'https://www.accessable.co.uk/royal-holloway-university-of-london/access-guides/emily-wilding-davison-building' },
+  rh_animals: { label: 'Royal Holloway: Animals on Campus Policy (2025)', url: 'https://venue.royalholloway.ac.uk/media/jkhnve3r/animals-on-campus-policy-with-cover-sheet-2025.pdf' },
+  rh_ponds: { label: 'Royal Holloway: Ponds and streams board', url: 'https://royalholloway.ac.uk/media/1n5n0xlk/ponds-and-streams.pdf' },
+  rh_trail: { label: 'Royal Holloway: Canada Copse trail', url: 'https://www.royalholloway.ac.uk/media/ipgehehh/woodland-trail.pdf' },
   acc_sports: { label: "AccessAble: Founder's Square to the Sports Centre", url: 'https://www.accessable.co.uk/royal-holloway-university-of-london/access-guides/route-from-founders-square-to-sports-centre-via-accommodation-blocks-and-the-hub' },
   rh_parking: { label: 'Royal Holloway car park map', url: 'https://www.royalholloway.ac.uk/media/bqnesw1s/9591-estates-car-park-map.pdf' },
   acc_gowar: { label: 'AccessAble: Gowar', url: 'https://www.accessable.co.uk/royal-holloway-university-of-london/access-guides/gowar' },
@@ -94,14 +99,15 @@ export const ENTRIES = [
     id: 'ewd', name: 'Emily Wilding Davison Building', ref: { building: 'davison' }, conf: 'map', category: 'academic',
     func: 'Library (24/7 for most of the year), Student Services Centre, careers and employability, event and exhibition spaces, café and Students\' Union shop.',
     text: ['Opened in 2017 and formally opened by The Princess Royal, it is named after the suffragette and alumna Emily Wilding Davison. Its roof terrace overlooks Founder\'s Square and Founder\'s Building.',
+      "Main entrance: level from the terrace, with two revolving doors and an automatic door beside them. From Founder's Square take the twelve steps, or the ramp folded through them. Rear entrance, opposite the Arts Building: four steps, or a ramp.",
       "Royal Holloway's directions place the Visitors' Centre in Founder's central entrance, opposite this building."],
-    sources: ['rh_map26', 'rh_ewd', 'rh_find', 'vt_life'], tour: true
+    sources: ['rh_map26', 'rh_ewd', 'rh_find', 'vt_life', 'acc_ewd'], tour: true
   },
   {
     id: 'founders-square', name: "Founder's Square", ref: { feature: 'foundersSquare' }, conf: 'map', category: 'space',
     func: 'Open courtyard at the heart of the campus with paved areas and benches; used for events.',
-    text: ["Bordered by Founder's Building and the Emily Wilding Davison Building. The Windsor Building, with the largest auditorium on campus (400 seats), sits just off the square."],
-    sig: 'Bench positions are illustrative.', sources: ['rh_map26', 'vt_life', 'vt_study', 'rh_ewd']
+    text: ["Bordered by Founder's Building and the Emily Wilding Davison Building. The Windsor Building, with the largest auditorium on campus (400 seats), sits just off the square.", 'Long benches on three sides, tiered stone seats on the fourth. Step-free from the library by the ramp through the wide steps.'],
+    sig: 'Seats, tables and steps are placed from the map, an access survey and an aerial photograph. Who sits there is invented.', sources: ['rh_map26', 'vt_life', 'rh_ewd', 'acc_square', 'osm']
   },
   {
     id: 'windsor', name: 'Windsor Building', ref: { building: 'windsor' }, conf: 'map', category: 'academic',
@@ -172,8 +178,8 @@ export const ENTRIES = [
   {
     id: 'woodland', name: 'Woodland & Meadow', ref: { place: 'woodland' }, conf: 'area', category: 'area',
     func: 'Managed woodland and grassland; the Woodland Walk and the Bee Walk.',
-    text: ['The Meadow, just beyond Jane Holloway Hall, is semi-natural grassland on the Bee Walk past a beehive. The campus woodlands are managed for wildlife under the Living Campus initiative.'],
-    sig: 'Area placed by the original project.', sources: ['vt_life', 'project'], tour: true
+    text: ['The Meadow, just beyond Jane Holloway Hall, is semi-natural grassland on the Bee Walk past a beehive. The campus woodlands are managed for wildlife under the Living Campus initiative.', 'Foxes, deer and badgers live on and near the campus; the nature boards name goldcrest, tawny owl, kingfisher, heron, minnow and stickleback. Dogs may be walked on a lead.'],
+    sig: 'Area placed by the original project. The animals and walkers you see are simulated.', sources: ['vt_life', 'project', 'rh_animals', 'rh_ponds', 'rh_trail'], tour: true
   },
   {
     id: 'tennis', name: 'Tennis courts', ref: { place: 'tennis' }, conf: 'map', category: 'sport',

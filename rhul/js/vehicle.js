@@ -54,7 +54,7 @@ export class Driver {
     for (const [f, r] of pts) {
       const px = x + s * f - c * r, pz = z + c * f + s * r;
       if (this.under && this.low) { const w = this.under.wall(px, pz); if (w === true) { n++; continue; } if (w === false) continue; } // below the road
-      if (this.grid.isSolid(px, pz, this.autopilot && this.manoeuvring)) { n++; continue; }
+      if (this.grid.isSolid(px, pz, this.autopilot && this.manoeuvring) || this.grid.carless(px, pz)) { n++; continue; }
       if (this.dyn && !this.autopilot && this.dyn(px, pz)) { n++; continue; }
       if (this.noEntry && this.noEntry(px, pz)) { n++; this.atNoEntry = true; continue; }
       const qx = x + s * f * (1 - ins / hl) - c * r * (1 - ins / hw), qz = z + c * f * (1 - ins / hl) + s * r * (1 - ins / hw);

@@ -89,6 +89,7 @@ adj = {}
 def join(a, b, L, kind, way=None, grade=0): L = max(L, 0.0); adj.setdefault(a, []).append((b, L, kind, way, grade)); adj.setdefault(b, []).append((a, L, kind, way, grade))
 # pieces of mapped path that run through something solid in the scene (tools/tests/walkblocked.js): mostly ways through buildings whose inside is not modelled. No route uses them
 SHUT = {}
+import founders_square as FS; OBS = FS.obstacles(E['square']); seated = lambda g: any(o.distance(g) < .3 for o in OBS)   # Phase 5C: seats and walls round the square
 _bf = os.path.join(H, 'walkway_blocked.json')
 for w, who, n_, pp in (json.load(open(_bf)) if os.path.exists(_bf) else []):
     for q in pp:
@@ -166,12 +167,13 @@ for b in C['buildings']:
         if best is None or d < best[0]: from shapely.ops import nearest_points; best = (d, nearest_points(g, h)[0])
     if best: c = g.centroid; w = best[1]; n = math.hypot(w.x - c.x, w.y - c.y) or 1; attach(NAME[b['id']] + ' (no door known)', w.x + (w.x - c.x) / n * .8, w.y + (w.y - c.y) / n * .8, 'building', 45)['building'] = b['id']
 for x, z, _, n in E['parking_signs']: attach('Car park ' + n, x, z, 'car park', 30)
-for nm, x, z in (('Main entrance, vehicles', -251, -108), ('Exit to Bakeham Lane', -371, 82), ('Piggery Gate', 200, -424), ('Spring Rise Gate', 398, -7), ("Principal's Gate", -331, 159), ('Colossus, the bear', -2.8, -1.2), ('Tennis courts', *C['extras']['tennis'][:2]), ('Eastfield, American football', 73, 135), ('Nobles Field', 404, 108), ('Community Garden', 127.5, -408), ("Founder's Square", -52, -64), ('Union Plaza', 80, -285)): attach(nm, x, z, 'place', 60)
+for nm, x, z in (('Main entrance, vehicles', -251, -108), ('Exit to Bakeham Lane', -371, 82), ('Piggery Gate', 200, -424), ('Spring Rise Gate', 398, -7), ("Principal's Gate", -331, 159), ('Colossus, the bear', -2.8, -1.2), ("Founder's Building, door to the square", -110.0, -44.8), ("Founder's Square", -104.0, -60.0), ('Tennis courts', *C['extras']['tennis'][:2]), ('Eastfield, American football', 73, 135), ('Nobles Field', 404, 108), ('Community Garden', 127.5, -408), ("Founder's Pond, path", -92.0, 97.0), ('Union Plaza', 80, -285)): attach(nm, x, z, 'place', 60)
 for x, z, _, n, *_r in E['furniture']['bus']: attach('Bus stop, ' + n + ' at (%d, %d)' % (x, z), x, z, 'bus stop', 25)
 for i, e in enumerate(edges):
     g = EL[i]; pts = [(0, ('n', e['a']))] + sorted(cuts.get(i, {}).items()) + [(g.length, ('n', e['b']))]
     for (t0, a), (t1, b) in zip(pts, pts[1:]):
         if any(t0 - .3 <= t <= t1 + .3 for t in SHUT.get(i, ())): continue
+        if e['way'] in (454, 524, 135) and seated(__import__('shapely.ops', fromlist=['substring']).substring(g, t0, t1)): continue
         join(a, b, t1 - t0, e['kind'], e['way'], e.get('grade', 0))
 for i, e in enumerate(R['edges']):
     g = RL[i]; pts = [(0, ('r', e[0]))] + sorted(rcuts.get(i, {}).items()) + [(g.length, ('r', e[1]))]
@@ -193,7 +195,7 @@ for w, ii in AREAS.items():
     for x_, a in enumerate(keys):
         for b in keys[x_ + 1:]:
             g = LineString([P_[a], P_[b]])
-            if .3 < g.length < 90 and pg.contains(g) and not any(g.distance(Point(q)) < 1.3 for q in KNOWN) and not any(BL[int(m)][1].distance(g) < .4 for m in bt.query(g.buffer(.4))) and not any(BAR[int(m)][1].distance(g) < .4 for m in bar.query(g.buffer(.4))): join(a, b, g.length, 'square', w)
+            if .3 < g.length < 90 and pg.contains(g) and not any(g.distance(Point(q)) < 1.3 for q in KNOWN) and not seated(g) and not any(BL[int(m)][1].distance(g) < .4 for m in bt.query(g.buffer(.4))) and not any(BAR[int(m)][1].distance(g) < .4 for m in bar.query(g.buffer(.4))): join(a, b, g.length, 'square', w)
 def routes(s, steps=True, road=1.35, flat=None):
     dist, prev, q = {s: 0}, {}, [(0, 0, s)]; n = 0
     while q:
@@ -242,6 +244,7 @@ if __name__ == '__main__':
                 q = (round(o.x + nx * off * s_, 1), round(o.y + nz * off * s_, 1))
                 if lc(*q) != 3 and not any(BL[int(m_)][1].distance(Point(q)) < .4 for m_ in bt.query(Point(q).buffer(.4))) and all(EL[int(m_)].distance(Point(q)) > .7 for m_ in et.query(Point(q).buffer(.7))): moved.append(dict(what=k, frm=[l[0], l[1]], to=list(q), way=edges[i]['way'])); l[0], l[1] = q; break
     cv2.imwrite(D + '/landcover.png', LC); json.dump(C, open(D + '/campus.json', 'w'), separators=(',', ':'), ensure_ascii=False)
+    import pondside as PS; E['pondside'] = PS.build(C, E, RN)   # Phase 5C
     E['walk_links'] = [dict(p=l['p'], m=l['m'], why=l['why'], ways=l['ways'], door=l.get('door')) for l in made]; json.dump(E, open(D + '/environment.json', 'w'), separators=(',', ':'), ensure_ascii=False)
     gate = next(d for d in dests if d['name'].startswith('Main entrance, v')); A, pa = routes(gate['k']); B, pb = routes(gate['k'], steps=False)
     for d in dests:
@@ -271,6 +274,20 @@ if __name__ == '__main__':
             c = geo(a, b, L, k)
             for q in c if not pts else c[1:]: pts.append([round(q[0], 1), round(q[1], 1)]); at_.append('f' if w in (30, 32) else 's' if k == 'steps' else 'r' if k == 'road' else 'u' if w == U['way'] else 'g' if w == 781 else 'j' if w is None else 'p')
         out.append(dict(n=d['name'], p=pts, k=''.join(at_)))
+    # Phase 5C: Founder's Building, the square and the library, by steps and without them. tests/library.js walks each of these both ways
+    ext = []
+    for na, nb in (("Founder's Building, door to the square", 'main'), ("Founder's Square", 'main'), ("Founder's Square", 'rear'), ('main', 'rear'), ("Founder's Building, north gate", 'main'), ("Founder's Building, south gate", 'main'), ('Arts Building', 'rear'), ('Arts Building', 'main'), ("Founder's Pond", "Founder's Square")):
+        f = lambda n: next((d for d in dests if (d['name'].startswith(NAME['davison'] + (', Main' if n == 'main' else ', Rear')) if n in ('main', 'rear') else d['name'].startswith(n))), None) or print('no destination', n, [d['name'] for d in dests if 'Arts' in d['name'] or 'avison' in d['name'] or "Founder's" in d['name']])
+        a_, b_ = f(na), f(nb)
+        for free in (False, True):
+            D_, pv = routes(a_['k'], steps=not free); r_ = dict(a=a_['name'], b=b_['name'], step_free=free)
+            if b_['k'] not in pv: ext.append(dict(r_, p=None)); continue
+            pts, at_ = [], []
+            for a, b, L, k, w in trace(pv, a_['k'], b_['k']):
+                c = geo(a, b, L, k)
+                for q in c if not pts else c[1:]: pts.append([round(q[0], 2), round(q[1], 2)]); at_.append('s' if k == 'steps' else 'r' if k == 'road' else 'p')
+            ext.append(dict(r_, p=pts, k=''.join(at_), m=round(D_[b_['k']])))
+    json.dump(ext, open(os.path.join(H, 'library_routes.json'), 'w'), separators=(',', ':'), ensure_ascii=False); print('library routes', [(e['a'], e['b'], e['step_free'], e.get('m')) for e in ext])
     json.dump(out, open(os.path.join(H, 'walkway_routes.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
     json.dump(res, open(os.path.join(H, 'walkway_audit.json'), 'w'), indent=0, ensure_ascii=False)
     import collections

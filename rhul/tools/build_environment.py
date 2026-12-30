@@ -385,6 +385,7 @@ _r = _LS(RN.line(605)); out['gowar_dashes'], out['gowar_yellow'] = [], []
 for s in np.arange(4, _r.length - 22, 6): a, b = _r.interpolate(s - .5), _r.interpolate(s + .5); m = _r.interpolate(s); out['gowar_dashes'].append([round(m.x, 2), round(m.y, 2), round(math.atan2(b.x - a.x, b.y - a.y), 3)])
 for sd in (-1, 1): out['gowar_yellow'].append([[round(v, 2) for v in p] for p in _r.parallel_offset(RN.widths_used.get(605, (6,))[0] / 2 - .35 if RN.widths_used else 2.65, 'left' if sd < 0 else 'right').simplify(.03).coords])
 cv2.imwrite(os.path.join(HERE, '../data/landcover.png'), LC)
+import founders_square as FS; FS.apply(out, DTM, DSM, X0, Z0, C)   # Phase 5C
 import junction as JN
 out['junction'] = JN.export()
 json.dump(out, open(os.path.join(HERE, '../data/environment.json'), 'w'), separators=(',', ':'), ensure_ascii=False)

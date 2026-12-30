@@ -35,9 +35,10 @@ export class Terrain {
     return new Terrain(meta, near, far);
   }
   // ground height by bilinear interpolation between the four surrounding posts
-  sample(x, z) { return this.near.contains(x, z) ? this.near.bilinear(x, z) : this.far.bilinear(x, z); }
+  // built ground (square.js) stands in for the survey where this.over gives a height
+  sample(x, z) { const o = this.over && this.over(x, z); if (o) return o; return this.near.contains(x, z) ? this.near.bilinear(x, z) : this.far.bilinear(x, z); }
   // height of the visible surface: for things that lie flat on it (kerbs, markings, wheels)
-  surface(x, z) { return this.near.contains(x, z) ? this.near.drawn(x, z) : this.far.bilinear(x, z); }
+  surface(x, z) { const o = this.over && this.over(x, z); if (o) return o; return this.near.contains(x, z) ? this.near.drawn(x, z) : this.far.bilinear(x, z); }
   // pitch and roll that lay an object of heading ry (rotation order YXZ) flat on the ground
   tilt(x, z, ry, d = 1) {
     const s = Math.sin(ry), c = Math.cos(ry);

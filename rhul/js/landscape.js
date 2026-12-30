@@ -46,15 +46,7 @@ export function buildFurniture(data, lc, founders, terrain) {
     const top = new T.Mesh(new T.ConeGeometry(3.0, 1.2, 4), canopyM); top.position.y = 3.0; top.rotation.y = Math.PI / 4; top.castShadow = true; q.add(top);
     const ed = new T.Mesh(new T.BoxGeometry(4.2, 0.3, 4.2), canopyM); ed.position.y = 2.4; q.add(ed);
   });
-  // benches on Founder's Square (official: paved areas and benches; positions estimated)
-  if (founders) {
-    const p = founders.features.foundersSquareFront, c = founders.features.lanternTower;
-    const ux = (p[0] - c[0]), uz = (p[1] - c[1]), ul = Math.hypot(ux, uz), nx = ux / ul, nz = uz / ul;
-    const benches = [];
-    for (let k = -3; k <= 3; k++) { if (!k) continue; const x = p[0] + nx * 16 + -nz * k * 9, z = p[1] + nz * 16 + nx * k * 9; if (lc.at(x, z) !== CLS.ROAD) benches.push({ x, y: 0, z, ry: Math.atan2(-nx, -nz) }); }
-    const bs = new Soup(); bs.box(0, 0.45, 0, 1.8, 0.08, 0.45, 0, 1); bs.box(0, 0.75, -0.2, 1.8, 0.4, 0.06, 0, 1); bs.box(-0.8, 0.22, 0, 0.08, 0.45, 0.45, 0, 1); bs.box(0.8, 0.22, 0, 0.08, 0.45, 0.45, 0, 1);
-    g.add(instanced(bs.geometry(), MT.std('bench', { tex: MT.timber('bench', { base: '#8a6a4a', tile: 1 }), rough: 0.8 }), benches));
-  }
+  // Phase 5C: the six benches that stood at estimated places in Founder's Square are gone; the real seats are in square.js
   settle(g, terrain);
   return g;
 }

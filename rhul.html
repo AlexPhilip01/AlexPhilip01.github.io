@@ -45,6 +45,9 @@
 <link rel="modulepreload" href="rhul/js/traffic.js">
 <link rel="modulepreload" href="rhul/js/trees.js">
 <link rel="modulepreload" href="rhul/js/util.js">
+<link rel="modulepreload" href="rhul/js/square.js">
+<link rel="modulepreload" href="rhul/js/library.js">
+<link rel="modulepreload" href="rhul/js/wildlife.js">
 <link rel="modulepreload" href="rhul/js/vehicle.js">
 <script>
 // Start the data downloads at once. Not <link rel="preload">: some preview hosts redirect these files to another address, and a redirected preload may not be usable by the page.
@@ -205,6 +208,7 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
       <button class="btn" id="busBtn" type="button" aria-pressed="false" title="Where the shuttle bus is">Shuttle</button>
       <button class="btn" id="resetBtn" type="button" title="Move the car to the nearest road (R)">Reset car</button>
       <button class="btn" id="soundBtn" type="button" aria-pressed="false">Sound off</button>
+      <button class="btn" id="birdBtn" type="button" aria-pressed="false" title="Birdsong and wind in the woods, on or off">Birdsong off</button>
       <button class="btn" id="helpBtn" type="button" aria-label="Controls and about">?</button>
     </span>
   </div>
@@ -277,6 +281,7 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
       <tr><td>Tap or click a building</td><td>Information, focus the camera, or let the car drive you there by road</td></tr>
       <tr><td><kbd>M</kbd></td><td>Campus map with search</td></tr>
       <tr><td><kbd>T</kbd> · <kbd>P</kbd> · <kbd>N</kbd></td><td>Start/stop the guided tour · pause · skip to the next stop. Any driving key takes over.</td></tr>
+      <tr><td>Birdsong</td><td>Birdsong and wind in the woods, on or off. Separate from the engine sound</td></tr>
       <tr><td><kbd>F</kbd></td><td>Roads only / free roam (footpaths and lawns at walking pace)</td></tr>
       <tr><td><kbd>L</kbd></td><td>Change the light: day, sunset or evening</td></tr>
       <tr><td><kbd>G</kbd></td><td>Visual effects: full, light or off (off is fastest)</td></tr>

@@ -8,12 +8,13 @@ export class Grid {
   constructor(x0, z0, x1, z1, cell = 0.5, terrain = null) {
     this.cell = cell; this.terrain = terrain; this.x0 = x0; this.z0 = z0;
     this.w = Math.ceil((x1 - x0) / cell); this.h = Math.ceil((z1 - z0) / cell);
-    this.solid = new Uint8Array(this.w * this.h); // 1 = hard (buildings, walls), 2 = soft (trees, posts, bollards)
+    this.solid = new Uint8Array(this.w * this.h); // 1 = hard (buildings, walls), 2 = soft (trees, posts, bollards), 3 = cars only (see carless)
     this.height = new Int16Array(this.w * this.h);
     this.owner = new Int16Array(this.w * this.h).fill(-1);
   }
   idx(x, z) { const i = Math.floor((x - this.x0) / this.cell), j = Math.floor((z - this.z0) / this.cell); return (i < 0 || j < 0 || i >= this.w || j >= this.h) ? -1 : j * this.w + i; }
   isSolid(x, z, ignoreSoft = false) { const k = this.idx(x, z); if (k < 0) return true; const v = this.solid[k]; return v === 1 || (v === 2 && !ignoreSoft); }
+  carless(x, z) { const k = this.idx(x, z); return k >= 0 && this.solid[k] === 3; } // open to people, not to cars (outdoor steps)
   // elevation of whatever is on top at this point: a roof, or the ground
   heightAt(x, z) { const k = this.idx(x, z), g = this.terrain ? this.terrain.sample(x, z) : 0; return k < 0 ? g : Math.max(g, this.height[k] / 10); }
   ownerAt(x, z) { const k = this.idx(x, z); return k < 0 ? -1 : this.owner[k]; }
@@ -41,6 +42,8 @@ export class Grid {
     for (let z = Math.min(...zs) - 0.5; z <= Math.max(...zs) + 0.5; z += 0.25) for (let x = Math.min(...xs) - 0.5; x <= Math.max(...xs) + 0.5; x += 0.25) if (pointInRing(x, z, u.o)) { const k = this.idx(x, z); if (k >= 0) this.solid[k] = 0; }
     for (const [ax, az, bx, bz] of u.walls) this.fillSegment(ax, az, bx, bz, 0.2);
   }
+  // ground under an overhang that people may walk on: nothing solid, closed to cars
+  clear(ring) { const b = ringBounds(ring); for (let z = b.z0; z <= b.z1; z += 0.25) for (let x = b.x0; x <= b.x1; x += 0.25) if (pointInRing(x, z, ring)) { const k = this.idx(x, z); if (k >= 0) this.solid[k] = 3; } }
   fillCircle(x, z, r, soft = false) {
     const i0 = Math.floor((x - r - this.x0) / this.cell), i1 = Math.floor((x + r - this.x0) / this.cell), j0 = Math.floor((z - r - this.z0) / this.cell), j1 = Math.floor((z + r - this.z0) / this.cell);
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {

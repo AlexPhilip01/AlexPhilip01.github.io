@@ -24,7 +24,7 @@
     },
     {
      "t": "Library, Davison Building",
-     "m": 207,
+     "m": 213,
      "min": 3,
      "to": "Davison Building, Main entrance",
      "dir": 134.3,
@@ -104,7 +104,7 @@
     },
     {
      "t": "Library, Davison Building",
-     "m": 211,
+     "m": 217,
      "min": 3,
      "to": "Davison Building, Main entrance",
      "dir": 335.3,
@@ -176,7 +176,7 @@
     },
     {
      "t": "Library, Davison Building",
-     "m": 145,
+     "m": 150,
      "min": 2,
      "to": "Davison Building, Main entrance",
      "dir": 44.7,
@@ -240,7 +240,7 @@
     },
     {
      "t": "Library, Davison Building",
-     "m": 155,
+     "m": 160,
      "min": 2,
      "to": "Davison Building, Main entrance",
      "dir": 92.0,
@@ -303,6 +303,14 @@
      "steps": true
     },
     {
+     "t": "Library, Davison Building",
+     "m": 281,
+     "min": 4,
+     "to": "Davison Building, Main entrance",
+     "dir": 357.9,
+     "steps": true
+    },
+    {
      "t": "Tennis courts",
      "m": 281,
      "min": 4,
@@ -311,16 +319,8 @@
      "steps": true
     },
     {
-     "t": "Library, Davison Building",
-     "m": 288,
-     "min": 4,
-     "to": "Davison Building, Main entrance",
-     "dir": 357.9,
-     "steps": true
-    },
-    {
      "t": "Windsor Building",
-     "m": 301,
+     "m": 306,
      "min": 4,
      "to": "Windsor Building, Main entrance",
      "dir": 357.9,
@@ -336,17 +336,17 @@
     },
     {
      "t": "Computer Centre",
-     "m": 429,
+     "m": 435,
      "min": 5,
      "to": "Computer Centre, Main entrance",
      "dir": 357.9,
      "steps": true
     },
     {
-     "t": "Moore Building",
-     "m": 439,
+     "t": "Bedford Building",
+     "m": 440,
      "min": 5,
-     "to": "Moore Building, Main entrance",
+     "to": "Bedford Building, Main entrance",
      "dir": 357.9,
      "steps": true
     },
@@ -368,15 +368,15 @@
    "arms": [
     {
      "t": "Windsor Building",
-     "m": 82,
+     "m": 83,
      "min": 1,
      "to": "Windsor Building, Main entrance",
      "dir": 212.3,
-     "steps": false
+     "steps": true
     },
     {
      "t": "Library, Davison Building",
-     "m": 92,
+     "m": 98,
      "min": 1,
      "to": "Davison Building, Main entrance",
      "dir": 212.3,
@@ -400,7 +400,7 @@
     },
     {
      "t": "The Hub",
-     "m": 407,
+     "m": 405,
      "min": 5,
      "to": "The Hub, Main entrance",
      "dir": 212.3,
@@ -496,7 +496,7 @@
     },
     {
      "t": "Library, Davison Building",
-     "m": 382,
+     "m": 369,
      "min": 5,
      "to": "Davison Building, Main entrance",
      "dir": 297.6,
