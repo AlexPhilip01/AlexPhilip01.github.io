@@ -1,76 +1,105 @@
 # Phase 5D: performance
 
-All figures are measurements unless marked as an estimate. Hosted pages, Chrome on the owner's MacBook (Apple M4 Pro), window 1728 x 962 at double density, 30 December 2026. "Before" is Phase 5C (`b5ecd36`), "after" is `a3989b3`. **No phone, tablet or touchscreen was measured, and nothing here says anything about mobile speed.**
+All figures are measurements unless marked as an estimate. Hosted pages in Chrome on the owner's MacBook (Apple M4 Pro), night of 30 to 31 December 2026. "Before" is the end of Phase 5C (`b5ecd36`), "after" is `d6ed69c`; later commits change no picture or simulation code. **No phone, tablet or touchscreen was measured, and nothing here says anything about mobile speed.**
 
-## Time to draw one frame, Full
-Milliseconds, middle of 40 frames / slowest one in twenty. The page waits for the graphics card after every frame, so these are longer than in ordinary use and good only for comparison. The two pages were timed one after the other.
+## In short
+- **Built-up areas draw 4 to 12% faster than before. The woods, the pond, the sports grounds and the view from above are 5 to 8% slower.**
+- **In ordinary use this version runs at 47 to 82 frames a second, Phase 5C at 54 to 85.** The better picture costs up to about 10 frames a second at the places tested, and about 15 while driving.
+- Fewer draw calls at every place; triangles fewer everywhere but the overview, where they are level.
 
-| View | Before, day | After, day | Before, night | After, night |
-|---|---|---|---|---|
-| Main gate | 24.8 / 35 | **14.8 / 31.6** | 32 | **29.1** |
-| Founder's Square | 37.3 / 50.9 | **29.5 / 43.6** | 40.1 | **31.1** |
-| Founder's Building | 37.3 / 49.9 | **32.6 / 42.7** | 40.6 | **33.2** |
-| Library | 34.3 / 52.1 | **30 / 40** | 38.8 | **31** |
-| Woodland | 45 / 57.1 | **40.8 / 50.9** | 45.4 | **41.1** |
-| Founder's Pond | 49 / 61.7 | **46.6 / 60.3** | 50.9 | **47.3** |
-| Campus road behind the library | 26.2 / 44.2 | **22.8 / 31.4** | 27.4 | **22.8** |
-| From above | 34.2 / 39.3 | **32.3 / 40.1** | not reached | **32.7** |
+## Correction to the first report of this phase
+The first version of this page said that every view had become quicker, for example the gate from 24.8 to 14.8 ms. **That comparison was not sound.** The Mac's graphics chip changes its clock speed, which alone doubles the time of a frame, and the window did not always have the same size. The test (`tools/tests/perf.js`) now draws a fixed picture of 2560 x 1440 pixels, goes round all views three times and keeps the fastest round of each. The figures below replace the old ones.
 
-After is quicker in all eight day views. The Mac's speed varied during the sitting: in an earlier pair of runs, before the shadow map was changed to every other frame, the woodland took 43.6 after against 39.3 before. Treat differences under about 5 ms as level.
+## Time to draw one frame
+Milliseconds, average of the fastest round. The page waits for the graphics card after each frame, so these are good for comparison and not a frame rate.
+
+| View | Full, day: before | after | Full, night: before | after | Light: before | after | Off: before | after |
+|---|---|---|---|---|---|---|---|---|
+| Main gate | 12.9 | **12.4** | 12.8 | **12.4** | 12.5 | **11.8** | 13.3 | **12.7** |
+| Founder's Square | 14.4 | **13.5** | 14.4 | **13.4** | 11.1 | **10.0** | 11.4 | **10.4** |
+| Founder's Building | 15.5 | **14.5** | 15.5 | **14.7** | 12.6 | **11.5** | 13.1 | **11.6** |
+| Library | 14.7 | **13.7** | 14.7 | **13.5** | 11.4 | **10.0** | 11.7 | **10.3** |
+| Woodland | **17.4** | 18.4 | **17.4** | 18.0 | **13.9** | 15.3 | 14.7 | **13.7** |
+| Founder's Pond | **18.6** | 20.1 | **18.5** | 19.7 | **14.9** | 16.8 | 16.0 | **15.4** |
+| Sports Centre | **12.3** | 13.1 | **12.2** | 13.2 | **12.0** | 12.5 | **12.7** | 13.9 |
+| Campus road (driving view) | 11.4 | **10.0** | 11.5 | **10.1** | 10.9 | **9.4** | 11.2 | **9.7** |
+| From above | **15.1** | 15.8 | **15.1** | 16.1 | **14.8** | 15.3 | **15.9** | 17.1 |
 
 ## Draw calls and triangles, Full, day
-| View | Draw calls before | after | Million triangles before | after |
+Of the most expensive frame, the one that renews shadows and reflections.
+
+| View | Draw calls: before | after | Million triangles: before | after |
 |---|---|---|---|---|
-| Main gate | 947 | **596** | 6.6 | **4.7** |
-| Founder's Square | 978 | **793** | 5.9 | **4.9** |
-| Founder's Building | 1,070 | **857** | 6.8 | **5.6** |
-| Library | 993 | **780** | 6.4 | **4.9** |
-| Woodland | 1,372 | **1,126** | 9.7 | **9.7** |
-| Founder's Pond | 1,652 | **1,291** | 9.9 | **10.1** |
-| Campus road behind the library | 837 | **656** | 6.4 | **4.7** |
-| From above | 1,085 | **857** | 5.9 | **5.8** |
+| Main gate | 939 | **821** | 6.7 | **5.6** |
+| Founder's Square | 1,437 | **1,024** | 8.3 | **6.5** |
+| Founder's Building | 1,431 | **1,022** | 9.0 | **7.0** |
+| Library | 1,545 | **1,067** | 8.8 | **6.6** |
+| Woodland | 1,305 | **1,016** | 9.7 | **8.0** |
+| Founder's Pond | 1,485 | **1,184** | 9.9 | **8.3** |
+| Sports Centre | 873 | **839** | 4.3 | **4.0** |
+| Campus road | 819 | **707** | 6.4 | **4.7** |
+| From above | 996 | **897** | 5.9 | 5.8 |
 
-Counts include shadows and reflections and are of the last frame drawn, which may or may not have included a shadow or glass update. The lower counts "after" partly come from that.
+## Frame rate in ordinary use
+The page as a visitor has it: Full, double density (3456 x 1812 pixels), people and traffic running, 3.5 seconds at each place, then 25 seconds of the automatic tour from the main gate. Neither version lowered its resolution or effects. After: two runs, which agreed within 4 frames a second; the second is shown. Test: `tools/tests/fps.js`.
 
-## Light and Off
-| View | Light before | Light after | Off before | Off after |
-|---|---|---|---|---|
-| Main gate | 29.1 | **26** | 30.3 | **26.8** |
-| Founder's Square | 28.8 | **29.6** | 28 | **24.1** |
-| Founder's Building | 32.5 | **28.9** | 31.5 | **27.5** |
-| Library | 29.7 | **28.7** | 28.2 | **24.1** |
-| Woodland | 30.8 | **29.6** | 31.2 | **28.2** |
-| Founder's Pond | 33.5 | **33.3** | 35.6 | **30.1** |
-| Campus road behind the library | 25.6 | **21.7** | 25.5 | **21.3** |
-| From above | 33.7 | **31.4** | 34.6 | **31.9** |
+| Place | Average: before | after | Slowest 1%: before | after | Longest frame: before | after |
+|---|---|---|---|---|---|---|
+| Main gate | 67 | 60 | 53 | 40 | 21 ms | 25 ms |
+| Founder's Square | 84 | 81 | 60 | 60 | 17 ms | 17 ms |
+| Founder's Building | 76 | 79 | 33 | 60 | 33 ms | 17 ms |
+| Library | 82 | 82 | 45 | 60 | 25 ms | 17 ms |
+| Woodland | 54 | 47 | 37 | 30 | 29 ms | 33 ms |
+| Founder's Pond | 54 | 49 | 40 | 30 | 25 ms | 33 ms |
+| Sports Centre | 85 | 80 | 60 | 60 | 17 ms | 17 ms |
+| Main gate, night | 68 | 60 | 60 | 40 | 17 ms | 25 ms |
+| Founder's Square, night | 85 | 75 | 48 | 51 | 21 ms | 25 ms |
+| Founder's Building, night | 76 | 78 | 40 | 60 | 25 ms | 17 ms |
+| Library, night | 82 | 80 | 55 | 60 | 21 ms | 17 ms |
+| Woodland, night | 54 | 47 | 40 | 34 | 25 ms | 33 ms |
+| Founder's Pond, night | 54 | 49 | 40 | 40 | 25 ms | 25 ms |
+| Sports Centre, night | 85 | 80 | 60 | 60 | 17 ms | 17 ms |
+| **Driving (tour)** | 87 | 72 | 54 | 42 | 42 ms | 30 ms |
 
-## In ordinary use
-Frames per second over 240 frames with the camera circling at 32 m, the whole campus running, Full. The page had lowered its own resolution from 2.0 to 1.6.
+In the first of the two runs one frame in the woods took 58 ms.
 
-| Place | Average | Slowest 1% | Longest frame |
-|---|---|---|---|
-| Founder's Square | 53.5 | 29.7 | 38 ms |
-| Founder's Pond | 51.1 | 32.7 | 34 ms |
-| Woodland | 46.2 | 16.7 | **148 ms**, once |
-| Founder's Building | 65.3 | 38.3 | 27 ms |
+## What each effect costs, Full, day
+Milliseconds saved when one effect is switched off, timed in turn with the full picture. Differences under about 0.3 ms are within the scatter.
 
-Phase 5C at the same places gave 53.6, 58.3, 62.8 and 58.2, but it **had switched itself down to Light** by then, so the two rows are not alike.
+| View | Whole frame | Reflections | Light shafts | Contact shading | Glow | All post-processing |
+|---|---|---|---|---|---|---|
+| Founder's Square | 13.4 | **2.8** | under 0.3 | under 0.3 | under 0.3 | **0.7** |
+| Library | 13.7 | **3.1** | under 0.3 | under 0.3 | under 0.3 | **0.8** |
+| Woodland | 18.6 | **3.6** | under 0.3 | 0.6 | under 0.3 | **1.1** |
+| Founder's Pond | 20.2 | **3.9** | under 0.3 | 0.4 | under 0.3 | **1.0** |
+| Sports Centre | 13.4 | 0 | under 0.3 | 0.3 | 0.3 | **0.7** |
+
+Reflections at the pond took 7.6 to 8.2 ms until they were changed to every other frame.
+
+## Changing the time of day
+The first change after loading, afternoon to golden hour: longest frame **29 ms**; it was 756 ms in the first delivery of this phase. The next three changes: 25 to 35 ms.
 
 ## Loading
+Time until the page is ready. It depends strongly on the speed the Mac is running at.
+
 | | Before | After |
 |---|---|---|
-| First load of a new address | not timed today | 13.5 s and 11.8 s |
-| Repeat load | 7.0 s and 9.6 s | 7.1 s |
+| Repeat load, Mac at full speed | 3.7 s | 3.8 s |
+| First load of a new address, Mac at full speed | not measured | 6.6 s, of which 2.1 s for the first files |
+| First load, Mac slowed down | not measured | 14.6 s |
+| Repeat load, Mac slowed down | 11.4 s | 9.5 s |
+
+All traffic routes are now worked out while loading (about 0.5 s) instead of during the visit.
 
 ## Memory
 | | Before | After |
 |---|---|---|
-| Textures in the scene | 561, about 548 MB (estimate from their sizes) | 561, about 600 MB (same method) |
-| JavaScript memory after use | 912 MB | 753 MB |
-| JavaScript memory right after loading | not read | 1,753 MB, before the browser cleared up |
-| Same, in a test browser at Founder's Square | 317 MB | 537 MB |
+| Geometries on the graphics card | 1,308 to 1,356 | **1,060** |
+| Textures on the graphics card | 653 | 659 |
+| Texture memory (estimate from their sizes) | about 548 MB | about 600 MB |
+| JavaScript memory after a test run | 264 to 295 MB | 409 to 783 MB |
 
-The readings depend on when the browser clears up, so they do not show which version needs more. The larger sun shadow map in Full adds about 128 MB (estimate).
+The JavaScript readings depend on when the browser clears up, but this version probably uses more. The larger sun shadow map in Full adds about 128 MB (estimate).
 
 ## Instancing
 Counted at Founder's Square.
@@ -81,11 +110,3 @@ Counted at Founder's Square.
 | Of these, for trees and in use | 584 | **57** |
 | Copies drawn from instanced meshes | 51,640 | 52,171 |
 | Trees | 15,427 | 15,427, and 712 bushes |
-
-## Cost of single effects
-Earlier measurements of each effect are in [Phase 5A](PHASE5A_PERFORMANCE.md). From the tables here, Full costs about 13 ms more than Light at the pond and 11 ms in the woods, mostly for the larger reflection and shadow map, and under 4 ms elsewhere. Reflections were not timed alone in this phase.
-
-## Changing the time of day
-Seven changes in a row: each took about three seconds. The longest frame was 33 to 45 ms, except in the first change, 756 ms, started as soon as the page had loaded.
-
-The test is `tools/tests/perf.js`.

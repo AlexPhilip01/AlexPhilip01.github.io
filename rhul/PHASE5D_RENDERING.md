@@ -25,20 +25,20 @@ Phases 4B and 5A had already built instancing, painted material maps, reflection
 ## 2. Materials
 - Ground: the height of chippings, blocks, gravel, grass and leaves is stored with the colour and gives relief within 32 m (Full).
 - Founder's brick now repeats every 2.7 m instead of 0.9 m, which removes the visible grid of dark bricks. Its colour was compared with sunlit photographs.
-- Roughness, metalness and shading maps as in 5A. Colours of other buildings were not changed. Lawns were darkened to match photographs.
+- Roughness, metalness and shading maps as in 5A. Surfaces painted in one colour (metal, render, timber) get a fine grain and small differences in roughness. Colours of other buildings were not changed. Lawns were darkened to match photographs.
 - No displacement of geometry is used; depth is relief worked out per pixel.
 
 ## 3. Reflections
-One reflection is drawn at a time, the most relevant one: a third of the screen's size in Full, a sixth for ponds in Light (every third frame). Nothing reflects inside a reflection, and everything behind the surface is cut away. Water keeps small moving ripples and is clear when looked into steeply.
+One reflection is drawn at a time, the most relevant one: a third of the screen's size in Full, a sixth for ponds in Light (every third frame). Nothing reflects inside a reflection, and everything behind the surface is cut away. Reflections are renewed every other frame and laid on in the right place between times. Water has slow waves and fine ripples in patches, as wind makes them; the mirror picture is drawn out a little up and down, the sun glints, and one sees into the water when looking steeply.
 
 ## 4. Glow
-Only light sources and very bright glints glow. The glow is this project's own version of UnrealBloomPass. Which windows are lit is random but fixed, and illustrative. No floodlights were added at the sports grounds, because none were found in evidence.
+Only light sources and very bright glints glow. The glow is this project's own version of UnrealBloomPass. Which windows are lit is random but fixed, and illustrative. A lit window shows a simple room worked out per pixel: walls, floor, ceiling, a lamp and dark furniture that shift as one walks past, some with curtains or blinds. Rooms are invented, not modelled interiors. No floodlights were added at the sports grounds, because none were found in evidence.
 
 ## 5. Air
 Shafts appear only where the shadow map says that light passes. Mist lies near the ground early in the morning, very faintly at dusk, and is absent the rest of the day.
 
 ## 6. Colour and exposure
-Linear light, ACES curve, three profiles (button **Colour** or K). New: the picture's mean brightness is followed over about a second, on the graphics card, within limits (0.92 to 1.9 times by day). Woods are readable, and night stays dark.
+Linear light, ACES curve, three profiles (button **Colour** or K). Each sets exposure, contrast, saturation, white balance (colour temperature), how far shadows are lifted and how highlights are held. New: the picture's mean brightness is followed over about a second, on the graphics card, within limits (0.92 to 1.9 times by day). Woods are readable, and night stays dark.
 
 ## Time of day
 Seven steps on the existing button (L): Morning 08:00, Midday 12:45, Afternoon 14:15, Golden hour 18:21, Sunset 19:09, Dusk 20:00, Night 22:00. The change glides forwards over about three seconds and moves the sun, sky, shadows, lamps, windows, vehicle lights, reflections and mist together. Visitors who ask for reduced motion get it at once. There is no running clock, so nothing competes with the button.
