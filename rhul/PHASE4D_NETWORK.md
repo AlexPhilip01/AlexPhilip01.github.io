@@ -188,7 +188,7 @@ Position and length: verified (mapped). Wall heights come from the laser survey 
 | 410 | wall | (-192, -252) | (-203, -346) | 95 m | 95 m | 1.5 m | brick | verified (mapped) | – | 1.6 m from way 22 | 2023-12-17 |
 | 413 | fence | (-202, -333) | (-203, -346) | 53 m | 53 m | 1.25 m | metal railing | estimated | – | 1.9 m from way 22 | 2023-12-17 |
 | 416 | fence | (-15, -328) | (-16, -339) | 10 m | 10 m | 1.25 m | metal railing | estimated | – | 1.5 m from way 278 | 2023-12-17 |
-| 417 | fence | (-185, -253) | (-192, -252) | 7 m | 4 m | 1.25 m | metal railing | estimated | (-187, -253) 2.3 m way through | 2.4 m from way 279 | 2025-10-22 |
+| 417 | fence | (-185, -253) | (-192, -252) | 7 m | 4 m | 1.25 m | metal railing | estimated | (-189, -252) 2.3 m way through | 2.4 m from way 279 | 2025-10-22 |
 | 432 | wall | (33, -351) | (55, -358) | 23 m | 23 m | 1.0 m | brick | estimated | – | 0.4 m from way 430 | 2025-01-03 |
 | 481 | fence | (-27, -161) | (-29, -159) | 3 m | 3 m | 1.25 m | wood | verified (mapped) | – | – | 2026-03-13 |
 | 490 | wall | (-245, -109) | (-245, -112) | 4 m | 4 m | 0.9 m | brick | verified (mapped) | – | 1.0 m from way 371 | 2026-03-27 |

@@ -118,6 +118,7 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
   kbd { border: 1px solid var(--grey); padding: 1px 5px; font: 500 11px 'JetBrains Mono', monospace; border-radius: 2px; }
   #busPanel { position: fixed; right: 16px; top: calc(max(12px, env(safe-area-inset-top)) + 66px); z-index: 5; width: 262px; background: var(--glass); color: var(--almond); border: 2px solid var(--orange); padding: 12px 14px; font: 13px/1.4 Manrope, sans-serif; }
   #busPanel h2 { margin: 0 0 6px; font: 700 14px/1.3 Manrope, sans-serif; color: var(--orange); } #busPanel h2 small { font-weight: 600; opacity: .8; } #busPanel p { margin: 0 0 4px; } #busPanel .note { font-size: 11px; opacity: .75; margin: 6px 0 8px; }
+  #busPanel h2.b8 { margin-top: 10px; border-top: 1px solid rgba(255,255,255,.18); padding-top: 8px; color: #c79bf0; } #bus8Now { list-style: none; margin: 0 0 4px; padding: 0; } #bus8Now b { font-weight: 700; }
   #busStops { list-style: none; margin: 8px 0 0; padding: 0; } #busStops li { position: relative; padding: 0 0 7px 18px; opacity: .8; } #busStops li i { font-style: normal; font-size: 11px; opacity: .75; display: block; line-height: 1.2; } #busStops li::before { content: ''; position: absolute; left: 2px; top: 5px; width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--almond); box-sizing: border-box; } #busStops li::after { content: ''; position: absolute; left: 5px; top: 13px; bottom: -5px; width: 2px; background: var(--almond); opacity: .4; } #busStops li:last-child::after { display: none; } #busStops li.done::before { background: var(--almond); } #busStops li.next { opacity: 1; font-weight: 700; } #busStops li.next::before { background: var(--orange); border-color: var(--orange); }
   #enter { position: fixed; left: 50%; bottom: calc(150px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 5; display: flex; align-items: center; gap: 12px; background: var(--slate); border: 2px solid var(--orange); padding: 7px 8px 7px 14px; font: 700 14px Manrope, sans-serif; color: var(--almond); max-width: calc(100vw - 24px); }
   #enter[hidden] { display: none; } #enter kbd { font: 500 11px 'JetBrains Mono', monospace; border: 1px solid currentColor; padding: 0 4px; margin-left: 4px; } @media (pointer: coarse) { #enter kbd { display: none; } #enter { bottom: calc(246px + env(safe-area-inset-bottom)); } }
@@ -215,12 +216,15 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
 </div>
 
 <aside id="card" aria-live="polite"><div id="cardBody"></div></aside>
-<section id="busPanel" hidden aria-label="Shuttle bus">
+<section id="busPanel" hidden aria-label="Buses: university shuttle and public route 8">
   <h2>University shuttle <small>RHU</small></h2>
   <p id="busNow" role="status"></p><p id="busWho"></p>
   <ol id="busStops"></ol>
   <p class="note">Simulated service. Stops are the mapped ones; times and passengers are invented.</p>
-  <button class="btn small" id="busWatch" type="button">Watch</button> <button class="btn small ghost" id="busClose" type="button">Close</button>
+  <h2 class="b8">Public bus 8 <small>First Bus</small></h2>
+  <ul id="bus8Now"></ul>
+  <p class="note">Slough, Windsor, Egham, Staines, Heathrow Terminal 5. It stops on Egham Hill and does not enter the campus. Times here are invented: check First Bus.</p>
+  <button class="btn small" id="busWatch" type="button">Watch shuttle</button> <button class="btn small" id="bus8Watch" type="button">Watch 8</button> <button class="btn small ghost" id="busClose" type="button">Close</button>
 </section>
 <canvas id="minimap" role="button" tabindex="0" aria-label="Map of the campus around you (press to open the full map)"></canvas>
 <div class="speed" id="speed">0 mph</div>

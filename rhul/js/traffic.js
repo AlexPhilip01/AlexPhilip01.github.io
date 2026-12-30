@@ -90,13 +90,15 @@ export function buildTraffic(data, scene, terrain, { env, junction, router, lc, 
 
 // pedestrians: random walks along the footpath graph extracted from the campus map.
 // All walkers share five instanced meshes (legs, torso, head, bag) whose matrices are updated each frame.
-export function buildWalkers(data, scene, terrain, n) {
+export function buildWalkers(data, scene, terrain, n, grid = null, open = []) {
   const P = data.paths, adj = P.nodes.map(() => []);
-  P.edges.forEach((e, i) => { if (e[2] > 3) { adj[e[0]].push(i); adj[e[1]].push(i); } });
+  // mapped paths that go through a building or a wall are left out: no inside is modelled. `open`: the footbridge, the underpass and the pedestrian gate
+  const shut = P.edges.map(e => { if (!grid || open.includes(e[6])) return false; let m = 0; for (let i = 1; i < e[4].length; i++) { const [a, b] = [e[4][i - 1], e[4][i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let s = 0; s < L; s += 0.25) if (grid.isSolid(a[0] + (b[0] - a[0]) * s / L, a[1] + (b[1] - a[1]) * s / L, true)) m++; } return m > 2; });
+  P.edges.forEach((e, i) => { if (e[2] > 0.3 && !shut[i]) { adj[e[0]].push(i); adj[e[1]].push(i); } });
   const rnd = mulberry32(99), walkers = [];
   const cols = ['#eb641e', '#202a30', '#0a6ec4', '#00b585', '#f17cb0', '#b4c4d0', '#7a2e2e', '#3c3c44', '#c9b28a'];
   const skin = ['#f1c9a5', '#d9a77f', '#a8714c', '#7a4b2e'], trousers = ['#1d1f26', '#2f3442', '#24324a', '#4a3f35'];
-  const usable = P.edges.map((e, i) => i).filter(i => P.edges[i][2] > 8);
+  const usable = P.edges.map((e, i) => i).filter(i => P.edges[i][2] > 8 && !shut[i]);
   const mat = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.8 });
   const legG = new T.BoxGeometry(0.15, 0.85, 0.17); legG.translate(0, -0.43, 0);
   const parts = { legL: legG, legR: legG, torso: new T.BoxGeometry(0.46, 0.7, 0.28), head: new T.SphereGeometry(0.13, 10, 8), bag: new T.BoxGeometry(0.32, 0.42, 0.16) };

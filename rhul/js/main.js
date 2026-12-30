@@ -130,6 +130,9 @@ async function main() {
   const entryPos = e => e.ref.building ? (items.find(i => i.key === e.ref.building) || {}).centre : e.ref.feature ? founders.features[e.ref.feature] : e.ref.place ? placeXZ(e.ref.place) : e.ref.xz;
   const points = ENTRIES.filter(e => !e.ref.building).map(e => { const p = entryPos(e); return p ? { label: e.name.replace(' (entrance front)', ''), lx: p[0], lz: p[1], area: e.conf === 'area', entry: e, minK: e.ref.feature ? 1.6 : e.ref.xz ? 1.3 : 0 } : null; }).filter(Boolean);
 
+  // the public streets, named on the map and in the search
+  const streets = (env.streets || []).map(([name, x, z]) => ({ id: 'street:' + name, name, ref: { xz: [x, z] }, conf: 'map', category: 'area', func: 'Public road outside the campus.', text: ['Position and name from OpenStreetMap. The streets are modelled as far as the fine ground survey reaches, about 250 m beyond the campus.'], sig: 'The widths are usual ones for this kind of road unless OpenStreetMap gives one.', sources: ['osm'] }));
+  for (const e of streets) points.push({ label: e.name, lx: e.ref.xz[0], lz: e.ref.xz[1], area: true, entry: e, minK: 0.9 });
   // two buildings modelled as one object keep their own names on the map and in the search
   const identities = items.filter(i => i.b && i.b.data.identities).flatMap(i => i.b.data.identities.map(d => ({ name: d.name, at: d.at, item: i })));
   for (const d of identities) points.push({ label: d.name, lx: d.at[0], lz: d.at[1], area: false, entry: null, minK: 0 });
@@ -138,7 +141,7 @@ async function main() {
   const xs = data.outline.map(p => p[0]), zs = data.outline.map(p => p[1]);
   const grid = new Grid(Math.min(...xs) - 250, Math.min(...zs) - 250, Math.max(...xs) + 250, Math.max(...zs) + 250, 0.5, terrain);
   items.forEach((it, idx) => {
-    if (it.kind === 'founders') { for (const r of founders.blockers) grid.fillPolygon([r], { height: founders.y0 + founders.H + 6, owner: idx }); return; }
+    if (it.kind === 'founders') { for (const r of founders.blockers) grid.fillPolygon([r], { height: founders.y0 + founders.H + 6, owner: idx }); for (const r of founders.passages) grid.fillPolygon([r], { solid: 2, height: founders.y0 + founders.H + 6, owner: idx }); /* the two gate passages: open to people, not to cars */ return; }
     if (it.base > 0.5) { grid.fillPolygon(it.rings, { solid: 0, height: it.y0 + it.height, owner: idx }); return; } // raised on columns: drive underneath
     grid.fillPolygon(it.rings, { height: it.y0 + it.height, owner: idx });
   });
@@ -178,7 +181,7 @@ async function main() {
   driver.under = under;
   driver.place(entrance.start.x, entrance.start.z, entrance.start.h);
   const junction = buildJunction(env, scene, terrain, grid, { phone: isPhone }), traffic = buildTraffic(data, scene, terrain, { env, junction, router, lc, grid, phone: isPhone });
-  const walkers = buildWalkers(data, scene, { surface: (x, z, e) => under && e && [].concat(e[6] || []).includes(env.underpass.way) && under.inside(x, z) ? under.floor(x, z) : stairs.surface(x, z) }, isPhone ? 14 : 34);
+  const walkers = buildWalkers(data, scene, { surface: (x, z, e) => under && e && [].concat(e[6] || []).includes(env.underpass.way) && under.inside(x, z) ? under.floor(x, z) : stairs.surface(x, z) }, isPhone ? 14 : 40, grid, [30, 32, 781, env.underpass ? env.underpass.way : -1]);
   const tennis = buildTennis(env, scene, terrain, isPhone), gridiron = buildGridiron(env, scene, terrain, isPhone), onlookers = buildOnlookers(env, data, scene, terrain, { lc, grid, phone: isPhone, gridiron }); for (const [x, z] of (tennis.solid || []).concat(gridiron.solid || [])) grid.fillCircle(x, z, 0.15, true);
   const football = buildFootball(env, scene, terrain, isPhone); for (const [x, z] of football.solid || []) grid.fillCircle(x, z, 0.15, true);
 
@@ -194,7 +197,7 @@ async function main() {
   rig.pos.set(driver.x - 260, 270, driver.z + 160); rig.target.set(founders.features.lanternTower[0], founders.y0, founders.features.lanternTower[1]);
   camera.position.copy(rig.pos); camera.lookAt(rig.target);
   rig.setMode('chase', { force: true }); rig.blend = reduceMotion ? 1 : 0;
-  const map = new CampusMap({ env, mini: $('minimap'), big: $('bigmap'), bigWrap: $('mapPanel'), data, lc, items, onSelect: (it, o) => selectItem(it, o), getCar: () => driver, getRoute: () => tour.route, getTraffic: () => traffic.vehicles.filter(v => v.mode !== 'away').map(v => ({ x: v.x, z: v.z })).concat(fleet.agents.filter(a => a.mode !== 'away').map((a, i) => ({ x: a.x, z: a.z, c: a === fleet.bus ? '#1f5fd0' : '#ffffff', r: a === fleet.bus ? 1.5 : 1.2 }))) });
+  const map = new CampusMap({ env, doors: entrances.doors, bus8: traffic.buses.map(b => b.r.path.pts),  mini: $('minimap'), big: $('bigmap'), bigWrap: $('mapPanel'), data, lc, items, onSelect: (it, o) => selectItem(it, o), getCar: () => driver, getRoute: () => tour.route, getTraffic: () => traffic.vehicles.filter(v => v.mode !== 'away').map(v => v.isBus ? { x: v.x, z: v.z, c: '#7b3fb0', r: 1.5 } : { x: v.x, z: v.z }).concat(fleet.agents.filter(a => a.mode !== 'away').map((a, i) => ({ x: a.x, z: a.z, c: a === fleet.bus ? '#1f5fd0' : '#ffffff', r: a === fleet.bus ? 1.5 : 1.2 }))) });
   map.points = points;
   const tour = new Tour({ router, driver, rig, foliage: trees.foliage, junction, onStop: s => { showEntry(s.entry, { auto: true }); highlight(s.item || null); }, onState: st => tourUI(st) });
   const F = founders.features;
@@ -411,15 +414,16 @@ async function main() {
   const openBus = v => { busPanel.hidden = !v; busBtn.setAttribute('aria-pressed', String(v)); if (v && innerWidth < 1061) hideCard(); busStatus(); };
   function busStatus() {
     if (busPanel.hidden) return; const s = fleet.status(), i = s.mode === 'away' ? 0 : s.index < 0 || s.index >= fleet.stops.length ? fleet.stops.length + 1 : s.index + 1;
-    $('busNow').textContent = s.text + (s.mode === 'drive' ? ` · ${s.next} in ${s.metres > 950 ? (s.metres / 1000).toFixed(1) + ' km' : Math.round(s.metres / 10) * 10 + ' m'}` : ''); $('busWho').textContent = `${s.aboard} on board · ${s.waiting} waiting at the next stop`;
+    $('busNow').textContent = s.text + (s.mode === 'drive' ? ` · ${s.next} in ${s.metres > 950 ? (s.metres / 1000).toFixed(1) + ' km' : Math.round(s.metres / 10) * 10 + ' m'}` : ''); $('bus8Now').innerHTML = traffic.busStatus().map(b => `<li><b>To ${b.to}</b> ${b.text}</li>`).join(''); $('busWho').textContent = `${s.aboard} on board · ${s.waiting} waiting at the next stop`;
     [...busList.children].forEach((li, k) => { li.className = k < i ? 'done' : k === i ? 'next' : ''; });
   }
   busBtn.addEventListener('click', () => { openBus(busPanel.hidden); setTimeout(closeMore, 400); }); $('busClose').addEventListener('click', () => openBus(false));
   $('busWatch').addEventListener('click', () => { if (tour.active) tour.stop(); if (fleet.bus.mode === 'away') { toast('The shuttle is off the map, at Egham Station. It will be back in a few seconds.'); return; } rig.setMode('orbit', { target: [fleet.bus.x, 1.4, fleet.bus.z], dist: 19, yaw: fleet.bus.h + 0.9, force: true }); rig.orbit.pitch = 0.24; watching = true; setCamButton(); });
+  $('bus8Watch').addEventListener('click', () => { if (tour.active) tour.stop(); const b = traffic.buses.find(q => q.mode !== 'away'); if (!b) { toast('No number 8 is on the map at the moment. The next one comes within two minutes.'); return; } rig.setMode('orbit', { target: [b.x, 1.4, b.z], dist: 21, yaw: b.h + 0.9, force: true }); rig.orbit.pitch = 0.24; watching = b; setCamButton(); });
   if (innerWidth > 1060) openBus(true);
   // search
   const searchIn = $('mapSearch'), results = $('mapResults');
-  const searchables = ENTRIES.map(e => ({ name: e.name, sub: CONF_LABEL[e.conf], entry: e })).concat(items.filter(i => !i.entry && i.kind === 'building' && !i.b.data.identities && (!i.b.data.name || i.label || i.b.data.group)).map(i => ({ name: i.b.data.name || 'Building ' + i.key, sub: (ARCH[i.b.arch] || {}).label || '', item: i })), identities.map(d => ({ name: d.name, sub: (ARCH[d.item.b.arch] || {}).label || '', item: d.item })));
+  const searchables = ENTRIES.concat(streets).map(e => ({ name: e.name, sub: e.id.startsWith('street:') ? 'Public road' : CONF_LABEL[e.conf], entry: e })).concat(items.filter(i => !i.entry && i.kind === 'building' && !i.b.data.identities && (!i.b.data.name || i.label || i.b.data.group)).map(i => ({ name: i.b.data.name || 'Building ' + i.key, sub: (ARCH[i.b.arch] || {}).label || '', item: i })), identities.map(d => ({ name: d.name, sub: (ARCH[d.item.b.arch] || {}).label || '', item: d.item })));
   function runSearch() {
     const q = searchIn.value.trim().toLowerCase(); results.innerHTML = '';
     if (!q) { results.hidden = true; return; }
@@ -492,7 +496,7 @@ async function main() {
     for (const w of car.wheels) { w.w.rotation.x = driver.wheelRot; if (w.front) w.hub.rotation.y = driver.steer; }
     car.lights(driver.v < vWas - 0.6 * dt && driver.v > -0.1 && (keys.down || touch.down || keys.space || !!(auto && (auto.brake || auto.handbrake))), driver.v < -0.15); vWas = driver.v; car.occ.visible = car.glass.visible = rig.mode !== 'driver';
     if (!reduceMotion) { junction.update(dt, camera, traffic.vehicles.concat(fleet.agents)); traffic.update(dt, driver, camera, fleet.agents); fleet.update(dt, driver, camera, traffic.vehicles); walkers.update(dt); sky.tick(time); } else { fleet.show(camera); traffic.show(camera); junction.view(camera); }
-    if (watching) { if (rig.mode !== 'orbit') watching = false; else rig.orbit.target.set(fleet.bus.x, fleet.bus.y + 1.4, fleet.bus.z); } football.update(dt, camera, reduceMotion); tennis.update(dt, camera, reduceMotion); gridiron.update(dt, camera, reduceMotion); onlookers.update(dt, camera, reduceMotion); students.update(dt, camera, reduceMotion); nearby(); surroundings.update(driver, dt);
+    if (watching) { if (rig.mode !== 'orbit') watching = false; else { const w = watching === true ? fleet.bus : watching; rig.orbit.target.set(w.x, w.y + 1.4, w.z); if (w.mode === 'away') watching = false; } } football.update(dt, camera, reduceMotion); tennis.update(dt, camera, reduceMotion); gridiron.update(dt, camera, reduceMotion); onlookers.update(dt, camera, reduceMotion); students.update(dt, camera, reduceMotion); nearby(); surroundings.update(driver, dt);
     rig.update(dt, driver);
     trees.update(camera.position); founders.update(camera.position); blds.trim.update(camera.position);
     if (selected) beacon.position.y = selected.y0 + selected.height + 6 + Math.sin(now / 300) * 0.8, beacon.rotation.y += dt;

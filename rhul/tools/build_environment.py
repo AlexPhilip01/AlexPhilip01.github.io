@@ -300,6 +300,19 @@ def arrow(a, b): d = math.dist(a, b); u = ((b[0] - a[0]) / d, (b[1] - a[1]) / d)
 out['road_paint'] += arrow((-240.2, -91.6), (-240.5, -88.8)) + arrow((-233.9, -93.0), (-231.9, -90.8))   # aerial photograph; set on the middle of the mapped lanes
 # paving of the ways near the main gate, where photographs show it: red-brown block paving, or grey tarmac
 out['path_paving'] = [dict(p=RN.foot_line(i), w=RN.foot_width(RN.WAYS[i])[0], k=k, way=i) for i, k in ((117, 'brick'), (335, 'brick'), (27, 'grey'))]
+# names of the public streets, once each, at the middle of the longest piece inside the modelled area (Phase 5B)
+_st = {}
+for i in RN.PUBLIC:
+    n = RN.WAYS[i]['t'].get('n') or RN.WAYS[i]['t'].get('name')
+    if n: p = RN.clip(RN.WAYS[i]); L_ = RN.seglen(p); _st[n] = max(_st.get(n, (0, None)), (L_, p), key=lambda q: q[0])
+def _mid(p, L_):
+    d = L_ / 2
+    for a_, b_ in zip(p, p[1:]):
+        l = math.dist(a_, b_)
+        if d <= l: return [round(a_[0] + (b_[0] - a_[0]) * d / l, 1), round(a_[1] + (b_[1] - a_[1]) * d / l, 1)]
+        d -= l
+    return list(p[-1])
+out['streets'] = [[n, *_mid(p, L_)] for n, (L_, p) in sorted(_st.items())]
 deg = [0] * len(C['roads']['nodes'])
 for e in C['roads']['edges']: deg[e[0]] += 1; deg[e[1]] += 1
 J = [n for n, k in zip(C['roads']['nodes'], deg) if k > 2]; out['give_way'] = []

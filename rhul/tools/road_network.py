@@ -155,17 +155,37 @@ def set_ponds(rings):
     o = [LineString(p) for b in barriers() if b['k'] != 'retaining_wall' for p in b['parts']] + [LineString(WAYS[49]['p'])] + [Polygon(r).buffer(.3) for r in rings]; _fobst[:] = o + [STRtree(o)]; _flines.clear(); _opens[:] = [(q[0], q[1]) for b in barriers() for q in b['open']]
 
 
+# mapped paths that clip the surveyed outline of a building: how far the line may be moved to run beside it instead (metres; 1.5 elsewhere)
+FOOT_MOST = {611: 3.8, 251: 4, 259: 6.5, 260: 6, 181: 3, 358: 3, 595: 3, 324: 4, 407: 4, 262: 4, 612: 3.5, 805: 4, 501: 4, 512: 3, 615: 4, 745: 4, 746: 4, 832: 3, 574: 3, 699: 3, 864: 3, 304: 3, 355: 3, 872: 3, 0: 3, 102: 3, 9: 3}
+WAYS[260]['p'][1] = (-189.0, -250.9)   # round the corner of George Eliot Block G instead of through it (mapped 2.9 m further east, inside the surveyed roof)
+_vm = {}
+def _strong(q):   # a corner shared by several paths moves the same way for all of them, so that they stay joined
+    if not _vm:
+        _vm[None] = 0
+        for w, m in FOOT_MOST.items():
+            for v in WAYS[w]['p']: _vm[v] = max(_vm.get(v, 0), m)
+    return _vm.get(q, 0)
 def foot_line(i):
     if i in _flines: return _flines[i]
     p = WAYS[i]['p']; out = []
     if not _fobst or 'layer' in WAYS[i]['t'] or 'bridge' in WAYS[i]['t']: _flines[i] = p; return p
+    if _obst and any(_strong(q) for q in p):
+        from shapely.strtree import STRtree
+        key = 'with buildings'
+        if key not in _flines: o = _fobst[:-1] + [g for g in _obst[:-1] if g.geom_type == 'Polygon']; _flines[key] = o + [STRtree(o)]
+        obst = _flines[key]
+    else: obst = _fobst
     near_open = lambda q: any(math.hypot(q[0] - x, q[1] - z) < 2.2 for x, z in _opens)
+    def put(q, corner):
+        m = _strong(q) if corner else FOOT_MOST.get(i, 0)
+        if near_open(q): return q
+        return ease(q, obst, 1.2, m) if m and _obst else ease(q, _fobst, .9, 1.5)
     for a, b in zip(p, p[1:]):
         n = max(1, int(math.dist(a, b)))
         for k in range(n):
-            q = (round(a[0] + (b[0] - a[0]) * k / n, 1), round(a[1] + (b[1] - a[1]) * k / n, 1)); e = q if near_open(q) else ease(q, _fobst, .9, 1.5)
-            if k == 0 or math.dist(q, e) > .05: out.append(e)
-    out.append(p[-1] if near_open(p[-1]) else ease(p[-1], _fobst, .9, 1.5)); _flines[i] = [tuple(q) for k, q in enumerate(out) if not k or q != out[k - 1]]
+            q = a if k == 0 else (round(a[0] + (b[0] - a[0]) * k / n, 1), round(a[1] + (b[1] - a[1]) * k / n, 1)); e = put(q, k == 0)
+            if k == 0 or math.dist(q, e) > .05 or i in FOOT_MOST and k % 3 == 0: out.append(e)
+    out.append(put(p[-1], True)); _flines[i] = [tuple(q) for k, q in enumerate(out) if not k or q != out[k - 1]]
     return _flines[i]
 
 

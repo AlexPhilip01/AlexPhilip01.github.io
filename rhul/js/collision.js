@@ -31,7 +31,7 @@ export class Grid {
       xs.sort((a, b) => a - b);
       for (let q = 0; q + 1 < xs.length; q += 2) {
         const i0 = Math.max(0, Math.ceil((xs[q] - this.x0) / this.cell - 0.5)), i1 = Math.min(this.w - 1, Math.floor((xs[q + 1] - this.x0) / this.cell - 0.5));
-        for (let i = i0; i <= i1; i++) { const k = j * this.w + i; if (solid) this.solid[k] = 1; if (height * 10 > this.height[k]) this.height[k] = Math.ceil(height * 10); if (owner >= 0) this.owner[k] = owner; }
+        for (let i = i0; i <= i1; i++) { const k = j * this.w + i; if (solid) this.solid[k] = solid; if (height * 10 > this.height[k]) this.height[k] = Math.ceil(height * 10); if (owner >= 0) this.owner[k] = owner; }
       }
     }
   }

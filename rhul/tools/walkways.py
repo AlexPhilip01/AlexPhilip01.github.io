@@ -2,7 +2,7 @@
 """Phase 5B: every footpath of the campus as a graph. Finds dead ends, gaps, paths through buildings and barriers and steep places, adds the short links that are
 missing (written to data/environment.json as `walk_links`), and works out walking routes to every building and destination, with and without steps.
 Usage: walkways.py [--report]   (writes tools/walkway_audit.json; write_5b_registers.py turns that into the Markdown audit)"""
-import heapq, json, math, os, sys
+import collections, heapq, json, math, os, sys
 import cv2, numpy as np
 from shapely.geometry import LineString, Point, Polygon
 from shapely.strtree import STRtree
@@ -87,6 +87,13 @@ for e in edges:
 # ---------------------------------------------------------------- the graph: paths, links, roads and paved ground
 adj = {}
 def join(a, b, L, kind, way=None, grade=0): L = max(L, 0.0); adj.setdefault(a, []).append((b, L, kind, way, grade)); adj.setdefault(b, []).append((a, L, kind, way, grade))
+# pieces of mapped path that run through something solid in the scene (tools/tests/walkblocked.js): mostly ways through buildings whose inside is not modelled. No route uses them
+SHUT = {}
+_bf = os.path.join(H, 'walkway_blocked.json')
+for w, who, n_, pp in (json.load(open(_bf)) if os.path.exists(_bf) else []):
+    for q in pp:
+        c = [(EL[i].distance(Point(q)), i) for i, e in enumerate(edges) if e['way'] == w]
+        if c and min(c)[0] < 1: SHUT.setdefault(min(c)[1], []).append(EL[min(c)[1]].project(Point(q)))
 def split(i, q):   # a new point on path i
     e = edges[i]; g = EL[i]; t = g.project(Point(q)); k = ('s', i, round(t, 1)); cuts.setdefault(i, {})[round(t, 1)] = k; pos[k] = g.interpolate(t).coords[0]; return k
 cuts, pos = {}, {('n', i): q for i, q in enumerate(nodes)}
@@ -110,7 +117,7 @@ def wander(x, z, out=None, reach=45):   # a way on foot from a door to the neare
     S = .5; n = int(reach / S); seen, q, prev = {}, [(0., 0, 0)], {(0, 0): None}
     def free(i, j):
         k = (i, j)
-        if k not in seen: p = Point(x + i * S, z + j * S); seen[k] = (abs(i) + abs(j) < 4) or not any(SOLID.geometries[int(m)].distance(p) < .35 for m in SOLID.query(p.buffer(.35)))
+        if k not in seen: p = Point(x + i * S, z + j * S); seen[k] = (abs(i) + abs(j) < 4) or not any(SOLID.geometries[int(m)].distance(p) < .5 for m in SOLID.query(p.buffer(.5)))
         return seen[k]
     dist = {(0, 0): 0.}
     while q:
@@ -119,23 +126,24 @@ def wander(x, z, out=None, reach=45):   # a way on foot from a door to the neare
         X, Z = x + i * S, z + j * S; p = Point(X, Z)
         if d > 1:
             hit = [(EL[int(m)].distance(p), 'p', int(m)) for m in et.query(p.buffer(.6))] + [(RL[int(m)].distance(p) , 'r', int(m)) for m in rt.query(p.buffer(1.2))]
-            hit = [h for h in hit if h[0] < (.6 if h[1] == 'p' else 1.2)]
+            hit = [h for h in hit if h[0] < (.6 if h[1] == 'p' else 1.2) and not (h[1] == 'p' and SHUTAT(h[2], p))]
             if hit:
                 h = min(hit); line = [(X, Z)]; k = (i, j)
                 while prev[k] is not None: k = prev[k]; line.append((x + k[0] * S, z + k[1] * S))
-                g = (EL if h[1] == 'p' else RL)[h[2]]; e = g.interpolate(g.project(p)); line = [(x, z)] + line[::-1][1:] + [(e.x, e.y)]; g = LineString(line); return h[1], h[2], (e.x, e.y), [(round(a, 1), round(b, 1)) for a, b in g.simplify(.6).coords], g.length
+                g = (EL if h[1] == 'p' else RL)[h[2]]; e = g.interpolate(g.project(p)); line = [(x, z)] + line[::-1][1:] + [(e.x, e.y)]; g = LineString(line); return h[1], h[2], (e.x, e.y), [(round(a, 1), round(b, 1)) for a, b in g.simplify(.3).coords], g.length
         for u, v, l in ((1, 0, 1), (-1, 0, 1), (0, 1, 1), (0, -1, 1), (1, 1, 1.414), (1, -1, 1.414), (-1, 1, 1.414), (-1, -1, 1.414)):
             a, b = i + u, j + v
             if abs(a) > n or abs(b) > n or not free(a, b): continue
             w = d + l * S * (1 if lc(x + a * S, z + b * S) in (3, 5, 7) else 3)
             if w < dist.get((a, b), 1e9): dist[a, b] = w; prev[a, b] = (i, j); heapq.heappush(q, (w, a, b))
     return None
+SHUTAT = lambda i, t: any(abs(v - EL[int(i)].project(t)) < 1 for v in SHUT.get(int(i), ()))
 dests = []
 def attach(name, x, z, kind, reach=30, need=.0):   # join a destination to the nearest point of the network that can be walked to in a straight line
     pt = Point(x, z); best = None
     for i in et.query(pt.buffer(reach)):
         t = EL[int(i)].interpolate(EL[int(i)].project(pt)); d = t.distance(pt); score = d * (1 if paved((x, z), (t.x, t.y)) > .7 else 1.8)
-        if (best is None or score < best[0]) and not [c for c in crossing(LineString([pt, t])) if d > .5 and not (c[0] == 'building B25' and 'gate' in name) and not (kind == 'place' and c[0].startswith('building'))]: best = (score, d, 'p', int(i), (t.x, t.y))
+        if (best is None or score < best[0]) and not SHUTAT(i, t) and not [c for c in crossing(LineString([pt, t])) if d > .5 and not (c[0] == 'building B25' and 'gate' in name) and not (kind == 'place' and c[0].startswith('building'))]: best = (score, d, 'p', int(i), (t.x, t.y))
     for i in rt.query(pt.buffer(reach)):
         t = RL[int(i)].interpolate(RL[int(i)].project(pt)); d = t.distance(pt); score = d * (1.1 if paved((x, z), (t.x, t.y)) > .7 else 2)
         if (best is None or score < best[0]) and not [c for c in crossing(LineString([pt, t])) if d > .5 and not (c[0] == 'building B25' and 'gate' in name) and not (kind == 'place' and c[0].startswith('building'))]: best = (score, d, 'r', int(i), (t.x, t.y))
@@ -158,11 +166,13 @@ for b in C['buildings']:
         if best is None or d < best[0]: from shapely.ops import nearest_points; best = (d, nearest_points(g, h)[0])
     if best: c = g.centroid; w = best[1]; n = math.hypot(w.x - c.x, w.y - c.y) or 1; attach(NAME[b['id']] + ' (no door known)', w.x + (w.x - c.x) / n * .8, w.y + (w.y - c.y) / n * .8, 'building', 45)['building'] = b['id']
 for x, z, _, n in E['parking_signs']: attach('Car park ' + n, x, z, 'car park', 30)
-for nm, x, z in (('Main entrance, vehicles', -251, -108), ('Exit to Bakeham Lane', -371, 82), ('Piggery Gate', 200, -424), ('Spring Rise Gate', 398, -7), ("Principal's Gate", -331, 159), ('Colossus, the bear', -2.8, -1.2), ('Tennis courts', *C['extras']['tennis'][:2]), ('Eastfield, American football', 73, 135), ('Nobles Field', 404, 108), ('Community Garden', 119, -404), ("Founder's Square", -52, -64), ('Union Plaza', 80, -285)): attach(nm, x, z, 'place', 60)
+for nm, x, z in (('Main entrance, vehicles', -251, -108), ('Exit to Bakeham Lane', -371, 82), ('Piggery Gate', 200, -424), ('Spring Rise Gate', 398, -7), ("Principal's Gate", -331, 159), ('Colossus, the bear', -2.8, -1.2), ('Tennis courts', *C['extras']['tennis'][:2]), ('Eastfield, American football', 73, 135), ('Nobles Field', 404, 108), ('Community Garden', 127.5, -408), ("Founder's Square", -52, -64), ('Union Plaza', 80, -285)): attach(nm, x, z, 'place', 60)
 for x, z, _, n, *_r in E['furniture']['bus']: attach('Bus stop, ' + n + ' at (%d, %d)' % (x, z), x, z, 'bus stop', 25)
 for i, e in enumerate(edges):
     g = EL[i]; pts = [(0, ('n', e['a']))] + sorted(cuts.get(i, {}).items()) + [(g.length, ('n', e['b']))]
-    for (t0, a), (t1, b) in zip(pts, pts[1:]): join(a, b, t1 - t0, e['kind'], e['way'], e.get('grade', 0))
+    for (t0, a), (t1, b) in zip(pts, pts[1:]):
+        if any(t0 - .3 <= t <= t1 + .3 for t in SHUT.get(i, ())): continue
+        join(a, b, t1 - t0, e['kind'], e['way'], e.get('grade', 0))
 for i, e in enumerate(R['edges']):
     g = RL[i]; pts = [(0, ('r', e[0]))] + sorted(rcuts.get(i, {}).items()) + [(g.length, ('r', e[1]))]
     for (t0, a), (t1, b) in zip(pts, pts[1:]): join(a, b, t1 - t0, 'road')
@@ -170,6 +180,18 @@ for a, b, d in pend: join(a, b, d, 'road')
 for l in links: join(('n', l['n']), l['node'], l['m'], 'link')
 for d in dests:
     if 'joins' in d: join(d['k'], d['joins'], d['m'], 'approach', None, 0)
+# open squares are mapped as outlines: people cross them. The corners, the paths that meet the edge and the doors on it are joined where the straight line is clear
+AREAS = {}
+for i, e in enumerate(edges): AREAS.setdefault(e['way'], []).append(i)
+for w, ii in AREAS.items():
+    cnt = collections.Counter(n for i in ii for n in (edges[i]['a'], edges[i]['b']))
+    if edges[ii[0]]['kind'] != 'pedestrian' or not all(v % 2 == 0 for v in cnt.values()) or not RN.WAYS[w]['p'][0] == RN.WAYS[w]['p'][-1]: continue
+    pg = Polygon(RN.WAYS[w]['p']).buffer(.8); keys = {('n', n) for n in cnt} | {k for i in ii for k in cuts.get(i, {}).values()} | {d['k'] for d in dests if d['kind'] == 'door' and pg.contains(Point(d['at']))} | {('n', n) for n in deg if pg.contains(Point(nodes[n]))}
+    P_ = {k: pos[k] if k in pos else tuple(next(d['at'] for d in dests if d['k'] == k)) for k in keys}; keys = [k for k in sorted(keys, key=str) if not any(g.contains(Point(P_[k])) for _, g in [BL[int(m)] for m in bt.query(Point(P_[k]))])]
+    for x_, a in enumerate(keys):
+        for b in keys[x_ + 1:]:
+            g = LineString([P_[a], P_[b]])
+            if .3 < g.length < 90 and pg.contains(g) and not any(BL[int(m)][1].distance(g) < .4 for m in bt.query(g.buffer(.4))) and not any(BAR[int(m)][1].distance(g) < .4 for m in bar.query(g.buffer(.4))): join(a, b, g.length, 'square', w)
 def routes(s, steps=True, road=1.35, flat=None):
     dist, prev, q = {s: 0}, {}, [(0, 0, s)]; n = 0
     while q:
@@ -224,6 +246,30 @@ if __name__ == '__main__':
         t = trace(pa, gate['k'], d['k']) if d['k'] in pa or d is gate else None; d['m_gate'] = None if t is None else round(sum(q[2] for q in t)); d['road_m'] = None if t is None else round(sum(q[2] for q in t if q[3] == 'road')); d['steps'] = None if t is None else any(q[3] == 'steps' for q in t)
         t = trace(pb, gate['k'], d['k']) if d['k'] in pb or d is gate else None; d['m_no_steps'] = None if t is None else round(sum(q[2] for q in t))
     res = dict(paths=len(edges), nodes=len(nodes), metres=round(sum(e['L'] for e in edges)), ends=ends, links=[{k: v for k, v in l.items() if k not in ('edge', 'n')} for l in made], moved=moved, through=through, steep=steep, narrow=narrow, dests=[{k: v for k, v in d.items() if k not in ('k', 'joins')} for d in dests])
+    # ---- the routes themselves, for the walk in the scene (tools/tests/walkways.js): from the main gate to every destination, as lines on the ground
+    from shapely.ops import substring
+    bykey = {d['k']: d for d in dests}
+    def geo(a, b, L, k):
+        A, B_ = Point(pos.get(a, (0, 0))), Point(pos.get(b, (0, 0)))
+        if a in pos and b in pos:
+            T_, S_ = (rt, RL) if k == 'road' else (et, EL)
+            for i in T_.query(A.buffer(.4)):
+                g = S_[int(i)]
+                if g.distance(A) > .3 or g.distance(B_) > .3: continue
+                u, v = g.project(A), g.project(B_)
+                if abs(abs(u - v) - L) < .6: c = [tuple(q) for q in substring(g, min(u, v), max(u, v)).coords]; return c if u <= v else c[::-1]
+        d = bykey.get(b) or bykey.get(a); P0, P1 = pos.get(a) or tuple(bykey[a]['at']), pos.get(b) or tuple(bykey[b]['at'])
+        if d and d.get('line'): c = [tuple(q) for q in d['line']]; c = c if math.dist(c[0], P0) < math.dist(c[-1], P0) else c[::-1]; return [P0] + c[1:-1] + [P1]
+        return [P0, P1]
+    out = []
+    for d in dests:
+        if d['m_gate'] is None: continue
+        pts, at_ = [], []
+        for a, b, L, k, w in trace(pa, gate['k'], d['k']):
+            c = geo(a, b, L, k)
+            for q in c if not pts else c[1:]: pts.append([round(q[0], 1), round(q[1], 1)]); at_.append('f' if w in (30, 32) else 's' if k == 'steps' else 'r' if k == 'road' else 'u' if w == U['way'] else 'g' if w == 781 else 'j' if w is None else 'p')
+        out.append(dict(n=d['name'], p=pts, k=''.join(at_)))
+    json.dump(out, open(os.path.join(H, 'walkway_routes.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
     json.dump(res, open(os.path.join(H, 'walkway_audit.json'), 'w'), indent=0, ensure_ascii=False)
     import collections
     print('paths', len(edges), 'm', res['metres'], 'ends', collections.Counter(e['what'].split(' of ')[0] for e in ends)); print('links', [(l['p'][0], l['p'][-1], l['m'], l.get('door')) for l in made]); print('moved', len(moved)); print('through', len(through), through[:14]); print('steep', len(steep), sorted(s['grade'] for s in steep)[-12:]); print('unreached', [d['name'] for d in dests if d['m_gate'] is None]); print('only with steps', [d['name'] for d in dests if d['m_no_steps'] is None and d['m_gate'] is not None]); print('open ends', [(e['at'], e['way'], e['gap']) for e in ends if e['what'] in ('ends in the open',) and not e['link']])
