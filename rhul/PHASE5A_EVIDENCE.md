@@ -29,4 +29,5 @@ The photographs were looked at, not copied; none is in the repository.
 - The Bourne Building's south entrance: the map puts it where Bourne Annexe stands against the wall. Not drawn.
 - A second name on the Moore Building's sign (the school inside it) is not repeated.
 - Sports floodlights: no evidence found.
-- The passage through Founder's gate arches is still not modelled.
+- What the inside of Founder's gate passage looks like in detail; how the statue is lit at night.
+- Step counts for most flights (see [`PHASE5A_STAIRCASE_AUDIT.md`](PHASE5A_STAIRCASE_AUDIT.md)). Sources for the statue are in [`PHASE5A_FOUNDERS_STATUE.md`](PHASE5A_FOUNDERS_STATUE.md).

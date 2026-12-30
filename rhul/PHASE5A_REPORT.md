@@ -9,6 +9,8 @@ This is an unofficial tribute, not a Royal Holloway product.
 | Entrances | [`PHASE5A_BUILDING_ENTRANCES.md`](PHASE5A_BUILDING_ENTRANCES.md) |
 | Name signs | [`PHASE5A_BUILDING_SIGNAGE.md`](PHASE5A_BUILDING_SIGNAGE.md) |
 | What is verified, photographed, inferred or approximate | [`PHASE5A_EVIDENCE.md`](PHASE5A_EVIDENCE.md) |
+| Staircases | [`PHASE5A_STAIRCASE_AUDIT.md`](PHASE5A_STAIRCASE_AUDIT.md) |
+| Founder's statue | [`PHASE5A_FOUNDERS_STATUE.md`](PHASE5A_FOUNDERS_STATUE.md) |
 | Measurements | [`PHASE5A_PERFORMANCE.md`](PHASE5A_PERFORMANCE.md) |
 | Defects and open points | [`PHASE5A_DEFECTS.md`](PHASE5A_DEFECTS.md) |
 
@@ -51,7 +53,7 @@ Shafts follow the sun's real shadow map. A shallow mist lies near the ground ear
 ACES filmic tone mapping with three profiles, on the new **Colour** button or the K key: **Natural** (the default, no tint of its own), **Cinematic** and **Evening**.
 
 ## 7. Entrances
-94 doors on 60 buildings, plus twelve doorways and gates at Founder's Building, built from access surveys and their photographs. Within about 20 m the building's name and an **Enter** button (E) appear; it opens a panel saying what is known about that door, because interiors are not modelled.
+94 doors on 60 buildings, plus sixteen doorways and gates at Founder's Building, built from access surveys and their photographs. Within about 20 m the building's name and an **Enter** button (E) appear; it opens a panel saying what is known about that door, because interiors are not modelled.
 
 ![Entrances](docs/phase5a-entrances.jpg)
 ![Founder's Building](docs/phase5a-founders.jpg)
@@ -61,7 +63,19 @@ ACES filmic tone mapping with three profiles, on the new **Colour** button or th
 
 ![Signs](docs/phase5a-signs.jpg)
 
-## 9. Tests
+## 9. Staircases
+All 84 flights (573 steps) were rebuilt with even steps, landings at both ends, side walls or kerbs, and handrails where recorded or needed on longer flights. Positions come from maps and access surveys. **Most step counts are worked out from the surveyed height, not counted**; the audit says which. No staircase is called accessible; ramps are listed separately.
+
+![Staircases before and after](docs/phase5a-stairs-before-after.jpg)
+![Staircases](docs/phase5a-stairs.jpg)
+
+## 10. The statue in Founder's Building
+Queen Victoria (Count Gleichen, 1887) is modelled in white marble at her listed position in the North Quadrangle. The gatehouse arch, a dark panel before, is now a real passage, so she can be seen from the main gate, from the driving camera and on foot, by day and in the evening.
+
+![Statue before and after](docs/phase5a-statue-before-after.jpg)
+![Statue](docs/phase5a-statue.jpg)
+
+## 11. Tests
 All run in desktop Chrome with software rendering, against this branch and, where marked, Phase 4E as well.
 
 | Check | Result |
@@ -74,10 +88,11 @@ All run in desktop Chrome with software rendering, against this branch and, wher
 | Shuttle and security vehicles | 60 minutes, 7 laps; same result as 4E |
 | Car Park 9 | 33 of 33 bays; both routes arrive |
 | Tennis, American football, football | Same results as 4E; no ball or player out of bounds |
-| Footpaths | 58.75 m of 15.3 km touches something solid, identical to 4E |
+| Footpaths | 58.5 m of 15.3 km touches something solid; 58.75 m in 4E |
 | Road edges | The same six contacts as 4E |
 | Search and panels | 86 of 86 entries open the right panel |
-| Entrances and signs (`tools/tests/doors.js`, new) | 103 of 103 prompts and panels correct; no sign buried, hidden or facing inwards; names agree in all places. Two doors have a wall close in front and one has no mapped path (see defects) |
+| Entrances and signs (`tools/tests/doors.js`, new) | 107 of 107 prompts and panels correct; no sign buried, hidden or facing inwards; names agree in all places. Two doors have a wall close in front and one has no mapped path (see defects). Founder's West and the four court doors are closed to vehicles by their ramp or steps |
+| Staircases and statue (`tools/tests/stairs.js`, new) | 84 flights: no uneven, buried or floating step, no gap at a landing, nothing solid standing on a flight. Statue in clear view from seven eye points on the approach |
 | Layouts | Five sizes from 320 x 640 to 1180 x 820: nothing off screen or overlapping. Emulated, not real devices |
 | Page errors | None |
 | Rebuilding the data | Identical files |

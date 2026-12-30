@@ -7,7 +7,8 @@ SURVEY = [((215.5, -23.4), dict(count=8, h=1, w=3.6, centre=1, tactile=1, basis=
           ((-83.3, -97.0), dict(count=2, h=1, w=3.0, tactile=1, basis=AA + 'Windsor Building (2 steps, handrails both sides running past the first and last step, tactile paving)')),
           ((287.3, -46.6), dict(count=5, h=0, centre=1, w=2.4, tactile=1, basis=AA + 'Butler (5 steps right of the entrance, 18 cm or more, handrail in the centre, tactile paving)'))]
 FOOTBRIDGE = {25, 30, 89}   # drawn with the footbridge
-TWIN = {724}                # the second line of a pair a stride apart: one wide flight
+TWIN = {724,                # the second line of a pair a stride apart: one wide flight
+        142}                # the court stairs of the South Quadrangle, drawn with the building
 def enrich(steps, RN, buildings):
     W = [w for w in RN.WAYS if w['k'] == 'steps']; out = []; B = [(b.get('name') or 'Building ' + b['id'], Polygon(b['o']).buffer(0)) for b in buildings]; F = next(p for b, (n, p) in zip(buildings, B) if b['id'] == 'B25')
     for s in steps:

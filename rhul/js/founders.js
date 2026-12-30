@@ -208,7 +208,7 @@ export function buildFounders(data, terrain) {
     bal: new Kit('baluster', { stone: balusterGeo() }), ball: new Kit('urn', { stone: urnGeo() }), fin: new Kit('finial', { stone: finialGeo(2.2) }),
     col: new Kit('column', { stone: lathe([[0, 0], [0.34, 0], [0.34, 0.25], [0.24, 0.35], [0.2, 0.42], [0.18, 3.5], [0.27, 3.65], [0.34, 3.85], [0.34, 4.0], [0, 4.0]], 10) })
   };
-  const floor = new Soup(), lamps = [], planes = [], portals = [], flights = [], // flights: stairs for stairs.js
+  const floor = new Soup(), lamps = [], planes = [], portals = [], feet = [], flights = [], // flights: stairs for stairs.js
     archways = [], glazed = [], // portals: doorways and gate arches that entrances.js hangs doors and gates in
     dirOut = (nx, nz) => { const o = toScene(0, 0), p = toScene(nx, nz); return [p[0] - o[0], p[1] - o[1]]; }, portal = (kind, lx, lz, nx, nz, y, w, role, o) => { const [x, z] = toScene(lx, lz), n = dirOut(nx, nz); portals.push({ kind, x, z, nx: n[0], nz: n[1], y: y0 + y, w, role, ...o }); };
   const clockMat = new T.MeshStandardMaterial({ map: clockTexture(), roughness: 0.6 });
@@ -463,7 +463,7 @@ export function buildFounders(data, terrain) {
         for (let i = 0; i <= n; i++) K.pil.add(sx * (x0 + i * st), dk + 0.1, z + sz * 0.02, rot, { sx: 1.7, sy: D.mid - dk - 0.7, sz: 2.4 });
         balustrade(sx * 6.4, z + sz * 0.35, sx * x1, z + sz * 0.35, D.mid + 0.1, { balls: 1 });
         // steps up from the court beside the centre
-        const up = (sz < 0 ? gy + 1.5 : dk) - gy, N = sz < 0 ? 11 : Math.round(up / 0.16), run = N * 0.31 + (N > 14 ? 1.3 : 0), depth = Math.abs(zf - z) - 0.05; flights.push({ id: 'court', kind: 'court', place: "Founder's Building, " + (sz < 0 ? 'North' : 'South') + ' Quadrangle', pts: [toScene(sx * 6.0, zf + sz * run), toScene(sx * 6.0, z + sz * 0.05)], foot: y0 + gy, top: y0 + gy + up, count: N, w: 2.5, style: 'founders', rails: 'none', topDepth: depth, fixed: true, evidence: 'Photographs of the North Quadrangle: two broad flights of about eleven dark steps between raked stone walls' + (sz < 0 ? '' : '; the South Quadrangle follows the same design') }); K.arch.add(sx * 6.0, gy + up + 1.25, z + sz * 0.04, rot, { sx: 1.25, sy: 1.2, sz: 1 }); rects.push([sx * 6.0 - 1.5, sx * 6.0 + 1.5, Math.min(z, zf + sz * run), Math.max(z, zf + sz * run)]);
+        const up = (sz < 0 ? gy + 1.5 : dk) - gy, N = sz < 0 ? 11 : Math.round(up / 0.16), run = N * 0.31 + (N > 14 ? 1.3 : 0), depth = Math.abs(zf - z) - 0.05; flights.push({ id: 'court', kind: 'court', place: "Founder's Building, " + (sz < 0 ? 'North' : 'South') + ' Quadrangle', pts: [toScene(sx * 6.0, zf + sz * run), toScene(sx * 6.0, z + sz * 0.05)], foot: y0 + gy, top: y0 + gy + up, count: N, w: 2.5, style: 'founders', rails: 'none', topDepth: depth, fixed: true, evidence: 'Photographs of the North Quadrangle: two broad flights of about eleven dark steps between raked stone walls' + (sz < 0 ? '' : '; the South Quadrangle follows the same design') }); feet.push([sz, sx, zf + sz * run]); portal('door', sx * 6.0, z + sz * 0.05, 0, sz, gy + up + 0.01, 1.3, (sz < 0 ? 'North' : 'South') + ' Quadrangle, head of the court stairs', { court: true }); rects.push([sx * 6.0 - 1.5, sx * 6.0 + 1.5, Math.min(z, zf + sz * run), Math.max(z, zf + sz * run)]);
       }
       // splayed centrepiece on each court front
       const R_ = 5.2, oc = new T.CylinderGeometry(R_, R_, D.mid + 0.6 + FOOT, 8, 1, true); oc.rotateY(Math.PI / 8); uvScale(oc, 2 * Math.PI * R_ * bt, (D.mid + FOOT) * bt); oc.translate(0, (D.mid + 0.6 - FOOT) / 2, oz); X.brick.push(oc);
@@ -517,6 +517,7 @@ export function buildFounders(data, terrain) {
     const q = (s, x0, x1, z0, z1, up) => s.quad([x0, Y(z0) + up, z0], [x0, Y(z1) + up, z1], [x1, Y(z1) + up, z1], [x1, Y(z0) + up, z0], [x0 / 3, z0 / 3], [x0 / 3, z1 / 3], [x1 / 3, z1 / 3], [x1 / 3, z0 / 3]);
     q(ps, -w / 2, w / 2, zc - d / 2, zc + d / 2, 0); const ex = w / 2 - 2.2, ez = d / 2 - 4, px = 2.4, pz = 1.6;
     for (const [a, b] of cs) q(ls, a > 0 ? px : -ex, a > 0 ? ex : -px, zc + (b > 0 ? pz : -ez), zc + (b > 0 ? ez : -pz), 0.05);
+    for (const [Z, X, f] of feet) if (Z === sz) { const a = [f - sz * 0.6, f + sz * 1.3].sort((m, n) => m - n); q(ps, X > 0 ? px - 0.05 : -7.9, X > 0 ? 7.9 : -px + 0.05, a[0], a[1], 0.055); } // paving from the foot of the court stairs to the middle path (inferred)
     for (const e of [-1.9, -0.65, 0.65, 1.9]) q(rs, e - 0.22, e + 0.22, zc - d / 2 + 4, zc + d / 2 - 4, 0.03);
     const disc = (r0, r1, m, up) => { const c = new T.Mesh(r0 ? new T.RingGeometry(r0, r1, 40) : new T.CircleGeometry(r1, 40), m); c.rotation.x = -Math.PI / 2 + sl; c.position.set(0, Y(zc) + up, zc); c.receiveShadow = true; quadGround.add(c); };
     disc(0, 7.2, pathM, 0.08); disc(6.2, 6.7, redM, 0.1); disc(4.4, 4.8, redM, 0.1);

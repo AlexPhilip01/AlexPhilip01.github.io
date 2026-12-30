@@ -18,6 +18,7 @@ Each script is one expression that returns JSON. Open `rhul.html`, wait for it t
 | `player.js` | The visitor's car at the crossroads, driving itself and driven into a waiting car |
 | `together.js` | The tour and 30 Drive There journeys with every vehicle moving, and driving into the bus |
 | `doors.js` | Stands at every entrance, looks at every name sign, tries the Enter prompt and compares names everywhere |
+| `stairs.js` | Measures every staircase (risers, treads, gaps, buried or blocked steps) and sends rays to Founder's statue from the main approach |
 | `hit.js` | Names whatever is solid within a car's width of each road |
 
 `../audit_connectivity.py` checks the data itself. Its results are `audit_phase4c.json` and `audit_phase4d.json`.

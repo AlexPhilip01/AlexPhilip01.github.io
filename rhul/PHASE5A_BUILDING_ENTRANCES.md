@@ -23,7 +23,7 @@ What is approximate everywhere: door widths are to the nearest few centimetres o
 | Butler Hall | Block entrance | 283.9, -47.8 | 183° | 1 leaf, 0.92 m | - | 0.5 m | High | AccessAble guide: Butler (photographs; dark grey glazed door with a full-height handle, in a pale rendered bay) |
 | Butler Hall | Block entrance | 228.3, -45.6 | 173° | 1 leaf, 0.92 m | - | 0.9 m | High | AccessAble guide: Butler (photographs; dark grey glazed door with a full-height handle, in a pale rendered bay) |
 | Chestnuts | Front entrance | - | - | - | - | - | High | Modelled in Phase 3C from a photograph: white arched doorway |
-| Computer Centre | Main entrance | -76.5, -181.4 | 57° | 1 leaf, 1.00 m, flat canopy | 2 steps, ramp on the right, rails | 7.3 m | Medium | AccessAble guide: Computer Centre (photographs; blue door beside the tower, ramp on the right with galvanised rails) |
+| Computer Centre | Main entrance | -76.5, -181.4 | 57° | 1 leaf, 1.00 m, flat canopy | 3 steps, ramp on the right, rails | 7.3 m | Medium | AccessAble guide: Computer Centre (photographs; blue door beside the tower, ramp on the right with galvanised rails) |
 | Emily Wilding Davison Building | Main entrance | -72.1, -84.0 | 227° | 2 leaves, 1.60 m | automatic | 0.1 m | High | AccessAble guide: Emily Wilding Davison Building (photographs; level, automatic, revolving door beside it) |
 | Emily Wilding Davison Building | Second entrance | -25.9, -116.0 | 49° | 2 leaves, 1.50 m | - | 0.4 m | Medium | Not photographed: plain glazed door assumed |
 | Estates | Entrance | 224.4, -402.1 | 241° | 1 leaf, 1.00 m | - | 11.5 m | Medium | Not photographed: plain door assumed |
@@ -47,7 +47,7 @@ What is approximate everywhere: door widths are to the nearest few centimetres o
 | Medicine | Main entrance | 160.3, 17.0 | 0° | 2 leaves, 1.50 m, portal | automatic | 0.1 m | High | AccessAble guide: Medicine (photographs; dark portal with the name in white letters, wall lamps, level) |
 | Moore Annexe | Main entrance | -55.7, -241.5 | 244° | 2 leaves, 1.70 m, flat canopy | rails | paved forecourt | Low | AccessAble guide: Moore Annexe (photographs; white glazed porch between red-brick ranges, flat lead canopy, ramp on the left) |
 | Moore Building | Main entrance | -35.9, -197.3 | 200° | 2 leaves, 1.60 m, glass canopy | 2 steps, ramp on the left, rails, automatic | 0.7 m | High | AccessAble guide: Moore Building (photographs; automatic door, glass canopy, ramp on the left, steps) |
-| Munro Fox Lab | Main entrance | 147.0, -220.5 | 90° | 2 leaves, 1.50 m | 4 steps, ramp on the right, rails | 12.5 m | Low | AccessAble guide: Munro Fox Laboratory (photographs; cream doors reached by a long timber ramp and steps under the Bourne Building) |
+| Munro Fox Lab | Main entrance | 147.0, -220.5 | 90° | 2 leaves, 1.50 m | 6 steps, ramp on the left, rails | 12.5 m | Low | AccessAble guide: Munro Fox Laboratory (photographs; cream doors reached by a long timber ramp and steps under the Bourne Building) |
 | Penrose Court | House entrance | -431.6, -162.9 | 248° | 1 leaf, 0.90 m | - | 4.7 m | Low | AccessAble guide: Penrose Court (photographs; green door set back between dark boards). Each block has several; one is shown |
 | Penrose Court | House entrance | -461.9, -152.3 | 149° | 1 leaf, 0.90 m | - | 10.8 m | Low | AccessAble guide: Penrose Court (photographs; green door set back between dark boards). Each block has several; one is shown |
 | Penrose Court | House entrance | -406.9, -138.7 | 243° | 1 leaf, 0.90 m | - | 1.2 m | Low | AccessAble guide: Penrose Court (photographs; green door set back between dark boards). Each block has several; one is shown |
@@ -81,7 +81,7 @@ What is approximate everywhere: door widths are to the nearest few centimetres o
 | Students' Union | Main entrance | 87.3, -294.3 | 245° | 2 leaves, 1.70 m, canopy on columns | automatic | 0.1 m | High | AccessAble guide: Students' Union (photographs; black doors with side panels, set back between round black columns, slight ramp) |
 | Students' Union | Second entrance | 101.5, -281.0 | 180° | 2 leaves, 1.50 m | - | 0.4 m | Medium | Not photographed: plain glazed door assumed |
 | The Hub | Main entrance | 218.5, -16.0 | 0° | 2 leaves, 1.65 m | rails, automatic | 0.1 m | High | AccessAble guide: The Hub (photographs; automatic, 165 cm, steps and a long ramp) |
-| The Hub | North entrance | 189.8, -23.7 | 4° | 2 leaves, 1.50 m | - | 0.0 m | Medium | Not photographed: plain glazed door assumed |
+| The Hub | North entrance | 189.8, -23.7 | 4° | 2 leaves, 1.50 m | 1 step | 0.0 m | Medium | Not photographed: plain glazed door assumed; one step from OpenStreetMap way 697 |
 | The Hub | South entrance | 216.1, 10.9 | 181° | 2 leaves, 1.50 m | - | 0.3 m | Medium | Not photographed: plain glazed door assumed |
 | The Packhorse | Front entrance | 42.2, -361.9 | 172° | 1 leaf, 0.90 m | - | 7.8 m | Medium | AccessAble guide: The Packhorse (photographs; black panelled door with small panes, slight ramp) |
 | Tolansky Lab | Front main entrance | 75.4, -241.1 | 299° | 2 leaves, 1.56 m | rails | 1.6 m | Medium | AccessAble guide: Tolansky Laboratory (photographs; orange-brown timber doors, 156 cm, ramp with red rails). One of four mapped doors; which one is a judgement |
@@ -102,17 +102,18 @@ What is approximate everywhere: door widths are to the nearest few centimetres o
 | Windsor Building | Main entrance, second doors | -78.5, -102.5 | 130° | 2 leaves, 1.70 m | - | 0.4 m | High | AccessAble guide: Windsor Building (photographs) |
 | Wolfson Building | Main entrance | 180.4, -178.1 | 88° | 2 leaves, 2.05 m, flat canopy | rails, automatic | 0.0 m | High | AccessAble guide: Wolfson Laboratory (photographs; level, automatic, 205 cm, dark canopy, blue panel with the name) |
 | Wolfson Building | Staircase door | 166.2, -175.4 | 268° | 1 leaf, 0.95 m | - | 0.0 m | Medium | Not photographed: plain metal door assumed |
-| Woodlands | Main entrance | -223.1, -188.0 | 231° | 2 leaves, 1.20 m | 5 steps, ramp on the left, rails | 11.4 m | Low | AccessAble guide: Woodlands (photographs; black double door, six stone steps between brick walls, ramp on the left) |
+| Woodlands | Main entrance | -223.1, -188.0 | 231° | 2 leaves, 1.20 m | 6 steps, ramp on the left, rails | 11.4 m | Low | AccessAble guide: Woodlands (photographs; black double door, six stone steps between brick walls, ramp on the left) |
 
 ## Founder's Building
 
 | Entrance | Number | Confidence | Evidence |
 |---|---|---|---|
-| Founder's West, middle of the south-west front: arched dark green panelled door in a blocked stone surround, ramp with metal rails | 1 | High; the line of the ramp is approximate | AccessAble guide with photographs |
+| Founder's West, middle of the south-west front: arched dark green panelled door in a blocked stone surround, ramp with metal rails in front, three steps at the side | 1 | High; the line of the ramp is approximate | AccessAble guide with photographs |
 | Main doorway of the opposite long front, steps | 1 | Medium | Doorway from photographs of the front; door type taken from Founder's West |
 | Doorways in the four half wings, steps | 4 | Medium | As above |
 | Doorways from the quadrangles | 4 | Medium | As above |
-| North and south gate arches: black iron gates, drawn open | 2 | Medium | AccessAble photograph of the gates; pattern simplified, passage not modelled |
+| Doorways at the head of the court stairs | 4 | Medium | Stairs photographed in the North Quadrangle; the doors, and the South Quadrangle, follow the same design |
+| North and south gate arches: black iron gates, one leaf shut and one open, with a passage behind | 2 | Medium | AccessAble and Commons photographs; pattern and passage detail simplified |
 
 ## Buildings without a drawn entrance
 
