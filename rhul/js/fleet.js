@@ -3,6 +3,7 @@
 // What is documented and what is invented for the scene is set out in PHASE4E_EVIDENCE.md.
 import { T, clamp } from './util.js';
 import { makePath, Agent, giveWays, roundabouts } from './drive.js';
+import { signal } from './ride.js';
 import * as MT from './materials.js';
 import { buildBus, buildCarModel, carPaint, decal, BUS } from './vehicles.js';
 import { buildPassengers } from './passengers.js';
@@ -44,7 +45,7 @@ export function buildFleet({ data, env, scene, terrain, router, lc, grid, juncti
       const [, , , cap] = path.at(B.s), end = st ? st.s - B.s : 1e9, clear = B.clearAhead(others, 32), v = Math.min(cap, B.atLights(1.3), B.atGiveWays(others), Math.sqrt(2 * 1.05 * Math.max(0, end - 0.03)), Math.sqrt(2 * 1.5 * Math.max(0, clear - 2.2)));
       B.drive(dt, v, 0.95, 2.6); hold(B, dt);
       if (st && end < 0.35 && B.v < 0.45) { B.v = 0; B.mode = 'open'; B.t = 0; } if (B.s >= path.L - 1) { B.mode = 'away'; B.t = 14; bus.root.visible = false; }
-    } else { B.v = 0; B.braking = true; bus.lights(true, false); B.t += dt;
+    } else { B.v = 0; B.braking = true; bus.lights(true, false); signal(B, dt, B.mode === 'close' && B.t > 0 ? -1 : 1); B.ride(dt, 0); B.t += dt;
       if (B.mode === 'open') { B.door = Math.min(1, B.t / 1.6); if (B.door >= 1) { people.begin(B.next, B); B.mode = 'board'; B.t = 0; } }
       else if (B.mode === 'board') { if (people.finished() && B.t > 4) { const j = people.end(); B.log.push({ stop: st.name, on: j.on, off: j.off, seconds: +B.t.toFixed(1) }); B.mode = 'close'; B.t = -0.8; } }
       else if (B.mode === 'close') { B.door = clamp(1 - B.t / 1.6, 0, 1); if (B.t > 2.1) { B.mode = 'drive'; B.next++; } }

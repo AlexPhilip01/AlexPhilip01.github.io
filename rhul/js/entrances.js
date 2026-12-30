@@ -32,7 +32,8 @@ export function buildEntrances(cfg, { data, terrain, lc, founders, list, stairs,
     if (q.panel) { const pw = q.tag ? 0.44 : 0.72, X = TW / 2 + pw / 2; B('paint', X, 1.25, z0 + 0.05, pw, 2.5, 0.1, q.panel); if (q.tag) tags.push({ F, X, y: y0 + 2.18, z: z0 + 0.112, w: 0.4, h: 0.3, text: q.tag, bg: q.panel, fg: '#ffffff' }); }
     if (q.title) tags.push({ F, X: 0, y: y0 + H + 0.62, z: 0.09, w: Math.max(0.9, q.title.length * 0.085), h: 0.3, text: q.title, bg: '#28313a', fg: '#f6f6f2', board: true });
     if (q.redpanel) { const X = TW / 2 - FR - 0.36; B('paint', X, LEAF / 2, z0 + 0.05, 0.72, LEAF, 0.05, q.c); for (const y of [0.05, 0.72, 1.42, 2.08]) B('metal', X, y, z0 + 0.085, 0.74, 0.07, 0.05, '#f1f1ee'); bar(X - 0.38, LEAF / 2, 0.06, LEAF, '#f1f1ee', 0.09); }
-    const n = q.leaves, lw = W / n; for (let i = 0; i < n; i++) {
+    const n = q.leaves, lw = W / n; d.swing = []; for (let i = 0; i < n; i++) {
+      const mark = Object.fromEntries(Object.entries(P).map(([k, l]) => [k, l.length]));
       const X = cx - W / 2 + (i + 0.5) * lw, st = q.wood ? 0.11 : 0.075, solidLeaf = q.vision || q.solid || q.panes, K = q.wood || q.solid || q.panes ? 'wood' : solidLeaf ? 'paint' : 'metal', hx = n === 1 ? lw / 2 - 0.12 : (i % 2 ? -1 : 1) * (lw / 2 - 0.1);
       if (solidLeaf) { B(K, X, LEAF / 2, z0 + 0.075, lw - 0.012, LEAF - 0.02, 0.05, q.c);
         if (q.vision) { B('glass', X - hx * 0.35, 1.35, z0 + 0.106, 0.14, 0.95, 0.014, '#ffffff'); B('metal', X, 0.14, z0 + 0.104, lw - 0.06, 0.24, 0.012, '#a9aeb1'); }
@@ -45,6 +46,7 @@ export function buildEntrances(cfg, { data, terrain, lc, founders, list, stairs,
         pane(X, q.half ? 1.6 : LEAF / 2, lw - 2 * st + 0.02, q.half ? 1.05 : LEAF - 0.1, 0.075);
       }
       B('tube', X + hx, 1.08, z0 + 0.15, 0.022, q.surround ? 1.6 : 0.55, 0.022, '#d3d6d8'); if (!phone) for (const e of [-1, 1]) B('metal', X + hx, 1.08 + e * (q.surround ? 0.7 : 0.22), z0 + 0.125, 0.018, 0.018, 0.06, '#c4c8ca'); // pull handle on two brackets
+      const h = hx > 0 ? -1 : 1; d.swing.push({ hinge: F.at(X + h * lw / 2, z0 + 0.075), side: h, w: lw, slide: !!q.auto, r: F.r, parts: Object.entries(P).flatMap(([k, l]) => Array.from({ length: l.length - mark[k] }, (_, j) => [k, mark[k] + j])) }); // so that the leaf can be opened
     }
     B('stone', 0, -0.2 - rise / 2, z0 + 0.12, TW + 0.1, 0.4 + rise, 0.28, '#9d9a92'); // sill
     if (q.auto) B('metal', cx, LEAF + 0.05, z0 + 0.15, Math.min(0.9, W * 0.5), 0.09, 0.09, '#15181a'); // door operator and sensor
@@ -125,8 +127,8 @@ export function buildEntrances(cfg, { data, terrain, lc, founders, list, stairs,
   }; M.tube = M.metal;
   M.lamp = MT.mat('entrance:lamp', () => { const m = new T.MeshStandardMaterial({ color: '#f3e3c4', roughness: 0.4, emissive: '#ffc983', emissiveIntensity: 0 }); return m; });
   M.glass = MT.mat('entrance:glass', () => { const m = new T.MeshPhysicalMaterial({ color: '#0d1418', roughness: 0.05, metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.04, reflectivity: 0.45, envMapIntensity: 0.6 }); m.userData.glass = true; return MT.nightGlass ? MT.nightGlass(m) : m; });
-  const box = new T.BoxGeometry(1, 1, 1), tube = new T.CylinderGeometry(0.5, 0.5, 1, 14), O = new T.Object3D(); let count = 0;
-  for (const [k, l] of Object.entries(P)) { if (!l.length) continue; count += l.length; const im = new T.InstancedMesh(k === 'tube' ? tube : box, M[k], l.length); l.forEach((o, i) => { O.position.set(o.x, o.y, o.z); O.rotation.set(o.rx, o.ry, o.rz, 'YXZ'); O.scale.set(o.sx, o.sy, o.sz); O.updateMatrix(); im.setMatrixAt(i, O.matrix); if (k !== 'glass') im.setColorAt(i, o.color); }); im.castShadow = !/glass|lamp/.test(k); im.receiveShadow = true; im.frustumCulled = false; im.name = 'entrances:' + k; group.add(im); }
+  const box = new T.BoxGeometry(1, 1, 1), tube = new T.CylinderGeometry(0.5, 0.5, 1, 14), O = new T.Object3D(), drawn = {}; let count = 0;
+  for (const [k, l] of Object.entries(P)) { if (!l.length) continue; count += l.length; const im = new T.InstancedMesh(k === 'tube' ? tube : box, M[k], l.length); l.forEach((o, i) => { O.position.set(o.x, o.y, o.z); O.rotation.set(o.rx, o.ry, o.rz, 'YXZ'); O.scale.set(o.sx, o.sy, o.sz); O.updateMatrix(); im.setMatrixAt(i, O.matrix); if (k !== 'glass') im.setColorAt(i, o.color); }); im.castShadow = !/glass|lamp/.test(k); im.receiveShadow = true; im.frustumCulled = false; im.name = 'entrances:' + k; group.add(im); drawn[k] = im; }
   const add = (s, m, n) => { if (s.empty) return; const o = new T.Mesh(s.geometry(), m); o.receiveShadow = true; o.castShadow = n !== 'strips'; o.name = 'entrances:' + n; group.add(o); };
   add(ramps, MT.std('entrance:ramp', { tex: MT.concrete('ramp', { base: '#b0aca2', tile: 2 }), rough: 0.95, envI: 0.2 }), 'ramps'); { const m = MT.std('roof:slate').clone(); m.side = T.DoubleSide; add(roofs, m, 'roofs'); }
   { const m = MT.std('entrance:strip', { tex: MT.slabs('doorpath', { base: '#b3ada0', tile: 1.8, slab: 0.6, size: 256 }), rough: 0.92, envI: 0.2 }); m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4; add(strips, m, 'strips'); }
@@ -135,8 +137,9 @@ export function buildEntrances(cfg, { data, terrain, lc, founders, list, stairs,
     tags.forEach((t, i) => { const x0 = (i % cols) * CW, y0 = (i / cols | 0) * CH, w = Math.min(CW, CH * t.w / t.h), P = (X, Y) => { const [x, z] = t.F.at(t.X + X, t.z); return [x, t.y + Y, z]; }; c.fillStyle = t.bg; c.fillRect(x0, y0, w, CH); c.fillStyle = t.fg; let px = t.board ? 52 : 74; do c.font = `700 ${px}px "Helvetica Neue", Arial, sans-serif`; while (c.measureText(t.text).width > w - 14 && (px -= 3) > 14); c.fillText(t.text, x0 + w / 2, y0 + CH / 2 + 3); const u = [x0 / cv.width, 1 - (y0 + CH) / cv.height, (x0 + w) / cv.width, 1 - y0 / cv.height]; s.quad(P(-t.w / 2, -t.h / 2), P(t.w / 2, -t.h / 2), P(t.w / 2, t.h / 2), P(-t.w / 2, t.h / 2), [u[0], u[1]], [u[2], u[1]], [u[2], u[3]], [u[0], u[3]]); });
     tx.encoding = T.sRGBEncoding; tx.anisotropy = 8; const o = new T.Mesh(s.geometry(), new T.MeshStandardMaterial({ map: tx, roughness: 0.5, envMapIntensity: 0.4 })); o.name = 'entrances:house numbers'; o.receiveShadow = true; group.add(o); }
   const signs = buildSigns(cfg, { terrain, founders, byId, group, doors, frame });
-  const box3 = new T.Vector3(); void box3;
-  return { group, doors, signs, parts: count, setNight(n) { M.lamp.emissiveIntensity = n * 2.6; signs.setNight(n); },
+  // open or close the leaves of a door: t from 0 (shut) to 1. Automatic doors slide aside, the others swing out towards the person
+  const A = new T.Matrix4(), B0 = new T.Matrix4(), C = new T.Matrix4(); function open(d, t) { if (!d.swing || d.ajar === t) return; d.ajar = t; for (const l of d.swing) { l.base = l.base || l.parts.map(([k, i]) => { const m = new T.Matrix4(); drawn[k].getMatrixAt(i, m); return m; }); const [hx, hz] = l.hinge; if (l.slide) A.makeTranslation(l.r[0] * l.side * l.w * 0.93 * t, 0, l.r[1] * l.side * l.w * 0.93 * t); else A.makeTranslation(hx, 0, hz).multiply(B0.makeRotationY(l.side * 1.42 * t)).multiply(C.makeTranslation(-hx, 0, -hz)); l.parts.forEach(([k, i], j) => { drawn[k].setMatrixAt(i, B0.multiplyMatrices(A, l.base[j])); drawn[k].instanceMatrix.needsUpdate = true; }); } }
+  return { group, doors, signs, parts: count, open, setNight(n) { M.lamp.emissiveIntensity = n * 2.6; signs.setNight(n); },
     block(grid) { const segs = data.paths.edges.flatMap(({ 4: p }) => p.slice(1).map((q, i) => [p[i], q])); for (const [x, z, r] of solid) if (!segs.some(([a, b]) => distToSegment(x, z, a[0], a[1], b[0], b[1]) < r + 0.55)) grid.fillCircle(x, z, r, false); }, near(x, z, r = 12) { let best = null, bd = r; for (const d of doors) { const e = Math.hypot(d.out[0] - x, d.out[1] - z); if (e < bd) { bd = e; best = d; } } return best; } };
 }
 

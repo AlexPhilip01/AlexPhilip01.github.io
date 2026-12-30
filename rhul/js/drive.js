@@ -1,5 +1,6 @@
 // Driving shared by everything that moves by itself: the shuttle, the security cars and the traffic.
 import { clamp, distToSegment } from './util.js';
+import { Springs, signal } from './ride.js';
 
 const STEP = 0.5;
 // a drivable path through waypoints: [x, z] of the front axle, heading of the body, speed limit, every half metre
@@ -93,6 +94,8 @@ export class Agent {
       if (busy || full) { v = Math.min(v, Math.sqrt(2 * 1.8 * Math.max(0, d - 0.2))); if (d < 6) this.yielding = true; }
     } return v;
   }
-  drive(dt, target, acc = 1.0, dec = 1.6) { const was = this.v; this.v += clamp(target - this.v, -dec * dt, acc * dt); if (this.v < 0.02 && target < 0.05) this.v = 0; this.still = this.v < 0.05 ? (this.still || 0) + dt : 0; this.braking = this.v < was - 0.15 * dt || (target < 0.1 && this.v < 0.3); this.s += this.v * dt; if (this.path.loop) this.s %= this.path.L; this.wheel += this.v * dt / this.model.R; this.pose(); this.model.lights(this.braking, false); }
+  drive(dt, target, acc = 1.0, dec = 1.6) { const was = this.v; this.v += clamp(target - this.v, -dec * dt, acc * dt); if (this.v < 0.02 && target < 0.05) this.v = 0; this.still = this.v < 0.05 ? (this.still || 0) + dt : 0; this.braking = this.v < was - 0.15 * dt || (target < 0.1 && this.v < 0.3); this.s += this.v * dt; if (this.path.loop) this.s %= this.path.L; this.wheel += this.v * dt / this.model.R; this.pose(); this.model.lights(this.braking, false); signal(this, dt, this.sigStill || 0); this.ride(dt, (this.v - was) / dt); }
+  // the body on its springs. The instanced traffic has no body of its own to move
+  ride(dt, a) { const m = this.model; if (!m.body || !m.wheels.length) return; const heavy = this.len > 7, q = this.springs || (this.springs = new Springs(heavy ? { hz: 1.05, damp: 0.5, pitch: 0.0034, roll: 0.0085 } : {})), k = this.path.at(this.s)[4]; q.update(dt, a, this.v * this.v * k); q.apply(m.body, m.wheels); }
 }
 

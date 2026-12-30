@@ -4,6 +4,7 @@ import { buildCrowd, looks, placeWalker, stride, hipHeight } from './crowd.js';
 import { T, mulberry32, clamp, distToSegment } from './util.js';
 import { makePath, Agent, giveWays, roundabouts } from './drive.js';
 import { buildTrafficCars } from './vehicles.js';
+import { notice, crossing } from './react.js';
 import { buildBus8, BUS8 } from './bus8.js';
 
 
@@ -75,7 +76,7 @@ export function buildTraffic(data, scene, terrain, { env, junction, router, lc, 
       if (a.mode === 'away') { if (a.order >= want[a.cat]) continue; a.wait -= dt; if (a.wait > 0) continue; const r = a.isBus ? a.r : choose(a.cat, a.kind === 'van'); if (!r) { a.wait = 2; continue; } const [x, z] = r.path.at(0); if (clearAt(x, z, all, 26)) { assign(a, r, 0); all.push(a); } else a.wait = 1 + rnd() * 2; continue; }
       const cap = a.path.at(a.s)[3] * a.wants, look = clamp(12 + a.v * 2.2, 16, 42), clear = Math.min(a.clearAhead(world, look), a.cat === 'campus' || a.cat === 'street' ? round(a) + 2 : 99), was = a.s; let v = Math.min(cap, a.atLights(), a.atGiveWays(all), Math.sqrt(2 * 1.9 * Math.max(0, clear - 2.2)));
       if (a.isBus) { const st = a.stops[a.next], end = st ? st.s - a.s : 1e9; v = Math.min(v, Math.sqrt(2 * 1.1 * Math.max(0, end - 0.03))); // draw in, open the doors, wait, close them, go on
-        if (st && end < 0.4 && a.v < 0.45) { a.v = 0; a.dwell += dt; v = 0; a.boarding = true; a.model.doors(a.dwell < 1.5 ? a.dwell / 1.5 : a.dwell > 13 ? Math.max(0, 1 - (a.dwell - 13) / 1.5) : 1); if (a.dwell > 15) { a.log.push(st.name); a.next++; a.dwell = 0; a.boarding = false; } } a.drive(dt, v, 0.95, 2.8); } else a.drive(dt, v, 1.7, 4.2); a.model.spin = a.wheel; a.model.steer = Math.atan(a.wb * a.path.at(a.s)[4]);
+        if (st && end < 0.4 && a.v < 0.45) { a.v = 0; a.dwell += dt; v = 0; a.boarding = true; a.sigStill = a.dwell > 12 ? -1 : 1; a.model.doors(a.dwell < 1.5 ? a.dwell / 1.5 : a.dwell > 13 ? Math.max(0, 1 - (a.dwell - 13) / 1.5) : 1); if (a.dwell > 15) { a.log.push(st.name); a.next++; a.dwell = 0; a.boarding = false; a.sigStill = 0; } } a.drive(dt, v, 0.95, 2.8); } else a.drive(dt, v, 1.7, 4.2); a.model.spin = a.wheel; a.model.steer = Math.atan(a.wb * a.path.at(a.s)[4]);
       for (const l of a.lights) if (was + a.len / 2 - a.fa < l.s && a.s + a.len / 2 - a.fa >= l.s) { const c = l.state(); if (c === 'red' || c === 'ready') stats.redRuns++; }
       // two vehicles each waiting for the other: let one through after a while
       if (a.v < 0.1 && !a.red && a.blocked && a.blocked.prio !== undefined && a.blocked.v < 0.1 && !a.blocked.red && !a.blocked.boarding && a.blocked.mode !== 'board' && (a.blocked.blocked === a || a.blocked.zoneWait === a)) a.held += dt; else if (a.v < 0.1 && !a.red && !a.yielding && a.blocked && a.blocked.prio !== undefined && a.blocked.v < 0.1 && !a.blocked.boarding && a.blocked.mode !== 'board' && Math.cos(a.blocked.h - a.h) < 0.5) a.held += dt * 0.4; /* somebody stands across the lane and cannot move on */ else if (a.v < 0.1 && !a.red && !a.boarding && a.blocked && a.blocked.heldBy === a && Math.abs(a.blocked.v) < 0.1) a.held += dt; /* the visitor's car, driving itself, stands half beside us where two ways join, and waits for us as well */ else if (a.v < 0.1 && !a.red && !a.yielding && !a.boarding && a.blocked && a.blocked.autopilot && a.blocked.v < 0.1 && a.blocked.v > -0.1 && Math.cos(a.blocked.h - a.h) < 0.3) a.held += dt * 0.5; /* and the visitor's car, driving itself, is waiting for us */ else a.held = 0; if (a.held > 6 && (a.blocked.blocked !== a || a.prio < a.blocked.prio)) { a.held = 0; a.ghost = 4; a.ghostOf = a.blocked; a.ghosts = (a.ghosts || 0) + 1; } a.ghost = Math.max(0, a.ghost - dt);
@@ -111,23 +112,23 @@ export function buildWalkers(data, scene, terrain, n, grid = null, open = [], ro
   };
   const O = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(0, 0, 0, 'YXZ'), V = new T.Vector3(), S1 = new T.Vector3(), g = {}, none = new T.Matrix4().makeScale(0, 0, 0), one = new T.Matrix4(); walkers.forEach((w, k) => body.bag.setMatrixAt(k, w.hasBag ? one : none));
   // nobody steps into the road in front of a vehicle, and vehicles stop for whoever is already crossing (onRoad)
-  const coming = (x, z, cars) => cars.some(c => { if (c.mode === 'away' || Math.abs(c.v) < 1.2) return false; const dx = x - c.x, dz = z - c.z, r = Math.hypot(dx, dz); if (r > 34) return false; const f = dx * Math.sin(c.h) + dz * Math.cos(c.h), l = Math.abs(dx * Math.cos(c.h) - dz * Math.sin(c.h)); return f > -2 && l < 7 && f < 6 + c.v * 3.2; });
-  function update(dt, cars = []) {
+  const coming = crossing;
+  function update(dt, cars = [], movers = cars) {
     walkers.forEach((w, k) => {
       if (road && cars.length && !w.road) { const e0 = P.edges[w.edge], q = pointOn(e0[4], clamp(w.t + w.dir * 1.1 / e0[2], 0, 1) * e0[2]); w.hold = road(q[0], q[1]) && coming(q[0], q[1], cars); if (w.hold) w.ph -= dt * w.sp * 4.4; } else w.hold = false;
       const e = P.edges[w.edge], Ln = e[2];
-      if (!w.hold) w.t += w.dir * w.sp * dt / Ln; w.ph += dt * w.sp * 4.4;
+      const wait = w.fright > 0.5 && !w.road; if (wait) w.ph -= dt * w.sp * 4.4; if (!w.hold && !wait) w.t += w.dir * w.sp * dt / Ln; w.ph += dt * w.sp * 4.4;
       if (w.t > 1 || w.t < 0) {
         const node = w.t > 1 ? e[1] : e[0], opts = adj[node].filter(i => i !== w.edge);
         const ni = opts.length ? opts[(Math.random() * opts.length) | 0] : w.edge;
         const ne = P.edges[ni]; w.edge = ni; w.dir = ne[0] === node ? 1 : -1; w.t = w.dir > 0 ? 0 : 1;
       }
       const Ed = P.edges[w.edge], [x, z, h] = pointOn(Ed[4], clamp(w.t, 0, 1) * Ed[2]), hh = w.dir > 0 ? h : h + Math.PI;
-      w.x = x + Math.cos(hh) * w.off; w.z = z - Math.sin(hh) * w.off; w.h = hh; w.road = road ? road(w.x, w.z) : false;
+      w.x = x + Math.cos(hh) * w.off; w.z = z - Math.sin(hh) * w.off; w.h = hh; w.road = road ? road(w.x, w.z) : false; if (movers.length) { notice(w, dt, movers, (X, Z) => !grid || !grid.isSolid(X, Z)); w.x += w.sx; w.z += w.sz; }
       if (w.face !== undefined && body.lazy(k)) return;
-      if (w.face === undefined) { w.face = hh; w.go = 1; } let dh = hh - w.face; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); w.face += dh * Math.min(1, dt * 7); w.go += ((w.hold ? 0 : 1) - w.go) * Math.min(1, dt * 6); // the body turns smoothly and comes to a stand
+      if (w.face === undefined) { w.face = hh; w.go = 1; } let dh = hh - w.face; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); w.face += dh * Math.min(1, dt * 7); w.go += ((w.hold || wait ? 0 : 1) - w.go) * Math.min(1, dt * 6); // the body turns smoothly and comes to a stand
       const a = stride(w.ph, w.go, 0, g), y = terrain.surface(w.x, w.z, Ed); O.compose(V.set(w.x, y, w.z), Q.setFromEuler(E.set(0, w.face, 0)), S1.setScalar(w.scale));
-      placeWalker(body, k, O, { hip: hipHeight(a) - 0.004, lean: 0.03 * w.go, twist: a.twist, sway: a.sway, nod: 0.05, turn: w.hold ? Math.sin(w.t * 40 + k + performance.now() / 900) * 0.5 : Math.sin(w.ph * 0.13 + k) * 0.15, thigh: [-a.thigh[0], -a.thigh[1]], knee: a.knee, foot: [a.thigh[0] - a.knee[0] - a.foot[0], a.thigh[1] - a.knee[1] - a.foot[1]], arm: [-a.arm[0], -a.arm[1]], elbow: a.elbow });
+      placeWalker(body, k, O, { hip: hipHeight(a) - 0.004, lean: 0.03 * w.go, twist: a.twist, sway: a.sway, nod: 0.05, turn: w.hold ? Math.sin(w.t * 40 + k + performance.now() / 900) * 0.5 : (w.glance || 0) + Math.sin(w.ph * 0.13 + k) * 0.15, thigh: [-a.thigh[0], -a.thigh[1]], knee: a.knee, foot: [a.thigh[0] - a.knee[0] - a.foot[0], a.thigh[1] - a.knee[1] - a.foot[1]], arm: [-a.arm[0], -a.arm[1]], elbow: a.elbow });
     });
   }
   return { walkers, update, onRoad: () => walkers.filter(w => w.road) };

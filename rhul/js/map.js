@@ -129,6 +129,12 @@ export class CampusMap {
       ctx.restore();
     }
   }
+  // where the car stands while the visitor is out of it, and where the visitor is going
+  drawMarks(ctx, S, k, cx, cz) {
+    const W = ctx.canvas.width, H = ctx.canvas.height, at = (x, z) => [W / 2 + (x - cx) * S * k, H / 2 + (z - cz) * S * k], c = this.getParked && this.getParked(), g = this.getGoal && this.getGoal();
+    if (c) { const [x, y] = at(c.x, c.z); ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI - c.h); ctx.fillStyle = '#0c0d10'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6 * S; ctx.beginPath(); ctx.rect(-3.6 * S, -7 * S, 7.2 * S, 14 * S); ctx.fill(); ctx.stroke(); ctx.restore(); }
+    if (g) { const R = Math.min(W, H) / 2 - 12 * S; let [x, y] = at(g[0], g[1]); if (this.mini === ctx.canvas) { const d = Math.hypot(x - W / 2, y - H / 2); if (d > R) { x = W / 2 + (x - W / 2) * R / d; y = H / 2 + (y - H / 2) * R / d; } } ctx.save(); ctx.fillStyle = '#ff7a1a'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2 * S; ctx.beginPath(); ctx.arc(x, y, 6.5 * S, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, 2.2 * S, 0, 7); ctx.fill(); ctx.restore(); }
+  }
   drawPlayer(ctx, S, k, cx, cz, car) {
     const W = ctx.canvas.width, H = ctx.canvas.height, x = W / 2 + (car.x - cx) * S * k, y = H / 2 + (car.z - cz) * S * k, L = 9 * S;
     ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI - car.h);
@@ -156,7 +162,7 @@ export class CampusMap {
       c.clearRect(0, 0, size, size); c.save(); c.beginPath(); c.arc(R, R, R - 1, 0, 7); c.clip();
       c.fillStyle = '#ebe9e2'; c.fillRect(0, 0, size, size);
       this.layers(c, dpr, k, car.x, car.z, { big: false, labels: size > 150 });
-      this.drawPlayer(c, dpr, k, car.x, car.z, car);
+      this.drawMarks(c, dpr, k, car.x, car.z); this.drawPlayer(c, dpr, k, car.x, car.z, car);
       c.restore();
       c.strokeStyle = '#eb641e'; c.lineWidth = 3 * dpr; c.beginPath(); c.arc(R, R, R - 1.5 * dpr, 0, 7); c.stroke();
       c.fillStyle = '#eb641e'; c.font = `700 ${11 * dpr}px Manrope, sans-serif`; c.textAlign = 'center'; c.fillText('N', R, 13 * dpr);
@@ -165,7 +171,7 @@ export class CampusMap {
       const b = this.big, c = this.bctx, S = this.dpr || 1;
       c.fillStyle = '#ebe9e2'; c.fillRect(0, 0, b.width, b.height);
       this.layers(c, S, this.view.k, this.view.cx, this.view.cz, { big: true, labels: true });
-      this.drawPlayer(c, S, this.view.k, this.view.cx, this.view.cz, car);
+      this.drawMarks(c, S, this.view.k, this.view.cx, this.view.cz); this.drawPlayer(c, S, this.view.k, this.view.cx, this.view.cz, car);
       this.drawNorth(c, S, b.width - 26 * S, 26 * S);
       this.drawScale(c, S, this.view.k, 16 * S, b.height - 16 * S);
     }

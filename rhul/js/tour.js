@@ -26,6 +26,10 @@ export class Tour {
     if (this.phase === 'dwell') { this.next(); return; }
     this.k = Math.min(this.stops.length - 1, this.k + 1); this.beginLeg(); this.emit();
   }
+  back() { if (!this.active) return; this.k = Math.max(0, this.k - 1); this.beginLeg(); this.emit(); }
+  jump(k) { if (!this.active) this.start(k); else { this.k = clamp(k, 0, this.stops.length - 1); this.paused = false; this.beginLeg(); this.emit(); } }
+  // a break in the tour, to look round on foot; the car waits, and the tour goes on from the same stop
+  away(on) { if (!this.active) return; this.paused = !!on; if (!on) this.rig.setMode('cinematic'); this.emit(); }
   next() { if (this.k >= this.stops.length - 1) { this.stop('finished'); return; } this.k++; this.beginLeg(); this.emit(); }
   beginLeg() {
     const s = this.stops[this.k], d = this.driver;

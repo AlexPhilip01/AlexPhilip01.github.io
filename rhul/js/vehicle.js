@@ -2,6 +2,7 @@
 import { T, clamp, wrapAngle, distToSegment } from './util.js';
 import { CLS } from './ground.js';
 import { buildCarModel, carPaint } from './vehicles.js';
+import { Springs } from './ride.js';
 
 export function buildCar() {
   return buildCarModel('saloon', { paint: carPaint('#050608', { metalness: 0.2 }), badge: false, plates: false });
@@ -17,8 +18,9 @@ export class Driver {
     this.grid = grid; this.lc = lc; this.a30 = a30; this.roadNodes = roadNodes; this.roadEdges = roadEdges;
     this.x = 0; this.z = 0; this.h = 0; this.v = 0; this.steer = 0; this.roadRules = true; this.wheelRot = 0;
     this.len = 4.9; this.wid = 1.96; this.dyn = null; /* dyn(x, z): inside another vehicle */ this.wheelbase = 2.85; this.lastHit = 0; this.autopilot = false; this.manoeuvring = false;
+    this.springs = new Springs(); this.pedals = {}; this.gas = this.stop = 0; this.stand = 1; this.last = 0; this.on = null; this.kerb = 0; this.turned = 0; this.rough = false;
   }
-  place(x, z, h) { this.x = x; this.z = z; this.h = h; this.v = 0; this.steer = 0; this.sit(1); }
+  place(x, z, h) { this.x = x; this.z = z; this.h = h; this.v = 0; this.steer = 0; this.gas = this.stop = 0; this.stand = 1; this.on = null; this.sit(1); }
   // rest the four wheels on the ground: height, pitch and roll from the surface under each wheel
   sit(dt) {
     const T_ = this.terrain; if (!T_) { this.y = 0; this.pitch = this.roll = 0; return; }
@@ -68,23 +70,38 @@ export class Driver {
     if (!Number.isFinite(this.v)) this.v = 0;
     const steps = Math.max(1, Math.ceil(dt / (1 / 120))), h = dt / steps;
     this._a30 = this.onA30(this.x, this.z);
-    const vmax = this.limit();
-    for (let k = 0; k < steps; k++) this.step(h, input, vmax);
+    const vmax = this.limit(), v0 = this.v, h0 = this.h; this.kerb = 0;
+    for (let k = 0; k < steps; k++) { if (input.hands) this.feet(h, input); this.step(h, input.hands ? this.pedals : input, vmax, !!input.hands); }
     this.wheelRot += this.v * dt / 0.345; this.sit(dt);
+    // what the body feels: pulling away, braking, bends, kerbs and rough ground
+    const q = this.springs, dh = wrapAngle(this.h - h0); this.turned = dh; this.wheelsOn(input.hands); q.update(dt, (this.v - v0) / dt, this.v * dh / dt); const c = this.surface(this.x, this.z); this.rough = c !== CLS.ROAD && Math.abs(this.v) > 0.5; if (this.rough) q.knock((Math.random() - 0.5) * 0.05 * Math.min(1.5, Math.abs(this.v) / 3), (Math.random() - 0.5) * 0.02, (Math.random() - 0.5) * 0.03);
   }
-  step(dt, { throttle = 0, brake = 0, steer = 0, handbrake = false }, vmax) {
+  // a driver's feet: keys are on or off, but pedals are pressed and released over a moment, and the car stands still before it is put into reverse (or out of it)
+  feet(dt, i) {
+    const p = this.pedals; let up = i.throttle || 0, dn = i.brake || 0; const still = Math.abs(this.v) < 0.12; this.stand = still ? this.stand + dt : 0;
+    const go = up && this.v > -0.12 ? up : 0, back = dn && this.v < 0.12 ? dn : 0, stop = (dn && this.v >= 0.12) || (up && this.v <= -0.12) ? 1 : 0, ready = this.stand > 0.28 || !still;
+    this.gas += clamp((go || back ? (still && !ready && this.last && this.last !== (go ? 1 : -1) ? 0 : 1) : 0) - this.gas, -6 * dt, 2.6 * dt); this.stop += clamp(stop - this.stop, -7 * dt, 3.2 * dt); if (go && this.v > 0.2) this.last = 1; if (back && this.v < -0.2) this.last = -1;
+    p.steer = i.steer || 0; p.handbrake = !!i.handbrake; p.throttle = go ? this.gas : 0; p.brake = back ? this.gas : 0; p.slow = stop ? this.stop : 0;
+  }
+  // each wheel feels it when it goes up or down a kerb
+  wheelsOn(hands) {
+    const s = Math.sin(this.h), c = Math.cos(this.h), a = this.wheelbase / 2, b = 0.8, now = [[a, b], [a, -b], [-a, b], [-a, -b]].map(([f, r]) => this.surface(this.x + s * f - c * r, this.z + c * f + s * r) === CLS.ROAD), was = this.on; this.on = now; if (!was) return;
+    now.forEach((o, i) => { if (o === was[i] || Math.abs(this.v) < 0.25) return; const k = Math.min(1, Math.abs(this.v) / 3), up = was[i] ? 1 : -1; this.springs.knock(up * 0.16 * k, (i < 2 ? -1 : 1) * up * 0.1 * k, (i % 2 ? 1 : -1) * up * 0.12 * k); this.kerb = Math.max(this.kerb, k); if (hands && up > 0) this.v *= 0.93; });
+  }
+  step(dt, { throttle = 0, brake = 0, steer = 0, handbrake = false, slow = 0 }, vmax, hands = false) {
     // longitudinal
     let a = 0;
     if (throttle > 0) a = this.v < -0.3 ? 9 * throttle : 4.2 * throttle * (1 - Math.max(0, this.v) / (vmax + 0.01));
     if (brake > 0) a = this.v > 0.3 ? -9.5 * brake : -3.0 * brake * (1 - Math.max(0, -this.v) / 5);
     const decel = (rate) => { const dv = Math.min(Math.abs(this.v), rate * dt); this.v -= Math.sign(this.v) * dv; };
-    if (handbrake) decel(12); else if (!throttle && !brake) decel(1.6); else this.v += a * dt;
+    if (hands) { if (handbrake) decel(6.5); else if (slow) decel(0.8 + 8 * slow); else if (!throttle && !brake) decel(Math.abs(this.v) < 1.5 ? 0.9 : 0.55 + 0.012 * this.v * this.v); else this.v += a * dt; }
+    else if (handbrake) decel(12); else if (!throttle && !brake) decel(1.6); else this.v += a * dt;
     if (this.v > vmax) this.v = Math.max(vmax, this.v - 6 * dt); // slow down smoothly when entering a slower surface
     this.v = clamp(this.v, -5, 25);
     // steering: rate-limited, with less lock at speed
-    const maxLock = 0.55 * (1 - 0.65 * Math.min(1, Math.abs(this.v) / 18));
+    let maxLock = 0.55 * (1 - 0.65 * Math.min(1, Math.abs(this.v) / 18)); if (hands && Math.abs(this.v) > 2) maxLock = Math.min(maxLock, Math.atan(this.wheelbase * 5.2 / (this.v * this.v))); // no more than the tyres can hold
     const want = clamp(steer, -1, 1) * maxLock;
-    this.steer += clamp(want - this.steer, -2.2 * dt, 2.2 * dt);
+    { const r = (hands ? (want * this.steer < 0 || Math.abs(want) < Math.abs(this.steer) ? 2.4 : 1.35 - 0.6 * Math.min(1, Math.abs(this.v) / 14)) : 2.2) * dt; this.steer += clamp(want - this.steer, -r, r); }
     // kinematic bicycle model about the rear axle (as a real car pivots), expressed for the car's centre
     const yaw = this.v / this.wheelbase * Math.tan(this.steer), ra = this.wheelbase / 2;
     const rx = this.x - Math.sin(this.h) * ra, rz = this.z - Math.cos(this.h) * ra;

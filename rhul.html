@@ -49,9 +49,19 @@
 <link rel="modulepreload" href="rhul/js/library.js">
 <link rel="modulepreload" href="rhul/js/wildlife.js">
 <link rel="modulepreload" href="rhul/js/vehicle.js">
+<link rel="modulepreload" href="rhul/js/play.js">
+<link rel="modulepreload" href="rhul/js/walk.js">
+<link rel="modulepreload" href="rhul/js/walkroute.js">
+<link rel="modulepreload" href="rhul/js/guide.js">
+<link rel="modulepreload" href="rhul/js/ride.js">
+<link rel="modulepreload" href="rhul/js/react.js">
+<link rel="modulepreload" href="rhul/js/comings.js">
+<link rel="modulepreload" href="rhul/js/landmarks.js">
+<link rel="modulepreload" href="rhul/js/audio.js">
+<link rel="modulepreload" href="rhul/js/facts.js">
 <script>
 // Start the data downloads at once. Not <link rel="preload">: some preview hosts redirect these files to another address, and a redirected preload may not be usable by the page.
-window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'landcover.png', 'terrain.json', 'terrain_near.bin', 'terrain_far.bin'].forEach(function (f) { var p = window.rhulEarly[f] = fetch('rhul/data/' + f); p.catch(function () {}); });
+window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'landcover.png', 'terrain.json', 'terrain_near.bin', 'terrain_far.bin', 'walk.json'].forEach(function (f) { var p = window.rhulEarly[f] = fetch('rhul/data/' + f); p.catch(function () {}); });
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Manrope:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap">
@@ -67,14 +77,25 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
   .brand span { font: 500 10px/1.2 'JetBrains Mono', monospace; color: var(--grey); letter-spacing: .06em; text-transform: uppercase; }
   .spacer { flex: 1; }
   .tools { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; pointer-events: none; }
-  .tools .opt { display: contents; }
-  .btn.more { display: none; }
-  .btn { pointer-events: auto; font: 500 11px/1 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: .08em; color: var(--almond); background: var(--glass); border: 2px solid var(--orange); padding: 10px 12px; cursor: pointer; box-shadow: 4px 4px 0 #000; white-space: nowrap; }
+  /* the settings: a panel that opens from the ⋯ button */
+  .tools .opt { display: none; }
+  body.more-open .tools .opt { display: block; position: absolute; right: 16px; top: calc(max(12px, env(safe-area-inset-top)) + 56px); z-index: 9; width: min(430px, calc(100vw - 20px)); max-height: calc(100vh - 90px); overflow: auto; background: var(--slate); border: 2px solid var(--orange); box-shadow: 6px 6px 0 #000; padding: 12px 14px 6px; pointer-events: auto; }
+  .grp { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; align-items: center; } .grp > b { width: 100%; font: 500 10px/1 'JetBrains Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--grey); }
+  .grp .btn { box-shadow: 2px 2px 0 #000; } .vol { display: flex; align-items: center; gap: 8px; min-height: 44px; font: 600 12.5px Manrope, sans-serif; } .vol input { width: 110px; height: 44px; accent-color: var(--orange); }
+  .btn { pointer-events: auto; font: 500 11px/1 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: .08em; color: var(--almond); background: var(--glass); border: 2px solid var(--orange); padding: 10px 12px; cursor: pointer; box-shadow: 4px 4px 0 #000; white-space: nowrap; min-height: 44px; min-width: 44px; }
   .btn:hover { background: #2c3a42; }
-  .btn#helpBtn { min-width: 48px; min-height: 48px; } /* Phase 4D: a comfortable target */
   .btn[aria-pressed="true"] { background: var(--orange); color: #fff; }
   .btn:focus-visible, .pad button:focus-visible, #minimap:focus-visible { outline: 3px solid var(--almond); outline-offset: 2px; }
-  .btn.small { padding: 8px 10px; font-size: 10.5px; box-shadow: 3px 3px 0 #000; }
+  .btn.small { padding: 8px 10px; font-size: 10.5px; box-shadow: 3px 3px 0 #000; } .btn i { font-style: normal; opacity: .85; text-transform: none; letter-spacing: 0; }
+  .go { display: grid; gap: 8px; margin-top: 12px; } .go .btn { display: flex; justify-content: space-between; gap: 12px; align-items: center; text-align: left; white-space: normal; } .go .btn i { text-align: right; }
+  #card .x { float: right; margin: -6px -8px 4px 10px; } #card details { border-top: 1px solid rgba(255,255,255,.16); } #card summary { cursor: pointer; font: 700 13px/44px Manrope, sans-serif; } #card .plain { margin: 0 0 8px; padding-left: 18px; font-size: 13px; line-height: 1.55; } .near { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; } .near .btn { white-space: normal; text-align: left; }
+  #card.brief { width: min(330px, calc(100vw - 32px)); }
+  /* the way to the destination */
+  #guideBar { position: fixed; left: 50%; top: calc(max(12px, env(safe-area-inset-top)) + 64px); transform: translateX(-50%); z-index: 7; background: var(--glass); border: 2px solid var(--orange); box-shadow: 4px 4px 0 #000; display: flex; gap: 10px; align-items: center; padding: 8px 10px; max-width: calc(100vw - 24px); }
+  #guideIcon { font: 700 24px/1 Manrope, sans-serif; color: var(--orange); width: 28px; text-align: center; } .gt { display: flex; flex-direction: column; min-width: 180px; } #guideNext { font: 700 14px/1.3 Manrope, sans-serif; } #guideLeft { font: 500 11px/1.4 'JetBrains Mono', monospace; color: var(--grey); }
+  #tourPick { min-height: 44px; max-width: 170px; font: 600 12px Manrope, sans-serif; color: var(--almond); background: #2c3a42; border: 2px solid var(--grey); padding: 0 6px; }
+  #mapGo { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; background: var(--slate); border: 2px solid var(--orange); padding: 8px 12px; max-width: calc(100% - 20px); } #mapGo b { font: 700 14px Manrope, sans-serif; color: var(--almond); margin-right: 6px; }
+  .dash { position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 4; display: flex; gap: 6px; align-items: center; } .sig { width: 44px; height: 44px; border: 2px solid var(--grey); background: var(--glass); color: #7d8a93; font-size: 15px; cursor: pointer; } .sig.on { color: #ffb020; border-color: #ffb020; } .sig:focus-visible { outline: 3px solid var(--almond); outline-offset: 2px; } body.on-foot .sig { display: none; }
   .btn.ghost { border-color: var(--grey); }
   /* info card */
   #card { position: fixed; left: 16px; top: 84px; width: min(390px, calc(100vw - 32px)); max-height: calc(100vh - 230px); overflow: auto; background: var(--glass); border: 2px solid var(--orange); box-shadow: 6px 6px 0 #000; padding: 16px 18px; z-index: 6; transform: translateX(-125%); transition: transform .35s ease; }
@@ -115,7 +136,7 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
   /* tour bar */
   #tourBar { position: fixed; left: 50%; top: calc(max(12px, env(safe-area-inset-top)) + 64px); transform: translateX(-50%); z-index: 7; background: var(--glass); border: 2px solid var(--orange); box-shadow: 4px 4px 0 #000; display: flex; gap: 8px; align-items: center; padding: 8px 10px; max-width: calc(100vw - 24px); }
   #tourTitle { font: 700 13px Manrope, sans-serif; } #tourDist { font: 500 11px 'JetBrains Mono', monospace; color: var(--grey); min-width: 70px; }
-  .speed { position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 4; font: 12px 'Press Start 2P', monospace; color: var(--almond); background: var(--glass); border: 2px solid var(--orange); padding: 10px 12px; box-shadow: 4px 4px 0 #000; }
+  .speed { min-width: 104px; text-align: center; font: 12px 'Press Start 2P', monospace; color: var(--almond); background: var(--glass); border: 2px solid var(--orange); padding: 10px 12px; box-shadow: 4px 4px 0 #000; }
   #hint { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 4; background: var(--glass); border: 2px solid var(--orange); padding: 10px 14px; font: 500 12px/1.5 'JetBrains Mono', monospace; text-align: center; box-shadow: 4px 4px 0 #000; transition: opacity .4s; max-width: min(760px, calc(100vw - 260px)); }
   #hint.hide { opacity: 0; pointer-events: none; }
   kbd { border: 1px solid var(--grey); padding: 1px 5px; font: 500 11px 'JetBrains Mono', monospace; border-radius: 2px; }
@@ -154,36 +175,34 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
     .hud-top { padding: max(10px, env(safe-area-inset-top)) 10px 0; gap: 6px; }
     .brand span { display: none; } .brand { padding: 6px 8px; } .brand b { font-size: 9px; }
     .btn { padding: 8px 8px; font-size: 10px; box-shadow: 3px 3px 0 #000; }
-    .btn.more { display: inline-block; }
-    .tools .opt { display: none; }
-    body.more-open .tools .opt { display: grid; grid-template-columns: auto auto; justify-content: end; gap: 6px; position: absolute; right: 10px; top: calc(max(10px, env(safe-area-inset-top)) + 44px); z-index: 8; }
+    body.more-open .tools .opt { right: 10px; top: calc(max(10px, env(safe-area-inset-top)) + 54px); max-height: calc(100vh - 74px); }
     .tools { flex-wrap: nowrap; }
     #card { top: auto; bottom: calc(96px + env(safe-area-inset-bottom)); left: 50%; transform: translate(-50%, 140%); max-height: 38vh; width: calc(100vw - 20px); padding: 12px 14px; }
     #card h1 { font-size: 17px; } #card p { font-size: 13px; }
     #card.on { transform: translate(-50%, 0); }
     #minimap { width: 112px; height: 112px; top: calc(max(10px, env(safe-area-inset-top)) + 54px); right: 10px; bottom: auto; }
     .pad { bottom: calc(14px + env(safe-area-inset-bottom)); }
-    .speed { display: none; }
+    .dash { display: none; } body.touch:not(.on-foot) .dash { display: flex; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%); } body.touch .dash .speed { display: none; }
     #hint { bottom: auto; top: calc(max(10px, env(safe-area-inset-top)) + 54px); left: 10px; transform: none; max-width: calc(100vw - 140px); font-size: 11px; text-align: left; }
-    #tourBar { top: auto; bottom: calc(92px + env(safe-area-inset-bottom)); flex-wrap: wrap; justify-content: center; }
+    #tourBar, #guideBar { top: auto; bottom: calc(92px + env(safe-area-inset-bottom)); flex-wrap: wrap; justify-content: center; width: calc(100vw - 20px); }
     .legend { display: none; } .map-note { display: none; }
     #busPanel { left: 10px; right: 10px; width: auto; top: auto; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 8; } #busStops { display: none; } #card.on ~ #busPanel { display: none; }
   }
-  @media (max-width: 760px) and (pointer: coarse) { #card { bottom: calc(166px + env(safe-area-inset-bottom)); max-height: 32vh; } #tourBar { bottom: calc(166px + env(safe-area-inset-bottom)); } .pad.left { bottom: calc(14px + env(safe-area-inset-bottom)); } }
-  @media (pointer: coarse) { .btn { min-height: 44px; min-width: 44px; } .btn.small { min-height: 40px; min-width: 40px; } } /* large enough for a fingertip */
-  @media (max-width: 760px) and (pointer: coarse) { #minimap, #hint { top: calc(max(10px, env(safe-area-inset-top)) + 62px); } body.more-open .tools .opt { top: calc(max(10px, env(safe-area-inset-top)) + 54px); } }
+  @media (max-width: 760px) and (pointer: coarse) { #card { bottom: calc(166px + env(safe-area-inset-bottom)); max-height: 32vh; } #tourBar, #guideBar { bottom: calc(166px + env(safe-area-inset-bottom)); } .pad.left { bottom: calc(14px + env(safe-area-inset-bottom)); } }
+  #mapSearch { min-height: 44px; } #mapResults button { min-height: 44px; align-items: center; } .legend summary { line-height: 30px; } #card.on ~ #guideBar { z-index: 5; } #runBtn { font: 700 13px 'JetBrains Mono', monospace; } #runBtn[aria-pressed="true"] { background: var(--orange); }
+  @media (max-width: 760px) and (pointer: coarse) { #minimap, #hint { top: calc(max(10px, env(safe-area-inset-top)) + 62px); } }
   @media (max-width: 370px) { .brand { display: none; } }
   body.more-open .hud-top { z-index: 9; }
   @media (min-width: 761px) and (max-width: 1060px) { #busPanel { top: 174px; } #card { top: 174px; max-height: calc(100vh - 338px); } } /* the toolbar takes two or three rows here */
   @media (min-width: 761px) and (max-height: 520px), (max-width: 760px) and (max-height: 420px) { /* a phone held sideways */
     .hud-top { padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left)); }
-    .brand span, .speed, #hint { display: none; } .tools { flex-wrap: nowrap; } .btn.more { display: inline-block; } .tools .opt { display: none; }
-    body.more-open .tools .opt { display: flex; flex-flow: row wrap; justify-content: flex-end; gap: 6px; position: absolute; right: 10px; top: 62px; width: calc(100vw - 20px); z-index: 8; }
+    .brand span, .speed, #hint { display: none; } .tools { flex-wrap: nowrap; } body:not(.touch) .dash { display: none; } body.touch .dash { left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); transform: translateX(-50%); }
+    body.more-open .tools .opt { right: 10px; top: 58px; width: min(600px, calc(100vw - 20px)); max-height: calc(100vh - 68px); }
     #minimap { width: 96px; height: 96px; top: 62px; right: max(10px, env(safe-area-inset-right)); bottom: auto; }
     #busPanel { left: auto; right: max(10px, env(safe-area-inset-right)); top: 166px; bottom: auto; width: 270px; padding: 8px 12px; } #busStops, #busPanel .note { display: none; } #card.on ~ #busPanel { display: none; }
     #card { left: max(10px, env(safe-area-inset-left)); top: 62px; bottom: auto; width: 300px; max-height: calc(100vh - 156px); padding: 10px 12px; transform: translateX(-125%); } #card.on { transform: none; }
     .pad { bottom: calc(12px + env(safe-area-inset-bottom)); } .pad.left { left: max(14px, env(safe-area-inset-left)); bottom: calc(12px + env(safe-area-inset-bottom)); } .pad.right { right: max(14px, env(safe-area-inset-right)); flex-direction: row-reverse; }
-    #tourBar { top: auto; bottom: calc(8px + env(safe-area-inset-bottom)); }
+    #tourBar, #guideBar { top: auto; bottom: calc(8px + env(safe-area-inset-bottom)); max-width: calc(100vw - 320px); flex-wrap: wrap; } body.touch #tourBar, body.touch #guideBar { z-index: 7; }
   }
   body.no-webgl #card { transform: none; }
   @media (min-width: 1061px) and (pointer: coarse) { #busPanel { right: 98px; } } /* clear of the driving pads */
@@ -200,28 +219,46 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
   <div class="tools">
     <button class="btn" id="tourBtn" type="button" aria-pressed="false">Auto tour</button>
     <button class="btn" id="mapBtn" type="button">Map</button>
+    <button class="btn" id="footBtn" type="button">Get out and walk</button>
     <button class="btn" id="camBtn" type="button">View: Chase</button>
     <button class="btn more" id="moreBtn" type="button" aria-expanded="false" aria-controls="moreItems" aria-label="More options">⋯</button>
     <span class="opt" id="moreItems">
+      <span class="grp"><b>Go to</b>
+      <button class="btn" id="gateBtn" type="button" title="Back to the main entrance at once">Main entrance</button>
+      <button class="btn" id="resetBtn" type="button" title="Move the car to the nearest road (R)">Reset car</button>
+      <button class="btn" id="busBtn" type="button" aria-pressed="false" title="Where the shuttle bus is">Shuttle</button></span>
+      <span class="grp"><b>Car and traffic</b>
+      <button class="btn" id="rulesBtn" type="button" aria-pressed="false" title="Keep the car on roads, or roam off-road at walking pace (F)">Roads only</button>
+      <button class="btn" id="lampBtn" type="button" title="Headlights: automatic, on or off (J)">Headlights: auto</button>
+      <button class="btn" id="trafBtn" type="button" title="How much traffic: low, normal or high">Traffic: normal</button></span>
+      <span class="grp"><b>Light and picture</b>
       <button class="btn" id="timeBtn" type="button" title="Change the light: morning, midday, afternoon, golden hour, sunset, dusk or night (L)">Afternoon</button>
       <button class="btn" id="lookBtn" type="button" title="Visual effects: full, light or off (G)">Effects</button>
-      <button class="btn" id="gradeBtn" type="button" title="Colour profile: natural, cinematic or evening (K)">Colour</button>
-      <button class="btn" id="rulesBtn" type="button" aria-pressed="false" title="Keep the car on roads, or roam off-road at walking pace">Roads only</button>
-      <button class="btn" id="trafBtn" type="button" title="How much traffic: low, normal or high">Traffic: normal</button>
-      <button class="btn" id="busBtn" type="button" aria-pressed="false" title="Where the shuttle bus is">Shuttle</button>
-      <button class="btn" id="resetBtn" type="button" title="Move the car to the nearest road (R)">Reset car</button>
+      <button class="btn" id="gradeBtn" type="button" title="Colour profile: natural, cinematic or evening (K)">Colour</button></span>
+      <span class="grp"><b>Sound</b>
       <button class="btn" id="soundBtn" type="button" aria-pressed="false">Sound off</button>
-      <button class="btn" id="birdBtn" type="button" aria-pressed="false" title="Birdsong and wind in the woods, on or off">Birdsong off</button>
-      <button class="btn" id="helpBtn" type="button" aria-label="Controls and about">?</button>
+      <label class="vol">Volume <input id="volume" type="range" min="0" max="100" value="60" aria-label="Volume"></label>
+      <button class="btn" id="birdBtn" type="button" aria-pressed="true" title="Birdsong on or off, by itself">Birdsong on</button></span>
+      <span class="grp"><b>Help</b>
+      <button class="btn" id="helpBtn" type="button" aria-label="Controls and about">Controls and about</button></span>
     </span>
   </div>
 </header>
 
 <div id="tourBar" hidden role="status" aria-live="polite">
   <span id="tourTitle"></span><span id="tourDist"></span>
+  <select id="tourPick" aria-label="Choose a stop"></select>
+  <button class="btn small ghost" id="tourBack" type="button">Back</button>
   <button class="btn small" id="tourPause" type="button">Pause</button>
   <button class="btn small" id="tourSkip" type="button">Skip</button>
+  <button class="btn small" id="tourWalk" type="button">Look round on foot</button>
   <button class="btn small ghost" id="tourStop" type="button">Stop</button>
+</div>
+<div id="guideBar" hidden role="status" aria-live="off" aria-label="The way to your destination">
+  <span id="guideIcon" aria-hidden="true"></span><span class="gt"><b id="guideNext"></b><span id="guideLeft"></span></span>
+  <button class="btn small" id="guideAuto" type="button" aria-pressed="false">Walk for me</button>
+  <button class="btn small ghost" id="guideSteps" type="button" aria-pressed="false">Avoid steps</button>
+  <button class="btn small ghost" id="guideStop" type="button">Stop</button>
 </div>
 
 <aside id="card" aria-live="polite"><div id="cardBody"></div></aside>
@@ -236,19 +273,19 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
   <div class="acts"><button class="btn small" id="busWatch" type="button">Watch shuttle</button> <button class="btn small" id="bus8Watch" type="button">Watch 8</button> <button class="btn small ghost" id="busClose" type="button">Close</button></div>
 </section>
 <canvas id="minimap" role="button" tabindex="0" aria-label="Map of the campus around you (press to open the full map)"></canvas>
-<div class="speed" id="speed">0 mph</div>
-<div id="hint"><span class="keys">Drive with <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · <kbd>C</kbd> changes view · <kbd>M</kbd> map · <kbd>R</kbd> reset · </span>drag to look around · tap a building to learn about it · or press <b>Auto tour</b></div>
-<div id="enter" hidden><span id="enterName"></span><button class="btn small" id="enterBtn">Enter <kbd>E</kbd></button></div>
+<div class="dash"><button class="sig" id="sigL" type="button" aria-label="Indicate left">◀</button><div class="speed" id="speed">0 mph</div><button class="sig" id="sigR" type="button" aria-label="Indicate right">▶</button></div>
+<div id="hint"><span class="keys">Drive with <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · <kbd>X</kbd> gets out to walk · <kbd>C</kbd> changes view · <kbd>M</kbd> map · </span>drag to look around · tap a building to learn about it · or press <b>Auto tour</b></div>
+<div id="enter" hidden><span id="enterName"></span><button class="btn small" id="enterBtn" type="button">Enter <kbd>E</kbd></button><button class="btn small" id="carHere" type="button" hidden>Get in <kbd>X</kbd></button></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <div class="pad left" aria-hidden="true"><button data-pad="left" type="button" tabindex="-1">◀</button><button data-pad="right" type="button" tabindex="-1">▶</button></div>
-<div class="pad right" aria-hidden="true"><button data-pad="up" type="button" tabindex="-1">▲</button><button data-pad="down" type="button" tabindex="-1">▼</button></div>
+<div class="pad right" aria-hidden="true"><button id="runBtn" type="button" tabindex="-1" aria-pressed="false" hidden>Run</button><button data-pad="up" type="button" tabindex="-1">▲</button><button data-pad="down" type="button" tabindex="-1">▼</button></div>
 
 <div id="mapPanel" hidden role="dialog" aria-label="Campus map">
   <div class="map-frame">
     <div class="map-bar">
       <h2>Campus map</h2>
-      <input id="mapSearch" type="search" placeholder="Search buildings and places…" autocomplete="off" aria-label="Search buildings and places">
+      <input id="mapSearch" type="search" placeholder="Search: a building, a department, food…" autocomplete="off" aria-label="Search buildings and places">
       <button class="btn small" id="mapMe" type="button">Find me</button>
       <button class="btn small" id="mapFit" type="button">Whole campus</button>
       <button class="btn small ghost" id="mapClose" type="button">Close ✕</button>
@@ -268,6 +305,7 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
       <div class="row"><i style="background:#e0303f;border-radius:50%;width:10px"></i>Traffic · <i style="background:#1f5fd0;border-radius:50%;width:10px"></i>Shuttle · <i style="background:#fff;border-radius:50%;width:10px"></i>Security · <span style="color:#eb641e">▲</span> You · <span style="color:#eb641e">- - -</span> Route</div>
       <div class="row"><i style="background:#7b3fb0;width:10px"></i>Bus stop, route 8 · <i style="background:#ff7a1a;border-radius:50%;width:10px"></i>Entrance · <i style="background:#2b3136;width:10px"></i>Direction board (zoom in)</div>
     </details></div>
+    <div id="mapGo" hidden role="group" aria-label="Go to the chosen place"><b id="mapGoName"></b><button class="btn small" data-act="walk" type="button">Walk there <i></i></button><button class="btn small" data-act="drive" type="button">Drive there <i></i></button><button class="btn small ghost" data-act="steer" type="button">Drive it myself</button><button class="btn small ghost" data-act="info" type="button">About it</button></div>
     <div class="map-note">Names checked against the university’s 2025–26 maps. Italic labels are approximate areas.</div>
   </div>
 </div>
@@ -279,12 +317,17 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
       <tr><td><kbd>↑</kbd> <kbd>W</kbd> / <kbd>↓</kbd> <kbd>S</kbd></td><td>Accelerate / brake and reverse</td></tr>
       <tr><td><kbd>←</kbd> <kbd>A</kbd> / <kbd>→</kbd> <kbd>D</kbd></td><td>Steer</td></tr>
       <tr><td><kbd>Space</kbd></td><td>Handbrake</td></tr>
+      <tr><td><kbd>,</kbd> <kbd>.</kbd> <kbd>/</kbd></td><td>Indicate left, right, hazard lights. The steering cancels an indicator after the turn. <kbd>J</kbd> headlights</td></tr>
+      <tr><td><kbd>X</kbd></td><td>Get out and walk; back in the car. If the car is far away it is brought to the nearest road</td></tr>
+      <tr><td>On foot</td><td>Arrows or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk, <kbd>Shift</kbd> runs, drag looks round, scroll moves the camera nearer. <kbd>1</kbd> from behind, <kbd>2</kbd> first person</td></tr>
+      <tr><td><kbd>E</kbd> or <kbd>Enter</kbd></td><td>What the line at the bottom offers: a door, or a closer look at a landmark</td></tr>
+      <tr><td><kbd>B</kbd> · <kbd>V</kbd></td><td>While arrows show the way: walk or drive it for me · stop showing the way</td></tr>
       <tr><td><kbd>C</kbd> or <kbd>1</kbd>–<kbd>4</kbd></td><td>Camera: chase, driver, drone (fly with arrows/WASD, <kbd>Q</kbd>/<kbd>E</kbd> down/up, <kbd>Shift</kbd> faster), orbit</td></tr>
       <tr><td>Drag · scroll · pinch</td><td>Look around · zoom (orbit and drone)</td></tr>
-      <tr><td>Tap or click a building</td><td>Information, focus the camera, or let the car drive you there by road</td></tr>
+      <tr><td>Tap or click a building</td><td>Information, focus the camera, or the way there: on foot, or by road</td></tr>
       <tr><td><kbd>M</kbd></td><td>Campus map with search</td></tr>
       <tr><td><kbd>T</kbd> · <kbd>P</kbd> · <kbd>N</kbd></td><td>Start/stop the guided tour · pause · skip to the next stop. Any driving key takes over.</td></tr>
-      <tr><td>Birdsong</td><td>Birdsong and wind in the woods, on or off. Separate from the engine sound</td></tr>
+      <tr><td>⋯ Sound</td><td>One switch and one volume for everything; birdsong can be silenced by itself. All sounds are made by the page, none is a recording</td></tr>
       <tr><td><kbd>F</kbd></td><td>Roads only / free roam (footpaths and lawns at walking pace)</td></tr>
       <tr><td><kbd>L</kbd></td><td>Change the light: morning to night in seven steps</td></tr>
       <tr><td><kbd>G</kbd></td><td>Visual effects: full, light or off (off is fastest)</td></tr>
@@ -305,7 +348,8 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
 <template id="tpl-start">
   <p class="eyebrow">Egham, Surrey · Campus drive</p>
   <h1>Royal<span class="line2">Holloway</span></h1>
-  <p class="lede">Drive round the Egham campus, built on surveyed ground from the campus map and national laser survey, with Founder's Building at its centre. Tap any building to learn about it, open the <b>Map</b> to search, or press <b>Auto tour</b>.</p>
+  <p class="lede">Drive round the Egham campus, built on surveyed ground from the campus map and national laser survey, with Founder's Building at its centre. Tap any building to learn about it, open the <b>Map</b> to search for a place and be shown the way, or press <b>Auto tour</b>.</p>
+  <div class="card-actions"><button class="btn small" data-act="wheel" type="button">Drive</button><button class="btn small" data-act="foot" type="button">Walk</button><button class="btn small ghost" data-act="tour" type="button">Auto tour</button></div>
   <p class="lede" style="font-size:13px;opacity:.85">An unofficial tribute by alumnus Alex Philip (MSc Information Security, 2022–2024). Not affiliated with or endorsed by Royal Holloway, University of London.</p>
 </template>
 

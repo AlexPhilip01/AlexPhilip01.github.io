@@ -1,0 +1,88 @@
+// The visitor's part in the campus: in the car or on foot, getting out and in, being shown the way, looking at things closely, parking and signalling.
+// main.js owns the scene and the page; this module owns what the visitor is doing.
+import { T, clamp, wrapAngle, pointInRing } from './util.js';
+import { Walker, buildVisitor } from './walk.js';
+import { Guide } from './guide.js';
+import { Signals, turning } from './ride.js';
+import { smoothPath } from './router.js';
+import { CLS } from './ground.js';
+
+export function buildPlay({ scene, driver, car, rig, tour, router, walk, grid, lc, terrain, stairs, under, bridge, env, phone, near, vehicles, landmarks, sound, say, onChange, onGuide }) {
+  const inCar = (x, z, m = 0) => { const dx = x - driver.x, dz = z - driver.z; if (dx * dx + dz * dz > 14) return false; const s = Math.sin(driver.h), c = Math.cos(driver.h); return Math.abs(dx * s + dz * c) < driver.len / 2 + m && Math.abs(dx * c - dz * s) < driver.wid / 2 - 0.05 + m; };
+  // two gates that people open for themselves (Phase 5B); a post in a 0.5 m square is only solid close to its middle
+  const wicket = [[200.6, -427.5], [268.2, 186.9]], hard = (x, z) => { const k = grid.idx(x, z); if (k < 0) return true; const v = grid.solid[k]; return v === 1 && !wicket.some(g => Math.hypot(x - g[0], z - g[1]) < 3.2); }, posts = (x, z) => { const k = grid.idx(x, z); if (k < 0 || grid.solid[k] !== 2 || grid.owner[k] >= 0) return false; const c = grid.cell, cx = grid.x0 + (k % grid.w + 0.5) * c, cz = grid.z0 + (Math.floor(k / grid.w) + 0.5) * c; return Math.hypot(x - cx, z - cz) < 0.29; };
+  const disc = (x, z) => { for (const p of close) if (Math.hypot(p.x - x, p.z - z) < 0.36) return [p.x, p.z, 0.36]; const c = grid.cell; let b = null, bd = 0.3; for (const a of [-c, 0, c]) for (const e of [-c, 0, c]) { const k = grid.idx(x + a, z + e); if (k < 0 || grid.solid[k] !== 2 || grid.owner[k] >= 0) continue; const cx = grid.x0 + (k % grid.w + 0.5) * c, cz = grid.z0 + (Math.floor(k / grid.w) + 0.5) * c, d = Math.hypot(x - cx, z - cz); if (d < bd) { bd = d; b = [cx, cz, 0.3]; } } return b; };
+  let close = []; const walker = new Walker({ disc, under, bridge, surface: (x, z) => stairs.surface(x, z), hard, posts, solid: (x, z) => hard(x, z) || posts(x, z), taken: (x, z, soft) => inCar(x, z, 0.1) || vehicles.hits(x, z) || !soft && close.some(p => Math.abs(p.x - x) < 0.34 && Math.abs(p.z - z) < 0.34 && Math.hypot(p.x - x, p.z - z) < 0.34) });
+  const visitor = buildVisitor(scene, phone), signals = new Signals(), S = { foot: false, stopping: false, boarding: null, run: false, auto: false, noSteps: false, inspecting: null, carMode: 'chase', footMode: 'walk', lamps: 'auto', parked: null, last: null };
+  const sees = (x0, z0) => (x, z) => { const L = Math.hypot(x - x0, z - z0); for (let s = 0.3; s < L; s += 0.3) if (hard(x0 + (x - x0) * s / L, z0 + (z - z0) * s / L)) return false; return true; };
+  const guide = new Guide(scene, (x, z, kd) => under && kd === 3 && under.inside(x, z) ? under.floor(x, z) : (kd === 4 && bridge && bridge.height(x, z)) || stairs.surface(x, z), { onState: st => { if (!st.active) { S.auto = false; if (st.why === 'arrived') arrived(st); } onGuide(st, S); } });
+
+  // ---------------------------------------------------------------- out of the car and into it
+  const door = side => { const s = Math.sin(driver.h), c = Math.cos(driver.h), r = (driver.wid / 2 + 0.42) * side; return [driver.x - c * r + s * 0.1, driver.z + s * r + c * 0.1]; }; // side 1: the driver's door, on the right
+  function getOut(then = null) { if (S.foot) { if (then) then(); return true; } S.then = then; if (tour.autopilot) tour.stop('out'); if (guide.active && guide.active.mode === 'drive') guide.stop(); S.stopping = true; return true; }
+  function stepOut() { // as soon as the car stands still
+    S.stopping = false; let at = null; for (const side of [1, -1]) { const p = door(side), ok = !hard(...p); const Y = walker.w.surface(...p); if (ok && Math.abs(Y - driver.y) < 0.6 && !vehicles.hits(...p)) { at = p; break; } }
+    walker.low = driver.low; if (!at) { walker.x = driver.x; walker.z = driver.z; at = walker.spot(driver.x, driver.z, { from: 1.4, to: 9 }); } if (!at) { say('There is no room to open the door here.'); return; }
+    S.carMode = rig.mode === 'driver' ? 'driver' : 'chase'; S.foot = true; walker.place(at[0], at[1], driver.h); if (driver.low) { walker.low = true; walker.wasIn = true; } sound.door('car'); rig.setMode(S.footMode, { force: true }); onChange(); const f = S.then; S.then = null; if (f) f();
+  }
+  function getIn(quick = false) { if (!S.foot || S.boarding) return false; const d = Math.hypot(walker.x - driver.x, walker.z - driver.z); if (!quick && d > 9) return false; S.auto = false; S.boarding = quick ? { t: 9 } : { t: 0 }; return true; }
+  function seated() { S.boarding = null; S.foot = false; S.stopping = false; visitor.hide(); walker.v = 0; if (guide.active && guide.active.mode === 'walk') guide.stop(); sound.door('car'); driver.gas = driver.stop = 0; rig.setMode(S.carMode, { force: true }); onChange(); }
+  // the car is brought to the nearest road, so that nobody has to walk back for it
+  function fetchCar() { const x = driver.x, z = driver.z, h = driver.h; driver.x = walker.x; driver.z = walker.z; driver.h = walker.h; driver.resetToRoad(); if (Math.hypot(driver.x - walker.x, driver.z - walker.z) < 2.6 || vehicles.hits(driver.x, driver.z)) { for (const k of [6, -6, 12, -12]) { const X = driver.x + Math.sin(driver.h) * k, Z = driver.z + Math.cos(driver.h) * k; if (!driver.blockedAt(X, Z, driver.h) && !vehicles.hits(X, Z)) { driver.place(X, Z, driver.h); break; } } } if (Math.hypot(driver.x - walker.x, driver.z - walker.z) > 220) { driver.place(x, z, h); return null; } return Math.hypot(driver.x - walker.x, driver.z - walker.z); }
+  // stand somewhere at once: beside a place, on a path if there is one
+  function standAt(x, z, face = null) { const r = walk.nearest(x, z), s = (r && r.d < 25 ? walker.spot(r.x, r.z, { to: 12 }) : null) || walker.spot(x, z, { to: 40 }); if (!s) return false; if (!S.foot) { S.carMode = rig.mode === 'driver' ? 'driver' : 'chase'; S.foot = true; } S.boarding = null; S.auto = false; walker.place(s[0], s[1], face ? Math.atan2(face[0] - s[0], face[1] - s[1]) : walker.h); rig.setMode(S.footMode, { force: true }); onChange(); return true; }
+
+  // ---------------------------------------------------------------- being shown the way
+  const target = g => ({ building: g.building, x: g.x, z: g.z });
+  const planWalk = g => (x, z) => { const r = walk.route(x, z, target(g), { steps: !S.noSteps, ok: sees(x, z) }); return r && r.pts.length > 1 ? r : S.noSteps ? null : r; };
+  const speed = (x, z) => driver.onA30(x, z) ? 13.5 : 7.2, planDrive = g => (x, z) => { const goal = router.nearestClear(g.x, g.z, grid, 4, [x, z]), r = router.route(x, z, goal[0], goal[1], driver.h); if (!r || r.pts.length < 2) return null; const pts = tour.junction ? smoothPath(tour.junction.reroute(r.pts).pts, 2) : smoothPath(r.pts, 2); let sec = 8; for (let i = 1; i < pts.length; i++) sec += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]) / speed(...pts[i]); return { pts, seconds: sec, short: Math.hypot(goal[0] - g.x, goal[1] - g.z) }; };
+  const from = () => S.foot ? walker : driver;
+  function estimate(g) { const m = from(), len = p => p.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0), w = planWalk(g)(m.x, m.z), d = planDrive(g)(driver.x, driver.z); return { walk: w && { metres: w.metres, seconds: w.seconds, steps: w.steps }, drive: d && { metres: len(d.pts), seconds: d.seconds, short: d.short } }; }
+  function lead(g, mode) {
+    if (tour.active || tour.autopilot) tour.stop('guide'); if (S.inspecting) leave(); S.last = null;
+    if (mode === 'walk') { if (!S.foot) { getOut(() => lead(g, 'walk')); return true; } const plan = planWalk(g), line = plan(walker.x, walker.z); if (!line || line.pts.length < 2) return false; S.auto = false; guide.start({ mode, name: g.name, plan, goal: g, line }); return true; }
+    const plan = planDrive(g), line = plan(driver.x, driver.z); if (!line) return false; if (S.foot) getIn(true); guide.start({ mode, name: g.name, plan, goal: g, line, side: () => -1.35 }); S.pending = null; return true;
+  }
+  function arrived(st) { const g = S.goal = st.goal || null; void g; }
+  const noSteps = v => { S.noSteps = v; const A = guide.active; if (A && A.mode === 'walk') { const l = A.plan(walker.x, walker.z); if (l) { guide.take(l); guide.emit(); } else { S.noSteps = !v; return false; } } return true; };
+
+  // ---------------------------------------------------------------- a closer look
+  function inspect(l) { S.back = rig.mode === 'orbit' ? (S.foot ? S.footMode : S.carMode) : rig.mode; S.inspecting = l; rig.inspect(l, l.y !== undefined ? l.y : terrain.surface(l.at[0], l.at[1])); onChange(); }
+  function leave() { if (!S.inspecting) return; S.inspecting = null; rig.setMode(S.back || (S.foot ? S.footMode : S.carMode), { force: true }); onChange(); }
+  const landmark = () => { const m = from(); let b = null, bd = 1; for (const l of landmarks) { const d = Math.hypot(l.at[0] - m.x, l.at[1] - m.z) / (S.foot ? l.r : l.r + 6); if (d < bd) { bd = d; b = l; } } return b; };
+
+  // ---------------------------------------------------------------- each frame
+  const mover = { foot: true, wid: 0.5 }; let tick = 0, was = false, wrong = 0, told = -99, time = 0, stood = 0;
+  // walking by itself: where something stands in the way, look for the nearest direction that is free for a metre or so, and keep to it for a moment
+  let held = 0, way = null, turnSide = 1; function steer(want, dt) { held = walker.v < 0.45 ? held + dt : 0; if (way) { way.t -= dt; if (way.t <= 0) way = null; } if (!way && held > 0.3) { held = 0; for (const o of [0.5, -0.5, 0.9, -0.9, 1.3, -1.3, 1.7, -1.7, 2.2, -2.2, 2.8].map(v => v * turnSide)) { const h = want + o; let ok = true; for (let m = 0.12; m < 1.15 && ok; m += 0.12) { const X = walker.x + Math.sin(h) * m, Z = walker.z + Math.cos(h) * m; ok = walker.clear(X, Z) && !walker.w.taken(X, Z, true) && Math.abs(walker.ground(X, Z) - walker.y) < 0.3 + m * 0.6; } if (ok) { way = { h, t: 0.55 }; break; } } } return way ? way.h : want; }
+  function onFoot(dt, k, dead) {
+    close = near(walker.x, walker.z, 5); const eyes = rig.mode === 'eyes', active = rig.mode === 'walk' || eyes; let f = 0, s = 0, run = !!k.shift || S.run;
+    if (S.boarding) { const b = S.boarding, p = door(1), q = door(-1), t = Math.hypot(p[0] - walker.x, p[1] - walker.z) <= Math.hypot(q[0] - walker.x, q[1] - walker.z) + 1.5 ? p : q; b.t += dt; const dx = t[0] - walker.x, dz = t[1] - walker.z, d = Math.hypot(dx, dz); if (d < 0.35 || b.t > 4.5 || (b.t > 0.6 && walker.bump > 0 && d < 2.4)) { seated(); return; } const a = wrapAngle(Math.atan2(dx, dz) - walker.view); f = Math.cos(a) * Math.min(1, d); s = -Math.sin(a) * Math.min(1, d); run = d > 4; }
+    else if (active && !dead) {
+      f = (k.up ? 1 : 0) - (k.down ? 1 : 0); s = (k.right ? 1 : 0) - (k.left ? 1 : 0); if (eyes && k.arrows && s) { walker.view = wrapAngle(walker.view - s * dt * 1.9); s = 0; } // through the visitor's eyes the arrows turn, A and D step sideways
+      if (f || s) { if (S.auto) { S.auto = false; guide.emit(); } if (S.inspecting) leave(); }
+      else if (S.auto && guide.active && guide.active.mode === 'walk') { const A = guide.active, q = guide.at(Math.min(A.total, A.s + 1.1 + walker.v * 0.35)), ahead = Math.atan2(q[0] - walker.x, q[1] - walker.z), a = wrapAngle(steer(ahead, dt) - walker.view); f = Math.cos(a); s = -Math.sin(a); if (eyes) walker.view = wrapAngle(walker.view + clamp(a, -1.5, 1.5) * dt * 3); stood = walker.v < 0.15 ? stood + dt : 0; if (stood > 1.6) { stood = 0; const l = A.plan(walker.x, walker.z); if (l) { turnSide = -turnSide; guide.take(l); A.nudge = (A.nudge || 0) + 1; if (A.nudge > 4) { S.auto = false; say('The way is blocked just here. Walk on yourself for a few steps.'); } } } }
+    }
+    walker.update(dt, { f, s, run, eyes: eyes && !S.boarding });
+    if (vehicles.hits(walker.x, walker.z)) { const p = walker.spot(walker.x, walker.z, { from: 0.8, to: 8 }); if (p) { const v = walker.view; walker.place(p[0], p[1], walker.h); walker.view = v; say('You step out of the way.'); } } // somebody who walks out too close for a vehicle to stop
+  }
+  function update(dt, k, { auto = null, dead = false } = {}) {
+    time += dt; if (S.stopping && Math.abs(driver.v) < 0.12) stepOut(); if (S.foot) onFoot(dt, k, dead);
+    if (S.foot && rig.mode !== 'eyes' && !(rig.mode === 'walk' && rig.foot.d < 0.55)) visitor.pose(walker, dt); else visitor.hide();
+    // indicators: by hand, or by the autopilot from the way ahead
+    const fl = auto && auto.steer !== undefined ? (tour.autopilot ? tour.autopilot.follow : tour.follow) : null; let want = null; if (fl) { if ((tick -= dt) <= 0) { tick = 0.2; const c = fl.cum, at = s => { let i = fl.i; while (i > 0 && c[i] > s) i--; while (i < c.length - 2 && c[i + 1] < s) i++; const a = fl.pts[i], b = fl.pts[Math.min(fl.pts.length - 1, i + 1)]; return [a[0], a[1], Math.atan2(b[0] - a[0], b[1] - a[1])]; }; const t = turning(at, c[fl.i], 5, Math.abs(driver.v)); if (t) { S.sig = t; S.sigT = 0.9; } else if ((S.sigT = (S.sigT || 0) - 0.2) <= 0) S.sig = 0; } want = S.sig || 0; }
+    signals.update(dt, driver.turned || 0, driver.steer, want); const l = signals.left, r = signals.right; car.indicate(l, r); if ((l || r) !== was) { was = l || r; if (!S.foot) sound.tick(was); }
+    if (driver.kerb > 0.15 && !S.foot) sound.thump(driver.kerb);
+    // keep left: said once in a while, and only on a road wide enough for two
+    if (!S.foot && !auto && driver.v > 3) { if ((S.sideT = (S.sideT || 0) - dt) <= 0) { S.sideT = 0.3; const q = router.nearest(driver.x, driver.z), e = q && router.edges[q.edge]; let bad = false; if (e && !router.dir[q.edge] && e[3] >= 5.4) { const [ax, az] = e[4][q.seg], [bx, bz] = e[4][q.seg + 1], L = Math.hypot(bx - ax, bz - az) || 1, ux = (bx - ax) / L, uz = (bz - az) / L, al = ux * Math.sin(driver.h) + uz * Math.cos(driver.h), right = ((driver.x - q.x) * -Math.cos(driver.h) + (driver.z - q.z) * Math.sin(driver.h)); bad = Math.abs(al) > 0.9 && right > 0.7 && right < e[3] / 2 + 0.5; } wrong = bad ? wrong + 0.3 : 0; if (wrong > 2.4 && time - told > 25) { told = time; wrong = 0; S.keepLeft = (S.keepLeft || 0) + 1; say('Keep left: traffic here drives on the left.'); } } } else wrong = 0;
+    parking(dt); guide.update(dt, from());
+  }
+  // standing in a bay or in a car park
+  let pt = 0; function parking(dt) { if (S.foot || tour.active || tour.autopilot) return; pt -= dt; if (pt > 0) return; pt = 0.4; if (Math.abs(driver.v) > 0.15) { if (Math.abs(driver.v) > 1) S.parked = null; return; } if (S.parked || driver.gas > 0.05) return; const p = parkedAt(driver.x, driver.z, driver.h); if (p) { S.parked = p; say((p.bay ? (p.straight ? 'Parked in a bay' : 'In a bay, but not straight') : 'Parked') + (p.name ? ', car park ' + p.name : '') + '. Press X to get out.'); } }
+  const bays = (env.bays || []).map(b => [b[0], b[1], b[2]]), parks = (env.parking_signs || []).map(p => ({ x: p[0], z: p[1], name: p[3] }));
+  function parkedAt(x, z, h) { let b = null, bd = 1.5; for (const q of bays) { const d = Math.hypot(q[0] - x, q[1] - z); if (d < bd) { bd = d; b = q; } } const near_ = parks.map(p => [Math.hypot(p.x - x, p.z - z), p]).sort((p, q) => p[0] - q[0])[0], name = near_ && near_[0] < 60 ? near_[1].name : null, e = router.nearest(x, z); if (b) { const a = Math.abs(wrapAngle((h - b[2]) * 2)) / 2; return { bay: true, straight: Math.min(a, Math.abs(Math.PI / 2 - a)) < 0.2, name }; } if (name && e && e.d > 3.2 && lc.at(x, z) === CLS.ROAD) return { bay: false, name }; return null; }
+  void T; void pointInRing;
+  return { S, walker, visitor, guide, signals, landmarks, getOut, getIn, stepOut, seated, fetchCar, standAt, lead, estimate, inspect, leave, landmark, noSteps, update, parkedAt, inCar, hard, get foot() { return S.foot; }, get me() { return from(); },
+    get mover() { mover.x = walker.x; mover.z = walker.z; mover.h = walker.h; mover.v = walker.v; return mover; }, onRoad: () => S.foot && [[0, 0], [0.8, 0], [-0.8, 0], [0, 0.8], [0, -0.8]].some(([a, b]) => lc.at(walker.x + a, walker.z + b) === CLS.ROAD) && !walker.low ? [{ x: walker.x, z: walker.z, h: walker.h, person: walker }] : [],
+    lamps(night) { return S.lamps === 'on' ? Math.max(night, 0.75) : S.lamps === 'off' ? 0 : night; } };
+}

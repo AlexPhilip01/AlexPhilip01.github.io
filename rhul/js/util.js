@@ -15,7 +15,8 @@ export async function dataFile(base, name) {
   }
   throw err;
 }
-export const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
+// the next frame, or a tenth of a second if the window is not being drawn just now (another tab in front, the display asleep): loading must not stop for that
+export const nextFrame = () => new Promise(r => { let done = false; const go = () => { if (!done) { done = true; r(); } }; requestAnimationFrame(go); setTimeout(go, 100); });
 
 export function mulberry32(a) {
   return function () {
