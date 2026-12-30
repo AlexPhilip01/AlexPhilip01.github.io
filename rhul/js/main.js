@@ -1,5 +1,4 @@
 // RHUL Campus Drive: entry point. Builds the scene from rhul/data/campus.json and runs the app loop.
-import { cacheLayouts } from './glcache.js';
 import { dataFile, T, clamp, distToSegment, nextFrame, ringCentroid, pointInPoly, ringArea, flatten } from './util.js';
 import * as MT from './materials.js';
 import { makeLandcover, buildGround, buildKerbs, buildIronwork, buildMarkings, buildPonds, CLS } from './ground.js';
@@ -69,7 +68,6 @@ async function main() {
   let renderer;
   try { renderer = new T.WebGLRenderer({ canvas, antialias: isPhone, powerPreference: 'high-performance', preserveDrawingBuffer: /[?&]capture/.test(location.search) }); }
   catch (e) { document.body.classList.add('no-webgl'); fail('Your browser could not start WebGL, which this 3D campus needs.'); return; }
-  if (!/[?&]nocache/.test(location.search)) cacheLayouts(renderer.getContext());
   const maxPR = Math.min(devicePixelRatio || 1, 2);
   let pr = isPhone ? Math.min(maxPR, 1.5) : maxPR;
   renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false);
