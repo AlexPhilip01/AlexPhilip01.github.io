@@ -181,6 +181,8 @@ for l in links: join(('n', l['n']), l['node'], l['m'], 'link')
 for d in dests:
     if 'joins' in d: join(d['k'], d['joins'], d['m'], 'approach', None, 0)
 # open squares are mapped as outlines: people cross them. The corners, the paths that meet the edge and the doors on it are joined where the straight line is clear
+# places in the squares where the scene has something solid that no map names (planters, seats): found by tests/walkways.js
+KNOWN = [(211.2, -28.3), (-80.5, -100.6)]
 AREAS = {}
 for i, e in enumerate(edges): AREAS.setdefault(e['way'], []).append(i)
 for w, ii in AREAS.items():
@@ -191,7 +193,7 @@ for w, ii in AREAS.items():
     for x_, a in enumerate(keys):
         for b in keys[x_ + 1:]:
             g = LineString([P_[a], P_[b]])
-            if .3 < g.length < 90 and pg.contains(g) and not any(BL[int(m)][1].distance(g) < .4 for m in bt.query(g.buffer(.4))) and not any(BAR[int(m)][1].distance(g) < .4 for m in bar.query(g.buffer(.4))): join(a, b, g.length, 'square', w)
+            if .3 < g.length < 90 and pg.contains(g) and not any(g.distance(Point(q)) < 1.3 for q in KNOWN) and not any(BL[int(m)][1].distance(g) < .4 for m in bt.query(g.buffer(.4))) and not any(BAR[int(m)][1].distance(g) < .4 for m in bar.query(g.buffer(.4))): join(a, b, g.length, 'square', w)
 def routes(s, steps=True, road=1.35, flat=None):
     dist, prev, q = {s: 0}, {}, [(0, 0, s)]; n = 0
     while q:

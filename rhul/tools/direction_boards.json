@@ -15,14 +15,6 @@
      "steps": false
     },
     {
-     "t": "Egham Hill bus stops",
-     "m": 161,
-     "min": 2,
-     "to": "Bus stop, Royal Holloway College at (-214, -138)",
-     "dir": 134.3,
-     "steps": false
-    },
-    {
      "t": "Windsor Building",
      "m": 190,
      "min": 2,
@@ -55,20 +47,28 @@
      "steps": false
     },
     {
-     "t": "Horton Building",
-     "m": 325,
-     "min": 4,
-     "to": "Horton Building, Main entrance",
-     "dir": 134.3,
-     "steps": false
-    },
-    {
      "t": "The Hub",
      "m": 589,
      "min": 7,
      "to": "The Hub, Main entrance",
      "dir": 134.3,
      "steps": true
+    },
+    {
+     "t": "Egham Hill bus stops",
+     "m": 71,
+     "min": 1,
+     "to": "Bus stop, Royal Holloway College at (-214, -138)",
+     "dir": 314.3,
+     "steps": false
+    },
+    {
+     "t": "George Eliot Reception",
+     "m": 260,
+     "min": 3,
+     "to": "George Eliot Centre and George Eliot, Block E, Main entrance and reception",
+     "dir": 314.3,
+     "steps": false
     }
    ]
   },
@@ -88,10 +88,10 @@
     },
     {
      "t": "Egham Hill bus stops",
-     "m": 169,
-     "min": 2,
+     "m": 63,
+     "min": 1,
      "to": "Bus stop, Royal Holloway College at (-214, -138)",
-     "dir": 134.3,
+     "dir": 315.1,
      "steps": false
     },
     {
@@ -119,18 +119,18 @@
      "steps": false
     },
     {
+     "t": "George Eliot Reception",
+     "m": 253,
+     "min": 3,
+     "to": "George Eliot Centre and George Eliot, Block E, Main entrance and reception",
+     "dir": 315.1,
+     "steps": false
+    },
+    {
      "t": "Moore Building",
      "m": 255,
      "min": 3,
      "to": "Moore Building, Main entrance",
-     "dir": 335.3,
-     "steps": false
-    },
-    {
-     "t": "Horton Building",
-     "m": 329,
-     "min": 4,
-     "to": "Horton Building, Main entrance",
      "dir": 335.3,
      "steps": false
     },
@@ -160,10 +160,10 @@
     },
     {
      "t": "Egham Hill bus stops",
-     "m": 180,
+     "m": 120,
      "min": 2,
      "to": "Bus stop, Royal Holloway College at (-214, -138)",
-     "dir": 225.3,
+     "dir": 249.4,
      "steps": false
     },
     {
@@ -247,14 +247,6 @@
      "steps": true
     },
     {
-     "t": "Egham Hill bus stops",
-     "m": 186,
-     "min": 2,
-     "to": "Bus stop, Royal Holloway College at (-214, -138)",
-     "dir": 96.5,
-     "steps": false
-    },
-    {
      "t": "Computer Centre",
      "m": 188,
      "min": 2,
@@ -285,6 +277,14 @@
      "to": "The Hub, Main entrance",
      "dir": 92.0,
      "steps": true
+    },
+    {
+     "t": "Egham Hill bus stops",
+     "m": 100,
+     "min": 1,
+     "to": "Bus stop, Royal Holloway College at (-214, -138)",
+     "dir": 274.1,
+     "steps": false
     }
    ]
   },
@@ -328,7 +328,7 @@
     },
     {
      "t": "Egham Hill bus stops",
-     "m": 415,
+     "m": 393,
      "min": 5,
      "to": "Bus stop, Royal Holloway College at (-214, -138)",
      "dir": 357.9,
@@ -368,11 +368,11 @@
    "arms": [
     {
      "t": "Windsor Building",
-     "m": 83,
+     "m": 82,
      "min": 1,
      "to": "Windsor Building, Main entrance",
      "dir": 212.3,
-     "steps": true
+     "steps": false
     },
     {
      "t": "Library, Davison Building",

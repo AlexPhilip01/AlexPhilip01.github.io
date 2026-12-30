@@ -5489,10 +5489,10 @@ null,
 -82.9
 ],
 "building": "davison",
-"m_gate": 274,
-"road_m": 70,
+"m_gate": 223,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 318
+"m_no_steps": 232
 },
 {
 "name": "Davison Building, Second entrance",
@@ -5509,10 +5509,10 @@ null,
 -117.2
 ],
 "building": "davison",
-"m_gate": 314,
+"m_gate": 284,
 "road_m": 70,
 "steps": false,
-"m_no_steps": 314
+"m_no_steps": 284
 },
 {
 "name": "Windsor Building, Main entrance",
@@ -5529,10 +5529,10 @@ null,
 -97.9
 ],
 "building": "windsor",
-"m_gate": 254,
-"road_m": 70,
+"m_gate": 206,
+"road_m": 7,
 "steps": false,
-"m_no_steps": 254
+"m_no_steps": 206
 },
 {
 "name": "Windsor Building, Main entrance, second doors",
@@ -5549,10 +5549,10 @@ null,
 -101.8
 ],
 "building": "windsor",
-"m_gate": 265,
-"road_m": 70,
-"steps": true,
-"m_no_steps": 321
+"m_gate": 215,
+"road_m": 7,
+"steps": false,
+"m_no_steps": 215
 },
 {
 "name": "Shilling Building, Main entrance",
@@ -5569,10 +5569,10 @@ null,
 -129.4
 ],
 "building": "shilling",
-"m_gate": 656,
-"road_m": 70,
+"m_gate": 606,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 667
+"m_no_steps": 637
 },
 {
 "name": "Bedford Building, Main entrance",
@@ -5589,10 +5589,10 @@ null,
 -156.6
 ],
 "building": "bedford",
-"m_gate": 430,
+"m_gate": 400,
 "road_m": 7,
 "steps": true,
-"m_no_steps": 437
+"m_no_steps": 406
 },
 {
 "name": "Bedford Building, Second entrance",
@@ -5609,7 +5609,7 @@ null,
 -122.8
 ],
 "building": "bedford",
-"m_gate": 410,
+"m_gate": 380,
 "road_m": 41,
 "steps": true,
 "m_no_steps": null
@@ -5629,10 +5629,10 @@ null,
 -182.7
 ],
 "building": "bourne",
-"m_gate": 463,
+"m_gate": 433,
 "road_m": 7,
 "steps": true,
-"m_no_steps": 470
+"m_no_steps": 439
 },
 {
 "name": "Bourne Building, East entrance",
@@ -5649,10 +5649,10 @@ null,
 -166.6
 ],
 "building": "bourne",
-"m_gate": 652,
+"m_gate": 621,
 "road_m": 47,
 "steps": true,
-"m_no_steps": 679
+"m_no_steps": 649
 },
 {
 "name": "McCrea Building, Right wing entrance",
@@ -5669,7 +5669,7 @@ null,
 -169.4
 ],
 "building": "mccrea",
-"m_gate": 323,
+"m_gate": 293,
 "road_m": 39,
 "steps": true,
 "m_no_steps": null
@@ -5689,7 +5689,7 @@ null,
 -165.8
 ],
 "building": "mccrea",
-"m_gate": 328,
+"m_gate": 298,
 "road_m": 39,
 "steps": true,
 "m_no_steps": null
@@ -5709,10 +5709,10 @@ null,
 -196.4
 ],
 "building": "moore",
-"m_gate": 297,
+"m_gate": 266,
 "road_m": 7,
 "steps": false,
-"m_no_steps": 297
+"m_no_steps": 266
 },
 {
 "name": "Moore Annexe, Main entrance",
@@ -5795,10 +5795,10 @@ null,
 -180.7
 ],
 "building": "computer-centre",
-"m_gate": 287,
+"m_gate": 256,
 "road_m": 7,
 "steps": false,
-"m_no_steps": 287
+"m_no_steps": 256
 },
 {
 "name": "Tolansky Lab, Front main entrance",
@@ -5815,10 +5815,10 @@ null,
 -240.7
 ],
 "building": "tolansky",
-"m_gate": 446,
+"m_gate": 416,
 "road_m": 7,
 "steps": false,
-"m_no_steps": 446
+"m_no_steps": 416
 },
 {
 "name": "Tolansky Lab, Rear entrance",
@@ -5835,10 +5835,10 @@ null,
 -234.3
 ],
 "building": "tolansky",
-"m_gate": 404,
+"m_gate": 374,
 "road_m": 7,
 "steps": false,
-"m_no_steps": 404
+"m_no_steps": 374
 },
 {
 "name": "Tolansky Lab, Side entrance",
@@ -5855,10 +5855,10 @@ null,
 -234.0
 ],
 "building": "tolansky",
-"m_gate": 516,
+"m_gate": 485,
 "road_m": 7,
 "steps": true,
-"m_no_steps": 523
+"m_no_steps": 492
 },
 {
 "name": "Wilson Lab, Front right entrance",
@@ -5875,10 +5875,10 @@ null,
 -247.4
 ],
 "building": "wilson",
-"m_gate": 454,
+"m_gate": 424,
 "road_m": 46,
 "steps": false,
-"m_no_steps": 454
+"m_no_steps": 424
 },
 {
 "name": "Wolfson Building, Main entrance",
@@ -5895,10 +5895,10 @@ null,
 -178.1
 ],
 "building": "wolfson",
-"m_gate": 632,
+"m_gate": 602,
 "road_m": 7,
 "steps": true,
-"m_no_steps": 659
+"m_no_steps": 629
 },
 {
 "name": "Wolfson Building, Staircase door",
@@ -5915,10 +5915,10 @@ null,
 -175.4
 ],
 "building": "wolfson",
-"m_gate": 639,
+"m_gate": 608,
 "road_m": 47,
 "steps": true,
-"m_no_steps": 666
+"m_no_steps": 636
 },
 {
 "name": "Queen's Building, Main entrance",
@@ -5935,10 +5935,10 @@ null,
 -207.1
 ],
 "building": "queens",
-"m_gate": 607,
+"m_gate": 576,
 "road_m": 7,
 "steps": true,
-"m_no_steps": 634
+"m_no_steps": 604
 },
 {
 "name": "Queen's Building, Rear entrance",
@@ -5955,10 +5955,10 @@ null,
 -182.7
 ],
 "building": "queens",
-"m_gate": 714,
+"m_gate": 679,
 "road_m": 7,
 "steps": true,
-"m_no_steps": 741
+"m_no_steps": 711
 },
 {
 "name": "International Building, Main entrance",
@@ -6001,10 +6001,10 @@ null,
 -289.7
 ],
 "building": "international",
-"m_gate": 446,
+"m_gate": 416,
 "road_m": 7,
 "steps": false,
-"m_no_steps": 446
+"m_no_steps": 416
 },
 {
 "name": "John Bowyer Building, Main entrance",
@@ -6021,10 +6021,10 @@ null,
 -131.5
 ],
 "building": "john-bowyer",
-"m_gate": 665,
-"road_m": 70,
+"m_gate": 615,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 676
+"m_no_steps": 646
 },
 {
 "name": "Munro Fox Lab, Main entrance",
@@ -6059,7 +6059,7 @@ null,
 -208.0
 ],
 "building": "munro-fox-lab",
-"m_gate": 633,
+"m_gate": 603,
 "road_m": 36,
 "steps": true,
 "m_no_steps": null
@@ -6079,10 +6079,10 @@ null,
 -274.0
 ],
 "building": "boilerhouse",
-"m_gate": 432,
+"m_gate": 402,
 "road_m": 20,
 "steps": true,
-"m_no_steps": 458
+"m_no_steps": 427
 },
 {
 "name": "Boilerhouse Cafe, Café entrance",
@@ -6099,10 +6099,10 @@ null,
 -280.1
 ],
 "building": "boilerhouse-2",
-"m_gate": 429,
+"m_gate": 398,
 "road_m": 17,
 "steps": true,
-"m_no_steps": 454
+"m_no_steps": 424
 },
 {
 "name": "Williams Building, Left entrance",
@@ -6251,10 +6251,10 @@ null,
 183.8
 ],
 "building": "sports",
-"m_gate": 941,
-"road_m": 102,
+"m_gate": 877,
+"road_m": 29,
 "steps": true,
-"m_no_steps": 1036
+"m_no_steps": 1005
 },
 {
 "name": "George Eliot Centre and George Eliot, Block E, Main entrance and reception",
@@ -6731,10 +6731,10 @@ null,
 -238.2
 ],
 "building": "service-2",
-"m_gate": 563,
+"m_gate": 532,
 "road_m": 7,
 "steps": true,
-"m_no_steps": 594
+"m_no_steps": 564
 },
 {
 "name": "service-4, Store doors",
@@ -6751,10 +6751,10 @@ null,
 -233.3
 ],
 "building": "service-4",
-"m_gate": 578,
+"m_gate": 548,
 "road_m": 9,
 "steps": true,
-"m_no_steps": 606
+"m_no_steps": 575
 },
 {
 "name": "The Hub, Main entrance",
@@ -6771,10 +6771,10 @@ null,
 -17.5
 ],
 "building": "hub",
-"m_gate": 654,
-"road_m": 70,
+"m_gate": 605,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 675
+"m_no_steps": 645
 },
 {
 "name": "The Hub, North entrance",
@@ -6791,8 +6791,8 @@ null,
 -25.2
 ],
 "building": "hub",
-"m_gate": 640,
-"road_m": 70,
+"m_gate": 591,
+"road_m": 7,
 "steps": true,
 "m_no_steps": null
 },
@@ -6811,10 +6811,10 @@ null,
 12.8
 ],
 "building": "hub",
-"m_gate": 772,
-"road_m": 118,
+"m_gate": 706,
+"road_m": 55,
 "steps": true,
-"m_no_steps": 891
+"m_no_steps": 860
 },
 {
 "name": "Medicine, Main entrance",
@@ -6831,10 +6831,10 @@ null,
 15.5
 ],
 "building": "hub-south",
-"m_gate": 673,
-"road_m": 111,
+"m_gate": 607,
+"road_m": 48,
 "steps": true,
-"m_no_steps": 684
+"m_no_steps": 654
 },
 {
 "name": "Jane Holloway Hall, Main entrance",
@@ -6851,10 +6851,10 @@ null,
 130.8
 ],
 "building": "B28",
-"m_gate": 432,
-"road_m": 89,
+"m_gate": 454,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 698
+"m_no_steps": 668
 },
 {
 "name": "Students' Union, Main entrance",
@@ -6871,10 +6871,10 @@ null,
 -293.8
 ],
 "building": "union",
-"m_gate": 460,
+"m_gate": 429,
 "road_m": 7,
 "steps": false,
-"m_no_steps": 460
+"m_no_steps": 429
 },
 {
 "name": "Students' Union, Second entrance",
@@ -6891,10 +6891,10 @@ null,
 -279.1
 ],
 "building": "union",
-"m_gate": 475,
+"m_gate": 445,
 "road_m": 7,
 "steps": false,
-"m_no_steps": 475
+"m_no_steps": 445
 },
 {
 "name": "The Packhorse, Front entrance",
@@ -6957,10 +6957,10 @@ null,
 174.5
 ],
 "building": "B64",
-"m_gate": 759,
-"road_m": 80,
+"m_gate": 696,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 843
+"m_no_steps": 812
 },
 {
 "name": "Gowar Hall, Staircase entrance",
@@ -6977,10 +6977,10 @@ null,
 159.4
 ],
 "building": "B64",
-"m_gate": 727,
-"road_m": 80,
+"m_gate": 664,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 811
+"m_no_steps": 781
 },
 {
 "name": "Gowar Hall, Staircase entrance",
@@ -6997,10 +6997,10 @@ null,
 160.1
 ],
 "building": "B64",
-"m_gate": 702,
-"road_m": 80,
+"m_gate": 639,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 786
+"m_no_steps": 756
 },
 {
 "name": "Gowar Hall, End entrance",
@@ -7017,10 +7017,10 @@ null,
 183.9
 ],
 "building": "B64",
-"m_gate": 773,
-"road_m": 80,
+"m_gate": 710,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 856
+"m_no_steps": 826
 },
 {
 "name": "Wedderburn Hall, Staircase entrance",
@@ -7037,10 +7037,10 @@ null,
 187.8
 ],
 "building": "B66",
-"m_gate": 727,
-"road_m": 80,
+"m_gate": 663,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 810
+"m_no_steps": 780
 },
 {
 "name": "Wedderburn Hall, Staircase entrance",
@@ -7057,10 +7057,10 @@ null,
 193.2
 ],
 "building": "B66",
-"m_gate": 784,
-"road_m": 105,
+"m_gate": 708,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 867
+"m_no_steps": 824
 },
 {
 "name": "Wedderburn Hall, Staircase entrance",
@@ -7077,10 +7077,10 @@ null,
 181.8
 ],
 "building": "B66",
-"m_gate": 698,
-"road_m": 80,
+"m_gate": 635,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 782
+"m_no_steps": 751
 },
 {
 "name": "Wedderburn Hall, Staircase entrance",
@@ -7097,10 +7097,10 @@ null,
 188.6
 ],
 "building": "B66",
-"m_gate": 764,
-"road_m": 80,
+"m_gate": 701,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 848
+"m_no_steps": 817
 },
 {
 "name": "Reid Hall, block 3, Block entrance",
@@ -7117,10 +7117,10 @@ null,
 -90.4
 ],
 "building": "reid-2",
-"m_gate": 650,
-"road_m": 70,
+"m_gate": 600,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 661
+"m_no_steps": 631
 },
 {
 "name": "Reid Hall, block 3, Block entrance",
@@ -7137,10 +7137,10 @@ null,
 -95.8
 ],
 "building": "reid-2",
-"m_gate": 662,
-"road_m": 70,
+"m_gate": 612,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 673
+"m_no_steps": 643
 },
 {
 "name": "Reid Hall, block 3, Block entrance",
@@ -7157,10 +7157,10 @@ null,
 -95.1
 ],
 "building": "reid-2",
-"m_gate": 677,
-"road_m": 70,
+"m_gate": 628,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 689
+"m_no_steps": 658
 },
 {
 "name": "Reid Hall, block 1, Block entrance",
@@ -7177,10 +7177,10 @@ null,
 -128.2
 ],
 "building": "reid-1",
-"m_gate": 738,
-"road_m": 91,
+"m_gate": 688,
+"road_m": 28,
 "steps": true,
-"m_no_steps": 749
+"m_no_steps": 719
 },
 {
 "name": "Reid Hall, block 2, Block entrance",
@@ -7197,10 +7197,10 @@ null,
 -93.7
 ],
 "building": "reid-3",
-"m_gate": 713,
-"road_m": 70,
+"m_gate": 664,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 724
+"m_no_steps": 694
 },
 {
 "name": "Butler Hall, Block entrance",
@@ -7217,10 +7217,10 @@ null,
 -47.4
 ],
 "building": "butler",
-"m_gate": 687,
-"road_m": 70,
+"m_gate": 637,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 698
+"m_no_steps": 667
 },
 {
 "name": "Butler Hall, Block entrance",
@@ -7237,10 +7237,10 @@ null,
 -46.7
 ],
 "building": "butler",
-"m_gate": 704,
-"road_m": 70,
+"m_gate": 655,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 715
+"m_no_steps": 685
 },
 {
 "name": "Butler Hall, Block entrance",
@@ -7257,10 +7257,10 @@ null,
 -43.2
 ],
 "building": "butler",
-"m_gate": 649,
-"road_m": 70,
+"m_gate": 599,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 660
+"m_no_steps": 630
 },
 {
 "name": "Tuke Hall, Block entrance",
@@ -7277,10 +7277,10 @@ null,
 -30.4
 ],
 "building": "tuke",
-"m_gate": 666,
-"road_m": 70,
+"m_gate": 616,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 677
+"m_no_steps": 647
 },
 {
 "name": "Tuke Hall, Block entrance",
@@ -7297,10 +7297,10 @@ null,
 -25.8
 ],
 "building": "tuke",
-"m_gate": 705,
-"road_m": 70,
+"m_gate": 655,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 716
+"m_no_steps": 685
 },
 {
 "name": "Williamson Hall, Block entrance",
@@ -7317,10 +7317,10 @@ null,
 -78.2
 ],
 "building": "williamson",
-"m_gate": 609,
-"road_m": 89,
+"m_gate": 559,
+"road_m": 26,
 "steps": true,
-"m_no_steps": 620
+"m_no_steps": 590
 },
 {
 "name": "Runnymede 1, Flat entrance",
@@ -7337,10 +7337,10 @@ null,
 20.6
 ],
 "building": "runnymede-4",
-"m_gate": 785,
-"road_m": 118,
+"m_gate": 736,
+"road_m": 54,
 "steps": true,
-"m_no_steps": 813
+"m_no_steps": 782
 },
 {
 "name": "Runnymede 1, Flat entrance",
@@ -7357,8 +7357,8 @@ null,
 -1.2
 ],
 "building": "runnymede-4",
-"m_gate": 780,
-"road_m": 84,
+"m_gate": 731,
+"road_m": 21,
 "steps": true,
 "m_no_steps": null
 },
@@ -7377,10 +7377,10 @@ null,
 -5.9
 ],
 "building": "runnymede-5",
-"m_gate": 770,
-"road_m": 70,
+"m_gate": 720,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 781
+"m_no_steps": 751
 },
 {
 "name": "Runnymede 1, Flat entrance",
@@ -7397,10 +7397,10 @@ null,
 15.6
 ],
 "building": "runnymede-5",
-"m_gate": 791,
-"road_m": 70,
+"m_gate": 741,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 802
+"m_no_steps": 771
 },
 {
 "name": "Runnymede 1, Flat entrance",
@@ -7417,8 +7417,8 @@ null,
 56.6
 ],
 "building": "runnymede-6",
-"m_gate": 793,
-"road_m": 80,
+"m_gate": 729,
+"road_m": 7,
 "steps": true,
 "m_no_steps": null
 },
@@ -7437,8 +7437,8 @@ null,
 41.0
 ],
 "building": "runnymede-6",
-"m_gate": 772,
-"road_m": 118,
+"m_gate": 723,
+"road_m": 54,
 "steps": true,
 "m_no_steps": null
 },
@@ -7457,10 +7457,10 @@ null,
 45.1
 ],
 "building": "runnymede-7",
-"m_gate": 827,
-"road_m": 73,
+"m_gate": 777,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 838
+"m_no_steps": 808
 },
 {
 "name": "Runnymede 1, Flat entrance",
@@ -7477,10 +7477,10 @@ null,
 58.9
 ],
 "building": "runnymede-7",
-"m_gate": 819,
-"road_m": 80,
+"m_gate": 756,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 859
+"m_no_steps": 828
 },
 {
 "name": "Runnymede 2, Block Y, Main entrance",
@@ -7497,10 +7497,10 @@ null,
 -122.5
 ],
 "building": "runnymede-1",
-"m_gate": 826,
-"road_m": 88,
+"m_gate": 776,
+"road_m": 25,
 "steps": true,
-"m_no_steps": 837
+"m_no_steps": 807
 },
 {
 "name": "Runnymede 2, Block W, Main entrance",
@@ -7517,10 +7517,10 @@ null,
 -73.9
 ],
 "building": "runnymede-2",
-"m_gate": 762,
-"road_m": 88,
+"m_gate": 712,
+"road_m": 25,
 "steps": true,
-"m_no_steps": 773
+"m_no_steps": 743
 },
 {
 "name": "Runnymede 2, Block V, Main entrance",
@@ -7537,10 +7537,10 @@ null,
 -35.8
 ],
 "building": "runnymede-3",
-"m_gate": 743,
-"road_m": 70,
+"m_gate": 694,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 755
+"m_no_steps": 724
 },
 {
 "name": "Runnymede 2, Block X, Main entrance",
@@ -7557,10 +7557,10 @@ null,
 -112.0
 ],
 "building": "runnymede-8",
-"m_gate": 827,
-"road_m": 88,
+"m_gate": 777,
+"road_m": 25,
 "steps": true,
-"m_no_steps": 838
+"m_no_steps": 808
 },
 {
 "name": "Highfield Court, Block entrance",
@@ -8009,10 +8009,10 @@ null,
 -193.7
 ],
 "building": "horton",
-"m_gate": 371,
+"m_gate": 341,
 "road_m": 7,
 "steps": false,
-"m_no_steps": 371
+"m_no_steps": 341
 },
 {
 "name": "Arts Building, Entrance",
@@ -8029,10 +8029,10 @@ null,
 -121.7
 ],
 "building": "arts",
-"m_gate": 327,
+"m_gate": 296,
 "road_m": 39,
 "steps": false,
-"m_no_steps": 327
+"m_no_steps": 296
 },
 {
 "name": "Arts Building, Second entrance",
@@ -8049,10 +8049,10 @@ null,
 -132.2
 ],
 "building": "arts",
-"m_gate": 303,
+"m_gate": 272,
 "road_m": 39,
 "steps": false,
-"m_no_steps": 303
+"m_no_steps": 272
 },
 {
 "name": "Arts Annexe, Entrance",
@@ -8069,10 +8069,10 @@ null,
 -144.1
 ],
 "building": "arts-annexe",
-"m_gate": 288,
+"m_gate": 258,
 "road_m": 39,
 "steps": false,
-"m_no_steps": 288
+"m_no_steps": 258
 },
 {
 "name": "Arts Annexe, Second entrance",
@@ -8089,10 +8089,10 @@ null,
 -159.8
 ],
 "building": "arts-annexe",
-"m_gate": 307,
+"m_gate": 277,
 "road_m": 39,
 "steps": false,
-"m_no_steps": 307
+"m_no_steps": 277
 },
 {
 "name": "Estates, Entrance",
@@ -8123,10 +8123,10 @@ null,
 -391.9
 ],
 "building": "estates",
-"m_gate": 660,
+"m_gate": 629,
 "road_m": 68,
 "steps": false,
-"m_no_steps": 660
+"m_no_steps": 629
 },
 {
 "name": "Founder's Building, north gate",
@@ -8143,10 +8143,10 @@ null,
 -58.6
 ],
 "building": "B25",
-"m_gate": 116,
-"road_m": 80,
+"m_gate": 91,
+"road_m": 7,
 "steps": false,
-"m_no_steps": 116
+"m_no_steps": 91
 },
 {
 "name": "Founder's Building, south gate",
@@ -8163,10 +8163,10 @@ null,
 49.6
 ],
 "building": "B25",
-"m_gate": 375,
-"road_m": 89,
+"m_gate": 331,
+"road_m": 7,
 "steps": false,
-"m_no_steps": 375
+"m_no_steps": 331
 },
 {
 "name": "Wetton's Annexe (no door known)",
@@ -8343,10 +8343,10 @@ null,
 -7.5
 ],
 "building": "B57",
-"m_gate": 810,
-"road_m": 70,
+"m_gate": 761,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 928
+"m_no_steps": 898
 },
 {
 "name": "B59 (no door known)",
@@ -8363,10 +8363,10 @@ null,
 -6.0
 ],
 "building": "B59",
-"m_gate": 847,
-"road_m": 70,
+"m_gate": 797,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 965
+"m_no_steps": 934
 },
 {
 "name": "Lamarr Lab (no door known)",
@@ -8383,10 +8383,10 @@ null,
 -127.3
 ],
 "building": "lamarr",
-"m_gate": 377,
+"m_gate": 346,
 "road_m": 39,
 "steps": false,
-"m_no_steps": 377
+"m_no_steps": 346
 },
 {
 "name": "Munro Fox (no door known)",
@@ -8396,14 +8396,14 @@ null,
 -207.1
 ],
 "by": "path",
-"m": 3.5,
-"paved": 0.83,
+"m": 0.8,
+"paved": 0.0,
 "to": [
-105.5,
+108.9,
 -207.9
 ],
 "building": "munro-fox",
-"m_gate": 510,
+"m_gate": 480,
 "road_m": 7,
 "steps": true,
 "m_no_steps": null
@@ -8436,10 +8436,10 @@ null,
 -93.8
 ],
 "building": "derbyshire",
-"m_gate": 608,
-"road_m": 70,
+"m_gate": 559,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 619
+"m_no_steps": 589
 },
 {
 "name": "Physics Department Workshop (no door known)",
@@ -8456,10 +8456,10 @@ null,
 -280.0
 ],
 "building": "n01",
-"m_gate": 458,
+"m_gate": 427,
 "road_m": 7,
 "steps": false,
-"m_no_steps": 458
+"m_no_steps": 427
 },
 {
 "name": "Futures Studio (no door known)",
@@ -8476,10 +8476,10 @@ null,
 -363.0
 ],
 "building": "futures",
-"m_gate": 560,
+"m_gate": 530,
 "road_m": 61,
 "steps": false,
-"m_no_steps": 560
+"m_no_steps": 530
 },
 {
 "name": "Omnidrome Research & Innovation Centre (no door known)",
@@ -8496,10 +8496,10 @@ null,
 -369.2
 ],
 "building": "omnidrome",
-"m_gate": 725,
+"m_gate": 695,
 "road_m": 114,
 "steps": false,
-"m_no_steps": 725
+"m_no_steps": 695
 },
 {
 "name": "Chestnuts (no door known)",
@@ -8556,10 +8556,10 @@ null,
 25.8
 ],
 "building": "hub-east",
-"m_gate": 720,
-"road_m": 118,
+"m_gate": 654,
+"road_m": 55,
 "steps": true,
-"m_no_steps": 902
+"m_no_steps": 871
 },
 {
 "name": "Gym (no door known)",
@@ -8576,10 +8576,10 @@ null,
 148.2
 ],
 "building": "gym",
-"m_gate": 880,
-"road_m": 102,
+"m_gate": 816,
+"road_m": 29,
 "steps": true,
-"m_no_steps": 975
+"m_no_steps": 944
 },
 {
 "name": "sports-1 (no door known)",
@@ -8596,10 +8596,10 @@ null,
 66.1
 ],
 "building": "sports-1",
-"m_gate": 929,
-"road_m": 117,
+"m_gate": 879,
+"road_m": 54,
 "steps": true,
-"m_no_steps": 1029
+"m_no_steps": 999
 },
 {
 "name": "sports-2 (no door known)",
@@ -8616,10 +8616,10 @@ null,
 77.7
 ],
 "building": "sports-2",
-"m_gate": 941,
-"road_m": 117,
+"m_gate": 891,
+"road_m": 54,
 "steps": true,
-"m_no_steps": 1042
+"m_no_steps": 1011
 },
 {
 "name": "Changing Rooms (no door known)",
@@ -8636,10 +8636,10 @@ null,
 103.1
 ],
 "building": "sports-3",
-"m_gate": 925,
-"road_m": 112,
+"m_gate": 862,
+"road_m": 39,
 "steps": true,
-"m_no_steps": 971
+"m_no_steps": 941
 },
 {
 "name": "Greenhouses (no door known)",
@@ -8696,10 +8696,10 @@ null,
 -247.6
 ],
 "building": "service-3",
-"m_gate": 540,
+"m_gate": 510,
 "road_m": 7,
 "steps": true,
-"m_no_steps": 568
+"m_no_steps": 537
 },
 {
 "name": "service-5 (no door known)",
@@ -8716,10 +8716,10 @@ null,
 -188.3
 ],
 "building": "service-5",
-"m_gate": 469,
+"m_gate": 439,
 "road_m": 7,
 "steps": true,
-"m_no_steps": 476
+"m_no_steps": 446
 },
 {
 "name": "service-6 (no door known)",
@@ -8736,10 +8736,10 @@ null,
 -177.6
 ],
 "building": "service-6",
-"m_gate": 458,
+"m_gate": 428,
 "road_m": 7,
 "steps": true,
-"m_no_steps": 465
+"m_no_steps": 434
 },
 {
 "name": "service-7 (no door known)",
@@ -8756,10 +8756,10 @@ null,
 -87.1
 ],
 "building": "service-7",
-"m_gate": 687,
-"road_m": 70,
+"m_gate": 638,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 699
+"m_no_steps": 668
 },
 {
 "name": "Woodlands Cottage (no door known)",
@@ -8816,10 +8816,10 @@ null,
 -274.5
 ],
 "building": "boilerhouse-3",
-"m_gate": 436,
+"m_gate": 405,
 "road_m": 20,
 "steps": true,
-"m_no_steps": 461
+"m_no_steps": 431
 },
 {
 "name": "sports-2-2 (no door known)",
@@ -8836,10 +8836,10 @@ null,
 90.7
 ],
 "building": "sports-2-2",
-"m_gate": 937,
-"road_m": 125,
+"m_gate": 874,
+"road_m": 53,
 "steps": true,
-"m_no_steps": 983
+"m_no_steps": 953
 },
 {
 "name": "estates-2 (no door known)",
@@ -8889,10 +8889,10 @@ null,
 270.9,
 -388.8
 ],
-"m_gate": 705,
+"m_gate": 675,
 "road_m": 114,
 "steps": false,
-"m_no_steps": 705
+"m_no_steps": 675
 },
 {
 "name": "Car park 8",
@@ -8908,10 +8908,10 @@ null,
 363.0,
 3.4
 ],
-"m_gate": 797,
-"road_m": 70,
+"m_gate": 747,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 896
+"m_no_steps": 866
 },
 {
 "name": "Car park 14",
@@ -8946,10 +8946,10 @@ null,
 -350.2,
 24.4
 ],
-"m_gate": 185,
-"road_m": 181,
+"m_gate": 192,
+"road_m": 144,
 "steps": false,
-"m_no_steps": 185
+"m_no_steps": 192
 },
 {
 "name": "Car park 2",
@@ -8965,10 +8965,10 @@ null,
 49.1,
 -97.8
 ],
-"m_gate": 394,
+"m_gate": 363,
 "road_m": 69,
 "steps": false,
-"m_no_steps": 394
+"m_no_steps": 363
 },
 {
 "name": "Car park 6a",
@@ -8984,10 +8984,10 @@ null,
 241.1,
 -3.5
 ],
-"m_gate": 677,
-"road_m": 97,
+"m_gate": 628,
+"road_m": 34,
 "steps": true,
-"m_no_steps": 688
+"m_no_steps": 658
 },
 {
 "name": "Car park 3",
@@ -9003,10 +9003,10 @@ null,
 114.5,
 -337.6
 ],
-"m_gate": 517,
+"m_gate": 487,
 "road_m": 20,
 "steps": false,
-"m_no_steps": 517
+"m_no_steps": 487
 },
 {
 "name": "Car park 17",
@@ -9022,10 +9022,10 @@ null,
 356.4,
 206.9
 ],
-"m_gate": 893,
-"road_m": 130,
+"m_gate": 830,
+"road_m": 57,
 "steps": true,
-"m_no_steps": 1038
+"m_no_steps": 1007
 },
 {
 "name": "Car park 6",
@@ -9041,10 +9041,10 @@ null,
 183.1,
 -52.7
 ],
-"m_gate": 595,
-"road_m": 70,
+"m_gate": 546,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 607
+"m_no_steps": 576
 },
 {
 "name": "Car park 7",
@@ -9060,10 +9060,10 @@ null,
 316.5,
 -89.0
 ],
-"m_gate": 777,
-"road_m": 88,
+"m_gate": 728,
+"road_m": 25,
 "steps": true,
-"m_no_steps": 789
+"m_no_steps": 758
 },
 {
 "name": "Car park 16",
@@ -9098,10 +9098,10 @@ null,
 183.4,
 130.4
 ],
-"m_gate": 660,
-"road_m": 85,
+"m_gate": 597,
+"road_m": 12,
 "steps": true,
-"m_no_steps": 743
+"m_no_steps": 713
 },
 {
 "name": "Main entrance, vehicles",
@@ -9136,10 +9136,10 @@ null,
 -371.3,
 81.6
 ],
-"m_gate": 249,
-"road_m": 247,
+"m_gate": 257,
+"road_m": 211,
 "steps": false,
-"m_no_steps": 249
+"m_no_steps": 257
 },
 {
 "name": "Piggery Gate",
@@ -9174,10 +9174,10 @@ null,
 399.3,
 -6.5
 ],
-"m_gate": 831,
-"road_m": 70,
+"m_gate": 781,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 949
+"m_no_steps": 918
 },
 {
 "name": "Principal's Gate",
@@ -9193,10 +9193,10 @@ null,
 -333.2,
 158.4
 ],
-"m_gate": 341,
-"road_m": 199,
+"m_gate": 349,
+"road_m": 162,
 "steps": true,
-"m_no_steps": 409
+"m_no_steps": 362
 },
 {
 "name": "Colossus, the bear",
@@ -9212,10 +9212,10 @@ null,
 -2.4,
 -1.2
 ],
-"m_gate": 394,
-"road_m": 80,
+"m_gate": 330,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 481
+"m_no_steps": 451
 },
 {
 "name": "Tennis courts",
@@ -9245,10 +9245,10 @@ null,
 -295.0,
 96.6
 ],
-"m_gate": 360,
-"road_m": 89,
+"m_gate": 381,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 328
+"m_no_steps": 336
 },
 {
 "name": "Eastfield, American football",
@@ -9264,10 +9264,10 @@ null,
 73.4,
 130.0
 ],
-"m_gate": 560,
-"road_m": 89,
+"m_gate": 581,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 762
+"m_no_steps": 731
 },
 {
 "name": "Nobles Field",
@@ -9325,10 +9325,10 @@ null,
 400.0,
 77.7
 ],
-"m_gate": 981,
-"road_m": 117,
+"m_gate": 931,
+"road_m": 54,
 "steps": true,
-"m_no_steps": 1081
+"m_no_steps": 1051
 },
 {
 "name": "Community Garden",
@@ -9363,10 +9363,10 @@ null,
 -50.2,
 -64.9
 ],
-"m_gate": 305,
-"road_m": 70,
+"m_gate": 246,
+"road_m": 7,
 "steps": true,
-"m_no_steps": 349
+"m_no_steps": 263
 },
 {
 "name": "Union Plaza",
@@ -9382,10 +9382,10 @@ null,
 82.0,
 -288.3
 ],
-"m_gate": 461,
+"m_gate": 430,
 "road_m": 7,
 "steps": false,
-"m_no_steps": 461
+"m_no_steps": 430
 },
 {
 "name": "Bus stop, Royal Holloway College at (-214, -138)",
@@ -9470,17 +9470,17 @@ null,
 -292.7,
 -26.2
 ],
-"by": "road",
-"m": 4.3,
-"paved": 0.57,
+"by": "path",
+"m": 1.5,
+"paved": 0.67,
 "to": [
--295.7,
--29.2
+-291.6,
+-25.1
 ],
-"m_gate": 110,
-"road_m": 105,
+"m_gate": 112,
+"road_m": 89,
 "steps": false,
-"m_no_steps": 110
+"m_no_steps": 112
 }
 ]
 }
