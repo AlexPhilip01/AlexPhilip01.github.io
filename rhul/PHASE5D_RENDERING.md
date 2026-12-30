@@ -43,6 +43,9 @@ Linear light, ACES curve, three profiles (button **Colour** or K). Each sets exp
 ## Time of day
 Seven steps on the existing button (L): Morning 08:00, Midday 12:45, Afternoon 14:15, Golden hour 18:21, Sunset 19:09, Dusk 20:00, Night 22:00. The change glides forwards over about three seconds and moves the sun, sky, shadows, lamps, windows, vehicle lights, reflections and mist together. Visitors who ask for reduced motion get it at once. There is no running clock, so nothing competes with the button.
 
+## People, vehicles, roads and wildlife
+See [PHASE5D_ASSETS.md](PHASE5D_ASSETS.md).
+
 ## Settings
 | | Full | Light | Off |
 |---|---|---|---|

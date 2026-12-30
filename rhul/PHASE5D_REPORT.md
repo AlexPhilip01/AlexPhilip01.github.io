@@ -15,7 +15,7 @@ The biggest change is the vegetation: trees, bushes, ferns and lawns no longer l
 | 6. Colour grading | Working | Three profiles with their own white balance, shadows and highlights; the eye adapts to dark places |
 | Time of day | Working | Seven steps with a smooth change, the first one included |
 
-**It is not a photograph.** People, vehicles and animals are still simple figures, and everything is painted by the program. Limits and open points: [defects](PHASE5D_DEFECTS.md).
+**It is not a photograph.** Seen from close by, people, cars and animals still look computer-made, and everything is painted by the program. Limits and open points: [defects](PHASE5D_DEFECTS.md).
 
 ## Before and after
 **Daylight**
@@ -52,6 +52,11 @@ The brief came a second time, so the same branch was continued from `d10c9f3`. N
 - Surfaces painted in a single colour have a fine grain.
 - **Measurements were repeated with a better method**, with the Sports Centre, night, driving and the cost of each effect. The first comparison had been too favourable.
 
+## Third round: people, vehicles, roads and wildlife
+Asked for on 31 December. People, players, cars, buses, foxes and dogs were rebuilt; birds, fish, roads, kerbs and lines were improved. Which is which, and what is still simple: [PHASE5D_ASSETS.md](PHASE5D_ASSETS.md).
+![People](docs/phase5d-assets-people.jpg)
+![Vehicles](docs/phase5d-assets-vehicles.jpg)
+
 ## Performance on the owner's Mac (M4 Pro), hosted page
 **Mixed.** With the same picture size, built-up areas draw 4 to 12% faster than Phase 5C, and the woods, pond, sports grounds and the view from above 5 to 8% slower. In ordinary use at Full this version runs at 47 to 82 frames a second and Phase 5C at 54 to 85; while driving 72 against 87. Reflections cost about 3 to 4 ms a frame, all post-processing about 1 ms. Details: [PHASE5D_PERFORMANCE.md](PHASE5D_PERFORMANCE.md).
 
@@ -61,18 +66,18 @@ The brief came a second time, so the same branch was continued from `d10c9f3`. N
 | Drive There, 117 buildings and back | 117 of 117 both ways |
 | Guided tour | 17 of 17 stops, 8.8 minutes |
 | Tour and 30 journeys among the traffic | 30 of 30 in both runs |
-| Staged meetings where lanes join | 12 of 12 resolved, longest stand 9 s |
+| Staged meetings where lanes join | 12 of 12 resolved, longest stand 10 s |
 | Road segments and turns; gates; Car Park 9 | 353 and 508 without failure; as before; 33 of 33 bays |
 | Founder's to library on foot | 16 of 18 routes clear, as in 5C |
 | Walkways | 172 of 182 clear; the same four height faults |
 | Staircases | 83 flights, 558 steps, no fault |
 | Doors and signs | 131 doors, 104 signs, same known exceptions |
 | Underpass; streets | Both ways; 17 of 17 |
-| Crossroads, 100 minutes | No red light passed; 5 brief overlaps (5C had 5 and 3) |
+| Crossroads, 100 minutes | No red light passed; 6 brief overlaps (5C had 5 and 3); a vehicle came close to somebody on a crossing in a few half-seconds, as before |
 | Shuttle, security cars, bus 8 | As before |
 | Tennis, football, American football | As before |
 | Students, animals, pond, fences | 177 people without fault; no animal in a wrong place |
 | Search and panels | 86 names, same three double names as before |
 | Layouts, 320 to 1180 px | No button off the screen or overlapping |
 
-The suite ran in Chrome with software rendering on the code of the second round. Two later changes affect only how reflections are drawn. The hosted page was then opened in Chrome on the Mac and wrote nothing to the console.
+The suite ran in Chrome with software rendering on the code of the third round. Later changes affect only the shape of clothes and a telephone in the hand. The hosted page was then opened in Chrome on the Mac and wrote nothing to the console.

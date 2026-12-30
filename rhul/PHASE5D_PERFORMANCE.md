@@ -1,6 +1,6 @@
 # Phase 5D: performance
 
-All figures are measurements unless marked as an estimate. Hosted pages in Chrome on the owner's MacBook (Apple M4 Pro), night of 30 to 31 December 2026. "Before" is the end of Phase 5C (`b5ecd36`), "after" is `d6ed69c`; later commits change no picture or simulation code. **No phone, tablet or touchscreen was measured, and nothing here says anything about mobile speed.**
+All figures are measurements unless marked as an estimate. Hosted pages in Chrome on the owner's MacBook (Apple M4 Pro), night of 30 to 31 December 2026. "Before" is the end of Phase 5C (`b5ecd36`), "after" is `d6ed69c`; later commits change no picture or simulation code. The people, vehicles, animals and roads of the third round have their own section at the end. **No phone, tablet or touchscreen was measured, and nothing here says anything about mobile speed.**
 
 ## In short
 - **Built-up areas draw 4 to 12% faster than before. The woods, the pond, the sports grounds and the view from above are 5 to 8% slower.**
@@ -110,3 +110,37 @@ Counted at Founder's Square.
 | Of these, for trees and in use | 584 | **57** |
 | Copies drawn from instanced meshes | 51,640 | 52,171 |
 | Trees | 15,427 | 15,427, and 712 bushes |
+
+## Third round: people, vehicles, roads and wildlife
+Same test and picture size, `d739f53`, fastest round, Full, milliseconds. "Second round" is the version above.
+
+| View | Second round, day | Third round, day | Night | Thousand triangles, day: second | third |
+|---|---|---|---|---|---|
+| Main gate | 12.4 | 12.5 | 12.3 | 5,555 | 5,325 |
+| Founder's Square | 13.5 | 13.3 | 13.3 | 6,525 | 6,362 |
+| Founder's Building | 14.5 | 14.5 | 14.6 | 6,970 | 6,672 |
+| Library | 13.7 | 13.4 | 13.6 | 6,640 | 6,451 |
+| Woodland | 18.4 | 18.1 | 17.9 | 8,007 | 7,087 |
+| Founder's Pond | 20.1 | 20.1 | 19.7 | 8,317 | 7,664 |
+| Sports Centre | 13.1 | 12.8 | 12.8 | 4,003 | 3,320 |
+| Campus road | 10.0 | 9.5 | 9.6 | 4,678 | 4,007 |
+| From above | 15.8 | 15.7 | 15.8 | 5,801 | 5,515 |
+
+**Drawing time is the same within the scatter.** Levels of detail pay for the better models.
+
+Work outside drawing rose a little: at the main gate the page's own script took 17.6 ms a frame against 15.7 ms before, both measured while the Mac ran slowly. Distant traffic was then merged into fewer pieces and distant people are moved less often; after that it was 12.9 ms, with the Mac in a faster state, so the two cannot be compared exactly.
+
+**Ordinary use could not be measured in the Mac's fast state.** One pair of runs, one after the other while the Mac ran slowly:
+
+| Place | Second round | Third round |
+|---|---|---|
+| Main gate | 47 (Full) | 45 (Full) |
+| Founder's Square | 41 (Full) | 46 (Light) |
+| Founder's Building | 49 (Light) | 46 (Light) |
+| Library | 53 (Off) | 51 (Off) |
+| Woodland | 62 (Off) | 60 (Off) |
+| Founder's Pond | 56 (Off) | 55 (Off) |
+| Sports Centre | 59 (Off) | 53 (Off) |
+| Driving | 58 (Off) | 60 (Off) |
+
+In that state **both versions lowered their own quality**, so the Mac does not hold Full at double density when it is slowed down. A frame of 121 ms at the sports ground, seen once, came from shapes sent to the graphics card on first sight; they are now prepared while loading. This last change was not timed again, because the Mac's display was asleep.

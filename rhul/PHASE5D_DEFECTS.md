@@ -6,7 +6,7 @@
 | 1 | At Full with double-density resolution the Mac does not hold 60 frames a second in the woods and at the pond (47 to 49 in use) | The page lowers resolution first, then the setting. Off and Light are there for slower machines |
 | 2 | Phase 5C ran a little faster in ordinary use, most clearly in the woods, at the pond and while driving | The price of real leaves and sharper shadows. See [performance](PHASE5D_PERFORMANCE.md) |
 | 3 | The first visit to the woods can give one long frame (58 ms in one of two runs) | Not every shape is drawn before the visitor arrives |
-| 4 | People, cars and animals are still simple shapes and now look plainer than their surroundings | Figures were not part of this phase |
+| 4 | Close to the camera people look computer-made: faces without expression, stiff hair and clothes. The list by asset is in [PHASE5D_ASSETS.md](PHASE5D_ASSETS.md) | Painted and modelled by the program |
 | 5 | Leaves are larger than real ones when seen from very close | One spray stands for many twigs |
 | 6 | Trees seen edge-on against the sky can shimmer slightly | Limits of cut-out leaves |
 | 7 | Species of most trees, the bushes and ground plants are illustrative | No tree survey was found |
@@ -14,6 +14,7 @@
 | 9 | Only one reflection at a time: a second glass front or a pond at another level shows sky or plain water | By design, for speed |
 | 10 | Rooms behind lit windows are a painted illusion; by day panes show only reflections, and what is in the rooms is invented | No interiors were modelled |
 | 11 | Painted façade textures are sharp to about 1 to 2 m; closer than that they look soft | Texture memory |
+| 13 | When the Mac runs slowly the page leaves Full by itself | Measured on 31 December, in this version and the one before |
 | 12 | No physical phone, tablet or touchscreen test | None available; layouts were only emulated |
 
 Older open points: [Phase 5C](PHASE5C_DEFECTS.md) and [5B](PHASE5B_DEFECTS.md).
