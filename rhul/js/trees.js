@@ -53,11 +53,11 @@ const LOBES = {
 // close-cut foliage for hedges, painted leaf by leaf
 export function leafMass() {
   return MT.painted('leafmass', 512, ({ a, h, r, w, rnd }) => {
-    a.fillStyle = '#4c4c48'; a.fillRect(0, 0, w, w); h.fillStyle = '#303030'; h.fillRect(0, 0, w, w); r.fillStyle = '#d8d8d8'; r.fillRect(0, 0, w, w);
-    for (let i = 0; i < 5200; i++) { const f = i / 5200, v = 80 + 120 * f + rnd() * 50 | 0, x = rnd() * w, y = rnd() * w, s = 5 + rnd() * 5, t = rnd() * 6.3; for (const dx of x > w - 11 ? [0, -w] : [0]) for (const dy of y > w - 11 ? [0, -w] : [0]) { a.fillStyle = `rgb(${v * 0.96 | 0},${v},${v * 0.84 | 0})`; a.beginPath(); a.ellipse(x + dx, y + dy, s, s * 0.45, t, 0, 7); a.fill(); h.fillStyle = `rgb(${60 + 180 * f | 0},${60 + 180 * f | 0},${60 + 180 * f | 0})`; h.beginPath(); h.ellipse(x + dx, y + dy, s, s * 0.45, t, 0, 7); h.fill(); } }
+    a.fillStyle = '#74746c'; a.fillRect(0, 0, w, w); h.fillStyle = '#303030'; h.fillRect(0, 0, w, w); r.fillStyle = '#d8d8d8'; r.fillRect(0, 0, w, w);
+    for (let i = 0; i < 5200; i++) { const f = i / 5200, v = 122 + 95 * f + rnd() * 38 | 0, x = rnd() * w, y = rnd() * w, s = 5 + rnd() * 5, t = rnd() * 6.3; for (const dx of x > w - 11 ? [0, -w] : [0]) for (const dy of y > w - 11 ? [0, -w] : [0]) { a.fillStyle = `rgb(${v * 0.96 | 0},${v},${v * 0.84 | 0})`; a.beginPath(); a.ellipse(x + dx, y + dy, s, s * 0.45, t, 0, 7); a.fill(); h.fillStyle = `rgb(${60 + 180 * f | 0},${60 + 180 * f | 0},${60 + 180 * f | 0})`; h.beginPath(); h.ellipse(x + dx, y + dy, s, s * 0.45, t, 0, 7); h.fill(); } }
   }, { normal: 2.4 });
 }
-const LEVELS_OF = { leaf: [620, 210, 40], frond: [330, 130, 30], plate: [520, 190, 44] };
+const LEVELS_OF = { leaf: [620, 210, 40, 14], frond: [330, 130, 30, 12], plate: [520, 190, 44, 18] }; // sprays drawn near, in the middle, far off and in the distance
 function crown(kind, seed) {
   const r = mulberry32(seed), leafy = LOBES[kind], [N] = LEVELS_OF[leafy ? 'leaf' : kind === 'cedar' ? 'plate' : 'frond'], L = leafy && leafy(), C = [], w = leafy ? L.map(l => l[3] * l[4]) : null, W = w && w.reduce((a, b) => a + b, 0);
   for (let i = 0; i < N; i++) {
@@ -132,17 +132,19 @@ export function campusTrees(data, env, lc, founders, phone) {
 export function matt(m) { m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', T.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')).replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n  reflectedLight.directSpecular *= 0.12; reflectedLight.indirectSpecular *= 0.4;'); }; m.customProgramCacheKey = () => 'matt'; return m; }
 const STILL = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 // how the sprays give way with distance, in metres: near to middle over A, middle to far over B
-export const LOD = { uEye: { value: new T.Vector3() }, uSpan: { value: new T.Vector4(16, 38, 78, 118) }, uFar: { value: 1 }, uSway: { value: 0 } };
-const SPRAY_V = (M, F, g1, g2) => `#include <begin_vertex>
+export const LOD = {  uEye: { value: new T.Vector3() }, uSpan: { value: new T.Vector4(16, 38, 78, 118) }, uFar: { value: 1 }, uLast: { value: new T.Vector2(190, 260) }, uSway: { value: 0 } };
+const SPRAY_V = (M, F, g1, g2, Z, g3) => `#include <begin_vertex>
   { float dE = distance(uEye, instanceMatrix[3].xyz) * uFar, t1 = smoothstep(uSpan.x, uSpan.y, dE), t2 = smoothstep(uSpan.z, uSpan.w, dE), k = mix(1.0, ${g1.toFixed(2)}, t1);
     k = aR < ${F.toFixed(1)} ? k * mix(1.0, ${g2.toFixed(2)}, t2) : aR < ${M.toFixed(1)} ? k * (1.0 - t2) : 1.0 - t1;
+    float t3 = smoothstep(uLast.x, uLast.y, dE); k *= aR < ${Z.toFixed(1)} ? mix(1.0, ${g3.toFixed(2)}, t3) : 1.0 - t3;
     transformed = aC * mix(1.0, 0.80, t2) + (position - aC) * k; }`;
 function sprayMaterials(kind, levels) {
-  const [N, M, F] = levels, g1 = Math.pow(N / M, 0.44), g2 = Math.pow(M / F, 0.42), map = sheet(kind), needles = kind === 'needles' || kind === 'frond';
+  const [N, M, F, Z = 0.0] = levels, g3 = Z ? Math.pow(F / Z, 0.42) : 1, g1 = Math.pow(N / M, 0.44), g2 = Math.pow(M / F, 0.42), map = sheet(kind), needles = kind === 'needles' || kind === 'frond';
   const m = new T.MeshStandardMaterial({ map, side: T.DoubleSide, vertexColors: true, roughness: 0.85, metalness: 0, envMapIntensity: 0.35, alphaToCoverage: true });
-  const pre = 'attribute vec3 aC; attribute float aR; uniform vec3 uEye; uniform vec4 uSpan; uniform float uFar, uSway;\n';
+  const pre = 'attribute vec3 aC; attribute float aR; uniform vec3 uEye; uniform vec4 uSpan; uniform vec2 uLast; uniform float uFar, uSway;\n';
   m.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, LOD); sh.vertexShader = pre + sh.vertexShader.replace('#include <begin_vertex>', SPRAY_V(M, F, g1, g2) + `
+    Object.assign(sh.uniforms, LOD); sh.vertexShader = pre + sh.vertexShader.replace('#include <begin_vertex>', SPRAY_V(M, F, g1, g2, Z || F, g3) + `
+  transformed = aC + (transformed - aC) * smoothstep(0.7, 2.4, distance(uEye, (instanceMatrix * vec4(aC, 1.0)).xyz)); // no spray hangs right in front of the eye
   { vec3 o = instanceMatrix[3].xyz; float w = uSway * 1.4 + o.x * 0.35 + o.z * 0.27; transformed.xz += 0.010 * (0.4 + 0.6 * clamp(aC.y + 0.5, 0.0, 1.5)) * vec2(sin(w) + 0.6 * sin(w * 2.3 + aR * 0.7), cos(w * 0.8) + 0.6 * sin(w * 2.9 + aR * 1.3)); }`);
     // the cut-out keeps its cover as it gets smaller, its edge is as wide as one pixel, and cards seen edge-on fade away
     sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
@@ -157,16 +159,16 @@ function sprayMaterials(kind, levels) {
   #endif`);
   };
   m.customProgramCacheKey = () => 'spray' + [kind === 'needles' || kind === 'frond', N, M, F].join(); // shadow: the same cards, cut out the same way
-  const d = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map, alphaTest: 0.45, side: T.DoubleSide }); d.onBeforeCompile = sh => { Object.assign(sh.uniforms, LOD); sh.vertexShader = pre + sh.vertexShader.replace('#include <begin_vertex>', SPRAY_V(M, F, g1, g2)); }; d.customProgramCacheKey = () => 'spraydepth' + [N, M, F].join();
+  const d = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map, alphaTest: 0.45, side: T.DoubleSide }); d.onBeforeCompile = sh => { Object.assign(sh.uniforms, LOD); sh.vertexShader = pre + sh.vertexShader.replace('#include <begin_vertex>', SPRAY_V(M, F, g1, g2, Z || F, g3)); }; d.customProgramCacheKey = () => 'spraydepth' + [N, M, F].join();
   return [m, d];
 }
 // garden shrubs, each a small dome of leaf sprays: list items as for instanced(), unit height and width
 export function shrubs(list) {
-  const lv = [170, 64, 20], [m, d] = sprayMaterials('broad', lv), C = crown('bush', 8); for (const c of C) { c.p.multiplyScalar(0.5); c.p.y = c.p.y * 0.82 + 0.34; c.sx *= 0.8; } const g = cardGeometry(C, lv[0]), q = new T.InstancedMesh(g, m, list.length), o = new T.Object3D(); q.customDepthMaterial = d; q.castShadow = q.receiveShadow = true;
+  const lv = [170, 64, 20, 8], [m, d] = sprayMaterials('broad', lv), C = crown('bush', 8); for (const c of C) { c.p.multiplyScalar(0.5); c.p.y = c.p.y * 0.82 + 0.34; c.sx *= 0.8; } const g = cardGeometry(C, lv[0]), q = new T.InstancedMesh(g, m, list.length), o = new T.Object3D(); q.customDepthMaterial = d; q.castShadow = q.receiveShadow = true;
   list.forEach((s, i) => { o.position.set(s.x, s.y, s.z); o.rotation.set(0, s.ry || 0, 0); o.scale.set(s.sx || 1, s.sy || 1, s.sz || 1); o.updateMatrix(); q.setMatrixAt(i, o.matrix); q.setColorAt(i, s.color); }); q.frustumCulled = false; q.name = 'shrubs'; return q;
 }
 export function buildTrees(data, env, lc, founders, terrain, { phone = false } = {}) {
-  const group = new T.Group(); group.name = 'trees'; if (phone) LOD.uSpan.value.set(0.5, 6, 26, 44);
+  const group = new T.Group(); group.name = 'trees'; if (phone) { LOD.uSpan.value.set(0.5, 6, 26, 44); LOD.uLast.value.set(80, 120); }
   const barkT = MT.painted('barktex', 256, ({ a, h, w, rnd }) => { a.fillStyle = '#8a7f72'; a.fillRect(0, 0, w, w); h.fillStyle = '#909090'; h.fillRect(0, 0, w, w); // tiles without a seam
     for (let i = 0; i < 620; i++) { const x = rnd() * w, y = rnd() * w, l = 14 + rnd() * 60, t = 1.5 + rnd() * 4, v = rnd() < 0.62 ? 34 + rnd() * 25 : 150 + rnd() * 40, s = (rnd() - 0.5) * 9; for (const dx of [0, -w]) for (const dy of [0, -w]) { for (const [c, f] of [[a, `rgba(${v},${v * 0.93 | 0},${v * 0.84 | 0},${v < 100 ? 0.42 : 0.24})`], [h, v < 100 ? '#3c3c3c' : '#c8c8c8']]) { c.strokeStyle = f; c.lineWidth = t; c.beginPath(); c.moveTo(x + dx, y + dy); c.quadraticCurveTo(x + dx + s, y + dy + l / 2, x + dx, y + dy + l); c.stroke(); } } }
     for (let i = 0; i < 40; i++) { a.fillStyle = `rgba(92,104,66,${0.05 + rnd() * 0.08})`; a.beginPath(); a.arc(rnd() * w, rnd() * w, 8 + rnd() * 26, 0, 7); a.fill(); } }, { normal: 3 });
@@ -209,16 +211,16 @@ export function buildTrees(data, env, lc, founders, terrain, { phone = false } =
       o3.position.set(c.x, c.y, c.z); o3.rotation.set(0, c.ry, 0); o3.scale.set(c.sx, c.sy, c.sz); o3.updateMatrix(); A.set(o3.matrix.elements, i * 16); c.color.toArray(K, i * 3); pos.set([c.x, c.y, c.z], i * 3);
       o3.position.set(t.x, t.y - 0.25, t.z); const w = 0.26 + t.w * 0.62; o3.scale.set(w, S.limbs ? Math.min(S.trunkH * t.s + 1.4, S.crownY * t.s * 0.88 + 0.25) : (S.trunkH * t.s + 1.4) * 1.5, w); o3.updateMatrix(); B.set(o3.matrix.elements, i * 16);
     });
-    const bark = S.bark || barkM, tk = S.limbs + '', tG = trunkG[tk] || (trunkG[tk] = S.trunkH ? [trunk(S.limbs, 9, !S.limbs), trunk(S.limbs, 5, !S.limbs), trunk(0, 3, !S.limbs)] : null), lG = limbs(S.shape), cap = [Math.min(n, phone ? 60 : 420), n, n];
-    const L = [0, 1, 2].map(q => ({ leaf: im(cardGeometry(C, lv[q]), M, cap[q], q < 2, D), bark: tG && sp !== 'bush' ? im(tG[q], bark, cap[q], q < 2) : null, limb: lG && q < 2 && sp !== 'bush' ? im(lG, bark, cap[q], q === 0) : null }));
-    L.forEach((l, q) => { l.leaf.name = 'trees:' + sp + ':' + ['near', 'middle', 'far'][q]; l.leaf.instanceColor = new T.InstancedBufferAttribute(new Float32Array(cap[q] * 3), 3); if (l.limb) l.limb.name = 'limbs:' + sp; if (l.bark) l.bark.name = 'trunks:' + sp; }); kinds.push({ sp, n, A, B, K, pos, L, cap });
+    const bark = S.bark || barkM, tk = S.limbs + '', tG = trunkG[tk] || (trunkG[tk] = S.trunkH ? [trunk(S.limbs, 9, !S.limbs), trunk(S.limbs, 5, !S.limbs), trunk(0, 3, !S.limbs)] : null), lG = limbs(S.shape), cap = [Math.min(n, phone ? 60 : 420), n, n, n];
+    const L = [0, 1, 2, 3].map(q => ({ leaf: im(cardGeometry(C, lv[q]), M, cap[q], q < 2, D), bark: tG && sp !== 'bush' && q < 3 ? im(tG[q], bark, cap[q], q < 2) : null, limb: lG && q < 2 && sp !== 'bush' ? im(lG, bark, cap[q], q === 0) : null }));
+    L.forEach((l, q) => { l.leaf.name = 'trees:' + sp + ':' + ['near', 'middle', 'far', 'distant'][q]; l.leaf.instanceColor = new T.InstancedBufferAttribute(new Float32Array(cap[q] * 3), 3); if (l.limb) l.limb.name = 'limbs:' + sp; if (l.bark) l.bark.name = 'trunks:' + sp; }); kinds.push({ sp, n, A, B, K, pos, L, cap });
   }
   const eye = LOD.uEye.value; let lx = 1e9, ly = 0, lz = 0, scale = 1; const setNear = r => { scale = 84 / r; LOD.uFar.value = scale; lx = 1e9; };
   // sort every tree into its level again whenever the camera has moved a few metres
   function update(p) {
-    eye.copy(p); LOD.uSway.value = STILL ? 0 : performance.now() / 1000; if (Math.hypot(p.x - lx, p.y - ly, p.z - lz) < 5) return; lx = p.x; ly = p.y; lz = p.z; const s = LOD.uSpan.value, d1 = (s.y + 6) / scale, d2 = (s.w + 6) / scale;
+    eye.copy(p); LOD.uSway.value = STILL ? 0 : performance.now() / 1000; if (Math.hypot(p.x - lx, p.y - ly, p.z - lz) < 5) return; lx = p.x; ly = p.y; lz = p.z; const s = LOD.uSpan.value, d1 = (s.y + 6) / scale, d2 = (s.w + 6) / scale, d3 = (LOD.uLast.value.y + 6) / scale;
     for (const k of kinds) {
-      const c = [0, 0, 0]; for (let i = 0, a = k.pos; i < k.n; i++) { const d = Math.hypot(a[i * 3] - lx, a[i * 3 + 1] - ly, a[i * 3 + 2] - lz); let q = d < d1 ? 0 : d < d2 ? 1 : 2; if (q === 0 && c[0] >= k.cap[0]) q = 1; const j = c[q]++, l = k.L[q]; for (let e = 0; e < 16; e++) l.leaf.instanceMatrix.array[j * 16 + e] = k.A[i * 16 + e]; for (let e = 0; e < 3; e++) l.leaf.instanceColor.array[j * 3 + e] = k.K[i * 3 + e]; if (l.bark) for (let e = 0; e < 16; e++) l.bark.instanceMatrix.array[j * 16 + e] = k.B[i * 16 + e]; if (l.limb) for (let e = 0; e < 16; e++) l.limb.instanceMatrix.array[j * 16 + e] = k.A[i * 16 + e]; }
+      const c = [0, 0, 0, 0]; for (let i = 0, a = k.pos; i < k.n; i++) { const d = Math.hypot(a[i * 3] - lx, a[i * 3 + 1] - ly, a[i * 3 + 2] - lz); let q = d < d1 ? 0 : d < d2 ? 1 : d < d3 ? 2 : 3; if (q === 0 && c[0] >= k.cap[0]) q = 1; const j = c[q]++, l = k.L[q]; for (let e = 0; e < 16; e++) l.leaf.instanceMatrix.array[j * 16 + e] = k.A[i * 16 + e]; for (let e = 0; e < 3; e++) l.leaf.instanceColor.array[j * 3 + e] = k.K[i * 3 + e]; if (l.bark) for (let e = 0; e < 16; e++) l.bark.instanceMatrix.array[j * 16 + e] = k.B[i * 16 + e]; if (l.limb) for (let e = 0; e < 16; e++) l.limb.instanceMatrix.array[j * 16 + e] = k.A[i * 16 + e]; }
       k.L.forEach((l, q) => { for (const m of [l.leaf, l.bark, l.limb]) if (m) { m.count = c[q]; m.visible = c[q] > 0; m.instanceMatrix.updateRange.count = c[q] * 16; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) { m.instanceColor.updateRange.count = c[q] * 3; m.instanceColor.needsUpdate = true; } } });
     }
   }

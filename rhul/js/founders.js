@@ -17,7 +17,7 @@
 // ESTIMATED: exact window sizes and spacing, the windows of the court fronts, chimney positions, storey heights within the measured total, small ornament.
 import { T, Soup, instanced, mulberry32, lathe } from './util.js';
 import * as MT from './materials.js';
-import { buildQueen } from './statue.js';
+import { buildQueen, buildHolloways, statueStone } from './statue.js';
 
 // ------------------------------------------------------------------ dimensions (metres above the reference floor level)
 export const DIM = {
@@ -487,14 +487,12 @@ export function buildFounders(data, terrain) {
   }
 
   // ================= statues, each on its own courtyard level
-  function plinth(z, h, w, y) { stone.box(0, y + 0.25, z, w + 1.6, 0.5, w + 1.6, 0, stt); stone.box(0, y + 0.65, z, w + 0.8, 0.3, w + 0.8, 0, stt); stone.box(0, y + 0.8 + h / 2, z, w, h, w, 0, stt); stone.box(0, y + 0.8 + h + 0.15, z, w + 0.5, 0.3, w + 0.5, 0, stt); }
   const put = (geo, x, y, z) => { geo.translate(x, y, z); X.marble.push(geo); };
   { // Queen Victoria standing beside a draped chair (NHLE 1189442): one square plinth with a baluster at each corner
     const q = buildQueen(); q.position.set(0, court[0] - y0 + 0.1, -QC); q.rotation.y = Math.PI; g.add(q); // facing the gate; the plinth is centred on the listed grid reference (NHLE 1189442)
   }
   { // Thomas Holloway standing, Jane Holloway seated; plinth with a muse at each corner (NHLE 1028947)
-    const z = QC, y = court[1] - y0; plinth(z, 2.0, 3.0, y); for (const [sx, s2] of cs) put(lathe([[0, 0], [0.42, 0], [0.36, 0.5], [0.24, 0.85], [0.14, 0.95], [0.16, 1.1], [0, 1.25]], 10), sx * 1.85, y + 0.8, z + s2 * 1.85);
-    const t = y + 3.1; put(lathe([[0, 0], [0.45, 0], [0.4, 0.9], [0.34, 1.6], [0.18, 1.85], [0, 1.87]], 12), -0.45, t, z); put(new T.SphereGeometry(0.17, 10, 8), -0.45, t + 2.05, z); put(new T.BoxGeometry(0.8, 0.6, 0.7), 0.5, t + 0.3, z); put(lathe([[0, 0], [0.42, 0], [0.33, 0.6], [0.2, 1.0], [0, 1.02]], 12), 0.5, t + 0.6, z); put(new T.SphereGeometry(0.15, 10, 8), 0.5, t + 1.75, z);
+    const h = buildHolloways(statueStone); h.position.set(0, court[1] - y0 + 0.02, QC); h.rotation.y = Math.PI; g.add(h);
   }
 
   // ================= assemble
