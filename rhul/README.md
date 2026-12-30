@@ -23,13 +23,16 @@ GitHub Pages serves the same files. All paths are relative (`rhul/js/main.js` re
 URL). The only external dependency is three.js r128, loaded from cdnjs as before. The original page used the same
 version, so no new library was added. Fonts come from Google Fonts, also as before.
 
-Regenerating the data (only needed after editing the pipeline; run all three, in this order):
+Regenerating the data (only needed after editing the pipeline; run all of them, in this order):
 
 ```bash
 pip install numpy scipy opencv-python-headless scikit-image shapely pyproj
 python3 rhul/tools/build_data.py      # writes rhul/data/campus.json and rhul/data/landcover.png
 python3 rhul/tools/build_terrain.py   # writes rhul/data/terrain.json, terrain_near.bin and terrain_far.bin
 python3 rhul/tools/build_environment.py   # writes rhul/data/environment.json (planting, furniture, walls, neighbours)
+python3 rhul/tools/entrances.py       # writes rhul/data/entrances.json
+python3 rhul/tools/walkways.py        # adds the path links; writes the walkway audit
+python3 rhul/tools/direction_boards.py    # works out the finger posts
 ```
 
 The pipeline is deterministic: running it again produces a byte-identical `campus.json`.
@@ -84,6 +87,7 @@ On touch screens the page shows on-screen pedals and steering. The toolbar folds
 | `js/junction.js`, `js/drive.js`, `js/traffic.js`, `js/figures.js`, `tools/junction.py` | Phase 4E crossroads: traced layout, signals, shared driving rules, traffic and people. |
 | `js/entrances.js`, `js/trim.js`, `tools/entrances.py`, `tools/fit_walls.js`, `tools/write_5a_registers.py` | Phase 5A: doors, name signs and raised façade parts ([`PHASE5A_REPORT.md`](PHASE5A_REPORT.md)). Run `fit_walls.js` in the page after changing walls or doors, then `entrances.py` again. |
 | `js/stairs.js`, `js/statue.js`, `tools/stairs.py`, `tools/write_stairs_register.py` | Phase 5A: every staircase ([`PHASE5A_STAIRCASE_AUDIT.md`](PHASE5A_STAIRCASE_AUDIT.md)) and Queen Victoria's statue ([`PHASE5A_FOUNDERS_STATUE.md`](PHASE5A_FOUNDERS_STATUE.md)). |
+| `js/underpass.js`, `js/bear.js`, `js/bus8.js`, `js/students.js`, `tools/build_bear.py`, `tools/walkways.py`, `tools/direction_boards.py`, `tools/write_5b.py` | Phase 5B: underpass, Colossus, route 8, students, walkway graph, direction boards ([`PHASE5B_REPORT.md`](PHASE5B_REPORT.md)) |
 | `js/tennis.js`, `js/gridiron.js`, `js/onlookers.js`, `js/athletes.js`, `tools/sports.py` | Phase 4E sports: the four tennis courts, American football on Eastfield, and people watching ([`PHASE4E_SPORTS.md`](PHASE4E_SPORTS.md)). |
 | `js/fleet.js`, `js/passengers.js`, `js/vehicles.js`, `assets/` | Phase 4E shuttle bus, passengers, security cars and the visitor's saloon ([`PHASE4E_REPORT.md`](PHASE4E_REPORT.md), [`PHASE4E_EVIDENCE.md`](PHASE4E_EVIDENCE.md)). |
 | `tools/car_park9.py`, `tools/building_names.py`, `tools/write_name_register.py`, `js/football.js` | Phase 4D Car Park 9 behind Gowar, the name of every building ([`BUILDING_NAME_REGISTER.md`](BUILDING_NAME_REGISTER.md)), and the football pitches with their match. |

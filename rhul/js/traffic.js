@@ -77,7 +77,7 @@ export function buildTraffic(data, scene, terrain, { env, junction, router, lc, 
         if (st && end < 0.4 && a.v < 0.45) { a.v = 0; a.dwell += dt; v = 0; a.boarding = true; a.model.doors(a.dwell < 1.5 ? a.dwell / 1.5 : a.dwell > 13 ? Math.max(0, 1 - (a.dwell - 13) / 1.5) : 1); if (a.dwell > 15) { a.log.push(st.name); a.next++; a.dwell = 0; a.boarding = false; } } a.drive(dt, v, 0.95, 2.8); } else a.drive(dt, v, 1.7, 4.2); a.model.spin = a.wheel; a.model.steer = Math.atan(a.wb * a.path.at(a.s)[4]);
       for (const l of a.lights) if (was + a.len / 2 - a.fa < l.s && a.s + a.len / 2 - a.fa >= l.s) { const c = l.state(); if (c === 'red' || c === 'ready') stats.redRuns++; }
       // two vehicles each waiting for the other: let one through after a while
-      if (a.v < 0.1 && !a.red && a.blocked && a.blocked.prio !== undefined && a.blocked.v < 0.1 && !a.blocked.red && !a.blocked.boarding && a.blocked.mode !== 'board' && (a.blocked.blocked === a || a.blocked.zoneWait === a)) a.held += dt; else if (a.v < 0.1 && !a.red && !a.yielding && a.blocked && a.blocked.prio !== undefined && a.blocked.v < 0.1 && !a.blocked.boarding && a.blocked.mode !== 'board' && Math.cos(a.blocked.h - a.h) < 0.5) a.held += dt * 0.4; /* somebody stands across the lane and cannot move on */ else a.held = 0; if (a.held > 6 && (a.blocked.blocked !== a || a.prio < a.blocked.prio)) { a.held = 0; a.ghost = 4; a.ghostOf = a.blocked; a.ghosts = (a.ghosts || 0) + 1; } a.ghost = Math.max(0, a.ghost - dt);
+      if (a.v < 0.1 && !a.red && a.blocked && a.blocked.prio !== undefined && a.blocked.v < 0.1 && !a.blocked.red && !a.blocked.boarding && a.blocked.mode !== 'board' && (a.blocked.blocked === a || a.blocked.zoneWait === a)) a.held += dt; else if (a.v < 0.1 && !a.red && !a.yielding && a.blocked && a.blocked.prio !== undefined && a.blocked.v < 0.1 && !a.blocked.boarding && a.blocked.mode !== 'board' && Math.cos(a.blocked.h - a.h) < 0.5) a.held += dt * 0.4; /* somebody stands across the lane and cannot move on */ else if (a.v < 0.1 && !a.red && !a.yielding && !a.boarding && a.blocked && a.blocked.autopilot && a.blocked.v < 0.1 && a.blocked.v > -0.1 && Math.cos(a.blocked.h - a.h) < 0.3) a.held += dt * 0.5; /* and the visitor's car, driving itself, is waiting for us */ else a.held = 0; if (a.held > 6 && (a.blocked.blocked !== a || a.prio < a.blocked.prio)) { a.held = 0; a.ghost = 4; a.ghostOf = a.blocked; a.ghosts = (a.ghosts || 0) + 1; } a.ghost = Math.max(0, a.ghost - dt);
       if (a.s >= a.path.L - 1.5) { a.mode = 'away'; a.wait = a.isBus ? 75 + rnd() * 30 : rnd() * 6; a.model.shown = false; a.model.root.visible = false; stats.trips++; }
     }
   }
@@ -90,7 +90,7 @@ export function buildTraffic(data, scene, terrain, { env, junction, router, lc, 
 
 // pedestrians: random walks along the footpath graph extracted from the campus map.
 // All walkers share five instanced meshes (legs, torso, head, bag) whose matrices are updated each frame.
-export function buildWalkers(data, scene, terrain, n, grid = null, open = []) {
+export function buildWalkers(data, scene, terrain, n, grid = null, open = [], road = null) {
   const P = data.paths, adj = P.nodes.map(() => []);
   // mapped paths that go through a building or a wall are left out: no inside is modelled. `open`: the footbridge, the underpass and the pedestrian gate
   const shut = P.edges.map(e => { if (!grid || open.includes(e[6])) return false; let m = 0; for (let i = 1; i < e[4].length; i++) { const [a, b] = [e[4][i - 1], e[4][i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let s = 0; s < L; s += 0.25) if (grid.isSolid(a[0] + (b[0] - a[0]) * s / L, a[1] + (b[1] - a[1]) * s / L, true)) m++; } return m > 2; });
@@ -118,17 +118,20 @@ export function buildWalkers(data, scene, terrain, n, grid = null, open = []) {
     const a = pts[pts.length - 2], b = pts[pts.length - 1]; return [b[0], b[1], Math.atan2(b[0] - a[0], b[1] - a[1])];
   };
   const M = new T.Matrix4(), B = new T.Matrix4(), L = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), V = new T.Vector3(), S1 = new T.Vector3(1, 1, 1), S0 = new T.Vector3(0, 0, 0);
-  function update(dt) {
+  // nobody steps into the road in front of a vehicle, and vehicles stop for whoever is already crossing (onRoad)
+  const coming = (x, z, cars) => cars.some(c => { if (c.mode === 'away' || Math.abs(c.v) < 1.2) return false; const dx = x - c.x, dz = z - c.z, r = Math.hypot(dx, dz); if (r > 34) return false; const f = dx * Math.sin(c.h) + dz * Math.cos(c.h), l = Math.abs(dx * Math.cos(c.h) - dz * Math.sin(c.h)); return f > -2 && l < 7 && f < 6 + c.v * 3.2; });
+  function update(dt, cars = []) {
     walkers.forEach((w, k) => {
+      if (road && cars.length && !w.road) { const e0 = P.edges[w.edge], q = pointOn(e0[4], clamp(w.t + w.dir * 1.1 / e0[2], 0, 1) * e0[2]); w.hold = road(q[0], q[1]) && coming(q[0], q[1], cars); if (w.hold) w.ph -= dt * w.sp * 4.4; } else w.hold = false;
       const e = P.edges[w.edge], Ln = e[2];
-      w.t += w.dir * w.sp * dt / Ln; w.ph += dt * w.sp * 4.4;
+      if (!w.hold) w.t += w.dir * w.sp * dt / Ln; w.ph += dt * w.sp * 4.4;
       if (w.t > 1 || w.t < 0) {
         const node = w.t > 1 ? e[1] : e[0], opts = adj[node].filter(i => i !== w.edge);
         const ni = opts.length ? opts[(Math.random() * opts.length) | 0] : w.edge;
         const ne = P.edges[ni]; w.edge = ni; w.dir = ne[0] === node ? 1 : -1; w.t = w.dir > 0 ? 0 : 1;
       }
       const Ed = P.edges[w.edge], [x, z, h] = pointOn(Ed[4], clamp(w.t, 0, 1) * Ed[2]), hh = w.dir > 0 ? h : h + Math.PI;
-      w.x = x + Math.cos(hh) * w.off; w.z = z - Math.sin(hh) * w.off; w.h = hh;
+      w.x = x + Math.cos(hh) * w.off; w.z = z - Math.sin(hh) * w.off; w.h = hh; w.road = road ? road(w.x, w.z) : false;
       B.compose(V.set(w.x, terrain.surface(w.x, w.z, Ed), w.z), Q.setFromEuler(E.set(0, hh, 0)), S1);
       M.makeTranslation(0, 1.22, 0).premultiply(B); meshes.torso.setMatrixAt(k, M);
       M.makeTranslation(0, 1.72, 0).premultiply(B); meshes.head.setMatrixAt(k, M);
@@ -140,5 +143,5 @@ export function buildWalkers(data, scene, terrain, n, grid = null, open = []) {
     });
     for (const m of Object.values(meshes)) m.instanceMatrix.needsUpdate = true;
   }
-  return { walkers, update };
+  return { walkers, update, onRoad: () => walkers.filter(w => w.road) };
 }
