@@ -29,7 +29,7 @@ export const DIM = {
   pavEaves: 19.3, pavTop: 29.4, cone: 25.2, chimney: 22.4, pavChimney: 26.8,
   gate: 16.3, gateTurret: 20.6, tower: 30.0, crown: 37.8, lantern: 28.7
 };
-const S = { brickTile: 0.9, stoneTile: 1.2 };
+const S = { brickTile: 2.7, stoneTile: 1.2 };
 
 function uvScale(g, su, sv) { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * su, uv.getY(i) * sv); return g; }
 function translate(g, x, y, z) { g.translate(x, y, z); return g; }
@@ -184,7 +184,7 @@ export function buildFounders(data, terrain) {
   g.position.set(F.centre[0], y0, F.centre[1]); g.rotation.y = ry;
 
   const M = {
-    brick: MT.std('f:brick', { tex: MT.brick('founders', { base: '#994731', vary: 0.17, burnt: 0.035, mortar: MT.PALETTE.mortar, tile: S.brickTile }), rough: 0.9 }),
+    brick: MT.std('f:brick', { tex: MT.brick('founders', { size: 1024, base: '#994731', vary: 0.17, burnt: 0.035, mortar: MT.PALETTE.mortar, tile: S.brickTile }), rough: 0.9 }),
     stone: MT.std('f:stone', { tex: MT.stone('founders', { base: MT.PALETTE.foundersStone, tile: S.stoneTile }), rough: 0.78 }),
     roof: MT.std('f:roof', { tex: MT.roofTiles('founders', { base: MT.PALETTE.foundersRoof, tile: 1.0 }), rough: 0.88, envI: 0.2 }),
     lead: MT.std('f:lead', { tex: MT.leadRoof('founders', { base: MT.PALETTE.lead }), rough: 0.6, metal: 0.25, envI: 0.45 }),

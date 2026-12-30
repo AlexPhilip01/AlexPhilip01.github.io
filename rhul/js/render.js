@@ -8,8 +8,8 @@ import * as MT from './materials.js';
 // Colour profiles, on top of the look of the hour. They change contrast, warmth and glow a little; Natural adds no tint of its own, so brick, stone and render keep the colours they were given.
 export const PROFILES = {
   natural: { expo: 1, sat: 0.95, con: 0.4, tint: 0.35, lo: [1, 1, 1], hi: [1, 1, 1], bloom: 0.8, vol: 0.5 },
-  cinematic: { expo: 0.97, sat: 0.99, con: 2.1, tint: 1.15, lo: [0.975, 0.995, 1.02], hi: [1.015, 1.0, 0.975], bloom: 1.15, vol: 1.15 },
-  evening: { expo: 0.93, sat: 1.0, con: 1.2, tint: 1.0, lo: [0.98, 0.985, 1.03], hi: [1.05, 1.0, 0.925], bloom: 1.3, vol: 1.15 }
+  cinematic: { expo: 0.95, sat: 1.01, con: 4.2, tint: 1.15, lo: [0.975, 0.995, 1.02], hi: [1.015, 1.0, 0.975], bloom: 1.15, vol: 1.15 },
+  evening: { expo: 0.93, sat: 1.0, con: 2.0, tint: 1.0, lo: [0.98, 0.985, 1.03], hi: [1.05, 1.0, 0.925], bloom: 1.3, vol: 1.15 }
 };
 export const LEVELS = ['full', 'light', 'off']; // shown to visitors as Full, Light and Low
 const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
@@ -85,9 +85,10 @@ export class Pipeline {
   // build every shader in the form this level uses (three.js compiles for the current render target)
   warm(camera) { this.render(camera); const r = this.renderer; r.setRenderTarget(this.level !== 'off' ? this.rt : this.ownAA ? this.ldr : null); r.compile(this.scene, camera); r.setRenderTarget(null); }
   render(camera) {
-    const r = this.renderer; r.info.reset(); if (this.level === 'off' && this.ownAA) { this.plain(camera); return; } if (this.level === 'off') { r.setRenderTarget(null); r.render(this.scene, camera); return; }
+    const r = this.renderer; r.info.reset(); { // the sun's shadow map is drawn on every other frame, and at once after a jump or a change of light
+      const p = camera.position, d = this.sky.sunDir, k = !this.shP || this.shP.distanceTo(p) > 2.5 || this.shD.distanceTo(d) > 1e-4 || !this.sky.sun.shadow.map; this.shN = (this.shN || 0) + 1; if (k || this.shN % 2 === 0) { r.shadowMap.autoUpdate = true; this.shP = (this.shP || new T.Vector3()).copy(p); this.shD = (this.shD || new T.Vector3()).copy(d); } else r.shadowMap.autoUpdate = false; } if (this.level === 'off' && this.ownAA) { this.plain(camera); return; } if (this.level === 'off') { r.setRenderTarget(null); r.render(this.scene, camera); return; }
     this.size(); const L = this.sky.look, full = this.level === 'full', ac = r.autoClear;
-    if (this.on.reflections) { let best = null; for (const m of this.mirrors) { const d = m.wanted(camera); if (d < 1e8 && (!best || d < best[0])) best = [d, m]; } this.reflecting = best && best[1]; if (best) best[1].update(r, this.scene, camera);
+    if (this.on.reflections) { let best = null; for (const m of this.mirrors) { const d = m.wanted(camera); if (d < 1e8 && (!best || d < best[0])) best = [d, m]; } this.reflecting = best && best[1]; for (const m of this.mirrors) if (m instanceof Mirror) m.mesh.material = m.plain; /* no pond may show the picture that is being drawn */ if (best) best[1].update(r, this.scene, camera);
       // ponds whose water stands at the same height share the picture; the rest show plain water for as long as they are not the one being drawn
       const P = best && best[1] instanceof Mirror ? best[1] : null; for (const m of this.mirrors) if (m instanceof Mirror) { const own = m === P || P && Math.abs(m.level - P.level) < 0.1; m.mesh.material = own ? m.mat : m.plain; if (own && m !== P) { for (const k of ['t', 'time', 'light']) m.mat.uniforms[k].value = P.mat.uniforms[k].value; m.mat.uniforms.tm.value.copy(P.mat.uniforms.tm.value); } } }
     r.setRenderTarget(this.rt); r.render(this.scene, camera); r.autoClear = false;
