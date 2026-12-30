@@ -55,7 +55,7 @@ export class Terrain {
     const N = this.near, Fr = this.far;
     // near: chunks of 50 cells, so that off-screen parts are skipped; normals come from the grid, so chunk joins do not show
     const C = 50;
-    for (let cj = 0; cj < N.h - 1; cj += C) for (let ci = 0; ci < N.w - 1; ci += C) group.add(gridMesh(N, ci, cj, Math.min(C, N.w - 1 - ci), Math.min(C, N.h - 1 - cj), material, 'near'));
+    for (let cj = 0; cj < N.h - 1; cj += C) for (let ci = 0; ci < N.w - 1; ci += C) group.add(gridMesh(N, ci, cj, Math.min(C, N.w - 1 - ci), Math.min(C, N.h - 1 - cj), material, 'near', this.skipNear));
     // far: everything outside the near grid; the cells that meet it tuck slightly under its edge
     const inside = (i, j) => { const x = Fr.x0 + i * Fr.step, z = Fr.z0 + j * Fr.step; return x >= N.x0 + 1 && x + Fr.step <= N.x1 - 1 && z >= N.z0 + 1 && z + Fr.step <= N.z1 - 1; };
     const under = (x, z) => x > N.x0 - 0.5 && x < N.x1 + 0.5 && z > N.z0 - 0.5 && z < N.z1 + 0.5;

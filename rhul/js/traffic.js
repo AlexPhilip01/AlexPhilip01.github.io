@@ -104,7 +104,7 @@ export function buildWalkers(data, scene, terrain, n) {
       }
       const Ed = P.edges[w.edge], [x, z, h] = pointOn(Ed[4], clamp(w.t, 0, 1) * Ed[2]), hh = w.dir > 0 ? h : h + Math.PI;
       w.x = x + Math.cos(hh) * w.off; w.z = z - Math.sin(hh) * w.off; w.h = hh;
-      B.compose(V.set(w.x, terrain.surface(w.x, w.z), w.z), Q.setFromEuler(E.set(0, hh, 0)), S1);
+      B.compose(V.set(w.x, terrain.surface(w.x, w.z, Ed), w.z), Q.setFromEuler(E.set(0, hh, 0)), S1);
       M.makeTranslation(0, 1.22, 0).premultiply(B); meshes.torso.setMatrixAt(k, M);
       M.makeTranslation(0, 1.72, 0).premultiply(B); meshes.head.setMatrixAt(k, M);
       if (w.hasBag) { M.makeTranslation(0, 1.25, -0.22).premultiply(B); } else M.compose(V.set(0, -10, 0), Q.identity(), S0);

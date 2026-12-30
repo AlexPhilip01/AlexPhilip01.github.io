@@ -26,6 +26,11 @@ export const SRC = {
   rh_parking: { label: 'Royal Holloway car park map', url: 'https://www.royalholloway.ac.uk/media/bqnesw1s/9591-estates-car-park-map.pdf' },
   acc_gowar: { label: 'AccessAble: Gowar', url: 'https://www.accessable.co.uk/royal-holloway-university-of-london/access-guides/gowar' },
   osm: { label: 'OpenStreetMap', url: 'https://www.openstreetmap.org/relation/20173407' },
+  osm_col: { label: 'OpenStreetMap: Colossus', url: 'https://www.openstreetmap.org/node/6785718775' },
+  rh_colossus: { label: 'Royal Holloway: our mascot, Colossus', url: 'https://www.royalholloway.ac.uk/about-us/our-history/our-story/our-mascot-colossus/' },
+  green: { label: 'Greenspace Designs: timber sculptures', url: 'https://www.greenspace.co.uk/timber-sculptures-2/' },
+  first8: { label: 'First Bus: route 8 timetable', url: 'https://www.firstbus.co.uk/berkshire-thames-valley/plan-journey/timetables/?operator=1&service=8' },
+  bt8: { label: 'bustimes.org: route 8', url: 'https://bustimes.org/services/8-slough-queensmere-heathrow-terminal-5' },
   acc_su: { label: "AccessAble: Students' Union", url: 'https://www.accessable.co.uk/royal-holloway-university-of-london/access-guides/students-union' },
   acc_bedford: { label: 'AccessAble: Bedford Building', url: 'https://www.accessable.co.uk/royal-holloway-university-of-london/access-guides/bedford-building' },
   wiki_founders: { label: "Wikipedia: Founder's Building", url: 'https://en.wikipedia.org/wiki/Founder%27s_Building' },
@@ -174,6 +179,24 @@ export const ENTRIES = [
     id: 'tennis', name: 'Tennis courts', ref: { place: 'tennis' }, conf: 'map', category: 'sport',
     func: 'Four hard tennis courts in a fenced enclosure, two of them also marked for netball.', text: ['Number, places and markings follow the map and an aerial photograph. The 2018 campus plan lists car park P12 as "Tennis Courts".'],
     sig: 'The players and their games are invented.', sources: ['osm']
+  },
+  {
+    id: 'colossus', name: 'Colossus, the bear', ref: { xz: [-8.3, -1.1] }, conf: 'verified', category: 'feature',
+    func: 'The university mascot as a polar bear, about 2.4 m (eight feet) high, carved from the trunk of a lime tree. It stands beside the woodland path from Founder\'s towards The Hub.',
+    text: ['The first Colossus was a stuffed grizzly bear that students bought in 1956. The carving has stood here since January 2018; the university says the wood came from trees on the site of the Davison Building.'],
+    sig: 'Modelled from two photographs, not a scan. The direction it faces is read off them.', sources: ['rh_colossus', 'green', 'osm_col']
+  },
+  {
+    id: 'underpass', name: 'Footpath under the campus road', ref: { xz: [149.2, 79.6] }, conf: 'map', category: 'feature',
+    func: 'The path from the Medicine building passes below the campus road here and joins the woodland paths on the other side. It is for people on foot.',
+    text: ['The road above is mapped as a bridge, and the ground survey shows the path about 4 m below it.'],
+    sig: 'The headroom follows from those heights. The width, walls, lights and drain are assumed: no photograph was found.', sources: ['osm']
+  },
+  {
+    id: 'bus8', name: 'Bus 8 stops, Egham Hill', ref: { xz: [-214.9, -138.1] }, conf: 'verified', category: 'area',
+    func: 'First Bus route 8 runs along Egham Hill between Slough, Windsor, Egham, Staines and Heathrow Terminal 5. It does not enter the campus.',
+    text: ['Stops "Royal Holloway College" on both sides of the A30. Routes 441, 442 and 500 also call here. This is a First Berkshire service, not a London bus.'],
+    sig: 'The buses in this scene run more often than the real ones, and their times are invented. Check First Bus before you travel.', sources: ['first8', 'bt8']
   },
   {
     id: 'eastfield', name: 'Eastfield, American football field', ref: { xz: [73.1, 166.8] }, conf: 'map', category: 'sport',

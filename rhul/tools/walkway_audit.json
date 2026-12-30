@@ -1,0 +1,9635 @@
+{
+"paths": 901,
+"nodes": 769,
+"metres": 18335,
+"ends": [
+{
+"n": 15,
+"at": [
+-375.4,
+-107.2
+],
+"way": 9,
+"what": "meets a road or car park",
+"gap": 99,
+"link": null
+},
+{
+"n": 18,
+"at": [
+-419.2,
+-149.2
+],
+"way": 9,
+"what": "meets a road or car park",
+"gap": 99,
+"link": null
+},
+{
+"n": 48,
+"at": [
+48.9,
+-234.2
+],
+"way": 34,
+"what": "door of Tolansky Lab",
+"gap": 15.4,
+"link": null
+},
+{
+"n": 83,
+"at": [
+-18.0,
+-170.8
+],
+"way": 58,
+"what": "door of McCrea Building",
+"gap": 1.9,
+"link": null
+},
+{
+"n": 84,
+"at": [
+-4.1,
+-178.7
+],
+"way": 60,
+"what": "opens on to paving",
+"gap": 1.7,
+"link": {
+"p": [
+[
+-4.1,
+-178.7
+],
+[
+-3.1,
+-180.1
+]
+],
+"m": 1.7,
+"to": 55,
+"frm": 60,
+"edge": 61
+}
+},
+{
+"n": 94,
+"at": [
+-12.7,
+-167.3
+],
+"way": 66,
+"what": "door of McCrea Building",
+"gap": 1.7,
+"link": null
+},
+{
+"n": 110,
+"at": [
+136.4,
+-123.2
+],
+"way": 78,
+"what": "opens on to paving",
+"gap": 99,
+"link": null
+},
+{
+"n": 113,
+"at": [
+57.9,
+-207.7
+],
+"way": 80,
+"what": "opens on to paving",
+"gap": 99,
+"link": null
+},
+{
+"n": 134,
+"at": [
+-140.1,
+-129.1
+],
+"way": 97,
+"what": "meets a road or car park",
+"gap": 8.8,
+"link": null
+},
+{
+"n": 136,
+"at": [
+-71.1,
+-165.8
+],
+"way": 98,
+"what": "opens on to paving",
+"gap": 3.1,
+"link": {
+"p": [
+[
+-71.1,
+-165.8
+],
+[
+-68.4,
+-164.2
+]
+],
+"m": 3.1,
+"to": 93,
+"frm": 98,
+"edge": 113
+}
+},
+{
+"n": 144,
+"at": [
+76.6,
+-238.5
+],
+"way": 102,
+"what": "opens on to paving",
+"gap": 6.9,
+"link": null
+},
+{
+"n": 148,
+"at": [
+-152.9,
+45.4
+],
+"way": 109,
+"what": "stops at the wall of Founder's Building",
+"gap": 31.1,
+"link": null
+},
+{
+"n": 151,
+"at": [
+-100.2,
+-6.7
+],
+"way": 110,
+"what": "stops at the wall of Founder's Building",
+"gap": 99,
+"link": null
+},
+{
+"n": 155,
+"at": [
+62.5,
+-328.4
+],
+"way": 112,
+"what": "opens on to paving",
+"gap": 15.7,
+"link": null
+},
+{
+"n": 159,
+"at": [
+-333.5,
+159.5
+],
+"way": 126,
+"what": "meets a road or car park",
+"gap": 99,
+"link": null
+},
+{
+"n": 167,
+"at": [
+-147.7,
+-55.0
+],
+"way": 136,
+"what": "stops at the wall of Founder's Building",
+"gap": 99,
+"link": null
+},
+{
+"n": 169,
+"at": [
+-200.8,
+-2.9
+],
+"way": 137,
+"what": "stops at the wall of Founder's Building",
+"gap": 99,
+"link": null
+},
+{
+"n": 171,
+"at": [
+-162.3,
+-11.1
+],
+"way": 138,
+"what": "stops at the wall of Founder's Building",
+"gap": 7.8,
+"link": null
+},
+{
+"n": 174,
+"at": [
+-208.9,
+-64.8
+],
+"way": 139,
+"what": "meets a road or car park",
+"gap": 6.8,
+"link": null
+},
+{
+"n": 175,
+"at": [
+-202.4,
+-58.4
+],
+"way": 139,
+"what": "meets a road or car park",
+"gap": 15.9,
+"link": null
+},
+{
+"n": 181,
+"at": [
+-107.2,
+39.3
+],
+"way": 145,
+"what": "stops at the wall of Founder's Building",
+"gap": 99,
+"link": null
+},
+{
+"n": 184,
+"at": [
+-118.8,
+-25.6
+],
+"way": 149,
+"what": "stops at the wall of Founder's Building",
+"gap": 99,
+"link": null
+},
+{
+"n": 185,
+"at": [
+-170.9,
+25.4
+],
+"way": 149,
+"what": "stops at the wall of Founder's Building",
+"gap": 99,
+"link": null
+},
+{
+"n": 186,
+"at": [
+-192.2,
+-48.3
+],
+"way": 151,
+"what": "opens on to paving",
+"gap": 99,
+"link": null
+},
+{
+"n": 187,
+"at": [
+-157.3,
+-17.5
+],
+"way": 152,
+"what": "stops at the wall of Founder's Building",
+"gap": 6.7,
+"link": null
+},
+{
+"n": 199,
+"at": [
+-36.6,
+-198.2
+],
+"way": 176,
+"what": "door of Moore Building",
+"gap": 1.2,
+"link": null
+},
+{
+"n": 200,
+"at": [
+-68.0,
+-180.7
+],
+"way": 178,
+"what": "opens on to paving",
+"gap": 12.3,
+"link": null
+},
+{
+"n": 201,
+"at": [
+-23.6,
+-213.0
+],
+"way": 179,
+"what": "opens on to paving",
+"gap": 8.0,
+"link": null
+},
+{
+"n": 202,
+"at": [
+-20.8,
+-208.7
+],
+"way": 179,
+"what": "opens on to paving",
+"gap": 3.1,
+"link": null
+},
+{
+"n": 203,
+"at": [
+-260.2,
+-178.3
+],
+"way": 182,
+"what": "meets a road or car park",
+"gap": 99,
+"link": null
+},
+{
+"n": 204,
+"at": [
+-367.2,
+-205.9
+],
+"way": 182,
+"what": "ends in the open",
+"gap": 99,
+"link": null
+},
+{
+"n": 206,
+"at": [
+-164.1,
+57.1
+],
+"way": 184,
+"what": "meets a road or car park",
+"gap": 14.9,
+"link": null
+},
+{
+"n": 207,
+"at": [
+-168.6,
+61.7
+],
+"way": 184,
+"what": "meets a road or car park",
+"gap": 8.4,
+"link": null
+},
+{
+"n": 231,
+"at": [
+-203.8,
+-304.8
+],
+"way": 202,
+"what": "leaves the campus",
+"gap": 99,
+"link": null
+},
+{
+"n": 238,
+"at": [
+-482.0,
+33.4
+],
+"way": 213,
+"what": "leaves the campus",
+"gap": 14.7,
+"link": null
+},
+{
+"n": 239,
+"at": [
+-549.5,
+100.5
+],
+"way": 214,
+"what": "leaves the campus",
+"gap": 99,
+"link": null
+},
+{
+"n": 241,
+"at": [
+126.9,
+-460.9
+],
+"way": 219,
+"what": "meets a road or car park",
+"gap": 99,
+"link": null
+},
+{
+"n": 242,
+"at": [
+26.1,
+-490.7
+],
+"way": 219,
+"what": "leaves the campus",
+"gap": 99,
+"link": null
+},
+{
+"n": 244,
+"at": [
+-27.4,
+-121.2
+],
+"way": 227,
+"what": "meets a road or car park",
+"gap": 4.3,
+"link": null
+},
+{
+"n": 252,
+"at": [
+-20.1,
+-124.4
+],
+"way": 231,
+"what": "meets a road or car park",
+"gap": 4.0,
+"link": null
+},
+{
+"n": 280,
+"at": [
+-89.0,
+-17.7
+],
+"way": 246,
+"what": "opens on to paving",
+"gap": 7.3,
+"link": null
+},
+{
+"n": 285,
+"at": [
+-141.2,
+-289.3
+],
+"way": 251,
+"what": "meets a road or car park",
+"gap": 9.4,
+"link": null
+},
+{
+"n": 293,
+"at": [
+-171.1,
+-249.9
+],
+"way": 256,
+"what": "meets a road or car park",
+"gap": 7.4,
+"link": null
+},
+{
+"n": 301,
+"at": [
+-186.1,
+-247.9
+],
+"way": 260,
+"what": "meets a road or car park",
+"gap": 6.6,
+"link": null
+},
+{
+"n": 302,
+"at": [
+-144.0,
+-298.3
+],
+"way": 260,
+"what": "meets a road or car park",
+"gap": 9.4,
+"link": null
+},
+{
+"n": 304,
+"at": [
+-62.2,
+-291.3
+],
+"way": 261,
+"what": "ends in the open",
+"gap": 4.7,
+"link": null
+},
+{
+"n": 307,
+"at": [
+-22.5,
+-346.0
+],
+"way": 263,
+"what": "meets a road or car park",
+"gap": 5.1,
+"link": null
+},
+{
+"n": 310,
+"at": [
+-108.8,
+-303.9
+],
+"way": 263,
+"what": "meets a road or car park",
+"gap": 99,
+"link": null
+},
+{
+"n": 311,
+"at": [
+22.5,
+-95.3
+],
+"way": 264,
+"what": "meets a road or car park",
+"gap": 5.3,
+"link": null
+},
+{
+"n": 314,
+"at": [
+-28.3,
+-38.4
+],
+"way": 265,
+"what": "ends in the open",
+"gap": 99,
+"link": null
+},
+{
+"n": 315,
+"at": [
+11.8,
+-140.8
+],
+"way": 267,
+"what": "opens on to paving",
+"gap": 99,
+"link": null
+},
+{
+"n": 330,
+"at": [
+-127.0,
+-295.9
+],
+"way": 297,
+"what": "meets a road or car park",
+"gap": 15.7,
+"link": null
+},
+{
+"n": 332,
+"at": [
+-303.4,
+-158.9
+],
+"way": 299,
+"what": "opens on to paving",
+"gap": 99,
+"link": null
+},
+{
+"n": 338,
+"at": [
+-58.4,
+-69.5
+],
+"way": 305,
+"what": "opens on to paving",
+"gap": 3.4,
+"link": {
+"p": [
+[
+-58.4,
+-69.5
+],
+[
+-60.8,
+-67.1
+]
+],
+"m": 3.4,
+"to": 524,
+"frm": 305,
+"edge": 535
+}
+},
+{
+"n": 341,
+"at": [
+-95.3,
+-310.0
+],
+"way": 307,
+"what": "meets a road or car park",
+"gap": 10.2,
+"link": null
+},
+{
+"n": 361,
+"at": [
+-308.8,
+-12.6
+],
+"way": 335,
+"what": "meets a road or car park",
+"gap": 1.1,
+"link": null
+},
+{
+"n": 367,
+"at": [
+-37.8,
+-128.8
+],
+"way": 338,
+"what": "meets a road or car park",
+"gap": 9.5,
+"link": null
+},
+{
+"n": 369,
+"at": [
+-137.3,
+-66.2
+],
+"way": 340,
+"what": "opens on to paving",
+"gap": 4.0,
+"link": null
+},
+{
+"n": 371,
+"at": [
+-185.1,
+44.5
+],
+"way": 342,
+"what": "meets a road or car park",
+"gap": 4.8,
+"link": null
+},
+{
+"n": 375,
+"at": [
+-185.3,
+33.6
+],
+"way": 343,
+"what": "stops at the wall of Founder's Building",
+"gap": 2.8,
+"link": null
+},
+{
+"n": 377,
+"at": [
+-195.1,
+34.2
+],
+"way": 345,
+"what": "meets a road or car park",
+"gap": 2.8,
+"link": null
+},
+{
+"n": 378,
+"at": [
+-142.9,
+87.5
+],
+"way": 348,
+"what": "meets a road or car park",
+"gap": 8.0,
+"link": null
+},
+{
+"n": 380,
+"at": [
+14.9,
+-287.8
+],
+"way": 351,
+"what": "meets a road or car park",
+"gap": 9.5,
+"link": null
+},
+{
+"n": 381,
+"at": [
+52.1,
+-89.1
+],
+"way": 352,
+"what": "meets a road or car park",
+"gap": 99,
+"link": null
+},
+{
+"n": 382,
+"at": [
+24.4,
+-111.7
+],
+"way": 353,
+"what": "meets a road or car park",
+"gap": 1.9,
+"link": null
+},
+{
+"n": 384,
+"at": [
+-4.0,
+-123.2
+],
+"way": 354,
+"what": "door of Arts Building",
+"gap": 3.4,
+"link": null
+},
+{
+"n": 386,
+"at": [
+-22.0,
+-136.9
+],
+"way": 355,
+"what": "opens on to paving",
+"gap": 5.7,
+"link": null
+},
+{
+"n": 387,
+"at": [
+67.4,
+-123.9
+],
+"way": 357,
+"what": "door of Bedford Building",
+"gap": 3.3,
+"link": null
+},
+{
+"n": 388,
+"at": [
+71.8,
+-153.9
+],
+"way": 358,
+"what": "door of Bedford Building",
+"gap": 5.8,
+"link": null
+},
+{
+"n": 389,
+"at": [
+69.2,
+-252.8
+],
+"way": 359,
+"what": "meets a road or car park",
+"gap": 9.9,
+"link": null
+},
+{
+"n": 390,
+"at": [
+74.0,
+-244.9
+],
+"way": 359,
+"what": "door of Tolansky Lab",
+"gap": 4.1,
+"link": null
+},
+{
+"n": 396,
+"at": [
+5.6,
+199.3
+],
+"way": 361,
+"what": "meets a road or car park",
+"gap": 11.0,
+"link": null
+},
+{
+"n": 398,
+"at": [
+-166.3,
+-261.7
+],
+"way": 374,
+"what": "meets a road or car park",
+"gap": 5.3,
+"link": null
+},
+{
+"n": 399,
+"at": [
+-167.7,
+-256.6
+],
+"way": 375,
+"what": "meets a road or car park",
+"gap": 5.3,
+"link": null
+},
+{
+"n": 400,
+"at": [
+-119.8,
+-256.5
+],
+"way": 376,
+"what": "ends in the open",
+"gap": 15.3,
+"link": null
+},
+{
+"n": 401,
+"at": [
+-1.5,
+-277.8
+],
+"way": 383,
+"what": "door of Boilerhouse Cafe",
+"gap": 3.0,
+"link": null
+},
+{
+"n": 402,
+"at": [
+-5.4,
+-281.8
+],
+"way": 383,
+"what": "door of Boilerhouse Cafe",
+"gap": 6.6,
+"link": null
+},
+{
+"n": 403,
+"at": [
+6.7,
+-282.9
+],
+"way": 384,
+"what": "meets a road or car park",
+"gap": 9.6,
+"link": null
+},
+{
+"n": 406,
+"at": [
+27.0,
+-193.6
+],
+"way": 385,
+"what": "door of Horton Building",
+"gap": 3.2,
+"link": null
+},
+{
+"n": 414,
+"at": [
+-48.4,
+130.3
+],
+"way": 400,
+"what": "door of Jane Holloway Hall",
+"gap": 5.8,
+"link": null
+},
+{
+"n": 415,
+"at": [
+-3.5,
+-275.5
+],
+"way": 401,
+"what": "door of Boilerhouse",
+"gap": 3.0,
+"link": null
+},
+{
+"n": 416,
+"at": [
+-5.8,
+-273.5
+],
+"way": 401,
+"what": "door of Boilerhouse",
+"gap": 6.1,
+"link": null
+},
+{
+"n": 418,
+"at": [
+-127.8,
+-122.9
+],
+"way": 403,
+"what": "stops at the wall of Windsor Building",
+"gap": 1.5,
+"link": null
+},
+{
+"n": 420,
+"at": [
+-33.4,
+-356.9
+],
+"way": 406,
+"what": "meets a road or car park",
+"gap": 99,
+"link": null
+},
+{
+"n": 421,
+"at": [
+-64.7,
+-342.5
+],
+"way": 407,
+"what": "meets a road or car park",
+"gap": 5.5,
+"link": null
+},
+{
+"n": 422,
+"at": [
+-69.7,
+-340.2
+],
+"way": 414,
+"what": "meets a road or car park",
+"gap": 5.5,
+"link": null
+},
+{
+"n": 423,
+"at": [
+-77.5,
+-358.2
+],
+"way": 414,
+"what": "ends in the open",
+"gap": 99,
+"link": null
+},
+{
+"n": 424,
+"at": [
+-209.7,
+-355.2
+],
+"way": 420,
+"what": "leaves the campus",
+"gap": 99,
+"link": null
+},
+{
+"n": 429,
+"at": [
+-134.2,
+-355.0
+],
+"way": 426,
+"what": "leaves the campus",
+"gap": 4.9,
+"link": null
+},
+{
+"n": 430,
+"at": [
+-180.4,
+-359.0
+],
+"way": 428,
+"what": "leaves the campus",
+"gap": 2.2,
+"link": null
+},
+{
+"n": 434,
+"at": [
+-111.6,
+-42.8
+],
+"way": 452,
+"what": "opens on to paving",
+"gap": 2.2,
+"link": null
+},
+{
+"n": 440,
+"at": [
+-87.6,
+-50.8
+],
+"way": 455,
+"what": "opens on to paving",
+"gap": 4.0,
+"link": {
+"p": [
+[
+-87.6,
+-50.8
+],
+[
+-90.5,
+-53.6
+]
+],
+"m": 4.0,
+"to": 454,
+"frm": 455,
+"edge": 476
+}
+},
+{
+"n": 441,
+"at": [
+-81.7,
+-56.5
+],
+"way": 456,
+"what": "opens on to paving",
+"gap": 4.4,
+"link": {
+"p": [
+[
+-81.7,
+-56.5
+],
+[
+-84.6,
+-59.8
+]
+],
+"m": 4.4,
+"to": 454,
+"frm": 456,
+"edge": 475
+}
+},
+{
+"n": 442,
+"at": [
+-93.6,
+-45.0
+],
+"way": 457,
+"what": "opens on to paving",
+"gap": 4.1,
+"link": {
+"p": [
+[
+-93.6,
+-45.0
+],
+[
+-96.5,
+-47.9
+]
+],
+"m": 4.1,
+"to": 454,
+"frm": 457,
+"edge": 478
+}
+},
+{
+"n": 443,
+"at": [
+-160.2,
+-100.6
+],
+"way": 458,
+"what": "opens on to paving",
+"gap": 3.2,
+"link": null
+},
+{
+"n": 445,
+"at": [
+-26.4,
+-115.4
+],
+"way": 470,
+"what": "door of Davison Building",
+"gap": 3.7,
+"link": null
+},
+{
+"n": 448,
+"at": [
+-38.7,
+-144.1
+],
+"way": 484,
+"what": "door of Arts Annexe",
+"gap": 0.8,
+"link": null
+},
+{
+"n": 450,
+"at": [
+-29.7,
+-159.8
+],
+"way": 485,
+"what": "door of Arts Annexe",
+"gap": 1.2,
+"link": null
+},
+{
+"n": 452,
+"at": [
+-311.2,
+-15.2
+],
+"way": 492,
+"what": "meets a road or car park",
+"gap": 3.5,
+"link": null
+},
+{
+"n": 453,
+"at": [
+-141.6,
+-70.4
+],
+"way": 500,
+"what": "opens on to paving",
+"gap": 6.0,
+"link": null
+},
+{
+"n": 464,
+"at": [
+-79.4,
+-103.3
+],
+"way": 511,
+"what": "door of Windsor Building",
+"gap": 0.7,
+"link": null
+},
+{
+"n": 466,
+"at": [
+-364.5,
+23.5
+],
+"way": 521,
+"what": "meets a road or car park",
+"gap": 99,
+"link": null
+},
+{
+"n": 468,
+"at": [
+-96.7,
+49.6
+],
+"way": 531,
+"what": "stops at the wall of Founder's Building",
+"gap": 6.3,
+"link": null
+},
+{
+"n": 469,
+"at": [
+-193.2,
+36.3
+],
+"way": 536,
+"what": "meets a road or car park",
+"gap": 2.8,
+"link": null
+},
+{
+"n": 470,
+"at": [
+-211.5,
+8.0
+],
+"way": 537,
+"what": "stops at the wall of Founder's Building",
+"gap": 2.5,
+"link": null
+},
+{
+"n": 471,
+"at": [
+220.0,
+-15.7
+],
+"way": 559,
+"what": "door of The Hub",
+"gap": 2.7,
+"link": null
+},
+{
+"n": 475,
+"at": [
+256.6,
+-4.2
+],
+"way": 561,
+"what": "meets a road or car park",
+"gap": 99,
+"link": null
+},
+{
+"n": 477,
+"at": [
+319.5,
+78.6
+],
+"way": 563,
+"what": "meets a road or car park",
+"gap": 10.9,
+"link": null
+},
+{
+"n": 494,
+"at": [
+224.9,
+-182.9
+],
+"way": 574,
+"what": "opens on to paving",
+"gap": 56.1,
+"link": null
+},
+{
+"n": 506,
+"at": [
+363.0,
+3.4
+],
+"way": 579,
+"what": "meets a road or car park",
+"gap": 8.3,
+"link": null
+},
+{
+"n": 508,
+"at": [
+409.7,
+-39.6
+],
+"way": 579,
+"what": "ends in the open",
+"gap": 99,
+"link": null
+},
+{
+"n": 510,
+"at": [
+303.7,
+-59.9
+],
+"way": 582,
+"what": "meets a road or car park",
+"gap": 2.9,
+"link": null
+},
+{
+"n": 511,
+"at": [
+306.7,
+-116.5
+],
+"way": 583,
+"what": "meets a road or car park",
+"gap": 4.4,
+"link": null
+},
+{
+"n": 516,
+"at": [
+149.0,
+-432.3
+],
+"way": 586,
+"what": "ends in the open",
+"gap": 3.2,
+"link": {
+"p": [
+[
+149.0,
+-432.3
+],
+[
+147.1,
+-434.9
+]
+],
+"m": 3.2,
+"to": 586,
+"frm": 586,
+"edge": 580
+}
+},
+{
+"n": 518,
+"at": [
+142.7,
+-441.1
+],
+"way": 586,
+"what": "meets a road or car park",
+"gap": 4.9,
+"link": null
+},
+{
+"n": 519,
+"at": [
+137.8,
+-440.7
+],
+"way": 587,
+"what": "meets a road or car park",
+"gap": 4.9,
+"link": null
+},
+{
+"n": 520,
+"at": [
+324.5,
+-124.5
+],
+"way": 595,
+"what": "door of Runnymede 2, Block Y",
+"gap": 7.1,
+"link": null
+},
+{
+"n": 521,
+"at": [
+324.2,
+-112.0
+],
+"way": 595,
+"what": "door of Runnymede 2, Block X",
+"gap": 5.4,
+"link": null
+},
+{
+"n": 525,
+"at": [
+125.3,
+-243.0
+],
+"way": 598,
+"what": "ends in the open",
+"gap": 21.3,
+"link": null
+},
+{
+"n": 531,
+"at": [
+280.0,
+-98.5
+],
+"way": 603,
+"what": "meets a road or car park",
+"gap": 1.6,
+"link": null
+},
+{
+"n": 545,
+"at": [
+245.8,
+189.6
+],
+"way": 610,
+"what": "opens on to paving",
+"gap": 4.7,
+"link": null
+},
+{
+"n": 579,
+"at": [
+166.1,
+-93.8
+],
+"way": 632,
+"what": "opens on to paving",
+"gap": 10.8,
+"link": null
+},
+{
+"n": 582,
+"at": [
+82.9,
+-234.6
+],
+"way": 635,
+"what": "door of Tolansky Lab",
+"gap": 7.4,
+"link": null
+},
+{
+"n": 584,
+"at": [
+160.3,
+16.9
+],
+"way": 637,
+"what": "door of Medicine",
+"gap": 99,
+"link": null
+},
+{
+"n": 590,
+"at": [
+191.5,
+25.8
+],
+"way": 658,
+"what": "opens on to paving",
+"gap": 8.1,
+"link": {
+"p": [
+[
+191.5,
+25.8
+],
+[
+198.5,
+21.8
+]
+],
+"m": 8.1,
+"to": 661,
+"frm": 658,
+"edge": 672
+}
+},
+{
+"n": 596,
+"at": [
+242.8,
+7.7
+],
+"way": 659,
+"what": "meets a road or car park",
+"gap": 99,
+"link": null
+},
+{
+"n": 598,
+"at": [
+172.6,
+11.8
+],
+"way": 660,
+"what": "meets a road or car park",
+"gap": 6.0,
+"link": null
+},
+{
+"n": 612,
+"at": [
+162.6,
+-24.5
+],
+"way": 682,
+"what": "meets a road or car park",
+"gap": 7.5,
+"link": null
+},
+{
+"n": 613,
+"at": [
+306.1,
+-68.4
+],
+"way": 685,
+"what": "meets a road or car park",
+"gap": 3.8,
+"link": null
+},
+{
+"n": 619,
+"at": [
+415.9,
+23.8
+],
+"way": 696,
+"what": "meets a road or car park",
+"gap": 99,
+"link": null
+},
+{
+"n": 620,
+"at": [
+189.8,
+-23.4
+],
+"way": 697,
+"what": "door of The Hub",
+"gap": 2.1,
+"link": null
+},
+{
+"n": 622,
+"at": [
+183.0,
+-106.5
+],
+"way": 699,
+"what": "meets a road or car park",
+"gap": 3.9,
+"link": null
+},
+{
+"n": 624,
+"at": [
+218.1,
+-104.5
+],
+"way": 699,
+"what": "meets a road or car park",
+"gap": 4.4,
+"link": null
+},
+{
+"n": 629,
+"at": [
+258.4,
+-98.6
+],
+"way": 702,
+"what": "meets a road or car park",
+"gap": 1.4,
+"link": null
+},
+{
+"n": 634,
+"at": [
+199.2,
+-437.6
+],
+"way": 709,
+"what": "meets a road or car park",
+"gap": 5.6,
+"link": null
+},
+{
+"n": 635,
+"at": [
+378.2,
+-553.5
+],
+"way": 710,
+"what": "leaves the campus",
+"gap": 99,
+"link": null
+},
+{
+"n": 636,
+"at": [
+379.5,
+-538.7
+],
+"way": 711,
+"what": "leaves the campus",
+"gap": 11.0,
+"link": null
+},
+{
+"n": 640,
+"at": [
+190.1,
+-31.9
+],
+"way": 722,
+"what": "meets a road or car park",
+"gap": 3.3,
+"link": null
+},
+{
+"n": 644,
+"at": [
+268.3,
+-193.0
+],
+"way": 725,
+"what": "opens on to paving",
+"gap": 1.5,
+"link": {
+"p": [
+[
+268.3,
+-193.0
+],
+[
+269.7,
+-193.6
+]
+],
+"m": 1.5,
+"to": 726,
+"frm": 725,
+"edge": 725
+}
+},
+{
+"n": 648,
+"at": [
+300.5,
+-38.5
+],
+"way": 736,
+"what": "meets a road or car park",
+"gap": 2.3,
+"link": null
+},
+{
+"n": 654,
+"at": [
+307.3,
+40.9
+],
+"way": 740,
+"what": "meets a road or car park",
+"gap": 0.8,
+"link": null
+},
+{
+"n": 658,
+"at": [
+183.1,
+6.4
+],
+"way": 744,
+"what": "opens on to paving",
+"gap": 1.4,
+"link": null
+},
+{
+"n": 660,
+"at": [
+245.4,
+-214.2
+],
+"way": 747,
+"what": "ends in the open",
+"gap": 28.9,
+"link": null
+},
+{
+"n": 670,
+"at": [
+91.6,
+-140.5
+],
+"way": 756,
+"what": "opens on to paving",
+"gap": 99,
+"link": null
+},
+{
+"n": 671,
+"at": [
+683.0,
+212.2
+],
+"way": 758,
+"what": "leaves the campus",
+"gap": 99,
+"link": null
+},
+{
+"n": 672,
+"at": [
+544.5,
+340.3
+],
+"way": 758,
+"what": "leaves the campus",
+"gap": 99,
+"link": null
+},
+{
+"n": 690,
+"at": [
+191.8,
+-233.2
+],
+"way": 776,
+"what": "meets a road or car park",
+"gap": 12.0,
+"link": null
+},
+{
+"n": 691,
+"at": [
+389.8,
+60.7
+],
+"way": 781,
+"what": "meets a road or car park",
+"gap": 99,
+"link": null
+},
+{
+"n": 692,
+"at": [
+400.0,
+77.7
+],
+"way": 781,
+"what": "opens on to paving",
+"gap": 99,
+"link": null
+},
+{
+"n": 693,
+"at": [
+358.0,
+210.6
+],
+"way": 786,
+"what": "meets a road or car park",
+"gap": 99,
+"link": null
+},
+{
+"n": 695,
+"at": [
+346.3,
+145.1
+],
+"way": 786,
+"what": "meets a road or car park",
+"gap": 3.9,
+"link": null
+},
+{
+"n": 700,
+"at": [
+329.6,
+15.6
+],
+"way": 799,
+"what": "door of Runnymede 1",
+"gap": 1.2,
+"link": null
+},
+{
+"n": 701,
+"at": [
+337.0,
+-5.9
+],
+"way": 800,
+"what": "door of Runnymede 1",
+"gap": 1.1,
+"link": null
+},
+{
+"n": 703,
+"at": [
+323.8,
+30.1
+],
+"way": 801,
+"what": "meets a road or car park",
+"gap": 3.0,
+"link": null
+},
+{
+"n": 706,
+"at": [
+311.3,
+19.8
+],
+"way": 803,
+"what": "door of Runnymede 1",
+"gap": 1.5,
+"link": null
+},
+{
+"n": 708,
+"at": [
+318.6,
+-1.9
+],
+"way": 804,
+"what": "door of Runnymede 1",
+"gap": 3.5,
+"link": null
+},
+{
+"n": 711,
+"at": [
+330.0,
+0.8
+],
+"way": 805,
+"what": "meets a road or car park",
+"gap": 3.3,
+"link": null
+},
+{
+"n": 712,
+"at": [
+314.7,
+33.3
+],
+"way": 806,
+"what": "meets a road or car park",
+"gap": 2.8,
+"link": null
+},
+{
+"n": 714,
+"at": [
+278.9,
+55.3
+],
+"way": 807,
+"what": "door of Runnymede 1",
+"gap": 3.9,
+"link": null
+},
+{
+"n": 715,
+"at": [
+295.9,
+39.9
+],
+"way": 809,
+"what": "door of Runnymede 1",
+"gap": 3.8,
+"link": null
+},
+{
+"n": 716,
+"at": [
+301.4,
+46.4
+],
+"way": 810,
+"what": "meets a road or car park",
+"gap": 0.2,
+"link": null
+},
+{
+"n": 718,
+"at": [
+300.7,
+59.6
+],
+"way": 811,
+"what": "door of Runnymede 1",
+"gap": 2.7,
+"link": null
+},
+{
+"n": 720,
+"at": [
+316.3,
+46.0
+],
+"way": 812,
+"what": "door of Runnymede 1",
+"gap": 3.1,
+"link": null
+},
+{
+"n": 721,
+"at": [
+326.4,
+31.8
+],
+"way": 813,
+"what": "meets a road or car park",
+"gap": 3.1,
+"link": null
+},
+{
+"n": 723,
+"at": [
+345.5,
+165.8
+],
+"way": 822,
+"what": "meets a road or car park",
+"gap": 20.6,
+"link": null
+},
+{
+"n": 726,
+"at": [
+191.8,
+-148.3
+],
+"way": 829,
+"what": "meets a road or car park",
+"gap": 5.6,
+"link": null
+},
+{
+"n": 730,
+"at": [
+90.3,
+-182.7
+],
+"way": 832,
+"what": "opens on to paving",
+"gap": 4.0,
+"link": null
+},
+{
+"n": 731,
+"at": [
+199.4,
+-129.4
+],
+"way": 833,
+"what": "door of Shilling Building",
+"gap": 2.5,
+"link": null
+},
+{
+"n": 732,
+"at": [
+199.7,
+-207.4
+],
+"way": 834,
+"what": "door of Queen's Building",
+"gap": 2.1,
+"link": null
+},
+{
+"n": 739,
+"at": [
+163.3,
+-206.7
+],
+"way": 841,
+"what": "meets a road or car park",
+"gap": 2.0,
+"link": null
+},
+{
+"n": 740,
+"at": [
+167.4,
+-215.6
+],
+"way": 842,
+"what": "meets a road or car park",
+"gap": 6.3,
+"link": null
+},
+{
+"n": 743,
+"at": [
+137.1,
+-152.3
+],
+"way": 847,
+"what": "opens on to paving",
+"gap": 4.3,
+"link": null
+},
+{
+"n": 745,
+"at": [
+181.4,
+-178.1
+],
+"way": 851,
+"what": "door of Wolfson Building",
+"gap": 0.6,
+"link": null
+},
+{
+"n": 746,
+"at": [
+182.2,
+-178.1
+],
+"way": 852,
+"what": "door of Wolfson Building",
+"gap": 0.2,
+"link": null
+},
+{
+"n": 747,
+"at": [
+216.1,
+12.8
+],
+"way": 853,
+"what": "door of The Hub",
+"gap": 13.0,
+"link": null
+},
+{
+"n": 748,
+"at": [
+264.5,
+-390.2
+],
+"way": 856,
+"what": "meets a road or car park",
+"gap": 99,
+"link": null
+},
+{
+"n": 749,
+"at": [
+278.3,
+-369.2
+],
+"way": 856,
+"what": "stops at the wall of Omnidrome Research & Innovation Centre",
+"gap": 99,
+"link": null
+},
+{
+"n": 750,
+"at": [
+141.8,
+-434.2
+],
+"way": 857,
+"what": "meets a road or car park",
+"gap": 4.6,
+"link": null
+},
+{
+"n": 751,
+"at": [
+173.3,
+142.5
+],
+"way": 864,
+"what": "meets a road or car park",
+"gap": 10.3,
+"link": null
+},
+{
+"n": 753,
+"at": [
+270.4,
+196.2
+],
+"way": 872,
+"what": "door of Wedderburn Hall",
+"gap": 7.1,
+"link": null
+},
+{
+"n": 755,
+"at": [
+284.9,
+194.1
+],
+"way": 875,
+"what": "opens on to paving",
+"gap": 5.4,
+"link": null
+},
+{
+"n": 756,
+"at": [
+283.3,
+195.0
+],
+"way": 875,
+"what": "opens on to paving",
+"gap": 7.1,
+"link": null
+},
+{
+"n": 757,
+"at": [
+280.9,
+187.7
+],
+"way": 877,
+"what": "meets a road or car park",
+"gap": 3.7,
+"link": null
+},
+{
+"n": 767,
+"at": [
+184.6,
+-392.4
+],
+"way": 892,
+"what": "ends in the open",
+"gap": 7.3,
+"link": {
+"p": [
+[
+184.6,
+-392.4
+],
+[
+190.1,
+-387.6
+]
+],
+"m": 7.3,
+"to": 639,
+"frm": 892,
+"edge": 661
+}
+}
+],
+"links": [
+{
+"p": [
+[
+-4.1,
+-178.7
+],
+[
+-3.1,
+-180.1
+]
+],
+"m": 1.7,
+"why": "gap between two mapped paths",
+"ways": [
+60,
+55
+]
+},
+{
+"p": [
+[
+-71.1,
+-165.8
+],
+[
+-68.4,
+-164.2
+]
+],
+"m": 3.1,
+"why": "gap between two mapped paths",
+"ways": [
+98,
+93
+]
+},
+{
+"p": [
+[
+-58.4,
+-69.5
+],
+[
+-60.8,
+-67.1
+]
+],
+"m": 3.4,
+"why": "gap between two mapped paths",
+"ways": [
+305,
+524
+]
+},
+{
+"p": [
+[
+-87.6,
+-50.8
+],
+[
+-90.5,
+-53.6
+]
+],
+"m": 4.0,
+"why": "gap between two mapped paths",
+"ways": [
+455,
+454
+]
+},
+{
+"p": [
+[
+-81.7,
+-56.5
+],
+[
+-84.6,
+-59.8
+]
+],
+"m": 4.4,
+"why": "gap between two mapped paths",
+"ways": [
+456,
+454
+]
+},
+{
+"p": [
+[
+-93.6,
+-45.0
+],
+[
+-96.5,
+-47.9
+]
+],
+"m": 4.1,
+"why": "gap between two mapped paths",
+"ways": [
+457,
+454
+]
+},
+{
+"p": [
+[
+149.0,
+-432.3
+],
+[
+147.1,
+-434.9
+]
+],
+"m": 3.2,
+"why": "gap between two mapped paths",
+"ways": [
+586,
+586
+]
+},
+{
+"p": [
+[
+191.5,
+25.8
+],
+[
+198.5,
+21.8
+]
+],
+"m": 8.1,
+"why": "gap between two mapped paths",
+"ways": [
+658,
+661
+]
+},
+{
+"p": [
+[
+268.3,
+-193.0
+],
+[
+269.7,
+-193.6
+]
+],
+"m": 1.5,
+"why": "gap between two mapped paths",
+"ways": [
+725,
+726
+]
+},
+{
+"p": [
+[
+184.6,
+-392.4
+],
+[
+190.1,
+-387.6
+]
+],
+"m": 7.3,
+"why": "gap between two mapped paths",
+"ways": [
+892,
+639
+]
+},
+{
+"p": [
+[
+-202.4,
+-58.4
+],
+[
+-192.2,
+-48.3
+]
+],
+"m": 14.4,
+"why": "through the north gate arch of Founder's Building",
+"ways": [
+139,
+151
+]
+},
+{
+"p": [
+[
+-107.2,
+39.3
+],
+[
+-96.7,
+49.6
+]
+],
+"m": 14.7,
+"why": "through the south gate arch of Founder's Building",
+"ways": [
+145,
+531
+]
+},
+{
+"p": [
+[
+-208.9,
+-64.8
+],
+[
+-213.2,
+-70.0
+]
+],
+"m": 6.8,
+"why": "forecourt of the north gate",
+"ways": [
+139,
+335
+]
+},
+{
+"p": [
+[
+-20.8,
+-208.7
+],
+[
+-18.4,
+-206.7
+]
+],
+"m": 3.1,
+"why": "head of the steps to the paving beside the Moore Building",
+"ways": [
+179,
+0
+]
+},
+{
+"p": [
+[
+284.9,
+194.1
+],
+[
+287.9,
+189.6
+]
+],
+"m": 5.4,
+"why": "behind car park 9",
+"ways": [
+875,
+564
+]
+},
+{
+"p": [
+[
+77.5,
+-250.4
+],
+[
+72.5,
+-247.4
+]
+],
+"m": 5.8,
+"why": "from the entrance to the nearest path",
+"ways": [
+null,
+359
+],
+"door": "Wilson Lab, Front right entrance"
+},
+{
+"p": [
+[
+32.3,
+-305.5
+],
+[
+48.8,
+-290.0
+],
+[
+50.3,
+-289.7
+]
+],
+"m": 24.5,
+"why": "from the entrance to the nearest path",
+"ways": [
+null,
+0
+],
+"door": "International Building, Main entrance"
+},
+{
+"p": [
+[
+-153.7,
+-220.7
+],
+[
+-156.4,
+-217.7
+]
+],
+"m": 4.0,
+"why": "from the entrance to the nearest path",
+"ways": [
+null,
+256
+],
+"door": "George Eliot, Block F, Block F, front doors"
+}
+],
+"moved": [
+{
+"what": "lamps",
+"frm": [
+-104.5,
+-101.8
+],
+"to": [
+-105.2,
+-102.5
+],
+"way": 135
+},
+{
+"what": "lamps",
+"frm": [
+227.4,
+-43.4
+],
+"to": [
+226.9,
+-44.0
+],
+"way": 616
+},
+{
+"what": "lamps",
+"frm": [
+318.3,
+-20.1
+],
+"to": [
+319.1,
+-21.7
+],
+"way": 774
+},
+{
+"what": "lamps",
+"frm": [
+293.3,
+-8.2
+],
+"to": [
+292.9,
+-9.7
+],
+"way": 774
+},
+{
+"what": "lamps",
+"frm": [
+-120.6,
+88.9
+],
+"to": [
+-120.1,
+88.4
+],
+"way": 158
+},
+{
+"what": "lamps",
+"frm": [
+218.3,
+186.6
+],
+"to": [
+218.3,
+187.3
+],
+"way": 610
+},
+{
+"what": "bins",
+"frm": [
+71.4,
+-291.2
+],
+"to": [
+71.2,
+-291.8
+],
+"way": 304
+},
+{
+"what": "bins",
+"frm": [
+91.3,
+-276.9
+],
+"to": [
+92.8,
+-277.2
+],
+"way": 360
+},
+{
+"what": "bins",
+"frm": [
+-68.3,
+-55.5
+],
+"to": [
+-69.6,
+-54.3
+],
+"way": 244
+},
+{
+"what": "bins",
+"frm": [
+-90.6,
+-72.6
+],
+"to": [
+-89.6,
+-71.5
+],
+"way": 454
+},
+{
+"what": "bins",
+"frm": [
+-109.7,
+-54.1
+],
+"to": [
+-108.6,
+-53.0
+],
+"way": 454
+},
+{
+"what": "bins",
+"frm": [
+-98.7,
+-98.4
+],
+"to": [
+-99.0,
+-99.9
+],
+"way": 135
+},
+{
+"what": "bins",
+"frm": [
+-89.7,
+-97.2
+],
+"to": [
+-89.8,
+-95.8
+],
+"way": 135
+},
+{
+"what": "bins",
+"frm": [
+-187.1,
+-251.5
+],
+"to": [
+-188.0,
+-251.4
+],
+"way": 260
+},
+{
+"what": "bins",
+"frm": [
+325.1,
+-13.4
+],
+"to": [
+324.5,
+-12.0
+],
+"way": 774
+},
+{
+"what": "bins",
+"frm": [
+300.7,
+-34.9
+],
+"to": [
+301.5,
+-32.6
+],
+"way": 774
+},
+{
+"what": "bins",
+"frm": [
+207.7,
+-34.4
+],
+"to": [
+206.5,
+-32.4
+],
+"way": 881
+},
+{
+"what": "bins",
+"frm": [
+292.4,
+5.9
+],
+"to": [
+293.7,
+7.1
+],
+"way": 774
+},
+{
+"what": "benches",
+"frm": [
+270.9,
+-167.1
+],
+"to": [
+269.8,
+-167.2
+],
+"way": 726
+},
+{
+"what": "benches",
+"frm": [
+-87.6,
+-55.9
+],
+"to": [
+-86.2,
+-54.6
+],
+"way": 454
+},
+{
+"what": "benches",
+"frm": [
+-92.8,
+-50.5
+],
+"to": [
+-91.6,
+-49.2
+],
+"way": 454
+},
+{
+"what": "maps",
+"frm": [
+300.6,
+-31.7
+],
+"to": [
+298.6,
+-30.8
+],
+"way": 774
+},
+{
+"what": "postboxes",
+"frm": [
+-96.1,
+-97.9
+],
+"to": [
+-96.1,
+-96.4
+],
+"way": 135
+}
+],
+"through": [
+{
+"way": 0,
+"kind": "footway",
+"what": "building moore",
+"at": [
+-24.6,
+-199.4
+]
+},
+{
+"way": 9,
+"kind": "footway",
+"what": "building B42",
+"at": [
+-404.1,
+-133.4
+]
+},
+{
+"way": 27,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-208.8,
+-75.9
+]
+},
+{
+"way": 32,
+"kind": "steps",
+"what": "wall",
+"at": [
+-226.8,
+-124.6
+]
+},
+{
+"way": 34,
+"kind": "footway",
+"what": "building tolansky",
+"at": [
+48.3,
+-234.2
+]
+},
+{
+"way": 37,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-56.6,
+-4.1
+]
+},
+{
+"way": 40,
+"kind": "pedestrian",
+"what": "building B25",
+"at": [
+-53.6,
+12.0
+]
+},
+{
+"way": 45,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-236.9,
+-47.1
+]
+},
+{
+"way": 101,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-162.0,
+-95.7
+]
+},
+{
+"way": 102,
+"kind": "footway",
+"what": "building tolansky",
+"at": [
+75.6,
+-239.1
+]
+},
+{
+"way": 108,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-135.0,
+6.7
+]
+},
+{
+"way": 109,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-140.9,
+33.5
+]
+},
+{
+"way": 110,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-112.0,
+4.8
+]
+},
+{
+"way": 111,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-129.5,
+18.8
+]
+},
+{
+"way": 111,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-126.3,
+15.9
+]
+},
+{
+"way": 111,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-122.9,
+19.1
+]
+},
+{
+"way": 111,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-126.3,
+22.5
+]
+},
+{
+"way": 111,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-129.1,
+21.4
+]
+},
+{
+"way": 112,
+"kind": "steps",
+"what": "building international",
+"at": [
+62.7,
+-327.9
+]
+},
+{
+"way": 135,
+"kind": "pedestrian",
+"what": "building windsor",
+"at": [
+-89.2,
+-106.6
+]
+},
+{
+"way": 135,
+"kind": "pedestrian",
+"what": "building windsor",
+"at": [
+-81.2,
+-99.9
+]
+},
+{
+"way": 135,
+"kind": "pedestrian",
+"what": "retaining wall",
+"at": [
+-93.7,
+-97.1
+]
+},
+{
+"way": 135,
+"kind": "pedestrian",
+"what": "retaining wall",
+"at": [
+-101.3,
+-104.6
+]
+},
+{
+"way": 136,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-159.2,
+-43.5
+]
+},
+{
+"way": 137,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-188.6,
+-14.8
+]
+},
+{
+"way": 138,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-163.9,
+-16.0
+]
+},
+{
+"way": 138,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-168.2,
+-23.7
+]
+},
+{
+"way": 139,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-205.7,
+-61.6
+]
+},
+{
+"way": 140,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-177.0,
+-29.4
+]
+},
+{
+"way": 140,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-173.5,
+-32.7
+]
+},
+{
+"way": 140,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-170.0,
+-29.2
+]
+},
+{
+"way": 140,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-173.5,
+-25.7
+]
+},
+{
+"way": 141,
+"kind": "steps",
+"what": "building B25",
+"at": [
+-138.2,
+-0.1
+]
+},
+{
+"way": 142,
+"kind": "steps",
+"what": "building B25",
+"at": [
+-145.0,
+6.5
+]
+},
+{
+"way": 143,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-138.3,
+10.0
+]
+},
+{
+"way": 144,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-131.4,
+13.8
+]
+},
+{
+"way": 145,
+"kind": "pedestrian",
+"what": "building B25",
+"at": [
+-115.5,
+30.6
+]
+},
+{
+"way": 147,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-148.0,
+3.5
+]
+},
+{
+"way": 148,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-141.1,
+-3.0
+]
+},
+{
+"way": 149,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-130.2,
+-14.5
+]
+},
+{
+"way": 149,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-145.1,
+-0.1
+]
+},
+{
+"way": 149,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-159.7,
+14.2
+]
+},
+{
+"way": 151,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-184.3,
+-40.1
+]
+},
+{
+"way": 152,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-161.4,
+-19.2
+]
+},
+{
+"way": 156,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-134.3,
+93.1
+]
+},
+{
+"way": 176,
+"kind": "footway",
+"what": "building moore",
+"at": [
+-36.6,
+-197.9
+]
+},
+{
+"way": 184,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-165.8,
+58.7
+]
+},
+{
+"way": 242,
+"kind": "pedestrian",
+"what": "building B25",
+"at": [
+-137.5,
+-77.2
+]
+},
+{
+"way": 242,
+"kind": "pedestrian",
+"what": "building B25",
+"at": [
+-133.6,
+-73.4
+]
+},
+{
+"way": 242,
+"kind": "pedestrian",
+"what": "building B25",
+"at": [
+-123.3,
+-61.9
+]
+},
+{
+"way": 242,
+"kind": "pedestrian",
+"what": "building B25",
+"at": [
+-113.5,
+-52.3
+]
+},
+{
+"way": 242,
+"kind": "pedestrian",
+"what": "building B25",
+"at": [
+-110.0,
+-49.3
+]
+},
+{
+"way": 242,
+"kind": "pedestrian",
+"what": "building B25",
+"at": [
+-105.3,
+-44.1
+]
+},
+{
+"way": 242,
+"kind": "pedestrian",
+"what": "building B25",
+"at": [
+-102.6,
+-40.5
+]
+},
+{
+"way": 242,
+"kind": "pedestrian",
+"what": "building B25",
+"at": [
+-93.2,
+-30.8
+]
+},
+{
+"way": 242,
+"kind": "pedestrian",
+"what": "building B25",
+"at": [
+-83.1,
+-22.1
+]
+},
+{
+"way": 246,
+"kind": "pedestrian",
+"what": "building B25",
+"at": [
+-82.0,
+-24.2
+]
+},
+{
+"way": 246,
+"kind": "pedestrian",
+"what": "building B25",
+"at": [
+-86.3,
+-20.2
+]
+},
+{
+"way": 247,
+"kind": "pedestrian",
+"what": "building B25",
+"at": [
+-101.2,
+-53.2
+]
+},
+{
+"way": 247,
+"kind": "pedestrian",
+"what": "building B25",
+"at": [
+-105.3,
+-49.1
+]
+},
+{
+"way": 247,
+"kind": "pedestrian",
+"what": "building B25",
+"at": [
+-108.3,
+-46.1
+]
+},
+{
+"way": 249,
+"kind": "pedestrian",
+"what": "building B25",
+"at": [
+-146.9,
+-85.3
+]
+},
+{
+"way": 251,
+"kind": "footway",
+"what": "building george-eliot-11",
+"at": [
+-138.4,
+-277.4
+]
+},
+{
+"way": 251,
+"kind": "footway",
+"what": "building george-eliot-14",
+"at": [
+-133.8,
+-248.4
+]
+},
+{
+"way": 259,
+"kind": "footway",
+"what": "building george-eliot-10",
+"at": [
+-183.2,
+-273.5
+]
+},
+{
+"way": 260,
+"kind": "footway",
+"what": "building george-eliot-10",
+"at": [
+-188.5,
+-270.7
+]
+},
+{
+"way": 260,
+"kind": "footway",
+"what": "building george-eliot-12",
+"at": [
+-187.5,
+-260.7
+]
+},
+{
+"way": 260,
+"kind": "footway",
+"what": "building george-eliot-7",
+"at": [
+-182.3,
+-295.0
+]
+},
+{
+"way": 260,
+"kind": "footway",
+"what": "building george-eliot-10",
+"at": [
+-189.5,
+-281.0
+]
+},
+{
+"way": 260,
+"kind": "footway",
+"what": "building george-eliot-6",
+"at": [
+-160.9,
+-307.5
+]
+},
+{
+"way": 304,
+"kind": "footway",
+"what": "building mccrea",
+"at": [
+-6.6,
+-206.5
+]
+},
+{
+"way": 314,
+"kind": "pedestrian",
+"what": "building B25",
+"at": [
+-133.0,
+-70.1
+]
+},
+{
+"way": 314,
+"kind": "pedestrian",
+"what": "building B25",
+"at": [
+-130.5,
+-72.4
+]
+},
+{
+"way": 324,
+"kind": "footway",
+"what": "building george-eliot-15",
+"at": [
+-157.7,
+-227.2
+]
+},
+{
+"way": 335,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-231.4,
+-56.0
+]
+},
+{
+"way": 335,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-208.5,
+-74.1
+]
+},
+{
+"way": 335,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-199.5,
+-82.8
+]
+},
+{
+"way": 335,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-179.3,
+-102.4
+]
+},
+{
+"way": 335,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-177.1,
+-104.6
+]
+},
+{
+"way": 339,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-213.6,
+10.1
+]
+},
+{
+"way": 340,
+"kind": "steps",
+"what": "building B25",
+"at": [
+-135.8,
+-67.6
+]
+},
+{
+"way": 341,
+"kind": "pedestrian",
+"what": "building B25",
+"at": [
+-60.3,
+21.3
+]
+},
+{
+"way": 341,
+"kind": "pedestrian",
+"what": "building B25",
+"at": [
+-120.7,
+82.1
+]
+},
+{
+"way": 341,
+"kind": "pedestrian",
+"what": "building B25",
+"at": [
+-133.5,
+91.2
+]
+},
+{
+"way": 342,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-182.4,
+41.0
+]
+},
+{
+"way": 343,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-188.5,
+34.4
+]
+},
+{
+"way": 343,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-186.2,
+34.7
+]
+},
+{
+"way": 344,
+"kind": "steps",
+"what": "building B25",
+"at": [
+-190.2,
+32.7
+]
+},
+{
+"way": 345,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-192.1,
+32.0
+]
+},
+{
+"way": 348,
+"kind": "pedestrian",
+"what": "building B25",
+"at": [
+-135.1,
+91.1
+]
+},
+{
+"way": 355,
+"kind": "footway",
+"what": "building arts",
+"at": [
+-22.9,
+-135.3
+]
+},
+{
+"way": 358,
+"kind": "footway",
+"what": "building bedford",
+"at": [
+71.8,
+-154.5
+]
+},
+{
+"way": 360,
+"kind": "pedestrian",
+"what": "building union",
+"at": [
+85.8,
+-298.3
+]
+},
+{
+"way": 360,
+"kind": "pedestrian",
+"what": "building union",
+"at": [
+96.7,
+-288.1
+]
+},
+{
+"way": 360,
+"kind": "pedestrian",
+"what": "building union",
+"at": [
+101.5,
+-281.4
+]
+},
+{
+"way": 360,
+"kind": "pedestrian",
+"what": "hedge",
+"at": [
+110.1,
+-268.6
+]
+},
+{
+"way": 360,
+"kind": "pedestrian",
+"what": "building n01",
+"at": [
+82.4,
+-278.1
+]
+},
+{
+"way": 366,
+"kind": "pedestrian",
+"what": "building B25",
+"at": [
+-67.1,
+-5.3
+]
+},
+{
+"way": 383,
+"kind": "footway",
+"what": "building boilerhouse-2",
+"at": [
+-5.1,
+-281.5
+]
+},
+{
+"way": 407,
+"kind": "footway",
+"what": "building george-eliot-1",
+"at": [
+-61.1,
+-334.9
+]
+},
+{
+"way": 447,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-134.7,
+-76.4
+]
+},
+{
+"way": 451,
+"kind": "steps",
+"what": "building B25",
+"at": [
+-109.0,
+-45.2
+]
+},
+{
+"way": 452,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-110.8,
+-43.5
+]
+},
+{
+"way": 452,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-109.6,
+-44.6
+]
+},
+{
+"way": 453,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-113.2,
+-48.2
+]
+},
+{
+"way": 453,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-106.5,
+-41.1
+]
+},
+{
+"way": 454,
+"kind": "pedestrian",
+"what": "building B25",
+"at": [
+-107.0,
+-42.7
+]
+},
+{
+"way": 454,
+"kind": "pedestrian",
+"what": "building B25",
+"at": [
+-111.9,
+-48.5
+]
+},
+{
+"way": 454,
+"kind": "pedestrian",
+"what": "building B25",
+"at": [
+-113.4,
+-58.5
+]
+},
+{
+"way": 454,
+"kind": "pedestrian",
+"what": "retaining wall",
+"at": [
+-86.7,
+-77.2
+]
+},
+{
+"way": 454,
+"kind": "pedestrian",
+"what": "building B25",
+"at": [
+-100.7,
+-43.6
+]
+},
+{
+"way": 454,
+"kind": "pedestrian",
+"what": "building B25",
+"at": [
+-103.7,
+-40.6
+]
+},
+{
+"way": 457,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-111.7,
+-60.5
+]
+},
+{
+"way": 457,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-100.9,
+-50.5
+]
+},
+{
+"way": 458,
+"kind": "pedestrian",
+"what": "building B25",
+"at": [
+-156.5,
+-96.9
+]
+},
+{
+"way": 460,
+"kind": "pedestrian",
+"what": "building B25",
+"at": [
+-150.9,
+-95.1
+]
+},
+{
+"way": 465,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-178.0,
+-102.1
+]
+},
+{
+"way": 466,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-174.4,
+-98.5
+]
+},
+{
+"way": 470,
+"kind": "footway",
+"what": "building davison",
+"at": [
+-26.2,
+-115.7
+]
+},
+{
+"way": 500,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-142.0,
+-74.7
+]
+},
+{
+"way": 501,
+"kind": "footway",
+"what": "building windsor",
+"at": [
+-70.3,
+-113.8
+]
+},
+{
+"way": 511,
+"kind": "footway",
+"what": "building windsor",
+"at": [
+-79.2,
+-103.0
+]
+},
+{
+"way": 512,
+"kind": "footway",
+"what": "building windsor",
+"at": [
+-79.9,
+-101.9
+]
+},
+{
+"way": 512,
+"kind": "footway",
+"what": "building windsor",
+"at": [
+-78.4,
+-103.2
+]
+},
+{
+"way": 512,
+"kind": "footway",
+"what": "building windsor",
+"at": [
+-77.3,
+-104.2
+]
+},
+{
+"way": 524,
+"kind": "pedestrian",
+"what": "building windsor",
+"at": [
+-68.9,
+-128.4
+]
+},
+{
+"way": 524,
+"kind": "pedestrian",
+"what": "building windsor",
+"at": [
+-70.9,
+-113.1
+]
+},
+{
+"way": 524,
+"kind": "pedestrian",
+"what": "retaining wall",
+"at": [
+-80.4,
+-90.8
+]
+},
+{
+"way": 524,
+"kind": "pedestrian",
+"what": "building davison",
+"at": [
+-59.0,
+-79.9
+]
+},
+{
+"way": 524,
+"kind": "pedestrian",
+"what": "building davison",
+"at": [
+-71.2,
+-94.0
+]
+},
+{
+"way": 531,
+"kind": "pedestrian",
+"what": "building B25",
+"at": [
+-94.9,
+51.4
+]
+},
+{
+"way": 535,
+"kind": "footway",
+"what": "building B25",
+"at": [
+-185.0,
+38.0
+]
+},
+{
+"way": 537,
+"kind": "steps",
+"what": "building B25",
+"at": [
+-212.4,
+8.9
+]
+},
+{
+"way": 573,
+"kind": "steps",
+"what": "building bourne",
+"at": [
+98.6,
+-156.9
+]
+},
+{
+"way": 574,
+"kind": "footway",
+"what": "building queens",
+"at": [
+226.4,
+-167.4
+]
+},
+{
+"way": 595,
+"kind": "footway",
+"what": "building runnymede-1",
+"at": [
+324.5,
+-124.1
+]
+},
+{
+"way": 601,
+"kind": "footway",
+"what": "building union",
+"at": [
+100.8,
+-281.4
+]
+},
+{
+"way": 611,
+"kind": "footway",
+"what": "building service-4",
+"at": [
+186.6,
+-221.3
+]
+},
+{
+"way": 611,
+"kind": "footway",
+"what": "building service-2",
+"at": [
+167.2,
+-240.5
+]
+},
+{
+"way": 612,
+"kind": "footway",
+"what": "building B64",
+"at": [
+254.0,
+186.5
+]
+},
+{
+"way": 612,
+"kind": "footway",
+"what": "building B64",
+"at": [
+266.7,
+184.1
+]
+},
+{
+"way": 612,
+"kind": "footway",
+"what": "building B64",
+"at": [
+261.0,
+170.6
+]
+},
+{
+"way": 615,
+"kind": "steps",
+"what": "building hub",
+"at": [
+188.3,
+12.3
+]
+},
+{
+"way": 664,
+"kind": "footway",
+"what": "building munro-fox",
+"at": [
+112.2,
+-207.9
+]
+},
+{
+"way": 665,
+"kind": "footway",
+"what": "building munro-fox-lab",
+"at": [
+145.6,
+-208.0
+]
+},
+{
+"way": 666,
+"kind": "footway",
+"what": "building bourne",
+"at": [
+134.4,
+-156.6
+]
+},
+{
+"way": 666,
+"kind": "footway",
+"what": "building bourne",
+"at": [
+146.5,
+-156.6
+]
+},
+{
+"way": 667,
+"kind": "steps",
+"what": "building munro-fox-lab",
+"at": [
+135.8,
+-208.0
+]
+},
+{
+"way": 669,
+"kind": "steps",
+"what": "building bourne",
+"at": [
+155.1,
+-156.5
+]
+},
+{
+"way": 671,
+"kind": "footway",
+"what": "building bourne",
+"at": [
+111.3,
+-156.9
+]
+},
+{
+"way": 672,
+"kind": "steps",
+"what": "building bourne",
+"at": [
+122.3,
+-156.8
+]
+},
+{
+"way": 744,
+"kind": "footway",
+"what": "building hub",
+"at": [
+183.1,
+7.1
+]
+},
+{
+"way": 745,
+"kind": "steps",
+"what": "building hub",
+"at": [
+180.8,
+7.9
+]
+},
+{
+"way": 746,
+"kind": "footway",
+"what": "building hub",
+"at": [
+178.6,
+9.9
+]
+},
+{
+"way": 772,
+"kind": "pedestrian",
+"what": "building butler",
+"at": [
+263.3,
+-79.5
+]
+},
+{
+"way": 772,
+"kind": "pedestrian",
+"what": "wall",
+"at": [
+260.9,
+-84.2
+]
+},
+{
+"way": 772,
+"kind": "pedestrian",
+"what": "wall",
+"at": [
+271.1,
+-83.4
+]
+},
+{
+"way": 772,
+"kind": "pedestrian",
+"what": "building service-7",
+"at": [
+260.1,
+-89.8
+]
+},
+{
+"way": 772,
+"kind": "pedestrian",
+"what": "building reid-2",
+"at": [
+256.2,
+-87.5
+]
+},
+{
+"way": 772,
+"kind": "pedestrian",
+"what": "building williamson",
+"at": [
+205.4,
+-62.4
+]
+},
+{
+"way": 772,
+"kind": "pedestrian",
+"what": "building williamson",
+"at": [
+205.4,
+-60.5
+]
+},
+{
+"way": 774,
+"kind": "pedestrian",
+"what": "building tuke",
+"at": [
+233.5,
+-29.5
+]
+},
+{
+"way": 774,
+"kind": "pedestrian",
+"what": "building tuke",
+"at": [
+291.6,
+-7.2
+]
+},
+{
+"way": 775,
+"kind": "pedestrian",
+"what": "building butler",
+"at": [
+270.9,
+-47.7
+]
+},
+{
+"way": 775,
+"kind": "pedestrian",
+"what": "building williamson",
+"at": [
+205.4,
+-60.5
+]
+},
+{
+"way": 775,
+"kind": "pedestrian",
+"what": "building williamson",
+"at": [
+198.6,
+-59.8
+]
+},
+{
+"way": 803,
+"kind": "steps",
+"what": "building runnymede-4",
+"at": [
+311.7,
+20.5
+]
+},
+{
+"way": 805,
+"kind": "footway",
+"what": "building runnymede-4",
+"at": [
+313.1,
+17.6
+]
+},
+{
+"way": 832,
+"kind": "footway",
+"what": "building bourne",
+"at": [
+88.8,
+-182.8
+]
+},
+{
+"way": 834,
+"kind": "footway",
+"what": "building queens",
+"at": [
+199.0,
+-207.4
+]
+},
+{
+"way": 845,
+"kind": "footway",
+"what": "building bourne-annexe",
+"at": [
+148.2,
+-154.1
+]
+},
+{
+"way": 846,
+"kind": "footway",
+"what": "building bourne",
+"at": [
+141.3,
+-155.6
+]
+},
+{
+"way": 847,
+"kind": "footway",
+"what": "building bourne-annexe",
+"at": [
+144.3,
+-154.1
+]
+},
+{
+"way": 847,
+"kind": "footway",
+"what": "building bourne-annexe",
+"at": [
+138.6,
+-153.9
+]
+},
+{
+"way": 864,
+"kind": "footway",
+"what": "building B64",
+"at": [
+174.4,
+141.4
+]
+},
+{
+"way": 872,
+"kind": "footway",
+"what": "building B66",
+"at": [
+270.0,
+195.4
+]
+},
+{
+"way": 875,
+"kind": "footway",
+"what": "building B66",
+"at": [
+284.1,
+194.6
+]
+},
+{
+"way": 881,
+"kind": "pedestrian",
+"what": "wall",
+"at": [
+214.9,
+-30.4
+]
+},
+{
+"way": 881,
+"kind": "pedestrian",
+"what": "building hub",
+"at": [
+203.5,
+-22.7
+]
+},
+{
+"way": 881,
+"kind": "pedestrian",
+"what": "wall",
+"at": [
+211.2,
+-28.2
+]
+},
+{
+"way": 881,
+"kind": "pedestrian",
+"what": "wall",
+"at": [
+211.8,
+-30.5
+]
+}
+],
+"steep": [
+{
+"way": 0,
+"at": [
+22.0,
+-255.5
+],
+"grade": 10.3
+},
+{
+"way": 0,
+"at": [
+30.2,
+-264.4
+],
+"grade": 13.0
+},
+{
+"way": 1,
+"at": [
+3.7,
+83.7
+],
+"grade": 14.3
+},
+{
+"way": 11,
+"at": [
+-51.4,
+74.1
+],
+"grade": 19.0
+},
+{
+"way": 13,
+"at": [
+50.9,
+-158.1
+],
+"grade": 9.6
+},
+{
+"way": 13,
+"at": [
+40.5,
+-146.1
+],
+"grade": 8.8
+},
+{
+"way": 17,
+"at": [
+8.9,
+-97.4
+],
+"grade": 10.4
+},
+{
+"way": 17,
+"at": [
+25.4,
+-69.2
+],
+"grade": 13.5
+},
+{
+"way": 17,
+"at": [
+53.8,
+-64.5
+],
+"grade": 13.2
+},
+{
+"way": 31,
+"at": [
+-214.4,
+-108.3
+],
+"grade": 10.6
+},
+{
+"way": 34,
+"at": [
+45.7,
+-234.3
+],
+"grade": 10.4
+},
+{
+"way": 38,
+"at": [
+-133.2,
+-82.3
+],
+"grade": 12.0
+},
+{
+"way": 38,
+"at": [
+-118.2,
+-93.0
+],
+"grade": 12.8
+},
+{
+"way": 38,
+"at": [
+-116.0,
+-95.2
+],
+"grade": 11.1
+},
+{
+"way": 41,
+"at": [
+-4.4,
+9.9
+],
+"grade": 11.3
+},
+{
+"way": 41,
+"at": [
+7.3,
+5.6
+],
+"grade": 13.1
+},
+{
+"way": 41,
+"at": [
+32.6,
+5.4
+],
+"grade": 9.7
+},
+{
+"way": 42,
+"at": [
+-27.0,
+12.3
+],
+"grade": 14.8
+},
+{
+"way": 52,
+"at": [
+-233.8,
+76.5
+],
+"grade": 13.2
+},
+{
+"way": 56,
+"at": [
+5.8,
+-173.6
+],
+"grade": 24.4
+},
+{
+"way": 60,
+"at": [
+14.6,
+-184.5
+],
+"grade": 9.7
+},
+{
+"way": 64,
+"at": [
+-26.9,
+-163.6
+],
+"grade": 10.4
+},
+{
+"way": 65,
+"at": [
+37.4,
+-182.6
+],
+"grade": 10.2
+},
+{
+"way": 75,
+"at": [
+26.2,
+-188.5
+],
+"grade": 8.8
+},
+{
+"way": 78,
+"at": [
+114.8,
+-122.3
+],
+"grade": 11.0
+},
+{
+"way": 81,
+"at": [
+72.3,
+-312.8
+],
+"grade": 8.8
+},
+{
+"way": 82,
+"at": [
+-203.9,
+47.6
+],
+"grade": 13.3
+},
+{
+"way": 102,
+"at": [
+65.2,
+-243.4
+],
+"grade": 9.5
+},
+{
+"way": 105,
+"at": [
+34.2,
+-177.2
+],
+"grade": 12.8
+},
+{
+"way": 127,
+"at": [
+24.0,
+71.2
+],
+"grade": 10.1
+},
+{
+"way": 136,
+"at": [
+-147.7,
+-55.0
+],
+"grade": 12.8
+},
+{
+"way": 155,
+"at": [
+31.8,
+8.1
+],
+"grade": 11.4
+},
+{
+"way": 156,
+"at": [
+-134.6,
+104.8
+],
+"grade": 10.4
+},
+{
+"way": 157,
+"at": [
+-90.0,
+128.1
+],
+"grade": 11.7
+},
+{
+"way": 157,
+"at": [
+-86.6,
+119.3
+],
+"grade": 8.5
+},
+{
+"way": 219,
+"at": [
+28.6,
+-485.1
+],
+"grade": 12.2
+},
+{
+"way": 226,
+"at": [
+-124.2,
+-112.7
+],
+"grade": 9.9
+},
+{
+"way": 227,
+"at": [
+-8.8,
+-108.4
+],
+"grade": 13.4
+},
+{
+"way": 251,
+"at": [
+-139.3,
+-260.8
+],
+"grade": 9.8
+},
+{
+"way": 251,
+"at": [
+-142.4,
+-255.9
+],
+"grade": 10.7
+},
+{
+"way": 251,
+"at": [
+-134.2,
+-227.4
+],
+"grade": 11.5
+},
+{
+"way": 256,
+"at": [
+-148.6,
+-215.1
+],
+"grade": 8.6
+},
+{
+"way": 261,
+"at": [
+-66.5,
+-295.9
+],
+"grade": 12.4
+},
+{
+"way": 267,
+"at": [
+13.7,
+-133.6
+],
+"grade": 8.4
+},
+{
+"way": 300,
+"at": [
+-0.3,
+4.0
+],
+"grade": 10.2
+},
+{
+"way": 304,
+"at": [
+23.1,
+-241.1
+],
+"grade": 8.8
+},
+{
+"way": 304,
+"at": [
+37.9,
+-258.4
+],
+"grade": 13.1
+},
+{
+"way": 304,
+"at": [
+44.1,
+-265.9
+],
+"grade": 13.7
+},
+{
+"way": 304,
+"at": [
+69.7,
+-289.9
+],
+"grade": 8.9
+},
+{
+"way": 306,
+"at": [
+13.7,
+86.5
+],
+"grade": 11.1
+},
+{
+"way": 306,
+"at": [
+11.7,
+88.9
+],
+"grade": 9.2
+},
+{
+"way": 306,
+"at": [
+-21.7,
+130.0
+],
+"grade": 10.5
+},
+{
+"way": 306,
+"at": [
+-51.9,
+135.1
+],
+"grade": 12.9
+},
+{
+"way": 306,
+"at": [
+-131.4,
+134.6
+],
+"grade": 15.2
+},
+{
+"way": 306,
+"at": [
+-135.6,
+120.6
+],
+"grade": 23.7
+},
+{
+"way": 309,
+"at": [
+3.2,
+135.6
+],
+"grade": 11.4
+},
+{
+"way": 313,
+"at": [
+-5.2,
+197.4
+],
+"grade": 9.4
+},
+{
+"way": 313,
+"at": [
+-310.2,
+141.3
+],
+"grade": 10.7
+},
+{
+"way": 329,
+"at": [
+9.0,
+125.3
+],
+"grade": 9.1
+},
+{
+"way": 330,
+"at": [
+-20.9,
+12.3
+],
+"grade": 16.6
+},
+{
+"way": 330,
+"at": [
+-17.6,
+12.0
+],
+"grade": 8.6
+},
+{
+"way": 331,
+"at": [
+-8.5,
+52.1
+],
+"grade": 14.8
+},
+{
+"way": 336,
+"at": [
+-269.3,
+-31.6
+],
+"grade": 9.0
+},
+{
+"way": 352,
+"at": [
+66.2,
+-106.5
+],
+"grade": 11.2
+},
+{
+"way": 353,
+"at": [
+30.3,
+-113.6
+],
+"grade": 11.0
+},
+{
+"way": 356,
+"at": [
+4.9,
+-114.6
+],
+"grade": 9.4
+},
+{
+"way": 356,
+"at": [
+13.4,
+-110.6
+],
+"grade": 12.5
+},
+{
+"way": 358,
+"at": [
+71.9,
+-159.7
+],
+"grade": 10.7
+},
+{
+"way": 359,
+"at": [
+72.4,
+-247.5
+],
+"grade": 11.4
+},
+{
+"way": 360,
+"at": [
+109.4,
+-267.8
+],
+"grade": 9.7
+},
+{
+"way": 360,
+"at": [
+91.8,
+-274.7
+],
+"grade": 8.6
+},
+{
+"way": 361,
+"at": [
+2.0,
+198.7
+],
+"grade": 28.9
+},
+{
+"way": 365,
+"at": [
+96.3,
+41.9
+],
+"grade": 16.0
+},
+{
+"way": 372,
+"at": [
+-170.6,
+-284.6
+],
+"grade": 9.9
+},
+{
+"way": 414,
+"at": [
+-72.3,
+-346.2
+],
+"grade": 9.1
+},
+{
+"way": 454,
+"at": [
+-108.7,
+-83.7
+],
+"grade": 12.4
+},
+{
+"way": 514,
+"at": [
+-121.3,
+-117.7
+],
+"grade": 11.9
+},
+{
+"way": 517,
+"at": [
+-139.4,
+156.5
+],
+"grade": 10.1
+},
+{
+"way": 524,
+"at": [
+-45.3,
+-54.4
+],
+"grade": 41.2
+},
+{
+"way": 561,
+"at": [
+271.7,
+8.7
+],
+"grade": 12.7
+},
+{
+"way": 563,
+"at": [
+326.6,
+103.5
+],
+"grade": 18.6
+},
+{
+"way": 575,
+"at": [
+289.2,
+27.1
+],
+"grade": 16.2
+},
+{
+"way": 575,
+"at": [
+305.5,
+-25.9
+],
+"grade": 10.3
+},
+{
+"way": 576,
+"at": [
+300.7,
+80.8
+],
+"grade": 12.0
+},
+{
+"way": 577,
+"at": [
+213.9,
+-89.2
+],
+"grade": 8.4
+},
+{
+"way": 578,
+"at": [
+343.7,
+114.6
+],
+"grade": 14.5
+},
+{
+"way": 579,
+"at": [
+358.7,
+-0.8
+],
+"grade": 12.3
+},
+{
+"way": 579,
+"at": [
+361.3,
+-6.2
+],
+"grade": 15.8
+},
+{
+"way": 582,
+"at": [
+311.8,
+-97.7
+],
+"grade": 12.7
+},
+{
+"way": 583,
+"at": [
+306.4,
+-126.1
+],
+"grade": 9.5
+},
+{
+"way": 583,
+"at": [
+289.4,
+-157.6
+],
+"grade": 11.3
+},
+{
+"way": 595,
+"at": [
+324.5,
+-124.5
+],
+"grade": 13.7
+},
+{
+"way": 596,
+"at": [
+104.6,
+-232.4
+],
+"grade": 11.1
+},
+{
+"way": 603,
+"at": [
+280.2,
+-158.0
+],
+"grade": 12.6
+},
+{
+"way": 603,
+"at": [
+282.8,
+-106.6
+],
+"grade": 8.7
+},
+{
+"way": 610,
+"at": [
+147.7,
+111.3
+],
+"grade": 10.1
+},
+{
+"way": 611,
+"at": [
+138.0,
+33.2
+],
+"grade": 9.5
+},
+{
+"way": 612,
+"at": [
+253.8,
+187.1
+],
+"grade": 14.8
+},
+{
+"way": 616,
+"at": [
+285.9,
+-46.7
+],
+"grade": 11.2
+},
+{
+"way": 616,
+"at": [
+273.1,
+-96.4
+],
+"grade": 10.0
+},
+{
+"way": 635,
+"at": [
+87.3,
+-229.1
+],
+"grade": 17.0
+},
+{
+"way": 637,
+"at": [
+149.3,
+21.8
+],
+"grade": 9.7
+},
+{
+"way": 647,
+"at": [
+132.2,
+-255.3
+],
+"grade": 13.1
+},
+{
+"way": 658,
+"at": [
+204.5,
+26.1
+],
+"grade": 10.8
+},
+{
+"way": 658,
+"at": [
+207.9,
+29.7
+],
+"grade": 10.6
+},
+{
+"way": 659,
+"at": [
+241.9,
+23.4
+],
+"grade": 9.1
+},
+{
+"way": 660,
+"at": [
+194.1,
+16.7
+],
+"grade": 11.0
+},
+{
+"way": 664,
+"at": [
+125.4,
+-207.9
+],
+"grade": 36.7
+},
+{
+"way": 666,
+"at": [
+127.6,
+-156.7
+],
+"grade": 15.3
+},
+{
+"way": 666,
+"at": [
+148.2,
+-156.5
+],
+"grade": 12.7
+},
+{
+"way": 670,
+"at": [
+159.1,
+-156.6
+],
+"grade": 9.6
+},
+{
+"way": 671,
+"at": [
+105.7,
+-156.9
+],
+"grade": 9.8
+},
+{
+"way": 685,
+"at": [
+294.8,
+-68.9
+],
+"grade": 19.3
+},
+{
+"way": 696,
+"at": [
+401.4,
+-4.0
+],
+"grade": 12.6
+},
+{
+"way": 700,
+"at": [
+249.7,
+-129.8
+],
+"grade": 8.5
+},
+{
+"way": 703,
+"at": [
+220.8,
+-132.8
+],
+"grade": 8.9
+},
+{
+"way": 705,
+"at": [
+222.3,
+-144.8
+],
+"grade": 8.6
+},
+{
+"way": 711,
+"at": [
+247.2,
+-462.5
+],
+"grade": 12.7
+},
+{
+"way": 713,
+"at": [
+150.1,
+46.8
+],
+"grade": 16.2
+},
+{
+"way": 713,
+"at": [
+157.6,
+72.5
+],
+"grade": 20.9
+},
+{
+"way": 720,
+"at": [
+149.6,
+174.7
+],
+"grade": 10.8
+},
+{
+"way": 738,
+"at": [
+160.6,
+-146.9
+],
+"grade": 16.8
+},
+{
+"way": 740,
+"at": [
+285.8,
+23.7
+],
+"grade": 22.7
+},
+{
+"way": 740,
+"at": [
+301.0,
+34.3
+],
+"grade": 17.4
+},
+{
+"way": 742,
+"at": [
+279.6,
+16.7
+],
+"grade": 14.9
+},
+{
+"way": 747,
+"at": [
+260.5,
+-214.0
+],
+"grade": 13.5
+},
+{
+"way": 752,
+"at": [
+283.9,
+-34.9
+],
+"grade": 11.6
+},
+{
+"way": 753,
+"at": [
+166.6,
+-65.2
+],
+"grade": 8.7
+},
+{
+"way": 755,
+"at": [
+128.5,
+-270.9
+],
+"grade": 13.2
+},
+{
+"way": 758,
+"at": [
+548.3,
+332.0
+],
+"grade": 9.7
+},
+{
+"way": 771,
+"at": [
+288.5,
+24.4
+],
+"grade": 20.6
+},
+{
+"way": 771,
+"at": [
+285.6,
+25.6
+],
+"grade": 22.6
+},
+{
+"way": 772,
+"at": [
+295.9,
+-66.7
+],
+"grade": 20.4
+},
+{
+"way": 772,
+"at": [
+297.7,
+-70.0
+],
+"grade": 19.0
+},
+{
+"way": 772,
+"at": [
+212.0,
+-90.5
+],
+"grade": 9.8
+},
+{
+"way": 774,
+"at": [
+285.7,
+-33.3
+],
+"grade": 13.9
+},
+{
+"way": 774,
+"at": [
+275.9,
+17.5
+],
+"grade": 8.7
+},
+{
+"way": 774,
+"at": [
+289.4,
+21.5
+],
+"grade": 13.9
+},
+{
+"way": 774,
+"at": [
+297.9,
+33.7
+],
+"grade": 17.0
+},
+{
+"way": 774,
+"at": [
+317.7,
+-20.4
+],
+"grade": 19.0
+},
+{
+"way": 774,
+"at": [
+288.5,
+-35.1
+],
+"grade": 11.0
+},
+{
+"way": 775,
+"at": [
+293.6,
+-48.3
+],
+"grade": 13.8
+},
+{
+"way": 775,
+"at": [
+190.7,
+-78.4
+],
+"grade": 9.8
+},
+{
+"way": 775,
+"at": [
+279.7,
+-43.7
+],
+"grade": 11.0
+},
+{
+"way": 776,
+"at": [
+211.8,
+-238.2
+],
+"grade": 18.7
+},
+{
+"way": 786,
+"at": [
+356.2,
+146.9
+],
+"grade": 9.4
+},
+{
+"way": 791,
+"at": [
+324.0,
+-15.8
+],
+"grade": 12.6
+},
+{
+"way": 795,
+"at": [
+257.5,
+64.8
+],
+"grade": 10.5
+},
+{
+"way": 805,
+"at": [
+313.9,
+21.7
+],
+"grade": 12.6
+},
+{
+"way": 813,
+"at": [
+323.9,
+34.1
+],
+"grade": 8.7
+},
+{
+"way": 822,
+"at": [
+335.2,
+170.2
+],
+"grade": 17.9
+},
+{
+"way": 825,
+"at": [
+307.4,
+-41.9
+],
+"grade": 10.3
+},
+{
+"way": 825,
+"at": [
+292.1,
+-46.5
+],
+"grade": 12.1
+},
+{
+"way": 844,
+"at": [
+100.9,
+-226.1
+],
+"grade": 18.6
+},
+{
+"way": 845,
+"at": [
+152.8,
+-153.9
+],
+"grade": 11.5
+},
+{
+"way": 847,
+"at": [
+147.3,
+-154.1
+],
+"grade": 11.5
+},
+{
+"way": 847,
+"at": [
+138.3,
+-154.2
+],
+"grade": 14.8
+},
+{
+"way": 888,
+"at": [
+165.2,
+-335.4
+],
+"grade": 9.4
+},
+{
+"way": 889,
+"at": [
+157.2,
+-341.4
+],
+"grade": 8.8
+},
+{
+"way": 898,
+"at": [
+176.4,
+-350.2
+],
+"grade": 9.1
+}
+],
+"narrow": [],
+"dests": [
+{
+"name": "Davison Building, Main entrance",
+"kind": "door",
+"at": [
+-73.2,
+-83.0
+],
+"by": "path",
+"m": 0.1,
+"paved": 1.0,
+"to": [
+-73.1,
+-82.9
+],
+"building": "davison",
+"m_gate": 227,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 259
+},
+{
+"name": "Davison Building, Second entrance",
+"kind": "door",
+"at": [
+-24.7,
+-117.0
+],
+"by": "path",
+"m": 0.3,
+"paved": 1.0,
+"to": [
+-25.0,
+-117.2
+],
+"building": "davison",
+"m_gate": 284,
+"road_m": 70,
+"steps": false,
+"m_no_steps": 284
+},
+{
+"name": "Windsor Building, Main entrance",
+"kind": "door",
+"at": [
+-84.8,
+-99.4
+],
+"by": "path",
+"m": 2.1,
+"paved": 1.0,
+"to": [
+-83.4,
+-97.9
+],
+"building": "windsor",
+"m_gate": 210,
+"road_m": 7,
+"steps": false,
+"m_no_steps": 210
+},
+{
+"name": "Windsor Building, Main entrance, second doors",
+"kind": "door",
+"at": [
+-77.3,
+-101.6
+],
+"by": "path",
+"m": 0.4,
+"paved": 1.0,
+"to": [
+-77.0,
+-101.2
+],
+"building": "windsor",
+"m_gate": 210,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 240
+},
+{
+"name": "Shilling Building, Main entrance",
+"kind": "door",
+"at": [
+199.4,
+-129.5
+],
+"by": "path",
+"m": 0.1,
+"paved": 1.0,
+"to": [
+199.4,
+-129.4
+],
+"building": "shilling",
+"m_gate": 551,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 637
+},
+{
+"name": "Bedford Building, Main entrance",
+"kind": "door",
+"at": [
+71.7,
+-156.6
+],
+"by": "path",
+"m": 0.1,
+"paved": 1.0,
+"to": [
+71.8,
+-156.6
+],
+"building": "bedford",
+"m_gate": 399,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 406
+},
+{
+"name": "Bedford Building, Second entrance",
+"kind": "door",
+"at": [
+67.4,
+-122.8
+],
+"by": "path",
+"m": 0.0,
+"paved": 1.0,
+"to": [
+67.4,
+-122.8
+],
+"building": "bedford",
+"m_gate": 380,
+"road_m": 41,
+"steps": true,
+"m_no_steps": null
+},
+{
+"name": "Bourne Building, Main entrance",
+"kind": "door",
+"at": [
+85.8,
+-182.7
+],
+"by": "path",
+"m": 0.5,
+"paved": 1.0,
+"to": [
+86.3,
+-182.7
+],
+"building": "bourne",
+"m_gate": 432,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 439
+},
+{
+"name": "Bourne Building, East entrance",
+"kind": "door",
+"at": [
+160.0,
+-166.6
+],
+"by": "path",
+"m": 4.6,
+"paved": 0.29,
+"to": [
+164.6,
+-166.6
+],
+"building": "bourne",
+"m_gate": 505,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 653
+},
+{
+"name": "McCrea Building, Right wing entrance",
+"kind": "door",
+"at": [
+-20.0,
+-170.1
+],
+"by": "path",
+"m": 1.3,
+"paved": 0.67,
+"to": [
+-18.8,
+-169.4
+],
+"building": "mccrea",
+"m_gate": 293,
+"road_m": 39,
+"steps": true,
+"m_no_steps": null
+},
+{
+"name": "McCrea Building, Left wing entrance",
+"kind": "door",
+"at": [
+-13.4,
+-165.7
+],
+"by": "path",
+"m": 0.3,
+"paved": 1.0,
+"to": [
+-13.6,
+-165.8
+],
+"building": "mccrea",
+"m_gate": 298,
+"road_m": 39,
+"steps": true,
+"m_no_steps": null
+},
+{
+"name": "Moore Building, Main entrance",
+"kind": "door",
+"at": [
+-36.4,
+-195.9
+],
+"by": "path",
+"m": 0.7,
+"paved": 1.0,
+"to": [
+-36.0,
+-196.4
+],
+"building": "moore",
+"m_gate": 266,
+"road_m": 7,
+"steps": false,
+"m_no_steps": 266
+},
+{
+"name": "Moore Annexe, Main entrance",
+"kind": "door",
+"at": [
+-57.0,
+-240.8
+],
+"line": [
+[
+-57.0,
+-240.8
+],
+[
+-78.5,
+-218.8
+],
+[
+-77.5,
+-217.3
+],
+[
+-77.0,
+-212.8
+],
+[
+-80.5,
+-209.3
+],
+[
+-80.0,
+-204.3
+],
+[
+-87.8,
+-196.5
+]
+],
+"by": "road",
+"m": 58.7,
+"paved": 0.75,
+"to": [
+-87.8,
+-196.5
+],
+"building": "moore-annexe",
+"m_gate": 277,
+"road_m": 44,
+"steps": false,
+"m_no_steps": 277
+},
+{
+"name": "Computer Centre, Main entrance",
+"kind": "door",
+"at": [
+-75.2,
+-182.3
+],
+"by": "path",
+"m": 7.4,
+"paved": 1.0,
+"to": [
+-68.0,
+-180.7
+],
+"building": "computer-centre",
+"m_gate": 256,
+"road_m": 7,
+"steps": false,
+"m_no_steps": 256
+},
+{
+"name": "Tolansky Lab, Front main entrance",
+"kind": "door",
+"at": [
+74.1,
+-241.8
+],
+"by": "path",
+"m": 1.6,
+"paved": 1.0,
+"to": [
+73.3,
+-240.5
+],
+"building": "tolansky",
+"m_gate": 415,
+"road_m": 7,
+"steps": false,
+"m_no_steps": 415
+},
+{
+"name": "Tolansky Lab, Rear entrance",
+"kind": "door",
+"at": [
+46.3,
+-234.2
+],
+"by": "path",
+"m": 0.1,
+"paved": 1.0,
+"to": [
+46.3,
+-234.3
+],
+"building": "tolansky",
+"m_gate": 373,
+"road_m": 7,
+"steps": false,
+"m_no_steps": 373
+},
+{
+"name": "Tolansky Lab, Side entrance",
+"kind": "door",
+"at": [
+83.4,
+-234.1
+],
+"by": "path",
+"m": 0.1,
+"paved": 1.0,
+"to": [
+83.4,
+-234.0
+],
+"building": "tolansky",
+"m_gate": 485,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 492
+},
+{
+"name": "Wilson Lab, Front right entrance",
+"kind": "door",
+"at": [
+77.5,
+-250.4
+],
+"by": "path",
+"m": 5.8,
+"paved": 0.33,
+"to": [
+72.5,
+-247.4
+],
+"building": "wilson",
+"m_gate": 423,
+"road_m": 46,
+"steps": false,
+"m_no_steps": 423
+},
+{
+"name": "Wolfson Building, Main entrance",
+"kind": "door",
+"at": [
+181.9,
+-178.1
+],
+"by": "path",
+"m": 0.0,
+"paved": 1.0,
+"to": [
+181.9,
+-178.1
+],
+"building": "wolfson",
+"m_gate": 555,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 633
+},
+{
+"name": "Wolfson Building, Staircase door",
+"kind": "door",
+"at": [
+164.7,
+-175.4
+],
+"by": "path",
+"m": 0.1,
+"paved": 1.0,
+"to": [
+164.6,
+-175.4
+],
+"building": "wolfson",
+"m_gate": 509,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 640
+},
+{
+"name": "Queen's Building, Main entrance",
+"kind": "door",
+"at": [
+196.9,
+-207.1
+],
+"by": "path",
+"m": 0.8,
+"paved": 1.0,
+"to": [
+197.6,
+-207.2
+],
+"building": "queens",
+"m_gate": 581,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 608
+},
+{
+"name": "Queen's Building, Rear entrance",
+"kind": "door",
+"at": [
+231.8,
+-183.3
+],
+"by": "path",
+"m": 6.4,
+"paved": 0.2,
+"to": [
+226.1,
+-180.5
+],
+"building": "queens",
+"m_gate": 586,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 714
+},
+{
+"name": "International Building, Main entrance",
+"kind": "door",
+"at": [
+32.3,
+-305.5
+],
+"line": [
+[
+32.3,
+-305.5
+],
+[
+48.8,
+-290.0
+],
+[
+50.3,
+-289.7
+]
+],
+"by": "path",
+"m": 24.5,
+"paved": 0.04,
+"to": [
+50.3,
+-289.7
+],
+"building": "international",
+"m_gate": 415,
+"road_m": 7,
+"steps": false,
+"m_no_steps": 415
+},
+{
+"name": "John Bowyer Building, Main entrance",
+"kind": "door",
+"at": [
+207.3,
+-132.5
+],
+"by": "path",
+"m": 1.0,
+"paved": 1.0,
+"to": [
+207.3,
+-131.5
+],
+"building": "john-bowyer",
+"m_gate": 557,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 646
+},
+{
+"name": "Munro Fox Lab, Main entrance",
+"kind": "door",
+"at": [
+148.5,
+-220.5
+],
+"line": [
+[
+148.5,
+-220.5
+],
+[
+147.5,
+-220.0
+],
+[
+147.5,
+-208.0
+]
+],
+"by": "path",
+"m": 13.2,
+"paved": 0.33,
+"to": [
+147.5,
+-208.0
+],
+"building": "munro-fox-lab",
+"m_gate": 530,
+"road_m": 7,
+"steps": true,
+"m_no_steps": null
+},
+{
+"name": "Boilerhouse, Main entrance",
+"kind": "door",
+"at": [
+-4.5,
+-273.2
+],
+"by": "path",
+"m": 1.1,
+"paved": 1.0,
+"to": [
+-5.2,
+-274.0
+],
+"building": "boilerhouse",
+"m_gate": 401,
+"road_m": 20,
+"steps": true,
+"m_no_steps": 427
+},
+{
+"name": "Boilerhouse Cafe, Café entrance",
+"kind": "door",
+"at": [
+-3.7,
+-280.1
+],
+"by": "path",
+"m": 0.0,
+"paved": 1.0,
+"to": [
+-3.7,
+-280.1
+],
+"building": "boilerhouse-2",
+"m_gate": 398,
+"road_m": 17,
+"steps": true,
+"m_no_steps": 423
+},
+{
+"name": "Williams Building, Left entrance",
+"kind": "door",
+"at": [
+-94.8,
+-192.0
+],
+"by": "road",
+"m": 1.1,
+"paved": 1.0,
+"to": [
+-94.1,
+-191.2
+],
+"building": "williams",
+"m_gate": 211,
+"road_m": 36,
+"steps": false,
+"m_no_steps": 211
+},
+{
+"name": "Williams Building, Main entrance",
+"kind": "door",
+"at": [
+-81.1,
+-204.0
+],
+"line": [
+[
+-81.1,
+-204.0
+],
+[
+-87.8,
+-196.5
+]
+],
+"by": "road",
+"m": 10.2,
+"paved": 1.0,
+"to": [
+-87.8,
+-196.5
+],
+"building": "williams",
+"m_gate": 228,
+"road_m": 44,
+"steps": false,
+"m_no_steps": 228
+},
+{
+"name": "Katharine Worth Building and Caryl Churchill Theatre, Caryl Churchill Theatre entrance",
+"kind": "door",
+"at": [
+159.2,
+-454.5
+],
+"line": [
+[
+159.2,
+-454.5
+],
+[
+159.2,
+-442.5
+]
+],
+"by": "road",
+"m": 12.0,
+"paved": 0.33,
+"to": [
+159.2,
+-442.5
+],
+"building": "theatre",
+"m_gate": 578,
+"road_m": 40,
+"steps": false,
+"m_no_steps": 578
+},
+{
+"name": "Katharine Worth Building and Caryl Churchill Theatre, Katharine Worth Building entrance",
+"kind": "door",
+"at": [
+135.3,
+-451.4
+],
+"line": [
+[
+135.3,
+-451.4
+],
+[
+135.3,
+-440.5
+]
+],
+"by": "road",
+"m": 11.0,
+"paved": 0.31,
+"to": [
+135.3,
+-440.5
+],
+"building": "theatre",
+"m_gate": 558,
+"road_m": 21,
+"steps": false,
+"m_no_steps": 558
+},
+{
+"name": "Sports Centre, Main entrance",
+"kind": "door",
+"at": [
+371.6,
+181.7
+],
+"line": [
+[
+371.6,
+181.7
+],
+[
+377.6,
+181.7
+],
+[
+379.6,
+183.7
+],
+[
+381.0,
+183.8
+]
+],
+"by": "path",
+"m": 10.2,
+"paved": 0.19,
+"to": [
+381.0,
+183.8
+],
+"building": "sports",
+"m_gate": 876,
+"road_m": 29,
+"steps": true,
+"m_no_steps": 1012
+},
+{
+"name": "George Eliot Centre and George Eliot, Block E, Main entrance and reception",
+"kind": "door",
+"at": [
+-184.3,
+-239.5
+],
+"line": [
+[
+-184.3,
+-239.5
+],
+[
+-184.5,
+-248.1
+]
+],
+"by": "road",
+"m": 8.6,
+"paved": 1.0,
+"to": [
+-184.5,
+-248.1
+],
+"building": "george-eliot-main",
+"m_gate": 203,
+"road_m": 120,
+"steps": false,
+"m_no_steps": 203
+},
+{
+"name": "George Eliot Centre and George Eliot, Block E, Side door beside the main entrance",
+"kind": "door",
+"at": [
+-184.8,
+-241.2
+],
+"by": "path",
+"m": 6.8,
+"paved": 1.0,
+"to": [
+-186.1,
+-247.9
+],
+"building": "george-eliot-main",
+"m_gate": 200,
+"road_m": 118,
+"steps": false,
+"m_no_steps": 200
+},
+{
+"name": "George Eliot Centre and George Eliot, Block E, Rear doors to the garden",
+"kind": "door",
+"at": [
+-167.3,
+-222.9
+],
+"by": "path",
+"m": 3.5,
+"paved": 1.0,
+"to": [
+-164.9,
+-225.5
+],
+"building": "george-eliot-main",
+"m_gate": 238,
+"road_m": 7,
+"steps": false,
+"m_no_steps": 238
+},
+{
+"name": "George Eliot Centre and George Eliot, Block E, Block E, doors E1 and E2",
+"kind": "door",
+"at": [
+-161.5,
+-218.0
+],
+"by": "path",
+"m": 3.2,
+"paved": 1.0,
+"to": [
+-159.3,
+-220.4
+],
+"building": "george-eliot-main",
+"m_gate": 230,
+"road_m": 7,
+"steps": false,
+"m_no_steps": 230
+},
+{
+"name": "George Eliot, Block F, Block F, front doors",
+"kind": "door",
+"at": [
+-153.7,
+-220.7
+],
+"by": "path",
+"m": 4.0,
+"paved": 0.33,
+"to": [
+-156.4,
+-217.7
+],
+"building": "george-eliot-15",
+"m_gate": 227,
+"road_m": 7,
+"steps": false,
+"m_no_steps": 227
+},
+{
+"name": "George Eliot, Block B, Block B, front doors",
+"kind": "door",
+"at": [
+-208.0,
+-273.3
+],
+"by": "road",
+"m": 7.3,
+"paved": 0.45,
+"to": [
+-200.8,
+-274.2
+],
+"building": "harvest-2",
+"m_gate": 218,
+"road_m": 136,
+"steps": false,
+"m_no_steps": 218
+},
+{
+"name": "George Eliot, Block C, Block C, front doors",
+"kind": "door",
+"at": [
+-208.2,
+-243.0
+],
+"by": "road",
+"m": 5.5,
+"paved": 0.5,
+"to": [
+-206.4,
+-237.9
+],
+"building": "harvest-3",
+"m_gate": 192,
+"road_m": 112,
+"steps": false,
+"m_no_steps": 192
+},
+{
+"name": "George Eliot, Block G, Block G, front doors",
+"kind": "door",
+"at": [
+-189.3,
+-257.3
+],
+"line": [
+[
+-189.3,
+-257.3
+],
+[
+-191.8,
+-287.8
+],
+[
+-191.8,
+-289.3
+],
+[
+-190.5,
+-289.8
+]
+],
+"by": "path",
+"m": 34.6,
+"paved": 0.98,
+"to": [
+-190.5,
+-289.8
+],
+"building": "george-eliot-12",
+"m_gate": 270,
+"road_m": 118,
+"steps": false,
+"m_no_steps": 270
+},
+{
+"name": "George Eliot, Block J, Block J, front doors",
+"kind": "door",
+"at": [
+-176.0,
+-312.3
+],
+"by": "path",
+"m": 2.0,
+"paved": 0.67,
+"to": [
+-174.0,
+-312.5
+],
+"building": "george-eliot-7",
+"m_gate": 296,
+"road_m": 12,
+"steps": false,
+"m_no_steps": 296
+},
+{
+"name": "George Eliot, Block K, Block K, front doors",
+"kind": "door",
+"at": [
+-168.4,
+-320.3
+],
+"by": "path",
+"m": 1.0,
+"paved": 0.67,
+"to": [
+-168.5,
+-321.3
+],
+"building": "george-eliot-2",
+"m_gate": 310,
+"road_m": 12,
+"steps": false,
+"m_no_steps": 310
+},
+{
+"name": "George Eliot, Block L, Block L, front doors",
+"kind": "door",
+"at": [
+-162.7,
+-305.6
+],
+"by": "path",
+"m": 2.0,
+"paved": 0.33,
+"to": [
+-160.7,
+-305.9
+],
+"building": "george-eliot-6",
+"m_gate": 295,
+"road_m": 12,
+"steps": true,
+"m_no_steps": 298
+},
+{
+"name": "George Eliot, Block M, Block M, front doors",
+"kind": "door",
+"at": [
+-164.7,
+-287.8
+],
+"by": "path",
+"m": 0.7,
+"paved": 1.0,
+"to": [
+-165.1,
+-288.3
+],
+"building": "george-eliot-9",
+"m_gate": 274,
+"road_m": 12,
+"steps": true,
+"m_no_steps": 294
+},
+{
+"name": "George Eliot, Block N, Block N, front doors",
+"kind": "door",
+"at": [
+-147.7,
+-255.0
+],
+"by": "path",
+"m": 0.4,
+"paved": 1.0,
+"to": [
+-147.4,
+-254.8
+],
+"building": "george-eliot-13",
+"m_gate": 227,
+"road_m": 7,
+"steps": false,
+"m_no_steps": 227
+},
+{
+"name": "George Eliot, Block P, Block P, front doors",
+"kind": "door",
+"at": [
+-128.0,
+-261.4
+],
+"by": "path",
+"m": 2.0,
+"paved": 0.67,
+"to": [
+-126.6,
+-262.9
+],
+"building": "george-eliot-14",
+"m_gate": 248,
+"road_m": 7,
+"steps": false,
+"m_no_steps": 248
+},
+{
+"name": "George Eliot, Block T, Block T, front doors",
+"kind": "door",
+"at": [
+-79.0,
+-293.0
+],
+"by": "path",
+"m": 1.8,
+"paved": 0.67,
+"to": [
+-77.2,
+-293.1
+],
+"building": "george-eliot-8",
+"m_gate": 339,
+"road_m": 27,
+"steps": false,
+"m_no_steps": 339
+},
+{
+"name": "George Eliot, Block U, Block U, front doors",
+"kind": "door",
+"at": [
+-92.3,
+-314.1
+],
+"by": "road",
+"m": 0.5,
+"paved": 1.0,
+"to": [
+-92.7,
+-314.4
+],
+"building": "george-eliot-4",
+"m_gate": 317,
+"road_m": 46,
+"steps": false,
+"m_no_steps": 317
+},
+{
+"name": "George Eliot, Block V, Block V, front doors",
+"kind": "door",
+"at": [
+-56.8,
+-345.1
+],
+"by": "road",
+"m": 1.0,
+"paved": 1.0,
+"to": [
+-57.2,
+-346.0
+],
+"building": "george-eliot-1",
+"m_gate": 366,
+"road_m": 95,
+"steps": false,
+"m_no_steps": 366
+},
+{
+"name": "George Eliot, Block A, Block A, front doors",
+"kind": "door",
+"at": [
+-208.2,
+-289.0
+],
+"line": [
+[
+-208.2,
+-289.0
+],
+[
+-202.7,
+-289.2
+]
+],
+"by": "road",
+"m": 5.6,
+"paved": 0.62,
+"to": [
+-202.7,
+-289.2
+],
+"building": "harvest-1",
+"m_gate": 232,
+"road_m": 151,
+"steps": false,
+"m_no_steps": 232
+},
+{
+"name": "George Eliot, Block H, Block H, front doors",
+"kind": "door",
+"at": [
+-191.1,
+-274.5
+],
+"line": [
+[
+-191.1,
+-274.5
+],
+[
+-191.6,
+-289.0
+],
+[
+-190.4,
+-289.5
+]
+],
+"by": "path",
+"m": 16.1,
+"paved": 1.0,
+"to": [
+-190.4,
+-289.5
+],
+"building": "george-eliot-10",
+"m_gate": 251,
+"road_m": 118,
+"steps": false,
+"m_no_steps": 251
+},
+{
+"name": "George Eliot, Block Q, Block Q, front doors",
+"kind": "door",
+"at": [
+-126.3,
+-283.5
+],
+"by": "path",
+"m": 1.9,
+"paved": 0.67,
+"to": [
+-124.4,
+-283.8
+],
+"building": "george-eliot-11",
+"m_gate": 266,
+"road_m": 7,
+"steps": false,
+"m_no_steps": 266
+},
+{
+"name": "George Eliot, Block R, Block R, front doors",
+"kind": "door",
+"at": [
+-137.6,
+-315.9
+],
+"by": "road",
+"m": 0.5,
+"paved": 1.0,
+"to": [
+-138.0,
+-315.6
+],
+"building": "george-eliot-3",
+"m_gate": 304,
+"road_m": 33,
+"steps": false,
+"m_no_steps": 304
+},
+{
+"name": "George Eliot, Block S, Block S, front doors",
+"kind": "door",
+"at": [
+-103.7,
+-307.5
+],
+"by": "road",
+"m": 1.0,
+"paved": 1.0,
+"to": [
+-103.2,
+-306.6
+],
+"building": "george-eliot-5",
+"m_gate": 304,
+"road_m": 33,
+"steps": false,
+"m_no_steps": 304
+},
+{
+"name": "service-2, Service door",
+"kind": "door",
+"at": [
+167.4,
+-237.9
+],
+"by": "road",
+"m": 1.1,
+"paved": 1.0,
+"to": [
+166.6,
+-237.2
+],
+"building": "service-2",
+"m_gate": 535,
+"road_m": 59,
+"steps": true,
+"m_no_steps": 561
+},
+{
+"name": "service-4, Store doors",
+"kind": "door",
+"at": [
+180.2,
+-231.1
+],
+"by": "road",
+"m": 0.5,
+"paved": 1.0,
+"to": [
+179.8,
+-231.5
+],
+"building": "service-4",
+"m_gate": 551,
+"road_m": 16,
+"steps": true,
+"m_no_steps": 577
+},
+{
+"name": "The Hub, Main entrance",
+"kind": "door",
+"at": [
+218.5,
+-17.5
+],
+"by": "path",
+"m": 0.1,
+"paved": 1.0,
+"to": [
+218.4,
+-17.5
+],
+"building": "hub",
+"m_gate": 613,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 663
+},
+{
+"name": "The Hub, North entrance",
+"kind": "door",
+"at": [
+189.9,
+-25.2
+],
+"by": "path",
+"m": 0.0,
+"paved": 1.0,
+"to": [
+189.9,
+-25.2
+],
+"building": "hub",
+"m_gate": 592,
+"road_m": 7,
+"steps": true,
+"m_no_steps": null
+},
+{
+"name": "The Hub, South entrance",
+"kind": "door",
+"at": [
+216.1,
+12.4
+],
+"by": "path",
+"m": 0.4,
+"paved": 1.0,
+"to": [
+216.1,
+12.8
+],
+"building": "hub",
+"m_gate": 706,
+"road_m": 55,
+"steps": true,
+"m_no_steps": 863
+},
+{
+"name": "Medicine, Main entrance",
+"kind": "door",
+"at": [
+160.3,
+15.5
+],
+"by": "path",
+"m": 0.1,
+"paved": 1.0,
+"to": [
+160.4,
+15.5
+],
+"building": "hub-south",
+"m_gate": 607,
+"road_m": 48,
+"steps": true,
+"m_no_steps": 654
+},
+{
+"name": "Jane Holloway Hall, Main entrance",
+"kind": "door",
+"at": [
+-49.1,
+130.6
+],
+"by": "path",
+"m": 0.3,
+"paved": 1.0,
+"to": [
+-48.8,
+130.8
+],
+"building": "B28",
+"m_gate": 454,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 668
+},
+{
+"name": "Students' Union, Main entrance",
+"kind": "door",
+"at": [
+85.9,
+-293.7
+],
+"by": "path",
+"m": 0.1,
+"paved": 1.0,
+"to": [
+85.9,
+-293.8
+],
+"building": "union",
+"m_gate": 437,
+"road_m": 7,
+"steps": false,
+"m_no_steps": 437
+},
+{
+"name": "Students' Union, Second entrance",
+"kind": "door",
+"at": [
+101.5,
+-279.5
+],
+"by": "path",
+"m": 0.5,
+"paved": 1.0,
+"to": [
+101.4,
+-279.1
+],
+"building": "union",
+"m_gate": 448,
+"road_m": 7,
+"steps": false,
+"m_no_steps": 448
+},
+{
+"name": "The Packhorse, Front entrance",
+"kind": "door",
+"at": [
+42.4,
+-360.5
+],
+"line": [
+[
+42.4,
+-360.5
+],
+[
+47.9,
+-360.5
+],
+[
+49.4,
+-362.0
+],
+[
+56.0,
+-363.3
+]
+],
+"by": "road",
+"m": 14.7,
+"paved": 0.95,
+"to": [
+56.0,
+-363.3
+],
+"building": "packhorse",
+"m_gate": 433,
+"road_m": 24,
+"steps": false,
+"m_no_steps": 433
+},
+{
+"name": "Gowar Hall, Staircase entrance",
+"kind": "door",
+"at": [
+233.0,
+173.7
+],
+"by": "path",
+"m": 0.9,
+"paved": 1.0,
+"to": [
+232.5,
+174.5
+],
+"building": "B64",
+"m_gate": 696,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 812
+},
+{
+"name": "Gowar Hall, Staircase entrance",
+"kind": "door",
+"at": [
+205.6,
+159.3
+],
+"by": "path",
+"m": 0.1,
+"paved": 1.0,
+"to": [
+205.5,
+159.4
+],
+"building": "B64",
+"m_gate": 664,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 781
+},
+{
+"name": "Gowar Hall, Staircase entrance",
+"kind": "door",
+"at": [
+178.4,
+158.3
+],
+"by": "path",
+"m": 2.2,
+"paved": 0.75,
+"to": [
+179.7,
+160.1
+],
+"building": "B64",
+"m_gate": 639,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 756
+},
+{
+"name": "Gowar Hall, End entrance",
+"kind": "door",
+"at": [
+245.9,
+181.9
+],
+"by": "path",
+"m": 2.5,
+"paved": 0.5,
+"to": [
+245.1,
+184.3
+],
+"building": "B64",
+"m_gate": 710,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 826
+},
+{
+"name": "Wedderburn Hall, Staircase entrance",
+"kind": "door",
+"at": [
+203.7,
+191.2
+],
+"by": "path",
+"m": 3.5,
+"paved": 0.67,
+"to": [
+202.7,
+187.8
+],
+"building": "B66",
+"m_gate": 663,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 780
+},
+{
+"name": "Wedderburn Hall, Staircase entrance",
+"kind": "door",
+"at": [
+269.2,
+193.1
+],
+"by": "path",
+"m": 0.3,
+"paved": 1.0,
+"to": [
+269.0,
+193.2
+],
+"building": "B66",
+"m_gate": 707,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 823
+},
+{
+"name": "Wedderburn Hall, Staircase entrance",
+"kind": "door",
+"at": [
+176.1,
+183.2
+],
+"by": "path",
+"m": 1.7,
+"paved": 1.0,
+"to": [
+177.2,
+181.8
+],
+"building": "B66",
+"m_gate": 635,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 751
+},
+{
+"name": "Wedderburn Hall, Staircase entrance",
+"kind": "door",
+"at": [
+239.3,
+191.5
+],
+"by": "path",
+"m": 3.0,
+"paved": 1.0,
+"to": [
+240.2,
+188.6
+],
+"building": "B66",
+"m_gate": 701,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 817
+},
+{
+"name": "Reid Hall, block 3, Block entrance",
+"kind": "door",
+"at": [
+218.0,
+-90.5
+],
+"by": "path",
+"m": 0.8,
+"paved": 1.0,
+"to": [
+218.8,
+-90.4
+],
+"building": "reid-2",
+"m_gate": 608,
+"road_m": 17,
+"steps": true,
+"m_no_steps": 639
+},
+{
+"name": "Reid Hall, block 3, Block entrance",
+"kind": "door",
+"at": [
+237.4,
+-95.8
+],
+"by": "path",
+"m": 0.1,
+"paved": 0.0,
+"to": [
+237.4,
+-95.8
+],
+"building": "reid-2",
+"m_gate": 621,
+"road_m": 17,
+"steps": true,
+"m_no_steps": 652
+},
+{
+"name": "Reid Hall, block 3, Block entrance",
+"kind": "door",
+"at": [
+253.1,
+-95.6
+],
+"by": "path",
+"m": 0.4,
+"paved": 1.0,
+"to": [
+253.1,
+-95.1
+],
+"building": "reid-2",
+"m_gate": 638,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 669
+},
+{
+"name": "Reid Hall, block 1, Block entrance",
+"kind": "door",
+"at": [
+285.5,
+-128.1
+],
+"by": "path",
+"m": 1.3,
+"paved": 0.67,
+"to": [
+284.3,
+-128.2
+],
+"building": "reid-1",
+"m_gate": 652,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 719
+},
+{
+"name": "Reid Hall, block 2, Block entrance",
+"kind": "door",
+"at": [
+287.5,
+-92.7
+],
+"by": "path",
+"m": 1.0,
+"paved": 0.67,
+"to": [
+287.6,
+-93.7
+],
+"building": "reid-3",
+"m_gate": 668,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 698
+},
+{
+"name": "Butler Hall, Block entrance",
+"kind": "door",
+"at": [
+266.3,
+-47.3
+],
+"by": "path",
+"m": 0.3,
+"paved": 1.0,
+"to": [
+266.6,
+-47.4
+],
+"building": "butler",
+"m_gate": 637,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 667
+},
+{
+"name": "Butler Hall, Block entrance",
+"kind": "door",
+"at": [
+283.8,
+-46.3
+],
+"by": "path",
+"m": 0.4,
+"paved": 1.0,
+"to": [
+283.8,
+-46.7
+],
+"building": "butler",
+"m_gate": 656,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 686
+},
+{
+"name": "Butler Hall, Block entrance",
+"kind": "door",
+"at": [
+228.5,
+-44.2
+],
+"by": "path",
+"m": 1.0,
+"paved": 1.0,
+"to": [
+228.6,
+-43.2
+],
+"building": "butler",
+"m_gate": 599,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 630
+},
+{
+"name": "Tuke Hall, Block entrance",
+"kind": "door",
+"at": [
+248.7,
+-31.2
+],
+"by": "path",
+"m": 0.9,
+"paved": 1.0,
+"to": [
+249.0,
+-30.4
+],
+"building": "tuke",
+"m_gate": 628,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 658
+},
+{
+"name": "Tuke Hall, Block entrance",
+"kind": "door",
+"at": [
+281.4,
+-25.5
+],
+"by": "path",
+"m": 0.3,
+"paved": 1.0,
+"to": [
+281.6,
+-25.8
+],
+"building": "tuke",
+"m_gate": 659,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 689
+},
+{
+"name": "Williamson Hall, Block entrance",
+"kind": "door",
+"at": [
+189.7,
+-78.4
+],
+"by": "path",
+"m": 0.3,
+"paved": 1.0,
+"to": [
+189.7,
+-78.2
+],
+"building": "williamson",
+"m_gate": 560,
+"road_m": 26,
+"steps": true,
+"m_no_steps": 590
+},
+{
+"name": "Runnymede 1, Flat entrance",
+"kind": "door",
+"at": [
+313.8,
+20.6
+],
+"by": "path",
+"m": 0.5,
+"paved": 1.0,
+"to": [
+313.4,
+20.8
+],
+"building": "runnymede-4",
+"m_gate": 741,
+"road_m": 54,
+"steps": true,
+"m_no_steps": 811
+},
+{
+"name": "Runnymede 1, Flat entrance",
+"kind": "door",
+"at": [
+320.4,
+-1.4
+],
+"by": "path",
+"m": 0.2,
+"paved": 1.0,
+"to": [
+320.3,
+-1.2
+],
+"building": "runnymede-4",
+"m_gate": 734,
+"road_m": 21,
+"steps": true,
+"m_no_steps": null
+},
+{
+"name": "Runnymede 1, Flat entrance",
+"kind": "door",
+"at": [
+339.4,
+-6.3
+],
+"by": "path",
+"m": 2.4,
+"paved": 0.75,
+"to": [
+337.0,
+-5.9
+],
+"building": "runnymede-5",
+"m_gate": 724,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 764
+},
+{
+"name": "Runnymede 1, Flat entrance",
+"kind": "door",
+"at": [
+329.9,
+15.7
+],
+"by": "path",
+"m": 0.3,
+"paved": 1.0,
+"to": [
+329.6,
+15.6
+],
+"building": "runnymede-5",
+"m_gate": 744,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 784
+},
+{
+"name": "Runnymede 1, Flat entrance",
+"kind": "door",
+"at": [
+280.1,
+56.6
+],
+"by": "path",
+"m": 0.0,
+"paved": 1.0,
+"to": [
+280.1,
+56.6
+],
+"building": "runnymede-6",
+"m_gate": 729,
+"road_m": 7,
+"steps": true,
+"m_no_steps": null
+},
+{
+"name": "Runnymede 1, Flat entrance",
+"kind": "door",
+"at": [
+296.6,
+41.2
+],
+"by": "path",
+"m": 0.3,
+"paved": 1.0,
+"to": [
+296.8,
+41.0
+],
+"building": "runnymede-6",
+"m_gate": 726,
+"road_m": 54,
+"steps": true,
+"m_no_steps": null
+},
+{
+"name": "Runnymede 1, Flat entrance",
+"kind": "door",
+"at": [
+315.5,
+45.1
+],
+"by": "path",
+"m": 0.1,
+"paved": 1.0,
+"to": [
+315.4,
+45.1
+],
+"building": "runnymede-7",
+"m_gate": 777,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 835
+},
+{
+"name": "Runnymede 1, Flat entrance",
+"kind": "door",
+"at": [
+300.1,
+58.9
+],
+"by": "path",
+"m": 0.1,
+"paved": 1.0,
+"to": [
+300.0,
+58.9
+],
+"building": "runnymede-7",
+"m_gate": 756,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 843
+},
+{
+"name": "Runnymede 2, Block Y, Main entrance",
+"kind": "door",
+"at": [
+323.4,
+-122.3
+],
+"by": "path",
+"m": 1.0,
+"paved": 1.0,
+"to": [
+324.4,
+-122.3
+],
+"building": "runnymede-1",
+"m_gate": 777,
+"road_m": 25,
+"steps": true,
+"m_no_steps": 813
+},
+{
+"name": "Runnymede 2, Block W, Main entrance",
+"kind": "door",
+"at": [
+317.9,
+-73.8
+],
+"by": "path",
+"m": 2.1,
+"paved": 1.0,
+"to": [
+315.7,
+-73.9
+],
+"building": "runnymede-2",
+"m_gate": 713,
+"road_m": 25,
+"steps": true,
+"m_no_steps": 749
+},
+{
+"name": "Runnymede 2, Block V, Main entrance",
+"kind": "door",
+"at": [
+319.3,
+-38.5
+],
+"by": "path",
+"m": 4.1,
+"paved": 0.67,
+"to": [
+316.3,
+-35.8
+],
+"building": "runnymede-3",
+"m_gate": 695,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 736
+},
+{
+"name": "Runnymede 2, Block X, Main entrance",
+"kind": "door",
+"at": [
+324.7,
+-110.4
+],
+"by": "path",
+"m": 1.7,
+"paved": 0.67,
+"to": [
+324.2,
+-112.0
+],
+"building": "runnymede-8",
+"m_gate": 778,
+"road_m": 25,
+"steps": true,
+"m_no_steps": 814
+},
+{
+"name": "Highfield Court, Block entrance",
+"kind": "door",
+"at": [
+-373.9,
+-82.5
+],
+"by": "road",
+"m": 7.0,
+"paved": 0.91,
+"to": [
+-379.8,
+-78.8
+],
+"building": "B47",
+"m_gate": 263,
+"road_m": 169,
+"steps": true,
+"m_no_steps": 475
+},
+{
+"name": "Highfield Court, Block entrance",
+"kind": "door",
+"at": [
+-391.7,
+-66.2
+],
+"line": [
+[
+-391.7,
+-66.2
+],
+[
+-397.3,
+-72.8
+]
+],
+"by": "road",
+"m": 8.8,
+"paved": 1.0,
+"to": [
+-397.3,
+-72.8
+],
+"building": "B56",
+"m_gate": 279,
+"road_m": 184,
+"steps": true,
+"m_no_steps": 492
+},
+{
+"name": "Highfield Court, Block entrance",
+"kind": "door",
+"at": [
+-418.8,
+-56.6
+],
+"line": [
+[
+-418.8,
+-56.6
+],
+[
+-407.4,
+-67.0
+]
+],
+"by": "road",
+"m": 15.6,
+"paved": 1.0,
+"to": [
+-407.4,
+-67.0
+],
+"building": "B41-7",
+"m_gate": 297,
+"road_m": 196,
+"steps": true,
+"m_no_steps": 510
+},
+{
+"name": "Penrose Court, House entrance",
+"kind": "door",
+"at": [
+-433.0,
+-162.3
+],
+"by": "road",
+"m": 4.8,
+"paved": 0.57,
+"to": [
+-435.8,
+-158.4
+],
+"building": "B40",
+"m_gate": 311,
+"road_m": 151,
+"steps": true,
+"m_no_steps": 524
+},
+{
+"name": "Penrose Court, House entrance",
+"kind": "door",
+"at": [
+-461.2,
+-151.0
+],
+"line": [
+[
+-461.2,
+-151.0
+],
+[
+-461.2,
+-150.0
+],
+[
+-454.1,
+-142.5
+]
+],
+"by": "road",
+"m": 11.4,
+"paved": 1.0,
+"to": [
+-454.1,
+-142.5
+],
+"building": "B41",
+"m_gate": 339,
+"road_m": 172,
+"steps": true,
+"m_no_steps": 552
+},
+{
+"name": "Penrose Court, House entrance",
+"kind": "door",
+"at": [
+-408.3,
+-138.0
+],
+"by": "path",
+"m": 1.1,
+"paved": 1.0,
+"to": [
+-407.3,
+-138.6
+],
+"building": "B42",
+"m_gate": 267,
+"road_m": 130,
+"steps": true,
+"m_no_steps": 480
+},
+{
+"name": "Penrose Court, House entrance",
+"kind": "door",
+"at": [
+-401.2,
+-120.8
+],
+"by": "path",
+"m": 4.2,
+"paved": 0.33,
+"to": [
+-397.7,
+-123.0
+],
+"building": "B46",
+"m_gate": 256,
+"road_m": 130,
+"steps": true,
+"m_no_steps": 469
+},
+{
+"name": "Penrose Court, House entrance",
+"kind": "door",
+"at": [
+-467.6,
+-133.7
+],
+"by": "road",
+"m": 4.6,
+"paved": 1.0,
+"to": [
+-464.2,
+-136.8
+],
+"building": "B41-2",
+"m_gate": 344,
+"road_m": 183,
+"steps": true,
+"m_no_steps": 556
+},
+{
+"name": "Penrose Court, House entrance",
+"kind": "door",
+"at": [
+-449.4,
+-135.4
+],
+"line": [
+[
+-449.4,
+-135.4
+],
+[
+-455.0,
+-142.0
+]
+],
+"by": "road",
+"m": 8.8,
+"paved": 1.0,
+"to": [
+-455.0,
+-142.0
+],
+"building": "B41-3",
+"m_gate": 337,
+"road_m": 173,
+"steps": true,
+"m_no_steps": 550
+},
+{
+"name": "Penrose Court, House entrance",
+"kind": "door",
+"at": [
+-452.4,
+-99.7
+],
+"line": [
+[
+-452.4,
+-99.7
+],
+[
+-445.4,
+-92.7
+],
+[
+-442.4,
+-92.7
+],
+[
+-435.5,
+-86.3
+]
+],
+"by": "road",
+"m": 22.4,
+"paved": 1.0,
+"to": [
+-435.5,
+-86.3
+],
+"building": "B41-4",
+"m_gate": 306,
+"road_m": 197,
+"steps": true,
+"m_no_steps": 519
+},
+{
+"name": "Penrose Court, House entrance",
+"kind": "door",
+"at": [
+-432.1,
+-98.8
+],
+"line": [
+[
+-432.1,
+-98.8
+],
+[
+-425.6,
+-91.9
+]
+],
+"by": "road",
+"m": 9.5,
+"paved": 1.0,
+"to": [
+-425.6,
+-91.9
+],
+"building": "B41-5",
+"m_gate": 282,
+"road_m": 186,
+"steps": true,
+"m_no_steps": 494
+},
+{
+"name": "Penrose Court, House entrance",
+"kind": "door",
+"at": [
+-438.0,
+-84.3
+],
+"by": "road",
+"m": 3.2,
+"paved": 1.0,
+"to": [
+-435.5,
+-86.3
+],
+"building": "B41-6",
+"m_gate": 287,
+"road_m": 197,
+"steps": true,
+"m_no_steps": 500
+},
+{
+"name": "Wetton's Terrace, Accessible entrance",
+"kind": "door",
+"at": [
+-299.6,
+-137.8
+],
+"line": [
+[
+-299.6,
+-137.8
+],
+[
+-291.9,
+-146.2
+]
+],
+"by": "path",
+"m": 11.5,
+"paved": 1.0,
+"to": [
+-291.9,
+-146.2
+],
+"building": "B14-2",
+"m_gate": 124,
+"road_m": 18,
+"steps": true,
+"m_no_steps": 337
+},
+{
+"name": "Woodlands, Main entrance",
+"kind": "door",
+"at": [
+-224.3,
+-187.1
+],
+"line": [
+[
+-224.3,
+-187.1
+],
+[
+-233.2,
+-194.2
+]
+],
+"by": "road",
+"m": 11.8,
+"paved": 0.24,
+"to": [
+-233.2,
+-194.2
+],
+"building": "B35",
+"m_gate": 192,
+"road_m": 94,
+"steps": true,
+"m_no_steps": 253
+},
+{
+"name": "Horton Building, Main entrance",
+"kind": "door",
+"at": [
+26.2,
+-192.2
+],
+"by": "path",
+"m": 1.5,
+"paved": 0.67,
+"to": [
+26.5,
+-193.7
+],
+"building": "horton",
+"m_gate": 340,
+"road_m": 7,
+"steps": false,
+"m_no_steps": 340
+},
+{
+"name": "Arts Building, Entrance",
+"kind": "door",
+"at": [
+-4.9,
+-121.6
+],
+"by": "path",
+"m": 0.1,
+"paved": 1.0,
+"to": [
+-5.0,
+-121.7
+],
+"building": "arts",
+"m_gate": 296,
+"road_m": 39,
+"steps": false,
+"m_no_steps": 296
+},
+{
+"name": "Arts Building, Second entrance",
+"kind": "door",
+"at": [
+-24.9,
+-132.5
+],
+"by": "path",
+"m": 0.4,
+"paved": 1.0,
+"to": [
+-25.1,
+-132.2
+],
+"building": "arts",
+"m_gate": 272,
+"road_m": 39,
+"steps": false,
+"m_no_steps": 272
+},
+{
+"name": "Arts Annexe, Entrance",
+"kind": "door",
+"at": [
+-37.3,
+-144.0
+],
+"by": "path",
+"m": 1.4,
+"paved": 0.67,
+"to": [
+-38.7,
+-144.1
+],
+"building": "arts-annexe",
+"m_gate": 258,
+"road_m": 39,
+"steps": false,
+"m_no_steps": 258
+},
+{
+"name": "Arts Annexe, Second entrance",
+"kind": "door",
+"at": [
+-31.0,
+-159.2
+],
+"by": "path",
+"m": 1.4,
+"paved": 1.0,
+"to": [
+-29.7,
+-159.8
+],
+"building": "arts-annexe",
+"m_gate": 277,
+"road_m": 39,
+"steps": false,
+"m_no_steps": 277
+},
+{
+"name": "Estates, Entrance",
+"kind": "door",
+"at": [
+223.1,
+-401.4
+],
+"line": [
+[
+223.1,
+-401.4
+],
+[
+223.1,
+-399.9
+],
+[
+230.1,
+-391.9
+]
+],
+"by": "road",
+"m": 12.3,
+"paved": 1.0,
+"to": [
+230.1,
+-391.9
+],
+"building": "estates",
+"m_gate": 628,
+"road_m": 68,
+"steps": false,
+"m_no_steps": 628
+},
+{
+"name": "Founder's Building, north gate",
+"kind": "door",
+"at": [
+-203.7,
+-57.6
+],
+"by": "path",
+"m": 1.5,
+"paved": 1.0,
+"to": [
+-202.7,
+-58.6
+],
+"building": "B25",
+"m_gate": 91,
+"road_m": 7,
+"steps": false,
+"m_no_steps": 91
+},
+{
+"name": "Founder's Building, south gate",
+"kind": "door",
+"at": [
+-99.3,
+48.6
+],
+"by": "path",
+"m": 2.8,
+"paved": 0.75,
+"to": [
+-96.7,
+49.6
+],
+"building": "B25",
+"m_gate": 331,
+"road_m": 7,
+"steps": false,
+"m_no_steps": 331
+},
+{
+"name": "Wetton's Annexe (no door known)",
+"kind": "building",
+"at": [
+-313.9,
+-181.0
+],
+"by": "path",
+"m": 3.1,
+"paved": 1.0,
+"to": [
+-315.1,
+-183.9
+],
+"building": "B14",
+"m_gate": 209,
+"road_m": 62,
+"steps": true,
+"m_no_steps": 334
+},
+{
+"name": "Gardeners Lodge (no door known)",
+"kind": "building",
+"at": [
+-154.2,
+-174.3
+],
+"by": "road",
+"m": 2.9,
+"paved": 1.0,
+"to": [
+-156.9,
+-173.3
+],
+"building": "B15",
+"m_gate": 129,
+"road_m": 13,
+"steps": false,
+"m_no_steps": 129
+},
+{
+"name": "Nursery (no door known)",
+"kind": "building",
+"at": [
+-371.5,
+-202.4
+],
+"by": "path",
+"m": 5.6,
+"paved": 0.62,
+"to": [
+-367.2,
+-205.9
+],
+"building": "B33",
+"m_gate": 271,
+"road_m": 62,
+"steps": true,
+"m_no_steps": 397
+},
+{
+"name": "B36 (no door known)",
+"kind": "building",
+"at": [
+-475.7,
+-192.7
+],
+"by": "road",
+"m": 10.1,
+"paved": 0.33,
+"to": [
+-466.3,
+-196.5
+],
+"building": "B36",
+"m_gate": 366,
+"road_m": 201,
+"steps": true,
+"m_no_steps": 561
+},
+{
+"name": "Highfield Close (no door known)",
+"kind": "building",
+"at": [
+-481.1,
+-180.2
+],
+"by": "road",
+"m": 19.8,
+"paved": 0.72,
+"to": [
+-463.1,
+-188.4
+],
+"building": "B37",
+"m_gate": 367,
+"road_m": 192,
+"steps": true,
+"m_no_steps": 580
+},
+{
+"name": "B38 (no door known)",
+"kind": "building",
+"at": [
+-464.7,
+-174.4
+],
+"by": "road",
+"m": 7.8,
+"paved": 1.0,
+"to": [
+-457.9,
+-178.3
+],
+"building": "B38",
+"m_gate": 344,
+"road_m": 181,
+"steps": true,
+"m_no_steps": 579
+},
+{
+"name": "Highfield Close (no door known)",
+"kind": "building",
+"at": [
+-510.0,
+-170.9
+],
+"by": "road",
+"m": 50.1,
+"paved": 0.57,
+"to": [
+-463.6,
+-189.5
+],
+"building": "B39",
+"m_gate": 399,
+"road_m": 193,
+"steps": true,
+"m_no_steps": 609
+},
+{
+"name": "Highfield Cottage (no door known)",
+"kind": "building",
+"at": [
+-355.8,
+-127.7
+],
+"by": "road",
+"m": 18.4,
+"paved": 0.37,
+"to": [
+-361.9,
+-110.3
+],
+"building": "B43",
+"m_gate": 220,
+"road_m": 116,
+"steps": true,
+"m_no_steps": 433
+},
+{
+"name": "Library Depository (no door known)",
+"kind": "building",
+"at": [
+363.4,
+-27.0
+],
+"by": "path",
+"m": 19.5,
+"paved": 0.39,
+"to": [
+363.9,
+-7.5
+],
+"building": "B57",
+"m_gate": 764,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 925
+},
+{
+"name": "B59 (no door known)",
+"kind": "building",
+"at": [
+398.7,
+-24.0
+],
+"by": "path",
+"m": 18.0,
+"paved": 0.27,
+"to": [
+399.1,
+-6.0
+],
+"building": "B59",
+"m_gate": 801,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 962
+},
+{
+"name": "Lamarr Lab (no door known)",
+"kind": "building",
+"at": [
+24.8,
+-127.8
+],
+"by": "path",
+"m": 0.5,
+"paved": 1.0,
+"to": [
+24.6,
+-127.3
+],
+"building": "lamarr",
+"m_gate": 346,
+"road_m": 39,
+"steps": false,
+"m_no_steps": 346
+},
+{
+"name": "Munro Fox (no door known)",
+"kind": "building",
+"at": [
+108.9,
+-207.1
+],
+"by": "path",
+"m": 0.8,
+"paved": 0.0,
+"to": [
+108.9,
+-207.9
+],
+"building": "munro-fox",
+"m_gate": 479,
+"road_m": 7,
+"steps": true,
+"m_no_steps": null
+},
+{
+"name": "Bourne Annexe (no door known)",
+"kind": "building",
+"at": [
+141.8,
+-155.1
+],
+"by": "path",
+"m": 0.5,
+"paved": 0.0,
+"to": [
+141.3,
+-155.1
+],
+"building": "bourne-annexe",
+"m_gate": 469,
+"road_m": 7,
+"steps": true,
+"m_no_steps": null
+},
+{
+"name": "Derbyshire Building and Electron Microscopy Unit (no door known)",
+"kind": "building",
+"at": [
+167.4,
+-94.2
+],
+"by": "path",
+"m": 0.4,
+"paved": 1.0,
+"to": [
+167.4,
+-93.8
+],
+"building": "derbyshire",
+"m_gate": 559,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 589
+},
+{
+"name": "Physics Department Workshop (no door known)",
+"kind": "building",
+"at": [
+83.0,
+-279.9
+],
+"by": "path",
+"m": 0.2,
+"paved": 1.0,
+"to": [
+82.9,
+-280.0
+],
+"building": "n01",
+"m_gate": 434,
+"road_m": 7,
+"steps": false,
+"m_no_steps": 434
+},
+{
+"name": "Futures Studio (no door known)",
+"kind": "building",
+"at": [
+144.5,
+-366.3
+],
+"by": "road",
+"m": 5.9,
+"paved": 0.78,
+"to": [
+139.6,
+-363.0
+],
+"building": "futures",
+"m_gate": 529,
+"road_m": 61,
+"steps": false,
+"m_no_steps": 529
+},
+{
+"name": "Omnidrome Research & Innovation Centre (no door known)",
+"kind": "building",
+"at": [
+277.9,
+-368.6
+],
+"by": "path",
+"m": 0.7,
+"paved": 1.0,
+"to": [
+278.3,
+-369.2
+],
+"building": "omnidrome",
+"m_gate": 694,
+"road_m": 114,
+"steps": false,
+"m_no_steps": 694
+},
+{
+"name": "Chestnuts (no door known)",
+"kind": "building",
+"at": [
+-5.8,
+-382.4
+],
+"by": "road",
+"m": 7.5,
+"paved": 0.55,
+"to": [
+-12.4,
+-378.9
+],
+"building": "chestnuts",
+"m_gate": 407,
+"road_m": 62,
+"steps": false,
+"m_no_steps": 407
+},
+{
+"name": "Sutherland Lodge (no door known)",
+"kind": "building",
+"at": [
+126.7,
+-401.2
+],
+"by": "path",
+"m": 4.6,
+"paved": 0.29,
+"to": [
+130.5,
+-403.9
+],
+"building": "community-garden",
+"m_gate": 507,
+"road_m": 19,
+"steps": false,
+"m_no_steps": 507
+},
+{
+"name": "hub-east (no door known)",
+"kind": "building",
+"at": [
+189.5,
+25.3
+],
+"by": "path",
+"m": 2.0,
+"paved": 0.67,
+"to": [
+191.5,
+25.8
+],
+"building": "hub-east",
+"m_gate": 654,
+"road_m": 55,
+"steps": true,
+"m_no_steps": 874
+},
+{
+"name": "Gym (no door known)",
+"kind": "building",
+"at": [
+362.9,
+148.0
+],
+"by": "path",
+"m": 0.2,
+"paved": 0.0,
+"to": [
+362.9,
+148.2
+],
+"building": "gym",
+"m_gate": 815,
+"road_m": 29,
+"steps": true,
+"m_no_steps": 951
+},
+{
+"name": "sports-1 (no door known)",
+"kind": "building",
+"at": [
+404.4,
+66.3
+],
+"by": "path",
+"m": 0.5,
+"paved": 1.0,
+"to": [
+404.0,
+66.1
+],
+"building": "sports-1",
+"m_gate": 882,
+"road_m": 54,
+"steps": true,
+"m_no_steps": 1006
+},
+{
+"name": "sports-2 (no door known)",
+"kind": "building",
+"at": [
+400.2,
+78.2
+],
+"by": "path",
+"m": 0.5,
+"paved": 1.0,
+"to": [
+400.0,
+77.7
+],
+"building": "sports-2",
+"m_gate": 895,
+"road_m": 54,
+"steps": true,
+"m_no_steps": 1019
+},
+{
+"name": "Changing Rooms (no door known)",
+"kind": "building",
+"at": [
+373.7,
+105.3
+],
+"by": "road",
+"m": 5.4,
+"paved": 1.0,
+"to": [
+368.7,
+103.1
+],
+"building": "sports-3",
+"m_gate": 862,
+"road_m": 39,
+"steps": true,
+"m_no_steps": 948
+},
+{
+"name": "Greenhouses (no door known)",
+"kind": "building",
+"at": [
+44.3,
+-445.1
+],
+"by": "path",
+"m": 30.0,
+"paved": 0.07,
+"to": [
+44.9,
+-475.1
+],
+"building": "greenhouses",
+"m_gate": 705,
+"road_m": 55,
+"steps": false,
+"m_no_steps": 705
+},
+{
+"name": "service-1 (no door known)",
+"kind": "building",
+"at": [
+-41.9,
+-391.0
+],
+"by": "road",
+"m": 22.8,
+"paved": 0.18,
+"to": [
+-19.2,
+-388.4
+],
+"building": "service-1",
+"m_gate": 434,
+"road_m": 74,
+"steps": false,
+"m_no_steps": 434
+},
+{
+"name": "Geochronology (no door known)",
+"kind": "building",
+"at": [
+148.6,
+-245.2
+],
+"by": "path",
+"m": 3.3,
+"paved": 0.4,
+"to": [
+151.0,
+-247.6
+],
+"building": "service-3",
+"m_gate": 515,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 541
+},
+{
+"name": "service-5 (no door known)",
+"kind": "building",
+"at": [
+85.1,
+-188.3
+],
+"by": "path",
+"m": 1.0,
+"paved": 1.0,
+"to": [
+86.1,
+-188.3
+],
+"building": "service-5",
+"m_gate": 438,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 445
+},
+{
+"name": "service-6 (no door known)",
+"kind": "building",
+"at": [
+84.6,
+-165.1
+],
+"by": "path",
+"m": 0.5,
+"paved": 1.0,
+"to": [
+85.1,
+-165.0
+],
+"building": "service-6",
+"m_gate": 415,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 421
+},
+{
+"name": "service-7 (no door known)",
+"kind": "building",
+"at": [
+259.2,
+-87.1
+],
+"by": "path",
+"m": 0.8,
+"paved": 1.0,
+"to": [
+258.5,
+-87.1
+],
+"building": "service-7",
+"m_gate": 638,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 668
+},
+{
+"name": "Woodlands Cottage (no door known)",
+"kind": "building",
+"at": [
+-197.8,
+-212.3
+],
+"by": "road",
+"m": 5.8,
+"paved": 0.56,
+"to": [
+-192.0,
+-213.1
+],
+"building": "B35-2",
+"m_gate": 155,
+"road_m": 74,
+"steps": false,
+"m_no_steps": 155
+},
+{
+"name": "Highfield Close (no door known)",
+"kind": "building",
+"at": [
+-504.4,
+-142.8
+],
+"by": "road",
+"m": 58.1,
+"paved": 0.46,
+"to": [
+-454.9,
+-173.4
+],
+"building": "B39-2",
+"m_gate": 388,
+"road_m": 175,
+"steps": true,
+"m_no_steps": 601
+},
+{
+"name": "Boilerhouse (no door known)",
+"kind": "building",
+"at": [
+-8.4,
+-278.8
+],
+"by": "path",
+"m": 5.7,
+"paved": 0.56,
+"to": [
+-4.7,
+-274.5
+],
+"building": "boilerhouse-3",
+"m_gate": 405,
+"road_m": 20,
+"steps": true,
+"m_no_steps": 430
+},
+{
+"name": "sports-2-2 (no door known)",
+"kind": "building",
+"at": [
+377.9,
+91.3
+],
+"by": "road",
+"m": 3.8,
+"paved": 1.0,
+"to": [
+374.1,
+90.7
+],
+"building": "sports-2-2",
+"m_gate": 874,
+"road_m": 53,
+"steps": true,
+"m_no_steps": 960
+},
+{
+"name": "estates-2 (no door known)",
+"kind": "building",
+"at": [
+211.8,
+-407.6
+],
+"by": "path",
+"m": 5.3,
+"paved": 0.88,
+"to": [
+206.6,
+-408.4
+],
+"building": "estates-2",
+"m_gate": 603,
+"road_m": 7,
+"steps": false,
+"m_no_steps": 603
+},
+{
+"name": "Car park 4",
+"kind": "car park",
+"at": [
+267.9,
+-388.1
+],
+"line": [
+[
+267.9,
+-388.1
+],
+[
+270.9,
+-388.8
+]
+],
+"by": "path",
+"m": 3.3,
+"paved": 1.0,
+"to": [
+270.9,
+-388.8
+],
+"m_gate": 674,
+"road_m": 114,
+"steps": false,
+"m_no_steps": 674
+},
+{
+"name": "Car park 8",
+"kind": "car park",
+"at": [
+365.2,
+1.6
+],
+"by": "path",
+"m": 2.8,
+"paved": 1.0,
+"to": [
+363.0,
+3.4
+],
+"m_gate": 750,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 893
+},
+{
+"name": "Car park 14",
+"kind": "car park",
+"at": [
+-228.0,
+-257.4
+],
+"by": "road",
+"m": 3.2,
+"paved": 1.0,
+"to": [
+-231.0,
+-256.5
+],
+"m_gate": 290,
+"road_m": 201,
+"steps": true,
+"m_no_steps": 376
+},
+{
+"name": "Car park 12",
+"kind": "car park",
+"at": [
+-351.8,
+22.8
+],
+"by": "road",
+"m": 2.3,
+"paved": 1.0,
+"to": [
+-350.2,
+24.4
+],
+"m_gate": 192,
+"road_m": 144,
+"steps": false,
+"m_no_steps": 192
+},
+{
+"name": "Car park 2",
+"kind": "car park",
+"at": [
+50.9,
+-101.0
+],
+"by": "road",
+"m": 3.6,
+"paved": 0.83,
+"to": [
+49.1,
+-97.8
+],
+"m_gate": 363,
+"road_m": 69,
+"steps": false,
+"m_no_steps": 363
+},
+{
+"name": "Car park 6a",
+"kind": "car park",
+"at": [
+242.5,
+-5.0
+],
+"by": "road",
+"m": 2.1,
+"paved": 1.0,
+"to": [
+241.1,
+-3.5
+],
+"m_gate": 630,
+"road_m": 34,
+"steps": true,
+"m_no_steps": 660
+},
+{
+"name": "Car park 3",
+"kind": "car park",
+"at": [
+118.0,
+-337.9
+],
+"by": "road",
+"m": 3.5,
+"paved": 1.0,
+"to": [
+114.5,
+-337.6
+],
+"m_gate": 486,
+"road_m": 20,
+"steps": false,
+"m_no_steps": 486
+},
+{
+"name": "Car park 17",
+"kind": "car park",
+"at": [
+358.6,
+205.9
+],
+"by": "road",
+"m": 2.4,
+"paved": 0.75,
+"to": [
+356.4,
+206.9
+],
+"m_gate": 829,
+"road_m": 57,
+"steps": true,
+"m_no_steps": 1015
+},
+{
+"name": "Car park 6",
+"kind": "car park",
+"at": [
+182.2,
+-49.9
+],
+"by": "path",
+"m": 2.9,
+"paved": 1.0,
+"to": [
+183.1,
+-52.7
+],
+"m_gate": 546,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 576
+},
+{
+"name": "Car park 7",
+"kind": "car park",
+"at": [
+313.8,
+-89.1
+],
+"by": "path",
+"m": 2.7,
+"paved": 1.0,
+"to": [
+316.5,
+-89.0
+],
+"m_gate": 729,
+"road_m": 25,
+"steps": true,
+"m_no_steps": 765
+},
+{
+"name": "Car park 16",
+"kind": "car park",
+"at": [
+98.9,
+-454.0
+],
+"by": "road",
+"m": 3.3,
+"paved": 0.8,
+"to": [
+101.2,
+-451.7
+],
+"m_gate": 593,
+"road_m": 64,
+"steps": false,
+"m_no_steps": 593
+},
+{
+"name": "Car park 9",
+"kind": "car park",
+"at": [
+184.5,
+126.5
+],
+"by": "road",
+"m": 4.0,
+"paved": 0.83,
+"to": [
+183.4,
+130.4
+],
+"m_gate": 597,
+"road_m": 12,
+"steps": true,
+"m_no_steps": 713
+},
+{
+"name": "Main entrance, vehicles",
+"kind": "place",
+"at": [
+-251,
+-108
+],
+"by": "road",
+"m": 1.3,
+"paved": 1.0,
+"to": [
+-250.0,
+-108.8
+],
+"m_gate": 0,
+"road_m": 0,
+"steps": false,
+"m_no_steps": 0
+},
+{
+"name": "Exit to Bakeham Lane",
+"kind": "place",
+"at": [
+-371,
+82
+],
+"by": "road",
+"m": 0.5,
+"paved": 1.0,
+"to": [
+-371.3,
+81.6
+],
+"m_gate": 257,
+"road_m": 211,
+"steps": false,
+"m_no_steps": 257
+},
+{
+"name": "Piggery Gate",
+"kind": "place",
+"at": [
+200,
+-424
+],
+"by": "road",
+"m": 1.9,
+"paved": 1.0,
+"to": [
+201.8,
+-424.7
+],
+"m_gate": 578,
+"road_m": 27,
+"steps": false,
+"m_no_steps": 578
+},
+{
+"name": "Spring Rise Gate",
+"kind": "place",
+"at": [
+398,
+-7
+],
+"by": "path",
+"m": 1.4,
+"paved": 0.67,
+"to": [
+399.3,
+-6.5
+],
+"m_gate": 785,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 946
+},
+{
+"name": "Principal's Gate",
+"kind": "place",
+"at": [
+-331,
+159
+],
+"by": "path",
+"m": 2.3,
+"paved": 0.5,
+"to": [
+-333.2,
+158.4
+],
+"m_gate": 349,
+"road_m": 162,
+"steps": true,
+"m_no_steps": 362
+},
+{
+"name": "Colossus, the bear",
+"kind": "place",
+"at": [
+-2.8,
+-1.2
+],
+"by": "path",
+"m": 0.4,
+"paved": 1.0,
+"to": [
+-2.4,
+-1.2
+],
+"m_gate": 330,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 451
+},
+{
+"name": "Tennis courts",
+"kind": "place",
+"at": [
+-295.6,
+66.5
+],
+"line": [
+[
+-295.6,
+66.5
+],
+[
+-295.6,
+95.5
+],
+[
+-295.0,
+96.6
+]
+],
+"by": "path",
+"m": 30.3,
+"paved": 0.09,
+"to": [
+-295.0,
+96.6
+],
+"m_gate": 381,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 336
+},
+{
+"name": "Eastfield, American football",
+"kind": "place",
+"at": [
+73,
+135
+],
+"by": "path",
+"m": 5.0,
+"paved": 0.38,
+"to": [
+73.4,
+130.0
+],
+"m_gate": 581,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 731
+},
+{
+"name": "Nobles Field",
+"kind": "place",
+"at": [
+404,
+108
+],
+"line": [
+[
+404.0,
+108.0
+],
+[
+396.5,
+101.0
+],
+[
+393.5,
+101.0
+],
+[
+392.5,
+100.0
+],
+[
+392.5,
+91.5
+],
+[
+399.0,
+81.0
+],
+[
+400.0,
+77.7
+]
+],
+"by": "path",
+"m": 40.2,
+"paved": 0.64,
+"to": [
+400.0,
+77.7
+],
+"m_gate": 934,
+"road_m": 54,
+"steps": true,
+"m_no_steps": 1058
+},
+{
+"name": "Community Garden",
+"kind": "place",
+"at": [
+119,
+-404
+],
+"by": "path",
+"m": 9.4,
+"paved": 0.21,
+"to": [
+127.5,
+-408.0
+],
+"m_gate": 517,
+"road_m": 19,
+"steps": false,
+"m_no_steps": 517
+},
+{
+"name": "Founder's Square",
+"kind": "place",
+"at": [
+-52,
+-64
+],
+"by": "path",
+"m": 2.0,
+"paved": 1.0,
+"to": [
+-50.2,
+-64.9
+],
+"m_gate": 274,
+"road_m": 7,
+"steps": true,
+"m_no_steps": 305
+},
+{
+"name": "Union Plaza",
+"kind": "place",
+"at": [
+80,
+-285
+],
+"by": "path",
+"m": 3.9,
+"paved": 1.0,
+"to": [
+82.0,
+-288.3
+],
+"m_gate": 430,
+"road_m": 7,
+"steps": false,
+"m_no_steps": 430
+},
+{
+"name": "Bus stop, Royal Holloway College at (-214, -138)",
+"kind": "bus stop",
+"at": [
+-214.9,
+-138.1
+],
+"by": "path",
+"m": 1.5,
+"paved": 1.0,
+"to": [
+-214.1,
+-136.8
+],
+"m_gate": 53,
+"road_m": 7,
+"steps": false,
+"m_no_steps": 53
+},
+{
+"name": "Bus stop, Royal Holloway College at (-305, -95)",
+"kind": "bus stop",
+"at": [
+-305.1,
+-95.2
+],
+"by": "path",
+"m": 1.4,
+"paved": 1.0,
+"to": [
+-304.3,
+-94.1
+],
+"m_gate": 76,
+"road_m": 18,
+"steps": false,
+"m_no_steps": 76
+},
+{
+"name": "Bus stop, Chestnut Drive at (-13, -307)",
+"kind": "bus stop",
+"at": [
+-13.4,
+-307.2
+],
+"by": "path",
+"m": 2.9,
+"paved": 0.6,
+"to": [
+-15.2,
+-309.5
+],
+"m_gate": 318,
+"road_m": 7,
+"steps": false,
+"m_no_steps": 318
+},
+{
+"name": "Bus stop, Chestnut Drive at (47, -354)",
+"kind": "bus stop",
+"at": [
+47.8,
+-354.1
+],
+"by": "path",
+"m": 0.1,
+"paved": 1.0,
+"to": [
+47.8,
+-354.0
+],
+"m_gate": 408,
+"road_m": 7,
+"steps": false,
+"m_no_steps": 408
+},
+{
+"name": "Bus stop, Founder's Building at (-292, -26)",
+"kind": "bus stop",
+"at": [
+-292.7,
+-26.2
+],
+"by": "path",
+"m": 1.5,
+"paved": 0.67,
+"to": [
+-291.6,
+-25.1
+],
+"m_gate": 112,
+"road_m": 89,
+"steps": false,
+"m_no_steps": 112
+}
+]
+}

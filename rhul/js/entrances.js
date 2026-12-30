@@ -14,6 +14,7 @@ export function buildEntrances(cfg, { data, terrain, lc, founders, list, stairs,
   const maker = (F, y0) => (kind, X, Y, Z, sx, sy, sz, c, o = {}) => { const [x, z] = F.at(X, Z); P[kind].push({ x, y: y0 + Y, z, sx, sy, sz, ry: F.ry + (o.ry || 0), rx: o.rx || 0, rz: o.rz || 0, color: col(c) }); };
   const quad = (s, F, y0, a, b, c, d, k = 1) => { const p = [a, b, c, d].map(([X, Y, Z]) => { const [x, z] = F.at(X, Z); return [x, y0 + Y, z]; }), L = Math.hypot(...p[0].map((v, i) => v - p[3][i])), H = Math.hypot(...p[0].map((v, i) => v - p[1][i])); s.quad(...p, [0, 0], [0, H * k], [L * k, H * k], [L * k, 0]); };
 
+  const tags = []; // house numbers on coloured panels, and names over doors
   for (const d of cfg.doors) {
     if (d.x === undefined) continue; const q = d.look, F = frame(d), W = q.w, side = q.side || 0, sw = q.panel || q.redpanel ? 0.75 : 0.7, TW = W + 2 * FR + side * (sw + FR) + (q.redpanel ? 0.75 : 0), top = q.top ? 0.55 : 0, H = LEAF + FR + top;
     // the sill: the highest ground across the doorway, and a landing where the survey counts steps
@@ -28,7 +29,8 @@ export function buildEntrances(cfg, { data, terrain, lc, founders, list, stairs,
     bar(-TW / 2 + FR / 2, H / 2, FR, H); bar(TW / 2 - FR / 2, H / 2, FR, H); bar(0, H - FR / 2, TW, FR);
     if (top) { bar(0, LEAF + FR / 2, TW, FR); pane(0, LEAF + FR + top / 2 - 0.03, TW - 2 * FR, top - FR); }
     for (const s of side === 2 ? [-1, 1] : side === 1 ? [1] : []) { const X = cx + s * (W / 2 + FR + sw / 2); pane(X, LEAF / 2, sw, LEAF); bar(cx + s * (W / 2 + FR / 2), LEAF / 2, FR, LEAF); bar(X, 0.12, sw, 0.24, q.f, 0.055); if (!phone && !q.porch) bar(X, 1.05, sw, 0.05); }
-    if (q.panel) { const X = TW / 2 + 0.36; B('paint', X, 1.25, z0 + 0.05, 0.72, 2.5, 0.1, q.panel); }
+    if (q.panel) { const pw = q.tag ? 0.44 : 0.72, X = TW / 2 + pw / 2; B('paint', X, 1.25, z0 + 0.05, pw, 2.5, 0.1, q.panel); if (q.tag) tags.push({ F, X, y: y0 + 2.18, z: z0 + 0.112, w: 0.4, h: 0.3, text: q.tag, bg: q.panel, fg: '#ffffff' }); }
+    if (q.title) tags.push({ F, X: 0, y: y0 + H + 0.62, z: 0.09, w: Math.max(0.9, q.title.length * 0.085), h: 0.3, text: q.title, bg: '#28313a', fg: '#f6f6f2', board: true });
     if (q.redpanel) { const X = TW / 2 - FR - 0.36; B('paint', X, LEAF / 2, z0 + 0.05, 0.72, LEAF, 0.05, q.c); for (const y of [0.05, 0.72, 1.42, 2.08]) B('metal', X, y, z0 + 0.085, 0.74, 0.07, 0.05, '#f1f1ee'); bar(X - 0.38, LEAF / 2, 0.06, LEAF, '#f1f1ee', 0.09); }
     const n = q.leaves, lw = W / n; for (let i = 0; i < n; i++) {
       const X = cx - W / 2 + (i + 0.5) * lw, st = q.wood ? 0.11 : 0.075, solidLeaf = q.vision || q.solid || q.panes, K = q.wood || q.solid || q.panes ? 'wood' : solidLeaf ? 'paint' : 'metal', hx = n === 1 ? lw / 2 - 0.12 : (i % 2 ? -1 : 1) * (lw / 2 - 0.1);
@@ -129,6 +131,9 @@ export function buildEntrances(cfg, { data, terrain, lc, founders, list, stairs,
   add(ramps, MT.std('entrance:ramp', { tex: MT.concrete('ramp', { base: '#b0aca2', tile: 2 }), rough: 0.95, envI: 0.2 }), 'ramps'); { const m = MT.std('roof:slate').clone(); m.side = T.DoubleSide; add(roofs, m, 'roofs'); }
   { const m = MT.std('entrance:strip', { tex: MT.slabs('doorpath', { base: '#b3ada0', tile: 1.8, slab: 0.6, size: 256 }), rough: 0.92, envI: 0.2 }); m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4; add(strips, m, 'strips'); }
   add(arch, MT.std('entrance:greenarch', { color: '#040c06', rough: 0.5, envI: 0.35 }), 'arches');
+  if (tags.length) { const cv = document.createElement('canvas'), CH = 96, n = tags.length, cols = 4, CW = 512; cv.width = CW * cols; cv.height = CH * Math.ceil(n / cols); const c = cv.getContext('2d'), s = new Soup(), tx = new T.CanvasTexture(cv); c.textAlign = 'center'; c.textBaseline = 'middle';
+    tags.forEach((t, i) => { const x0 = (i % cols) * CW, y0 = (i / cols | 0) * CH, w = Math.min(CW, CH * t.w / t.h), P = (X, Y) => { const [x, z] = t.F.at(t.X + X, t.z); return [x, t.y + Y, z]; }; c.fillStyle = t.bg; c.fillRect(x0, y0, w, CH); c.fillStyle = t.fg; let px = t.board ? 52 : 74; do c.font = `700 ${px}px "Helvetica Neue", Arial, sans-serif`; while (c.measureText(t.text).width > w - 14 && (px -= 3) > 14); c.fillText(t.text, x0 + w / 2, y0 + CH / 2 + 3); const u = [x0 / cv.width, 1 - (y0 + CH) / cv.height, (x0 + w) / cv.width, 1 - y0 / cv.height]; s.quad(P(-t.w / 2, -t.h / 2), P(t.w / 2, -t.h / 2), P(t.w / 2, t.h / 2), P(-t.w / 2, t.h / 2), [u[0], u[1]], [u[2], u[1]], [u[2], u[3]], [u[0], u[3]]); });
+    tx.encoding = T.sRGBEncoding; tx.anisotropy = 8; const o = new T.Mesh(s.geometry(), new T.MeshStandardMaterial({ map: tx, roughness: 0.5, envMapIntensity: 0.4 })); o.name = 'entrances:house numbers'; o.receiveShadow = true; group.add(o); }
   const signs = buildSigns(cfg, { terrain, founders, byId, group, doors, frame });
   const box3 = new T.Vector3(); void box3;
   return { group, doors, signs, parts: count, setNight(n) { M.lamp.emissiveIntensity = n * 2.6; signs.setNight(n); },

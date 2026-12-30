@@ -16,6 +16,8 @@ import { Grid } from './collision.js';
 import { Terrain } from './terrain.js';
 import { buildCar, Driver } from './vehicle.js';
 import { CameraRig, MODES, MODE_LABEL } from './cameras.js';
+import { Underpass } from './underpass.js';
+import { buildBear } from './bear.js';
 import { buildTraffic, buildWalkers } from './traffic.js';
 import { buildFleet } from './fleet.js';
 import { buildJunction } from './junction.js';
@@ -78,7 +80,8 @@ async function main() {
   // ---------------------------------------------------------------- campus
   progress('Laying out the grounds…', 0.12); await nextFrame();
   const lc = makeLandcover(data, img);
-  const ground = buildGround(data, lc, terrain, env); scene.add(ground.group);
+  const under = env.underpass ? new Underpass(env.underpass, terrain) : null; // before the ground is drawn: it leaves out the cells over the path
+  const ground = buildGround(data, lc, terrain, env); scene.add(ground.group); if (under) { let gm = null; ground.group.traverse(o => { if (o.name === 'terrain:near') gm = gm || o.material; }); scene.add(under.build(gm)); }
   scene.add(buildKerbs(data, terrain, env)); const markings = buildMarkings(data, terrain, env); scene.add(markings);
   const nearby = () => { for (const [o, x, z, d] of markings.userData.near || []) o.visible = Math.hypot(camera.position.x - x, camera.position.y - terrain.surface(x, z), camera.position.z - z) < d; };
   const ponds = buildPonds(data); scene.add(ponds);
@@ -97,11 +100,11 @@ async function main() {
   const extras = buildExtras(data, terrain); scene.add(extras);
   progress('Beds, walls and neighbours…', 0.76); await nextFrame();
   const surroundings = buildEnvironment(env, data, lc, founders, terrain, { phone: isPhone, stairs }); scene.add(surroundings.group); for (const f of founders.flights) stairs.flight(f); scene.add(stairs.finish());
-  sky.onChange(n => surroundings.setNight(n));
+  sky.onChange(n => surroundings.setNight(n)); const bear = env.colossus ? await buildBear(BASE, env.colossus, terrain).catch(e => { console.warn('bear', e); return null; }) : null; if (bear) scene.add(bear.group);
 
   // ---------------------------------------------------------------- rendering pipeline (render.js) and ground cover near the camera (detail.js)
   const look = new Pipeline(renderer, scene, sky, { phone: isPhone }); scene.updateMatrixWorld(true);
-  const T4 = env.tennis, detail = isPhone ? null : buildDetail(lc, terrain, founders, env, (x, z) => pointInPoly(x, z, founders.outline) || pointInPoly(x, z, T4) || (env.pitches.artificial || []).concat(env.pitches.courts || []).some(p => pointInPoly(x, z, p)) || env.beds.some(b => pointInPoly(x, z, b.p)) || (env.football || []).concat(env.american_football ? [{ ...env.american_football, L: 118, W: 57 }] : []).some(f => { const dx = x - f.c[0], dz = z - f.c[1]; return Math.abs(dx * f.u[0] + dz * f.u[1]) < f.L / 2 + 3 && Math.abs(-dx * f.u[1] + dz * f.u[0]) < f.W / 2 + 2; }) || (env.car_park9 ? env.car_park9.strips : []).some(p => pointInPoly(x, z, p)) || (data.ponds || []).some(p => Math.hypot(x - p.o[0][0], z - p.o[0][1]) < 60 && pointInPoly(x, z, p.o)) || env.service_roads.some(r => r.p.some((q, i) => i && distToSegment(x, z, ...r.p[i - 1], ...q) < r.w / 2)));
+  const T4 = env.tennis, detail = isPhone ? null : buildDetail(lc, terrain, founders, env, (x, z) => (under && under.near(x, z, 0.8)) || (env.colossus && (Math.hypot(x - env.colossus.x, z - env.colossus.z) < 2.9 || (Math.abs(z - env.colossus.z) < 1.6 && x > env.colossus.x && x < env.colossus.x + 5))) || pointInPoly(x, z, founders.outline) || pointInPoly(x, z, T4) || (env.pitches.artificial || []).concat(env.pitches.courts || []).some(p => pointInPoly(x, z, p)) || env.beds.some(b => pointInPoly(x, z, b.p)) || (env.football || []).concat(env.american_football ? [{ ...env.american_football, L: 118, W: 57 }] : []).some(f => { const dx = x - f.c[0], dz = z - f.c[1]; return Math.abs(dx * f.u[0] + dz * f.u[1]) < f.L / 2 + 3 && Math.abs(-dx * f.u[1] + dz * f.u[0]) < f.W / 2 + 2; }) || (env.car_park9 ? env.car_park9.strips : []).some(p => pointInPoly(x, z, p)) || (data.ponds || []).some(p => Math.hypot(x - p.o[0][0], z - p.o[0][1]) < 60 && pointInPoly(x, z, p.o)) || env.service_roads.some(r => r.p.some((q, i) => i && distToSegment(x, z, ...r.p[i - 1], ...q) < r.w / 2)));
   if (detail) scene.add(detail.group);
   if (look.ok && !isPhone) ponds.children.forEach(m => look.mirrors.push(new Mirror(m, m.userData.level, sky, [detail.group, surroundings.group, furniture], { lo: trees.simple, clear: (p, x, y, z) => grid.rayHeight(p.x, p.y, p.z, x, y + 0.6, z, 2) > 0.93 })));
   if (look.ok && !isPhone) { // the glass of the nearest large front: glazed façades, Founder's long fronts and wide glazed entrances
@@ -149,7 +152,7 @@ async function main() {
   for (const [x, z, s] of campusTrees(data, env, lc, founders, isPhone)) grid.fillCircle(x, z, 0.3 * s, true);
   for (const [x, z] of data.furniture.lamps) if (offRoad(x, z) && !pointInPoly(x, z, founders.outline)) grid.fillCircle(x, z, 0.18, true);
   for (const [x, z] of data.furniture.bollards) if (offRoad(x, z) && !pointInPoly(x, z, founders.outline)) grid.fillCircle(x, z, 0.14, true);
-  surroundings.block(grid); entrances.block(grid);
+  surroundings.block(grid); entrances.block(grid); if (under) under.block(grid); if (bear) bear.block(grid);
   scene.updateMatrixWorld(true);
   const box = new T.Box3();
   for (const g2 of [entrance.group, extras]) g2.traverse(o => {
@@ -171,9 +174,10 @@ async function main() {
     return founders.quads.some(q => pointInPoly(x, z, q));
   };
   const driver = new Driver({ grid, lc, a30: data.routes.A30, roadEdges: data.roads.edges, terrain, noEntry, noEntryLines: env.no_entry });
+  driver.under = under;
   driver.place(entrance.start.x, entrance.start.z, entrance.start.h);
   const junction = buildJunction(env, scene, terrain, grid, { phone: isPhone }), traffic = buildTraffic(data, scene, terrain, { env, junction, router, lc, phone: isPhone });
-  const walkers = buildWalkers(data, scene, { surface: stairs.surface }, isPhone ? 14 : 34);
+  const walkers = buildWalkers(data, scene, { surface: (x, z, e) => under && e && [].concat(e[6] || []).includes(env.underpass.way) && under.inside(x, z) ? under.floor(x, z) : stairs.surface(x, z) }, isPhone ? 14 : 34);
   const tennis = buildTennis(env, scene, terrain, isPhone), gridiron = buildGridiron(env, scene, terrain, isPhone), onlookers = buildOnlookers(env, data, scene, terrain, { lc, grid, phone: isPhone, gridiron }); for (const [x, z] of (tennis.solid || []).concat(gridiron.solid || [])) grid.fillCircle(x, z, 0.15, true);
   const football = buildFootball(env, scene, terrain, isPhone); for (const [x, z] of football.solid || []) grid.fillCircle(x, z, 0.15, true);
 
@@ -183,6 +187,7 @@ async function main() {
   sky.onChange(n => { car.setNight(n); fleet.setNight(n); traffic.setNight(n); });
   // ---------------------------------------------------------------- cameras, map, tour
   const rig = new CameraRig(camera, canvas, grid, terrain);
+  rig.under = under;
   rig.pos.set(driver.x - 260, 270, driver.z + 160); rig.target.set(founders.features.lanternTower[0], founders.y0, founders.features.lanternTower[1]);
   camera.position.copy(rig.pos); camera.lookAt(rig.target);
   rig.setMode('chase', { force: true }); rig.blend = reduceMotion ? 1 : 0;
@@ -523,7 +528,7 @@ async function main() {
     sky.sky.position.copy(camera.position); trees.update(camera.position); founders.update(camera.position); blds.trim.update(camera.position); if (detail) detail.update(camera.position, true); camera.updateMatrixWorld(); football.update(0, camera); tennis.update(0, camera); gridiron.update(0, camera); onlookers.update(0, camera); fleet.show(camera); traffic.show(camera); junction.view(camera); nearby(); car.root.visible = !hideCar;
     look.groundY = terrain.sample(camera.position.x, camera.position.z); look.render(camera); const url = canvas.toDataURL('image/jpeg', 0.88); car.root.visible = true; return url;
   }
-  window.__rhul = { stairs, prompt: { check: doorPrompt, start: () => { hasStarted = true; } }, trim: blds.trim, entrances, doorCfg, tennis, gridiron, onlookers, junction, fleet, keepDistance, car, traffic, football, env, start: entrance.start, THREE: T, renderer, scene, camera, driver, rig, tour, map, items, grid, lc, terrain, data, founders, keys, select: k => selectItem(itemFor(k)), entries: ENTRIES, frameAvg: () => frameAvg, trees, view, sun, sky, setTime, setGrade, look, setLook, detail, lights: MT };
+  window.__rhul = { stairs, under, prompt: { check: doorPrompt, start: () => { hasStarted = true; } }, trim: blds.trim, entrances, doorCfg, tennis, gridiron, onlookers, junction, fleet, keepDistance, car, traffic, football, env, start: entrance.start, THREE: T, renderer, scene, camera, driver, rig, tour, map, items, grid, lc, terrain, data, founders, keys, select: k => selectItem(itemFor(k)), entries: ENTRIES, frameAvg: () => frameAvg, trees, view, sun, sky, setTime, setGrade, look, setLook, detail, lights: MT };
   if (/[?&]test\b/.test(location.search)) import('./devicetest.js').then(m => m.deviceTest(window.__rhul, setLook, readyAt)); // self-test for real devices
   void pointInPoly; void near;
 }

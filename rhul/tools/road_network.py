@@ -292,12 +292,13 @@ NOT_HERE = (49, 652)   # the tennis fence, drawn with the courts; a neighbouring
 # Phase 4E: the hedge between car park 12 and the way out stands 0.8 m nearer the car park than mapped. On the mapped line the lane is 3.2 m wide between the hedge and
 # the tennis fence, yet the shuttle and about 2,150 vehicles a day leave here (Green Travel Plan, count of May 2024). The 0.8 m is estimated.
 EASED = {50: (-.56, -.56)}
+UNDER = (713,)   # Phase 5B: this path passes below the campus road, which is mapped as a bridge: it opens no railing on the deck
 def openings(b):
     """[x, z, clear width, what passes, gate or '', way number] for every mapped way through this barrier"""
     from shapely.geometry import LineString
     W = widths_used; line = LineString(b['p']); out = []; road = set(PUBLIC + CAMPUS + list(RESTRICTED))
     for w in WAYS:
-        if w['c'] != 'H' or w['t'].get('indoor') == 'yes' or 'layer' in w['t'] or 'bridge' in w['t'] or w['i'] in OUTLINES: continue
+        if w['c'] != 'H' or w['t'].get('indoor') == 'yes' or 'layer' in w['t'] or 'bridge' in w['t'] or w['i'] in OUTLINES or (w['i'] in UNDER and b['i'] in (868, 869)): continue
         if w['p'][0] == w['p'][-1] and w['k'] in FOOT: continue                       # an open area beside the barrier, not a way through it
         if w['k'] not in FOOT and w['i'] not in road: continue
         x = line.intersection(LineString(w['p']))

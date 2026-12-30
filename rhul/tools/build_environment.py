@@ -192,6 +192,10 @@ out['steps'] = [s for s in O['steps'] if not any(val(EDGE, *p) for p in s['p']) 
 _have = [q for s in O['steps'] for q in s['p']]
 for w in RN.WAYS:   # mapped outdoor steps the earlier extract did not have
     if w['k'] == 'steps' and w['i'] != 564 and RN.outdoors(w) and 'layer' not in w['t'] and any(val(CAMPUS, *q) for q in w['p']) and not val(BLD, *w['p'][len(w['p']) // 2]) and all(min(math.dist(q, h) for h in _have) > 1.5 for q in (w['p'][0], w['p'][-1])): out['steps'].append(dict(p=way(w['i']), h=1 if w['t'].get('handrail') == 'yes' else 0))
+# Phase 5B: the path below the campus road south of the Medicine building. Floor: ground survey (it has the ground below the deck). Deck: surface survey and mapped railings.
+out['underpass'] = dict(way=713, cut=[[139, 77.9], [139, 81.3], [156.6, 81.3], [158.3, 77.2], [157.8, 74.2], [155.6, 74.2], [154.5, 76.4], [153.3, 77.9]], ends=[[[139, 77.9], [139, 81.3]], [[156.6, 81.3], [158.3, 77.2]], [[158.3, 77.2], [157.8, 74.2]], [[157.8, 74.2], [155.6, 74.2]]],
+    deck=[146.0, 152.3], floor=[[139, 28.25], [142, 28.0], [146, 27.6], [150, 27.35], [154, 27.0], [158, 26.95]], slab=0.45, basis='OpenStreetMap: road and footway (ways 615, 614) are bridges and the footpath (way 713) passes below them; floor and deck heights from the 2022 and 2023 Environment Agency surveys')
+out['colossus'] = dict(x=-8.3, z=-1.1, ry=1.62, basis='Position: OpenStreetMap artwork node 6785718775 "Colossus" (read 30 December 2026). Facing the path to the east: read off two photographs that show its front with Founder\'s Building behind')
 import stairs as _stairs; out['steps'] = _stairs.enrich(out['steps'], RN, json.load(open(os.path.join(HERE, '..', 'data', 'campus.json')))['buildings'])
 print('bins moved clear of steps:', _stairs.clear_foot(F, out['steps']))
 # posts where a gate is mapped in a wall or fence (their design is not known), and lift gates across their roads
@@ -217,7 +221,7 @@ from shapely.geometry import Point as _Pt, Polygon as _Pg
 for p in _lay['piers']: q = min(_uc, key=lambda q: _Pg(q['o']).distance(_Pt(p[:2]))); p.append(round(q['soffit'] - val(DTM, p[0], p[1]) if _Pg(q['o']).contains(_Pt(p[:2])) else 2.8, 2)); p[3] = round(max(2.3, float(p[3])), 2)
 out['car_park9'] = dict(_lay, strips=[q['o'] for b in C['buildings'] if b['id'] == 'B64' for q in b['undercroft']], open=[list(map(list, CP9.OPEN['68']))])
 out['footbridge'], out['tennis'], out['pitches'] = O['footbridge'], O['tennis'], O['pitches']
-out['plazas'] = O['plazas']
+out['plazas'] = O['plazas'] + [[[178.6, -236.5], [185.5, -242.5], [193, -243.5], [194, -224.5], [186, -231], [183.7, -233.6]], [[163.2, -243.4], [173.4, -234.2], [171.4, -232.0], [160.7, -241.7]]]   # Phase 5B: yard and forecourt of the service building, aerial photograph
 # beds: mapped gardens, and five more placed from photographs (extent estimated)
 PHOTO = [('mccrea', [[-33, -178.5], [-29.5, -171], [-27, -165], [-31.5, -164], [-37, -171], [-36.5, -177.5]]), ('computer centre', [[-63, -171.5], [-77, -159.2], [-75.8, -157.6], [-61.5, -170]]), ("queen's", [[201.2, -168], [198.4, -200], [196.6, -200], [199.4, -167.5]]), ('bedford', [[66.5, -156.8], [78, -156.8], [78, -160.5], [66.5, -160.5]])]
 out['beds'] = [dict(p=b, src='map') for b in O['beds']] + [dict(p=b, src='photo', n=n) for n, b in PHOTO]

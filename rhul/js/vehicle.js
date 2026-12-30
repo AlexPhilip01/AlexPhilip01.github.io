@@ -22,7 +22,8 @@ export class Driver {
   // rest the four wheels on the ground: height, pitch and roll from the surface under each wheel
   sit(dt) {
     const T_ = this.terrain; if (!T_) { this.y = 0; this.pitch = this.roll = 0; return; }
-    const s = Math.sin(this.h), c = Math.cos(this.h), a = this.wheelbase / 2, b = 0.95, P = (f, r) => T_.surface(this.x + s * f - c * r, this.z + c * f + s * r);
+    if (this.under) this.under.level(this);
+    const s = Math.sin(this.h), c = Math.cos(this.h), a = this.wheelbase / 2, b = 0.95, P = (f, r) => { const X = this.x + s * f - c * r, Z = this.z + c * f + s * r; return this.under && this.low ? this.under.ground(this, X, Z) : T_.surface(X, Z); };
     const fr = P(a, b), fl = P(a, -b), rr = P(-a, b), rl = P(-a, -b), k = Math.min(1, dt * 14);
     const y = (fr + fl + rr + rl) / 4, p = -Math.atan2((fr + fl - rr - rl) / 2, 2 * a), ro = Math.atan2((fl + rl - fr - rr) / 2, 2 * b);
     this.y = y; this.pitch = Number.isFinite(this.pitch) ? this.pitch + (p - this.pitch) * k : p; this.roll = Number.isFinite(this.roll) ? this.roll + (ro - this.roll) * k : ro;
@@ -52,6 +53,7 @@ export class Driver {
     const rules = this.roadRules && !this.autopilot, ins = 0.75; // the body may overhang a kerb slightly
     for (const [f, r] of pts) {
       const px = x + s * f - c * r, pz = z + c * f + s * r;
+      if (this.under && this.low) { const w = this.under.wall(px, pz); if (w === true) { n++; continue; } if (w === false) continue; } // below the road
       if (this.grid.isSolid(px, pz, this.autopilot && this.manoeuvring)) { n++; continue; }
       if (this.dyn && !this.autopilot && this.dyn(px, pz)) { n++; continue; }
       if (this.noEntry && this.noEntry(px, pz)) { n++; this.atNoEntry = true; continue; }

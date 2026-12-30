@@ -77,10 +77,11 @@ export class CameraRig {
       Tg.set(car.x + (Math.abs(this.look.yaw) < 0.3 ? fx * 5 : 0), car.y + 1.3, car.z + (Math.abs(this.look.yaw) < 0.3 ? fz * 5 : 0));
       P.set(car.x + Math.sin(ang) * dist, 0, car.z + Math.cos(ang) * dist);
       // above the car, and never below the ground behind it when driving downhill
-      P.y = Math.max(car.y + Math.max(1.2, hgt), this.gy(P.x, P.z) + 1.6);
+      P.y = Math.max(car.y + Math.max(1.2, hgt), (car.low && this.under && this.under.inside(P.x, P.z) ? this.under.floor(P.x, P.z) : this.gy(P.x, P.z)) + 1.6);
       // keep the camera out of buildings: stop it at the first obstacle between the car and the camera
-      const t = this.grid.rayHeight(car.x, car.y + 1.6, car.z, P.x, P.y, P.z, 0.5);
+      const t = car.low ? 1 : this.grid.rayHeight(car.x, car.y + 1.6, car.z, P.x, P.y, P.z, 0.5);
       if (t < 1) P.set(car.x + (P.x - car.x) * Math.max(0.2, t), P.y, car.z + (P.z - car.z) * Math.max(0.2, t));
+      if (car.low && this.under) { const U = this.under; if (U.near(P.x, P.z, 1.5) || U.near(car.x, car.z, 1)) { P.set(car.x + (P.x - car.x) * 0.62, car.y + 2.1, car.z + (P.z - car.z) * 0.62); if (U.inside(P.x, P.z)) P.y = Math.max(P.y, U.floor(P.x, P.z) + 1.2); P.y = Math.min(P.y, U.soffit - 0.3); } } // under the road: low and close behind
       const k = 1 - Math.exp(-dt * (this.drag ? 14 : 4));
       this.pos.lerp(P, this.blend < 1 ? 1 : k); this.target.lerp(Tg, this.blend < 1 ? 1 : 1 - Math.exp(-dt * 8));
     } else if (this.mode === 'driver') {

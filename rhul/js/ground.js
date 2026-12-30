@@ -65,6 +65,7 @@ export function buildGround(data, lc, terrain, extra = {}) {
   for (const p of extra.plazas || []) paint(p, CLS.PAVING, [CLS.LAWN, CLS.PATH]);
   const pavings = (extra.path_paving || []).concat(extra.car_park9 ? extra.car_park9.strips.map(o => ({ k: 'concrete', o })) : []);
   for (const b of extra.beds || []) paint(b.p, CLS.WOOD, [CLS.LAWN, CLS.PATH, CLS.PAVING]);
+  if (extra.underpass) { const [a, b] = extra.underpass.deck; paint([[a, 76], [b, 76], [b, 83], [a, 83]], CLS.PAVING, [CLS.PATH]); } // the path runs below here, not across
   const [s1, s2] = splatTextures(lc, look, pavings);
   const discs = (extra.discs || []).slice(0, 3).map(d => new T.Vector4(...d)); while (discs.length < 3) discs.push(new T.Vector4(1e6, 1e6, 0, 0));
   const det = { grass: MT.grass('lawn', { base: '#56743a', tile: 3, dry: 0.16 }), litter: MT.leafLitter('wood', { tile: 4 }), asphalt: MT.asphalt('road', { base: '#575654', tile: 4 }), paving: MT.blockPaving('plaza', { base: '#a39079', tile: 2.4, vary: 0.2 }), gravel: MT.gravel('path', { base: '#a8957a', tile: 3 }) };

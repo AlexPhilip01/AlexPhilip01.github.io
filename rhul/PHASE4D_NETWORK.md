@@ -201,8 +201,8 @@ Position and length: verified (mapped). Wall heights come from the laser survey 
 | 860 | wall | (171, -434) | (133, -403) | 50 m | 50 m | 1.5 m | brick | estimated | – | 0.0 m from way 686 | 2025-08-10 |
 | 861 | wall | (174, -437) | (210, -454) | 40 m | 40 m | 1.1 m | brick | estimated | – | 0.0 m from way 686 | 2025-08-10 |
 | 867 | guard rail | (149, 88) | (149, 93) | 5 m | 5 m | 1.25 m | metal railing | estimated | – | 0.0 m from way 605 | 2026-02-07 |
-| 868 | fence | (145, 74) | (149, 88) | 14 m | 12 m | 1.25 m | metal railing | estimated | (146, 79) 2.3 m way through | 0.0 m from way 555 | 2026-02-07 |
-| 869 | fence | (153, 86) | (150, 73) | 14 m | 11 m | 1.25 m | metal railing | estimated | (152, 79) 2.3 m way through | 0.0 m from way 555 | 2026-02-07 |
+| 868 | fence | (145, 74) | (149, 88) | 14 m | 14 m | 1.25 m | metal railing | estimated | – | 0.0 m from way 555 | 2026-02-07 |
+| 869 | fence | (153, 86) | (150, 73) | 14 m | 14 m | 1.25 m | metal railing | estimated | – | 0.0 m from way 555 | 2026-02-07 |
 | 870 | guard rail | (156, 96) | (153, 86) | 10 m | 10 m | 1.25 m | metal railing | estimated | – | 0.0 m from way 605 | 2026-02-07 |
 | 902 | fence | (220, -414) | (242, -456) | 123 m | 123 m | 1.25 m | metal railing | estimated | – | 0.4 m from way 572 | 2026-08-21 |
 | 903 | fence | (214, -417) | (212, -436) | 23 m | 23 m | 1.25 m | metal railing | estimated | – | 0.4 m from way 572 | 2026-08-13 |

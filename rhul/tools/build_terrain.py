@@ -21,8 +21,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); SRC = os.path.join(HERE, 'sou
 E_ORG, N_ORG = 499900.0, 170500.0
 CROP = dict(e0=499150, e1=500750, n0=170040, n1=171240)       # 1600 x 1200 m at 1 m
 FAR = dict(e0=497900, e1=501900, n0=170000, n1=173000, step=25)
-# road bridges over the stream, ends on solid ground (position: OpenStreetMap and the surface model)
-BRIDGES = [dict(name='campus road over the stream, south of the Medicine building', pts=[[146.2, 71.0], [149.2, 90.0]], w=8.0)]
+# the road bridge over the footpath, ends on solid ground (position: OpenStreetMap and the surface model). Phase 5B: centred on the mapped road and footway, which lie about 1.5 m east of the deck in the 2023 survey
+BRIDGES = [dict(name='campus road over the footpath, south of the Medicine building', pts=[[147.7, 71.0], [151.7, 90.0]], w=8.2)]
 NEAR = dict(x0=-700.0, z0=-700.0, x1=800.0, z1=440.0, step=3.0)  # campus features reach x -536..644, z -541..249
 
 
@@ -96,6 +96,18 @@ def grade(dtm, dsm, campus, cls):
     d = ndimage.distance_transform_edt(road < 0.5); wgt = np.clip(1 - d / 5.0, 0, 1); wgt = wgt * wgt * (3 - 2 * wgt)
     ext = blur(sm * m, 2.5) / blur(m, 2.5); out = out * (1 - wgt) + np.where(road > 0, sm, ext) * wgt
     ch = np.abs(out - dtm)[road > 0]; rep['roads'] = dict(area_m2=int(road.sum()), change_median_m=round(float(np.median(ch)), 3), change_p95_m=round(float(np.percentile(ch, 95)), 2), change_max_m=round(float(ch.max()), 2))
+    # Phase 5B: footpaths. The 1 m survey, read every 3 m, leaves short jumps of up to 70 % where a path runs along the top or foot of a wall or bank. Where a path (not steps)
+    # climbs more than 15 % over 3 m its profile is evened out along its length; the two ends keep their height, and carriageways are not touched.
+    acc, wt, peak, eased = np.zeros_like(out), np.zeros_like(out), np.zeros_like(out), 0
+    for e in campus['paths']['edges']:
+        if e[5] == 'steps' or e[6] in (713, 300) or e[2] < 5: continue
+        p = np.array(e[4], float); s_ = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]; n = max(4, int(s_[-1])); t = np.linspace(0, s_[-1], n + 1); px, pz = np.interp(t, s_, p[:, 0]), np.interp(t, s_, p[:, 1])
+        y0 = ndimage.map_coordinates(out, [pz - R.z0 - .5, px - R.x0 - .5], order=1, mode='nearest'); st = s_[-1] / n; k3 = max(1, int(round(3 / st)))
+        if n <= k3 or np.abs(y0[k3:] - y0[:-k3]).max() / (k3 * st) < .15: continue
+        base = np.linspace(y0[0], y0[-1], n + 1); y1 = base + ndimage.gaussian_filter1d(np.r_[-(y0 - base)[::-1][:-1], y0 - base, -(y0 - base)[::-1][1:]], 4 / st)[n:2 * n + 1]; eased += 1
+        for x, z, y in zip(px, pz, y1):
+            i0, j0 = int(x - R.x0 - 4), int(z - R.z0 - 4); jj, ii = np.mgrid[max(0, j0):j0 + 9, max(0, i0):i0 + 9]; d_ = np.hypot(ii + R.x0 + .5 - x, jj + R.z0 + .5 - z); g_ = np.clip(1 - (d_ - 1.2) / 2.3, 0, 1); acc[jj, ii] += g_ * y; wt[jj, ii] += g_; peak[jj, ii] = np.maximum(peak[jj, ii], g_)
+    k = (wt > 0) & (road == 0); out = np.where(k, out * (1 - peak) + acc / np.maximum(wt, 1e-6) * peak, out); rep['footpaths'] = dict(evened_out=eased)
     def poly(pts):
         k = np.zeros((h, w), np.uint8); cv2.fillPoly(k, [np.round((np.array(pts) - [R.x0 + 0.5, R.z0 + 0.5]) * 16).astype(np.int32)], 1, shift=4); return k > 0
     F = campus['founders']; ax, az = F['axis']; cx, cz = F['centre']; toS = lambda lx, lz: [cx + lx * az + lz * ax, cz - lx * ax + lz * az]

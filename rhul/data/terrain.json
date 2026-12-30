@@ -25,16 +25,19 @@
  },
  "fallback": "Outside the far grid (more than 1.9 km north, 2 km east or west, 0.5 km south of the campus) the nearest surveyed edge height is repeated. No campus feature lies there.",
  "adjustments": {
-  "bridge: campus road over the stream, south of the Medicine building": {
+  "bridge: campus road over the footpath, south of the Medicine building": {
    "deck_m": 31.56,
-   "surveyed_share": 0.75,
-   "ground_below_m": 26.98
+   "surveyed_share": 0.64,
+   "ground_below_m": 26.72
   },
   "roads": {
-   "area_m2": 79436,
+   "area_m2": 79412,
    "change_median_m": 0.03,
    "change_p95_m": 0.15,
-   "change_max_m": 3.78
+   "change_max_m": 2.6
+  },
+  "footpaths": {
+   "evened_out": 69
   },
   "north quad": {
    "level_m": 55.69,

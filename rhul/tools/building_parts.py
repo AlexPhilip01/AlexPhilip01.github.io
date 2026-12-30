@@ -130,7 +130,10 @@ PARTS = {
         dict(name='glazed bay 5', style='greenhouse', roof='gable', glass=True, o=[[59.9, -439], [63.6, -439], [63.6, -426.5], [59.9, -426.5]]),
         ]),
     'arts-annexe': (DSM, [dict(name='annexe', style='brick_low', roof='flat', mat='pale', o=[[-43.5, -147], [-36, -160.5], [-31, -157.5], [-39, -144]])]),
-    'service-4': (DSM, [dict(name='single-slope building', style='brick_low', roof='saddle', mat='brown', o=[[163.4, -243.6], [173.4, -234.4], [181.4, -242.2], [170.6, -251]])]),
+    # Phase 5B: the four small buildings between the Munro Fox Laboratory and Queen's Building. The campus map draws four, the 2023 survey and an aerial photograph show the same four.
+    # Until Phase 5B 'service-2' stood at the edge of the road, about 18 m north-west of the real building, which was drawn a second time as 'service-4'; the long store beside it was missing.
+    'service-4': (DSM, [dict(name='long store', style='brick_low', roof='gable', roofmat='pale', o=[[178.8, -227.5], [183.7, -232.6], [201.3, -215.8], [196.5, -210.8]])]),
+    'service-2': (DSM, [dict(name='single-slope building', style='brick_low', roof='mono', mat='brown', rooflight=[0.2, 0.62, 0.72, 0.84], o=[[163.4, -243.6], [173.4, -234.4], [181.4, -242.2], [170.6, -251]])]),
     'estates': (DSM, [
         dict(name='workshops', style='depot', roof='flat', mat='white', o=[[219, -412], [251.2, -425], [257.6, -412.4], [225.8, -399.6]]),
         dict(name='yard store', style='depot', roof='flat', mat='white', o=[[212.4, -407], [218, -408.4], [221.4, -397.4], [216.4, -396]])]),
@@ -200,13 +203,13 @@ EVIDENCE = {
     'greenhouses': ('aerial', 'Royal Holloway estate plan (existing glasshouses: single storey, multi-pitched, toughened glass); distant view in a CSK Architects photograph', 'pattern of the glazing; walls of the north range'),
     'estates': ('aerial', AIR + ' (white ribbed roofs, identified by projecting the surveyed outline into the photograph)', 'walls, doors and windows'),
     'arts-annexe': ('aerial', AIR + ' (flat pale roof with ribs)', 'walls and windows'),
-    'service-4': ('aerial', 'single-slope roof read from the 2023 survey; ' + AIR + ' (dark brown roof, partly behind trees)', 'use, walls and windows'),
+    'service-2': ('aerial', 'single-slope roof, brown tiles and a long rooflight: 2023 survey, ' + AIR + ' and Esri World Imagery (viewed 30 December 2026); fourth building on the June 2026 campus map', 'use; walls, windows and door, which no photograph shows'),
+    'service-4': ('aerial', 'ridged roof, pale and grey sheets: 2023 survey and Esri World Imagery (viewed 30 December 2026); drawn on the June 2026 campus map', 'use; walls, windows and doors, which no photograph shows'),
     'B43': ('aerial', AIR + ' (long brown tiled roof, buff walls)', 'windows; and the name: OpenStreetMap puts Highfield Cottage on a small building about 30 m to the south-west'),
     'hub-south': ('aerial', AIR + '; named Medicine on the August 2025 map and OpenStreetMap', 'windows'), 'hub-east': ('aerial', AIR, 'windows'), 'B33': ('aerial', AIR, 'walls and windows'), 'B37': ('aerial', AIR, 'walls and windows'), 'B39': ('aerial', AIR, 'walls and windows'),
     'B40': ('aerial', AIR + '; same group as Penrose Court', 'walls and windows'), 'B42': ('aerial', AIR + '; same group as Penrose Court', 'walls and windows'),
 }
 EVIDENCE.update({
-    'service-2': ('estimated', None, 'that this building exists: the 2023 survey shows level open ground here, OpenStreetMap has no building, and trees hide the spot in the 2025 aerial view'),
     'service-5': ('estimated', None, 'what this is: the 2023 survey shows a flat roof at 55.0 m, 2.0 m above the yard; OpenStreetMap has a building here with no name or use'), 'service-6': ('estimated', None, 'what this is: the 2023 survey shows a flat roof at 55.0 m with a low rim, cut into the slope (2.2 m above the ground to the east, 0.9 m to the west); OpenStreetMap has a building here with no name or use'),
     'B26': ('estimated', None, "that this is a building: it is a statue base in a Founder's court, so it is not drawn as one"), 'B27': ('estimated', None, "that this is a building: it is a statue base in a Founder's court, so it is not drawn as one"),})
 EVIDENCE.update({k: ('photographs', C26, 'sides not photographed repeat the others') for k in ('mccrea', 'queens', 'wolfson', 'bedford', 'moore', 'windsor', 'horton', 'shilling', 'B64', 'B66')})

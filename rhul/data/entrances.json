@@ -1209,6 +1209,863 @@
 "wall": 0
 },
 {
+"building": "george-eliot-main",
+"role": "Main entrance and reception",
+"confidence": "high",
+"evidence": "AccessAble guide: George Eliot Building (photographs: black automatic double doors in the inner corner of the brick building, under a sign reading \"George Eliot Reception\", with a tall window above; the only public entrance). The corner was matched on an aerial photograph",
+"x": -184.3,
+"z": -238.0,
+"nx": 0.0,
+"nz": -1.0,
+"look": {
+"leaves": 2,
+"w": 1.46,
+"c": "#17191b",
+"f": "#17191b",
+"side": 1,
+"top": 1,
+"auto": 1,
+"title": "George Eliot Reception"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+6.0,
+8.3
+],
+"moved": 0.3,
+"path": {
+"m": 7.6,
+"kind": "path",
+"to": [
+-191.78,
+-238.1
+],
+"clear": false
+},
+"wall": 0
+},
+{
+"building": "george-eliot-main",
+"role": "Side door beside the main entrance",
+"confidence": "high",
+"evidence": "AccessAble guide: George Eliot Building (photograph: pale single door in the projecting wall on the right)",
+"x": -186.3,
+"z": -241.2,
+"nx": 1.0,
+"nz": -0.0,
+"look": {
+"leaves": 1,
+"w": 0.95,
+"c": "#d9dcdb",
+"f": "#c9cdcc",
+"vision": 1
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+3.8,
+3.2
+],
+"moved": 0.2,
+"path": {
+"m": 6.8,
+"kind": "road",
+"to": [
+-185.64,
+-247.96
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "george-eliot-main",
+"role": "Rear doors to the garden",
+"confidence": "high",
+"evidence": "AccessAble guide: George Eliot Houses E and F (photograph of the garden side: dark grey double doors with a round lamp beside them, next to Block E). That people leave by them is likely but not stated",
+"x": -168.35,
+"z": -221.85,
+"nx": 0.7071,
+"nz": -0.7071,
+"look": {
+"leaves": 2,
+"w": 1.7,
+"c": "#3b3f43",
+"f": "#34383c",
+"solid": 1,
+"roundlamp": 1,
+"title": "Exit"
+},
+"mapped": true,
+"floor": 0,
+"edge": [
+12.23,
+3.32
+],
+"moved": 0.0,
+"path": {
+"m": 3.4,
+"kind": "path",
+"to": [
+-164.94,
+-225.48
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "george-eliot-main",
+"role": "Block E, doors E1 and E2",
+"confidence": "high",
+"evidence": "AccessAble guide: George Eliot Houses E and F (photograph: oak doors in a shared porch between teal panels)",
+"x": -162.62,
+"z": -216.96,
+"nx": 0.726,
+"nz": -0.6877,
+"look": {
+"leaves": 1,
+"w": 1.0,
+"c": "#9c6a38",
+"f": "#5a3c22",
+"wood": 1,
+"vision": 1,
+"panel": "#2a98a6",
+"tag": "E1"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+4.19,
+8.9
+],
+"path": {
+"m": 3.1,
+"kind": "path",
+"to": [
+-159.34,
+-220.38
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "george-eliot-15",
+"role": "Block F, front doors",
+"confidence": "high",
+"evidence": "AccessAble guide: George Eliot Building; George Eliot Houses A to C, E and F, G to M, N to V (photographs: oak doors in a porch beside a coloured panel with the house number)",
+"x": -152.71,
+"z": -221.79,
+"nx": -0.6698,
+"nz": 0.7425,
+"look": {
+"leaves": 1,
+"w": 1.0,
+"c": "#9c6a38",
+"f": "#5a3c22",
+"wood": 1,
+"vision": 1,
+"panel": "#d8232f",
+"tag": "F1"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+4.95,
+19.8
+],
+"path": {
+"m": 2.4,
+"kind": "path",
+"to": [
+-152.22,
+-222.36
+],
+"clear": false
+},
+"wall": 0
+},
+{
+"building": "harvest-2",
+"role": "Block B, front doors",
+"confidence": "medium",
+"evidence": "AccessAble guide: George Eliot Building; George Eliot Houses A to C, E and F, G to M, N to V (photographs: oak doors in a porch beside a coloured panel with the house number). On the side facing the nearest path",
+"x": -209.49,
+"z": -273.18,
+"nx": 0.9955,
+"nz": -0.0944,
+"look": {
+"leaves": 1,
+"w": 1.0,
+"c": "#9c6a38",
+"f": "#5a3c22",
+"wood": 1,
+"vision": 1,
+"panel": "#d8232f",
+"tag": "B1"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+5.75,
+13.42
+],
+"path": {
+"m": 7.2,
+"kind": "road",
+"to": [
+-200.79,
+-274.23
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "harvest-3",
+"role": "Block C, front doors",
+"confidence": "medium",
+"evidence": "AccessAble guide: George Eliot Building; George Eliot Houses A to C, E and F, G to M, N to V (photographs: oak doors in a porch beside a coloured panel with the house number). On the side facing the nearest path",
+"x": -208.45,
+"z": -244.52,
+"nx": 0.1378,
+"nz": 0.9905,
+"look": {
+"leaves": 1,
+"w": 1.0,
+"c": "#9c6a38",
+"f": "#5a3c22",
+"wood": 1,
+"vision": 1,
+"panel": "#2a98a6",
+"tag": "C1"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+3.48,
+8.13
+],
+"path": {
+"m": 5.4,
+"kind": "road",
+"to": [
+-206.46,
+-237.84
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "george-eliot-12",
+"role": "Block G, front doors",
+"confidence": "medium",
+"evidence": "AccessAble guide: George Eliot Building; George Eliot Houses A to C, E and F, G to M, N to V (photographs: oak doors in a porch beside a coloured panel with the house number). On the side facing the nearest path",
+"x": -187.79,
+"z": -257.36,
+"nx": -0.998,
+"nz": 0.0629,
+"look": {
+"leaves": 1,
+"w": 1.0,
+"c": "#9c6a38",
+"f": "#5a3c22",
+"wood": 1,
+"vision": 1,
+"panel": "#2d8fe0",
+"tag": "G1"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+5.01,
+11.69
+],
+"path": {
+"m": 2.2,
+"kind": "path",
+"to": [
+-187.17,
+-257.48
+],
+"clear": false
+},
+"wall": 0
+},
+{
+"building": "george-eliot-7",
+"role": "Block J, front doors",
+"confidence": "medium",
+"evidence": "AccessAble guide: George Eliot Building; George Eliot Houses A to C, E and F, G to M, N to V (photographs: oak doors in a porch beside a coloured panel with the house number). On the side facing the nearest path",
+"x": -177.5,
+"z": -312.16,
+"nx": 0.9973,
+"nz": -0.0734,
+"look": {
+"leaves": 1,
+"w": 1.0,
+"c": "#9c6a38",
+"f": "#5a3c22",
+"wood": 1,
+"vision": 1,
+"panel": "#21a05a",
+"tag": "J1"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+8.55,
+19.94
+],
+"path": {
+"m": 1.9,
+"kind": "path",
+"to": [
+-174.04,
+-312.45
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "george-eliot-2",
+"role": "Block K, front doors",
+"confidence": "medium",
+"evidence": "AccessAble guide: George Eliot Building; George Eliot Houses A to C, E and F, G to M, N to V (photographs: oak doors in a porch beside a coloured panel with the house number). On the side facing the nearest path",
+"x": -168.54,
+"z": -321.81,
+"nx": 0.0855,
+"nz": 0.9963,
+"look": {
+"leaves": 1,
+"w": 1.0,
+"c": "#9c6a38",
+"f": "#5a3c22",
+"wood": 1,
+"vision": 1,
+"panel": "#2d8fe0",
+"tag": "K1"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+3.9,
+9.09
+],
+"path": {
+"m": 1.1,
+"kind": "path",
+"to": [
+-168.52,
+-321.34
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "george-eliot-6",
+"role": "Block L, front doors",
+"confidence": "medium",
+"evidence": "AccessAble guide: George Eliot Building; George Eliot Houses A to C, E and F, G to M, N to V (photographs: oak doors in a porch beside a coloured panel with the house number). On the side facing the nearest path",
+"x": -161.19,
+"z": -305.78,
+"nx": -0.9952,
+"nz": 0.0982,
+"look": {
+"leaves": 1,
+"w": 1.0,
+"c": "#9c6a38",
+"f": "#5a3c22",
+"wood": 1,
+"vision": 1,
+"panel": "#d4489a",
+"tag": "L1"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+7.79,
+18.17
+],
+"path": {
+"m": 2.1,
+"kind": "path",
+"to": [
+-160.72,
+-305.91
+],
+"clear": false
+},
+"wall": 0
+},
+{
+"building": "george-eliot-9",
+"role": "Block M, front doors",
+"confidence": "medium",
+"evidence": "AccessAble guide: George Eliot Building; George Eliot Houses A to C, E and F, G to M, N to V (photographs: oak doors in a porch beside a coloured panel with the house number). On the side facing the nearest path",
+"x": -163.64,
+"z": -286.74,
+"nx": -0.6741,
+"nz": -0.7386,
+"look": {
+"leaves": 1,
+"w": 1.0,
+"c": "#9c6a38",
+"f": "#5a3c22",
+"wood": 1,
+"vision": 1,
+"panel": "#8a3fa0",
+"tag": "M1"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+4.0,
+9.33
+],
+"path": {
+"m": 0.6,
+"kind": "path",
+"to": [
+-165.11,
+-288.31
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "george-eliot-13",
+"role": "Block N, front doors",
+"confidence": "medium",
+"evidence": "AccessAble guide: George Eliot Building; George Eliot Houses A to C, E and F, G to M, N to V (photographs: oak doors in a porch beside a coloured panel with the house number). On the side facing the nearest path",
+"x": -148.83,
+"z": -256.03,
+"nx": 0.7444,
+"nz": 0.6677,
+"look": {
+"leaves": 1,
+"w": 1.0,
+"c": "#9c6a38",
+"f": "#5a3c22",
+"wood": 1,
+"vision": 1,
+"panel": "#21a05a",
+"tag": "N1"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+4.03,
+9.4
+],
+"path": {
+"m": 0.3,
+"kind": "path",
+"to": [
+-147.4,
+-254.77
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "george-eliot-14",
+"role": "Block P, front doors",
+"confidence": "medium",
+"evidence": "AccessAble guide: George Eliot Building; George Eliot Houses A to C, E and F, G to M, N to V (photographs: oak doors in a porch beside a coloured panel with the house number). On the side facing the nearest path",
+"x": -128.94,
+"z": -260.22,
+"nx": 0.6428,
+"nz": -0.7661,
+"look": {
+"leaves": 1,
+"w": 1.0,
+"c": "#9c6a38",
+"f": "#5a3c22",
+"wood": 1,
+"vision": 1,
+"panel": "#f2c200",
+"tag": "P1"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+5.72,
+13.34
+],
+"path": {
+"m": 1.9,
+"kind": "path",
+"to": [
+-126.59,
+-262.86
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "george-eliot-8",
+"role": "Block T, front doors",
+"confidence": "medium",
+"evidence": "AccessAble guide: George Eliot Building; George Eliot Houses A to C, E and F, G to M, N to V (photographs: oak doors in a porch beside a coloured panel with the house number). On the side facing the nearest path",
+"x": -80.49,
+"z": -292.88,
+"nx": 0.9979,
+"nz": -0.0644,
+"look": {
+"leaves": 1,
+"w": 1.0,
+"c": "#9c6a38",
+"f": "#5a3c22",
+"wood": 1,
+"vision": 1,
+"panel": "#2d8fe0",
+"tag": "T1"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+5.63,
+13.15
+],
+"path": {
+"m": 1.7,
+"kind": "path",
+"to": [
+-77.16,
+-293.08
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "george-eliot-4",
+"role": "Block U, front doors",
+"confidence": "medium",
+"evidence": "AccessAble guide: George Eliot Building; George Eliot Houses A to C, E and F, G to M, N to V (photographs: oak doors in a porch beside a coloured panel with the house number). On the side facing the nearest path",
+"x": -91.09,
+"z": -313.25,
+"nx": -0.8025,
+"nz": -0.5967,
+"look": {
+"leaves": 1,
+"w": 1.0,
+"c": "#9c6a38",
+"f": "#5a3c22",
+"wood": 1,
+"vision": 1,
+"panel": "#2a9fc4",
+"tag": "U1"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+5.8,
+13.54
+],
+"path": {
+"m": 0.4,
+"kind": "road",
+"to": [
+-92.67,
+-314.43
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "george-eliot-1",
+"role": "Block V, front doors",
+"confidence": "medium",
+"evidence": "AccessAble guide: George Eliot Building; George Eliot Houses A to C, E and F, G to M, N to V (photographs: oak doors in a porch beside a coloured panel with the house number). On the side facing the nearest path",
+"x": -56.16,
+"z": -343.72,
+"nx": -0.4251,
+"nz": -0.9052,
+"look": {
+"leaves": 1,
+"w": 1.0,
+"c": "#9c6a38",
+"f": "#5a3c22",
+"wood": 1,
+"vision": 1,
+"panel": "#d4489a",
+"tag": "V1"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+9.54,
+22.26
+],
+"path": {
+"m": 0.9,
+"kind": "road",
+"to": [
+-57.22,
+-345.98
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "harvest-1",
+"role": "Block A, front doors",
+"confidence": "low",
+"evidence": "AccessAble guide: George Eliot Building; George Eliot Houses A to C, E and F, G to M, N to V (type of door as on the photographed blocks; colour of this block not known, so left grey). On the side facing the nearest path",
+"x": -209.73,
+"z": -288.93,
+"nx": 0.9979,
+"nz": -0.0641,
+"look": {
+"leaves": 1,
+"w": 1.0,
+"c": "#9c6a38",
+"f": "#5a3c22",
+"wood": 1,
+"vision": 1,
+"panel": "#8b9094",
+"tag": "A1"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+4.68,
+10.92
+],
+"path": {
+"m": 5.4,
+"kind": "road",
+"to": [
+-202.75,
+-289.71
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "george-eliot-10",
+"role": "Block H, front doors",
+"confidence": "low",
+"evidence": "AccessAble guide: George Eliot Building; George Eliot Houses A to C, E and F, G to M, N to V (type of door as on the photographed blocks; colour of this block not known, so left grey). On the side facing the nearest path",
+"x": -189.64,
+"z": -274.67,
+"nx": -0.9949,
+"nz": 0.1013,
+"look": {
+"leaves": 1,
+"w": 1.0,
+"c": "#9c6a38",
+"f": "#5a3c22",
+"wood": 1,
+"vision": 1,
+"panel": "#8b9094",
+"tag": "H1"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+6.19,
+14.44
+],
+"path": {
+"m": 2.3,
+"kind": "path",
+"to": [
+-188.9,
+-274.75
+],
+"clear": false
+},
+"wall": 0
+},
+{
+"building": "george-eliot-11",
+"role": "Block Q, front doors",
+"confidence": "low",
+"evidence": "AccessAble guide: George Eliot Building; George Eliot Houses A to C, E and F, G to M, N to V (type of door as on the photographed blocks; colour of this block not known, so left grey). On the side facing the nearest path",
+"x": -127.76,
+"z": -283.16,
+"nx": 0.9692,
+"nz": -0.2462,
+"look": {
+"leaves": 1,
+"w": 1.0,
+"c": "#9c6a38",
+"f": "#5a3c22",
+"wood": 1,
+"vision": 1,
+"panel": "#8b9094",
+"tag": "Q1"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+5.81,
+13.56
+],
+"path": {
+"m": 1.8,
+"kind": "path",
+"to": [
+-124.42,
+-283.85
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "george-eliot-3",
+"role": "Block R, front doors",
+"confidence": "low",
+"evidence": "AccessAble guide: George Eliot Building; George Eliot Houses A to C, E and F, G to M, N to V (type of door as on the photographed blocks; colour of this block not known, so left grey). On the side facing the nearest path",
+"x": -136.45,
+"z": -316.84,
+"nx": -0.7839,
+"nz": 0.6209,
+"look": {
+"leaves": 1,
+"w": 1.0,
+"c": "#9c6a38",
+"f": "#5a3c22",
+"wood": 1,
+"vision": 1,
+"panel": "#8b9094",
+"tag": "R1"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+6.0,
+14.0
+],
+"path": {
+"m": 0.4,
+"kind": "road",
+"to": [
+-137.99,
+-315.63
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "george-eliot-5",
+"role": "Block S, front doors",
+"confidence": "low",
+"evidence": "AccessAble guide: George Eliot Building; George Eliot Houses A to C, E and F, G to M, N to V (type of door as on the photographed blocks; colour of this block not known, so left grey). On the side facing the nearest path",
+"x": -104.32,
+"z": -308.84,
+"nx": 0.4384,
+"nz": 0.8988,
+"look": {
+"leaves": 1,
+"w": 1.0,
+"c": "#9c6a38",
+"f": "#5a3c22",
+"wood": 1,
+"vision": 1,
+"panel": "#8b9094",
+"tag": "S1"
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+3.7,
+8.62
+],
+"path": {
+"m": 0.9,
+"kind": "road",
+"to": [
+-103.24,
+-306.62
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "service-2",
+"role": "Service door",
+"confidence": "low",
+"evidence": "Not photographed: a plain steel door is assumed on the side towards the road",
+"x": 168.4,
+"z": -239.0,
+"nx": -0.6771,
+"nz": 0.7359,
+"look": {
+"leaves": 2,
+"w": 1.5,
+"c": "#54606a",
+"f": "#454f57",
+"solid": 1
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+6.79,
+6.79
+],
+"path": {
+"m": 1.0,
+"kind": "road",
+"to": [
+166.64,
+-237.15
+],
+"clear": true
+},
+"wall": 0
+},
+{
+"building": "service-4",
+"role": "Store doors",
+"confidence": "low",
+"evidence": "Not photographed: plain steel doors are assumed in the end towards the yard",
+"x": 181.25,
+"z": -230.05,
+"nx": -0.7211,
+"nz": -0.6928,
+"look": {
+"leaves": 2,
+"w": 2.2,
+"c": "#6b7277",
+"f": "#50575c",
+"solid": 1
+},
+"mapped": false,
+"floor": 0,
+"edge": [
+3.54,
+3.54
+],
+"path": {
+"m": 0.4,
+"kind": "road",
+"to": [
+179.78,
+-231.46
+],
+"clear": true
+},
+"wall": 0
+},
+{
 "building": "hub",
 "role": "Main entrance",
 "confidence": "high",
@@ -3500,7 +4357,7 @@
 "z": 132.85,
 "nx": -0.8903,
 "nz": 0.4553,
-"door": 37,
+"door": 61,
 "y": 1.15,
 "wall": 0,
 "over_window": true
@@ -3535,7 +4392,7 @@
 "z": -190.34,
 "nx": -0.7809,
 "nz": 0.6247,
-"door": 85,
+"door": 109,
 "y": 3.8,
 "wall": 0,
 "over_window": false
@@ -3589,7 +4446,7 @@
 "z": -160.35,
 "nx": -0.9255,
 "nz": 0.3786,
-"door": 75,
+"door": 99,
 "y": 1.5,
 "wall": 0,
 "over_window": true
@@ -3605,7 +4462,7 @@
 "z": -153.84,
 "nx": 0.5139,
 "nz": 0.8578,
-"door": 76,
+"door": 100,
 "y": 1.75,
 "wall": 0,
 "over_window": false
@@ -3621,7 +4478,7 @@
 "z": -136.7,
 "nx": -0.8887,
 "nz": 0.4585,
-"door": 77,
+"door": 101,
 "y": 2,
 "wall": 0,
 "over_window": false
@@ -3656,7 +4513,7 @@
 "z": -118.61,
 "nx": -0.3519,
 "nz": -0.936,
-"door": 78,
+"door": 102,
 "y": 2,
 "wall": 0,
 "over_window": false
@@ -3672,7 +4529,7 @@
 "z": -81.36,
 "nx": -0.8642,
 "nz": 0.5031,
-"door": 72,
+"door": 96,
 "y": 2.8,
 "wall": 0,
 "over_window": false
@@ -3688,7 +4545,7 @@
 "z": -63.94,
 "nx": -0.4064,
 "nz": -0.9137,
-"door": 73,
+"door": 97,
 "y": 2.8,
 "wall": 0,
 "over_window": false
@@ -3723,7 +4580,7 @@
 "z": 173.77,
 "nx": -0.4899,
 "nz": 0.8718,
-"door": 41,
+"door": 65,
 "y": 1.75,
 "wall": 0,
 "over_window": false
@@ -3739,7 +4596,7 @@
 "z": 191.34,
 "nx": 0.435,
 "nz": -0.9004,
-"door": 45,
+"door": 69,
 "y": 3.2,
 "wall": 0,
 "over_window": false
@@ -3867,7 +4724,7 @@
 "z": -124.14,
 "nx": -0.4803,
 "nz": 0.8771,
-"door": 88,
+"door": 112,
 "y": 2.4,
 "wall": 0,
 "over_window": false
@@ -3883,7 +4740,7 @@
 "z": -147.1,
 "nx": 0.8603,
 "nz": 0.5098,
-"door": 90,
+"door": 114,
 "y": 1.75,
 "wall": 0,
 "over_window": false
@@ -3918,7 +4775,7 @@
 "z": -191.95,
 "nx": -0.5164,
 "nz": 0.8564,
-"door": 87,
+"door": 111,
 "y": 1.75,
 "wall": 0,
 "over_window": false
@@ -4203,12 +5060,9 @@
 "status": "Position inferred",
 "x": -189.95,
 "z": -229.5,
-"nx": -0.9992,
-"nz": 0.0411,
-"edge": [
-8.51,
-8.51
-],
+"nx": 0.0,
+"nz": -1.0,
+"door": 33,
 "y": 2.4,
 "wall": 0,
 "over_window": false
@@ -4222,12 +5076,9 @@
 "status": "Position inferred",
 "x": -190.02,
 "z": -231.25,
-"nx": -0.9992,
-"nz": 0.0411,
-"edge": [
-8.51,
-8.51
-],
+"nx": 1.0,
+"nz": -0.0,
+"door": 34,
 "y": 1.75,
 "wall": 0,
 "over_window": false
@@ -4369,7 +5220,7 @@
 "z": -362.15,
 "nx": 0.1372,
 "nz": 0.9905,
-"door": 40,
+"door": 64,
 "y": 1.75,
 "wall": 0,
 "over_window": false
@@ -4385,7 +5236,7 @@
 "z": -16,
 "nx": 0.0,
 "nz": -1.0,
-"door": 33,
+"door": 57,
 "y": 4.15,
 "wall": 0,
 "over_window": false
@@ -4405,7 +5256,7 @@
 "z": 17.0,
 "nx": 0.0,
 "nz": -1.0,
-"door": 36
+"door": 60
 },
 {
 "building": "sports",
@@ -4472,7 +5323,7 @@
 "z": -400.76,
 "nx": -0.8768,
 "nz": 0.4808,
-"door": 92,
+"door": 116,
 "y": 1.75,
 "wall": 0,
 "over_window": false
@@ -4526,10 +5377,7 @@
 "z": -346.42,
 "nx": -0.4251,
 "nz": -0.9052,
-"edge": [
-15.9,
-15.9
-],
+"door": 49,
 "y": 2.4,
 "wall": 0.05,
 "over_window": false
@@ -4545,10 +5393,7 @@
 "z": -321.58,
 "nx": 0.0855,
 "nz": 0.9963,
-"edge": [
-6.49,
-6.49
-],
+"door": 42,
 "y": 2.4,
 "wall": 0.05,
 "over_window": false
@@ -4564,10 +5409,7 @@
 "z": -320.18,
 "nx": -0.7839,
 "nz": 0.6209,
-"edge": [
-10.0,
-10.0
-],
+"door": 53,
 "y": 2,
 "wall": 0,
 "over_window": false
@@ -4583,10 +5425,7 @@
 "z": -316.35,
 "nx": -0.8025,
 "nz": -0.5967,
-"edge": [
-9.67,
-9.67
-],
+"door": 48,
 "y": 2.4,
 "wall": 0.05,
 "over_window": false
@@ -4602,10 +5441,7 @@
 "z": -307.65,
 "nx": 0.4384,
 "nz": 0.8988,
-"edge": [
-6.16,
-6.16
-],
+"door": 54,
 "y": 2.4,
 "wall": 0,
 "over_window": false
@@ -4621,10 +5457,7 @@
 "z": -310.94,
 "nx": -0.9952,
 "nz": 0.0982,
-"edge": [
-12.98,
-12.98
-],
+"door": 43,
 "y": 2.4,
 "wall": 0.05,
 "over_window": false
@@ -4640,10 +5473,7 @@
 "z": -306.48,
 "nx": 0.9973,
 "nz": -0.0734,
-"edge": [
-14.24,
-14.24
-],
+"door": 41,
 "y": 2.4,
 "wall": 0.04,
 "over_window": false
@@ -4659,10 +5489,7 @@
 "z": -289.13,
 "nx": 0.9979,
 "nz": -0.0644,
-"edge": [
-9.39,
-9.39
-],
+"door": 47,
 "y": 2.4,
 "wall": 0.06,
 "over_window": false
@@ -4678,10 +5505,7 @@
 "z": -288.54,
 "nx": -0.6741,
 "nz": -0.7386,
-"edge": [
-6.66,
-6.66
-],
+"door": 44,
 "y": 2.4,
 "wall": 0.05,
 "over_window": false
@@ -4697,10 +5521,7 @@
 "z": -278.77,
 "nx": -0.9949,
 "nz": 0.1013,
-"edge": [
-10.31,
-10.31
-],
+"door": 51,
 "y": 2.4,
 "wall": -0.01,
 "over_window": false
@@ -4716,10 +5537,7 @@
 "z": -279.4,
 "nx": 0.9692,
 "nz": -0.2462,
-"edge": [
-9.69,
-9.69
-],
+"door": 52,
 "y": 2.4,
 "wall": 0,
 "over_window": false
@@ -4735,10 +5553,7 @@
 "z": -260.69,
 "nx": -0.998,
 "nz": 0.0629,
-"edge": [
-8.35,
-8.35
-],
+"door": 40,
 "y": 2.4,
 "wall": 0.05,
 "over_window": false
@@ -4754,10 +5569,7 @@
 "z": -254.03,
 "nx": 0.7444,
 "nz": 0.6677,
-"edge": [
-6.72,
-6.72
-],
+"door": 45,
 "y": 2.4,
 "wall": 0.05,
 "over_window": false
@@ -4773,10 +5585,7 @@
 "z": -257.77,
 "nx": 0.6428,
 "nz": -0.7661,
-"edge": [
-9.53,
-9.53
-],
+"door": 46,
 "y": 2.4,
 "wall": 0.05,
 "over_window": false
@@ -4790,12 +5599,9 @@
 "status": "Position inferred",
 "x": -150.19,
 "z": -236.73,
-"nx": 0.6641,
-"nz": -0.7477,
-"edge": [
-13.1,
-13.1
-],
+"nx": -0.6698,
+"nz": 0.7425,
+"door": 37,
 "y": 2.4,
 "wall": 0.05,
 "over_window": false
@@ -4811,10 +5617,7 @@
 "z": -285.81,
 "nx": 0.9979,
 "nz": -0.0641,
-"edge": [
-7.8,
-7.8
-],
+"door": 50,
 "y": 2.4,
 "wall": 0,
 "over_window": false
@@ -4830,10 +5633,7 @@
 "z": -269.37,
 "nx": 0.9955,
 "nz": -0.0944,
-"edge": [
-9.59,
-9.59
-],
+"door": 38,
 "y": 3.2,
 "wall": 0.04,
 "over_window": false
@@ -4849,10 +5649,7 @@
 "z": -244.17,
 "nx": 0.1378,
 "nz": 0.9905,
-"edge": [
-5.81,
-5.81
-],
+"door": 39,
 "y": 3.2,
 "wall": 0,
 "over_window": false
@@ -4868,7 +5665,7 @@
 "z": -126.54,
 "nx": -0.9993,
 "nz": -0.0384,
-"door": 52,
+"door": 76,
 "y": 2,
 "wall": 0,
 "over_window": false
@@ -4884,7 +5681,7 @@
 "z": -88.85,
 "nx": -0.9974,
 "nz": -0.0724,
-"door": 49,
+"door": 73,
 "y": 1.75,
 "wall": 0,
 "over_window": false
@@ -4900,7 +5697,7 @@
 "z": -91.3,
 "nx": 0.0672,
 "nz": -0.9977,
-"door": 53,
+"door": 77,
 "y": 2.4,
 "wall": 0,
 "over_window": false
@@ -5018,7 +5815,7 @@
 "z": 18.45,
 "nx": 0.9581,
 "nz": 0.2863,
-"door": 60,
+"door": 84,
 "y": 1.75,
 "wall": 0,
 "over_window": false
@@ -5035,7 +5832,7 @@
 "z": -4.38,
 "nx": 0.269,
 "nz": -0.9631,
-"door": 62,
+"door": 86,
 "y": 1.75,
 "wall": 0,
 "over_window": false
@@ -5051,7 +5848,7 @@
 "z": 53.95,
 "nx": 0.6827,
 "nz": 0.7307,
-"door": 64,
+"door": 88,
 "y": 1.75,
 "wall": 0,
 "over_window": false
@@ -5067,7 +5864,7 @@
 "z": 47.37,
 "nx": -0.6656,
 "nz": -0.7463,
-"door": 66,
+"door": 90,
 "y": 1.75,
 "wall": 0,
 "over_window": false
@@ -5100,7 +5897,7 @@
 "z": -134.96,
 "nx": 0.5521,
 "nz": 0.8337,
-"door": 84,
+"door": 108,
 "y": 2.4,
 "wall": 0.35,
 "over_window": false
@@ -5154,7 +5951,7 @@
 "z": -136.83,
 "nx": 0.863,
 "nz": -0.5053,
-"door": 79,
+"door": 103,
 "y": 1.75,
 "wall": 0,
 "over_window": false
@@ -5170,7 +5967,7 @@
 "z": -132.97,
 "nx": -0.5264,
 "nz": -0.8503,
-"door": 80,
+"door": 104,
 "y": 1.75,
 "wall": 0,
 "over_window": false
@@ -5186,7 +5983,7 @@
 "z": -102.14,
 "nx": 0.4856,
 "nz": 0.8742,
-"door": 81,
+"door": 105,
 "y": 2,
 "wall": 0,
 "over_window": false
@@ -5202,7 +5999,7 @@
 "z": -101.6,
 "nx": 0.4992,
 "nz": 0.8665,
-"door": 82,
+"door": 106,
 "y": 1.75,
 "wall": 0,
 "over_window": false
@@ -5218,7 +6015,7 @@
 "z": -85.95,
 "nx": 0.8328,
 "nz": -0.5535,
-"door": 83,
+"door": 107,
 "y": 1.5,
 "wall": 0,
 "over_window": false
@@ -5234,7 +6031,7 @@
 "z": -57.74,
 "nx": 0.8936,
 "nz": -0.4488,
-"door": 74,
+"door": 98,
 "y": 1.75,
 "wall": 0,
 "over_window": false

@@ -132,8 +132,8 @@ Every building in the model, the name it shows, and what that name rests on. Gen
 | `extras:lodge2` | *none* | *Name unverified* | – | – | 499464, 170445 | -436, 55 | Unverified | Small house at the Bakeham Lane corner. Its identity was inferred in an earlier phase, so it carries no label |
 | `hub-east` | *none* | *Name unverified* | – | – | 500083, 170470 | 183, 30 | Unverified | Block beside Medicine; drawn as academic on the car park map, without a name |
 | `service-1` | *none* | *Name unverified* | – | – | 499851, 170897 | -49, -397 | Unverified |  |
-| `service-2` | *none* | *Name unverified* | – | – | 500062, 170759 | 162, -259 | Unverified | It is not certain that this building exists: the laser survey shows open ground |
-| `service-4` | *none* | *Name unverified* | – | – | 500072, 170743 | 172, -243 | Unverified |  |
+| `service-2` | *none* | *Name unverified* | – | – | 500072, 170743 | 172, -243 | Unverified | Service building with a single-slope roof beside the campus road; use not known |
+| `service-4` | *none* | *Name unverified* | – | – | 500090, 170722 | 190, -222 | Unverified | Long store beside it; use not known |
 | `service-5` | *none* | *Name unverified* | – | – | 499979, 170689 | 79, -189 | Unverified |  |
 | `service-6` | *none* | *Name unverified* | – | – | 499975, 170672 | 75, -172 | Unverified |  |
 | `service-7` | *none* | *Name unverified* | – | – | 500167, 170589 | 267, -89 | Unverified |  |

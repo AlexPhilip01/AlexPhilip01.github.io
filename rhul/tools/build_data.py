@@ -520,6 +520,10 @@ def read_part(p):
     if ok.sum() < 4: return False
     if p['roof'] == 'flat': p['top'] = round(float(np.percentile(DSM[ok], p.pop('pct', 50))), 2)
     elif p['roof'] == 'mansard': p['ridge'] = round(float(np.percentile(DSM[ok], 95)), 2); p['top'] = round(p['ridge'] - 3.1, 2)
+    elif p['roof'] == 'mono':   # a plane through the surveyed roof, taken out to the four corners
+        yy, xx = np.where(ok); A_ = np.c_[xx + ZX + .5, yy + ZZ + .5, np.ones(len(xx))]; v = DSM[ok]
+        for _ in range(3): co = np.linalg.lstsq(A_, v, rcond=None)[0]; k_ = np.abs(A_ @ co - v) < .35; A_, v = A_[k_], v[k_]
+        p['corners'] = [round(float(np.dot(co, [q[0], q[1], 1])), 2) for q in p['o']]; p['top'] = round(float(np.mean(p['corners'])), 2)
     elif p['roof'] == 'saddle':
         c = np.mean(p['o'], 0); p['corners'] = []
         for q in p['o']: q = np.array(q) + (c - q) / np.hypot(*(c - q)) * 2.2; j, i = int(q[0] - ZX), int(q[1] - ZZ); p['corners'].append(round(float(np.nanmedian(DSM[i - 1:i + 2, j - 1:j + 2])), 2))
