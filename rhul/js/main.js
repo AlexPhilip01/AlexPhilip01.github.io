@@ -10,6 +10,7 @@ import { buildSky, TIMES } from './sky.js';
 import { Pipeline, Mirror, WallMirror, LEVELS, PROFILES } from './render.js';
 import { buildDetail } from './detail.js';
 import { buildEntrances } from './entrances.js';
+import { buildStairs } from './stairs.js';
 import { buildEnvironment } from './environment.js';
 import { Grid } from './collision.js';
 import { Terrain } from './terrain.js';
@@ -86,7 +87,8 @@ async function main() {
   progress('Building the campus…', 0.45); await nextFrame();
   const blds = buildBuildings(data, founders, terrain, { phone: isPhone }); scene.add(blds.group);
   progress('Hanging the doors…', 0.55); await nextFrame();
-  const entrances = buildEntrances(doorCfg, { data, terrain, lc, founders, list: blds.list, phone: isPhone }); scene.add(entrances.group); sky.onChange(n => entrances.setNight(n));
+  const stairs = buildStairs(terrain, { data, lc, phone: isPhone });
+  const entrances = buildEntrances(doorCfg, { data, terrain, lc, founders, list: blds.list, stairs, phone: isPhone }); scene.add(entrances.group); sky.onChange(n => entrances.setNight(n));
   progress('Planting trees…', 0.6); await nextFrame();
   const trees = buildTrees(data, env, lc, founders, terrain, { phone: isPhone }); scene.add(trees.group);
   progress('Street furniture…', 0.72); await nextFrame();
@@ -94,7 +96,7 @@ async function main() {
   const entrance = buildEntrance(data, lc, terrain); scene.add(entrance.group);
   const extras = buildExtras(data, terrain); scene.add(extras);
   progress('Beds, walls and neighbours…', 0.76); await nextFrame();
-  const surroundings = buildEnvironment(env, data, lc, founders, terrain, { phone: isPhone }); scene.add(surroundings.group);
+  const surroundings = buildEnvironment(env, data, lc, founders, terrain, { phone: isPhone, stairs }); scene.add(surroundings.group); for (const f of founders.flights) stairs.flight(f); scene.add(stairs.finish());
   sky.onChange(n => surroundings.setNight(n));
 
   // ---------------------------------------------------------------- rendering pipeline (render.js) and ground cover near the camera (detail.js)
@@ -157,7 +159,7 @@ async function main() {
     grid.fillPolygon([[[box.min.x, box.min.z], [box.max.x, box.min.z], [box.max.x, box.max.z], [box.min.x, box.max.z]]], { height: Math.max(0, box.max.y) });
   });
   // bake small static props into one mesh per material (fewer draw calls)
-  flatten(entrance.group); flatten(extras); flatten(furniture); flatten(surroundings.group, { keep: o => surroundings.arms.includes(o) || o.isPoints || !!(o.userData && o.userData.keep) }); flatten(founders.group); flatten(blds.group.getObjectByName('chimneys'));
+  flatten(entrance.group); flatten(extras); flatten(furniture); flatten(surroundings.group, { keep: o => surroundings.arms.includes(o) || o.isPoints || !!(o.userData && o.userData.keep) }); flatten(founders.group, { keep: o => /^statue:|Queen/.test(o.name) }); flatten(blds.group.getObjectByName('chimneys'));
 
   // ---------------------------------------------------------------- car, traffic, people
   const car = buildCar(); scene.add(car.root);
@@ -171,7 +173,7 @@ async function main() {
   const driver = new Driver({ grid, lc, a30: data.routes.A30, roadEdges: data.roads.edges, terrain, noEntry, noEntryLines: env.no_entry });
   driver.place(entrance.start.x, entrance.start.z, entrance.start.h);
   const junction = buildJunction(env, scene, terrain, grid, { phone: isPhone }), traffic = buildTraffic(data, scene, terrain, { env, junction, router, lc, phone: isPhone });
-  const walkers = buildWalkers(data, scene, terrain, isPhone ? 14 : 34);
+  const walkers = buildWalkers(data, scene, { surface: stairs.surface }, isPhone ? 14 : 34);
   const tennis = buildTennis(env, scene, terrain, isPhone), gridiron = buildGridiron(env, scene, terrain, isPhone), onlookers = buildOnlookers(env, data, scene, terrain, { lc, grid, phone: isPhone, gridiron }); for (const [x, z] of (tennis.solid || []).concat(gridiron.solid || [])) grid.fillCircle(x, z, 0.15, true);
   const football = buildFootball(env, scene, terrain, isPhone); for (const [x, z] of football.solid || []) grid.fillCircle(x, z, 0.15, true);
 
@@ -262,7 +264,7 @@ async function main() {
   }
   // an entrance: what is known about the door itself. No interiors are modelled, so ENTER opens this panel instead
   function showEntrance(d) {
-    const it = itemFor(d.building), q = d.look || {}, seen = /^AccessAble/.test(d.evidence || ''), access = d.gate ? 'Way through to the quadrangles.' : q.ramp && q.ramp !== 'front' ? `Ramp${q.steps ? ` and ${q.steps} steps` : ''} at this door.` : q.steps ? `${q.steps} step${q.steps > 1 ? 's' : ''} up to this door${seen ? '' : ', as drawn; not confirmed'}.` : seen ? 'No steps reported at this door.' : 'Step-free access is not confirmed here.';
+    const it = itemFor(d.building), q = d.look || {}, seen = /^AccessAble/.test(d.evidence || ''), access = d.gate ? 'Way through to the quadrangles.' : q.ramp && (q.ramp !== 'front' || q.rampfront) ? `Ramp${q.steps ? ` and ${q.steps} steps` : ''} at this door.` : q.steps ? `${q.steps} step${q.steps > 1 ? 's' : ''} up to this door${seen ? '' : ', as drawn; not confirmed'}.` : seen ? 'No steps reported at this door.' : 'Step-free access is not confirmed here.';
     shownKey = 'door'; dismissed = null; cardBody.innerHTML = `<p class="eyebrow"><span class="conf ${d.confidence === 'high' ? 'conf-map' : 'conf-unnamed'}">${{ high: 'Entrance photographed', medium: 'Entrance partly confirmed', low: 'Entrance place inferred' }[d.confidence] || 'Entrance'}</span></p><h2>${esc(d.name || '')}</h2><p class="func">${esc(d.role || 'Entrance')}</p><p>${esc(access)}${q.auto ? ' Automatic doors.' : ''}</p><p>The inside of this building is not modelled.</p><p class="sig">${esc(d.evidence || '')}.</p><div class="card-actions"><button class="btn small" data-act="about">About the building</button><button class="btn small ghost" data-act="close" aria-label="Close panel">Close</button></div>`;
     card.classList.add('on'); card.dataset.key = 'door'; cardBody.querySelector('[data-act="about"]').onclick = () => { const e = ENTRIES.find(e => e.ref.building === d.building); if (it) selectItem(it); else if (e) showEntry(e); }; cardBody.querySelector('[data-act="close"]').onclick = () => hideCard();
   }
@@ -521,7 +523,7 @@ async function main() {
     sky.sky.position.copy(camera.position); trees.update(camera.position); founders.update(camera.position); blds.trim.update(camera.position); if (detail) detail.update(camera.position, true); camera.updateMatrixWorld(); football.update(0, camera); tennis.update(0, camera); gridiron.update(0, camera); onlookers.update(0, camera); fleet.show(camera); traffic.show(camera); junction.view(camera); nearby(); car.root.visible = !hideCar;
     look.groundY = terrain.sample(camera.position.x, camera.position.z); look.render(camera); const url = canvas.toDataURL('image/jpeg', 0.88); car.root.visible = true; return url;
   }
-  window.__rhul = { prompt: { check: doorPrompt, start: () => { hasStarted = true; } }, trim: blds.trim, entrances, doorCfg, tennis, gridiron, onlookers, junction, fleet, keepDistance, car, traffic, football, env, start: entrance.start, THREE: T, renderer, scene, camera, driver, rig, tour, map, items, grid, lc, terrain, data, founders, keys, select: k => selectItem(itemFor(k)), entries: ENTRIES, frameAvg: () => frameAvg, trees, view, sun, sky, setTime, setGrade, look, setLook, detail, lights: MT };
+  window.__rhul = { stairs, prompt: { check: doorPrompt, start: () => { hasStarted = true; } }, trim: blds.trim, entrances, doorCfg, tennis, gridiron, onlookers, junction, fleet, keepDistance, car, traffic, football, env, start: entrance.start, THREE: T, renderer, scene, camera, driver, rig, tour, map, items, grid, lc, terrain, data, founders, keys, select: k => selectItem(itemFor(k)), entries: ENTRIES, frameAvg: () => frameAvg, trees, view, sun, sky, setTime, setGrade, look, setLook, detail, lights: MT };
   if (/[?&]test\b/.test(location.search)) import('./devicetest.js').then(m => m.deviceTest(window.__rhul, setLook, readyAt)); // self-test for real devices
   void pointInPoly; void near;
 }

@@ -508,7 +508,7 @@
 },
 "rail": "#a9b0b4",
 "ramp": "right",
-"steps": 2
+"steps": 3
 },
 "mapped": false,
 "floor": 0,
@@ -918,8 +918,9 @@
 "c": "#c9bfa4",
 "f": "#c9bfa4",
 "top": 0,
-"steps": 4,
-"ramp": "right",
+"steps": 6,
+"steprail": "left",
+"ramp": "left",
 "rail": "#8d9498"
 },
 "mapped": false,
@@ -1248,7 +1249,7 @@
 "building": "hub",
 "role": "North entrance",
 "confidence": "medium",
-"evidence": "Not photographed: plain glazed door assumed",
+"evidence": "Not photographed: plain glazed door assumed; one step from OpenStreetMap way 697",
 "x": 189.82,
 "z": -23.68,
 "nx": 0.0616,
@@ -1257,7 +1258,8 @@
 "leaves": 2,
 "w": 1.5,
 "c": "#4c5158",
-"f": "#4c5158"
+"f": "#4c5158",
+"steps": 1
 },
 "mapped": true,
 "floor": 0,
@@ -3193,7 +3195,7 @@
 "c": "#15171a",
 "f": "#15171a",
 "solid": 1,
-"steps": 5,
+"steps": 6,
 "ramp": "left",
 "rail": "#a9b0b4",
 "brickstep": 1

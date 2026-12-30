@@ -192,6 +192,8 @@ out['steps'] = [s for s in O['steps'] if not any(val(EDGE, *p) for p in s['p']) 
 _have = [q for s in O['steps'] for q in s['p']]
 for w in RN.WAYS:   # mapped outdoor steps the earlier extract did not have
     if w['k'] == 'steps' and w['i'] != 564 and RN.outdoors(w) and 'layer' not in w['t'] and any(val(CAMPUS, *q) for q in w['p']) and not val(BLD, *w['p'][len(w['p']) // 2]) and all(min(math.dist(q, h) for h in _have) > 1.5 for q in (w['p'][0], w['p'][-1])): out['steps'].append(dict(p=way(w['i']), h=1 if w['t'].get('handrail') == 'yes' else 0))
+import stairs as _stairs; out['steps'] = _stairs.enrich(out['steps'], RN, json.load(open(os.path.join(HERE, '..', 'data', 'campus.json')))['buildings'])
+print('bins moved clear of steps:', _stairs.clear_foot(F, out['steps']))
 # posts where a gate is mapped in a wall or fence (their design is not known), and lift gates across their roads
 out['gate_posts'], out['lift_gates'] = [], []
 for x, z, w_, what, gate, i, kind, bi in out['openings']:

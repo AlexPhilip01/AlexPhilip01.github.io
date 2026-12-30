@@ -17,6 +17,7 @@
 // ESTIMATED: exact window sizes and spacing, the windows of the court fronts, chimney positions, storey heights within the measured total, small ornament.
 import { T, Soup, instanced, mulberry32, lathe } from './util.js';
 import * as MT from './materials.js';
+import { buildQueen } from './statue.js';
 
 // ------------------------------------------------------------------ dimensions (metres above the reference floor level)
 export const DIM = {
@@ -207,7 +208,8 @@ export function buildFounders(data, terrain) {
     bal: new Kit('baluster', { stone: balusterGeo() }), ball: new Kit('urn', { stone: urnGeo() }), fin: new Kit('finial', { stone: finialGeo(2.2) }),
     col: new Kit('column', { stone: lathe([[0, 0], [0.34, 0], [0.34, 0.25], [0.24, 0.35], [0.2, 0.42], [0.18, 3.5], [0.27, 3.65], [0.34, 3.85], [0.34, 4.0], [0, 4.0]], 10) })
   };
-  const planes = [], portals = [], archways = [], glazed = [], // portals: doorways and gate arches that entrances.js hangs doors and gates in
+  const floor = new Soup(), lamps = [], planes = [], portals = [], flights = [], // flights: stairs for stairs.js
+    archways = [], glazed = [], // portals: doorways and gate arches that entrances.js hangs doors and gates in
     dirOut = (nx, nz) => { const o = toScene(0, 0), p = toScene(nx, nz); return [p[0] - o[0], p[1] - o[1]]; }, portal = (kind, lx, lz, nx, nz, y, w, role, o) => { const [x, z] = toScene(lx, lz), n = dirOut(nx, nz); portals.push({ kind, x, z, nx: n[0], nz: n[1], y: y0 + y, w, role, ...o }); };
   const clockMat = new T.MeshStandardMaterial({ map: clockTexture(), roughness: 0.6 });
   const chimH = 6.2, bigH = D.pavChimney - D.pavEaves - 0.4;
@@ -342,7 +344,7 @@ export function buildFounders(data, terrain) {
           if (f < 2) continue; // the statues are photographed on the upper two floors only
           stone.box(X0 + sx * 0.04, y + 1.75, zd, 0.08, 2.9, 1.7, 0, stt); dark.box(X0 + sx * 0.09, y + 1.75, zd, 0.04, 2.4, 1.05); const fig = lathe([[0, 0], [0.3, 0], [0.26, 0.5], [0.2, 0.95], [0.25, 1.35], [0.09, 1.5], [0.13, 1.65], [0, 1.82]], 8); fig.translate(X0 + sx * 0.3, y + 0.75, zd); X.stone.push(fig); stone.box(X0 + sx * 0.3, y + 0.4, zd, 0.6, 0.7, 0.7, 0, stt);
         }
-        portal('door', X0 + sx * 0.08, zd, sx, 0, g0, 1.42, 'Wing doorway', { steps: 4 }); dark.box(X0 + sx * 0.04, g0 + 1.3, zd, 0.06, 2.6, 1.5); stone.box(X0 + sx * (d + 0.1), g0 + 2.85, zd, 1.2, 0.4, 3.2, 0, stt); for (const e of [-1.2, 1.2]) K.col.add(X0 + sx * (d + 0.35), g0, zd + e, 0, { sx: 0.8, sy: 0.67, sz: 0.8 }); for (let k = 0; k < 4; k++) stone.box(X0 + sx * (d + 0.8 + k * 0.32), g0 - 0.12 - k * 0.15, zd, 0.34, 0.2, 3.4, 0, stt); }
+        portal('door', X0 + sx * 0.08, zd, sx, 0, g0, 1.42, 'Wing doorway', { steps: 4 }); dark.box(X0 + sx * 0.04, g0 + 1.3, zd, 0.06, 2.6, 1.5); stone.box(X0 + sx * (d + 0.1), g0 + 2.85, zd, 1.2, 0.4, 3.2, 0, stt); for (const e of [-1.2, 1.2]) K.col.add(X0 + sx * (d + 0.35), g0, zd + e, 0, { sx: 0.8, sy: 0.67, sz: 0.8 }); }
       // dormers behind the balustrade and chimneys on both slopes
       for (const u of [...OUT, ...BAY]) K.dormer.add(X0 - sx * 1.55, D.wing + 1.25, at(u), faceRy(sx, 0)); for (const e of [-1, 1]) { for (const o of [...COURT, CB]) K.dormer.add(sx * qx + sx * 1.55, D.wing + 1.25, sz * QC + e * o, faceRy(-sx, 0)); }
       // stacks where the survey shows them: eight pairs to each half wing
@@ -363,14 +365,14 @@ export function buildFounders(data, terrain) {
     // the turrets that show in the courts, where the pavilions meet the other ranges
     for (const sz of [1, -1]) { turret(sx * (xP + 0.4), sz * (zP + 0.4), [faceRy(-sx, 0), faceRy(0, -sz), faceRy(-sx, -sz)]); turret(sx * (xP + 0.4), sz * (zC - 0.4), [faceRy(-sx, 0), faceRy(0, sz), faceRy(-sx, sz)]); }
     // main doorway of the middle pavilion
-    { const xd = sx * (HW + o1 + 0.9), g0 = lvl(xd + sx * 2, 0) + 0.6; portal('door', xd + sx * 0.4, 0, sx, 0, g0, 1.62, 'Main doorway of the long front', { steps: 4, tall: true }); dark.box(xd + sx * 0.19, g0 + 1.6, 0, 0.4, 3.2, 1.7); stone.box(xd + sx * 0.35, g0 + 3.5, 0, 0.9, 0.5, 4.0, 0, stt); for (const e of [-1.3, 1.3]) K.col.add(xd + sx * 0.45, g0, e, 0, { sx: 1, sy: 0.82, sz: 1 }); for (let k = 0; k < 4; k++) stone.box(xd + sx * (1.0 + k * 0.34), g0 - 0.12 - k * 0.16, 0, 0.36, 0.2, 5 + k * 0.4, 0, stt); }
+    { const xd = sx * (HW + o1 + 0.9), g0 = lvl(xd + sx * 2, 0) + 0.6; portal('door', xd + sx * 0.4, 0, sx, 0, g0, 1.62, 'Main doorway of the long front', { steps: 4, tall: true }); dark.box(xd + sx * 0.19, g0 + 1.6, 0, 0.4, 3.2, 1.7); stone.box(xd + sx * 0.35, g0 + 3.5, 0, 0.9, 0.5, 4.0, 0, stt); for (const e of [-1.3, 1.3]) K.col.add(xd + sx * 0.45, g0, e, 0, { sx: 1, sy: 0.82, sz: 1 }); }
   }
 
   // ================= end ranges: tall arched windows over a ground floor (a colonnade on the court side), low tiled roof
   const gW = 7.7;                                                     // half width of the gatehouse blocks
   for (const sz of [-1, 1]) {
     const zo = sz * eo, zi = sz * ei, dk = D.deck[sz < 0 ? 0 : 1], gi = lvl(20, zi - sz * 5), go = lvl(20, zo + sz * 4), a = Math.min(zo, zi), b = Math.max(zo, zi);
-    block(-xP, xP, a, b, D.end, { strings: [dk] }); pitched(-xP, xP, a + 0.9, b - 0.9, D.end + 0.1, D.endRidge, true);
+    for (const e of [-1, 1]) block(...(e < 0 ? [-xP, -gW + 0.4] : [gW - 0.4, xP]), a, b, D.end, { strings: [dk] }); // the range stops at the gatehouse, so that the passage runs clear pitched(-xP, xP, a + 0.9, b - 0.9, D.end + 0.1, D.endRidge, true);
     for (const sx of [1, -1]) {
       const x0 = gW + 1.2, x1 = xP - 2.4, n = 6, st = (x1 - x0) / n;
       for (const [z, nz] of [[zo, sz], [zi, -sz]]) {
@@ -388,12 +390,24 @@ export function buildFounders(data, terrain) {
   // the gatehouse block and its tower: clocks on the north-west one, louvres on the south-east one
   function gatehouse(sz, a, b) {
     const f0 = a - (sz < 0 ? 0.7 : 1.4), f1 = b + (sz < 0 ? 1.4 : 0.7), cz = (f0 + f1) / 2, dz = f1 - f0;
-    block(-gW, gW, f0, f1, D.gate, { strings: [...fl.slice(1), D.end] });
+    // the gatehouse stands on either side of a real passage, 4 m wide under a round vault, through which the statue in the court is seen from the main gate (photographs, PHASE5A_FOUNDERS_STATUE.md)
+    const pw = 2.0, gA = Math.max(lvl(0, f0 - 2), lvl(0, f1 + 2)), sy = gA + 2.9, hd = D.gate, mainBox = (x0, x1, y0_, y1_) => brick.box((x0 + x1) / 2, (y0_ + y1_) / 2, cz, x1 - x0, y1_ - y0_, dz, 0, bt); mainBox(-gW, -pw, -FOOT, hd); mainBox(pw, gW, -FOOT, hd); mainBox(-pw, pw, sy + pw + 0.05, hd);
+    { const sh = new T.Shape(); sh.moveTo(-pw, 0); sh.lineTo(-pw, pw + 0.06); sh.lineTo(pw, pw + 0.06); sh.lineTo(pw, 0); sh.absarc(0, 0, pw, 0, Math.PI, false); const q = new T.ExtrudeGeometry(sh, { depth: dz, bevelEnabled: false, curveSegments: 20 }); uvScale(q, bt, bt); q.translate(0, sy, f0); X.brick.push(q.index ? q.toNonIndexed() : q); }
+    const split = (y, h, out) => { const yb = y - h / 2, cut = yb < sy + pw + 0.95 ? 2.95 : 0, z0 = f0, z1 = f1; for (const e of [-1, 1]) { const x0 = cut, x1 = gW + out, w = x1 - x0; for (const [z, o] of [[z0, -1], [z1, 1]]) stone.box(e * (x0 + x1) / 2, y, z + o * out / 2, w, h, out + 0.02, 0, stt); stone.box(e * (gW + out / 2), y, cz, out + 0.02, h, dz, 0, stt); } };
+    for (const y of [...fl.slice(1), D.end]) if (y > -FOOT && y < hd - 1) { split(y - 0.12, 0.26, 0.12); split(y + 0.42, 0.12, 0.07); } split(hd - 0.42, 0.62, 0.22); split(hd + 0.02, 0.22, 0.45); rects.push([-gW, gW, f0, f1]);
+    // inside: stone skirting, a band at the springing, ribs across the vault, flagged floor laid to the ground, an iron lantern
+    for (const e of [-1, 1]) { stone.box(e * (pw - 0.04), gA + 0.2, cz, 0.12, 0.7, dz - 0.2, 0, stt); stone.box(e * (pw - 0.05), sy - 0.02, cz, 0.16, 0.2, dz - 0.2, 0, stt); } for (const u of [0.18, 0.5, 0.82]) { const z = f0 + dz * u; for (const e of [-1, 1]) stone.box(e * (pw - 0.06), gA + 1.5, z, 0.16, 2.9, 0.5, 0, stt); const rb = new T.Shape(); rb.absarc(0, 0, pw + 0.02, 0, Math.PI, false); rb.absarc(0, 0, pw - 0.16, Math.PI, 0, true); const q = new T.ExtrudeGeometry(rb, { depth: 0.5, bevelEnabled: false, curveSegments: 18 }); uvScale(q, stt, stt); q.translate(0, sy, z - 0.25); X.stone.push(q.index ? q.toNonIndexed() : q); }
+    { const n = 8, za = f0 - 0.5, zb = f1 + 0.5; for (let k = 0; k < n; k++) { const a = za + (zb - za) * k / n, b_ = za + (zb - za) * (k + 1) / n, P = (x, z) => [x, lvl(x, z) + 0.07, z]; floor.quad(P(-pw, a), P(-pw, b_), P(pw, b_), P(pw, a), [0, a], [0, b_], [2 * pw, b_], [2 * pw, a]); } }
+    lamps.push([0, sy + 0.75, cz]);
     for (const [z, nz] of [[f0, -1], [f1, 1]]) {
       const rot = faceRy(0, nz), zz = z + nz * 0.02;
       // archway through the block
-      if (nz === sz) portal('gate', 0, z + nz * 0.1, 0, nz, lvl(0, z + nz * 3), 3.9, sz < 0 ? 'North gate' : 'South gate', {}); const gy = lvl(0, z + nz * 3), sh = new T.Shape(); sh.moveTo(-2.0, -0.3); sh.lineTo(-2.0, 2.9); sh.absarc(0, 2.9, 2.0, Math.PI, 0, true); sh.lineTo(2.0, -0.3); const am = new T.ShapeGeometry(sh, 14); am.rotateY(rot); am.translate(0, gy, z + nz * 0.29); archways.push(am);
-      for (let i = 0; i <= 14; i++) { const t = Math.PI * i / 14; stone.box(Math.cos(t) * 2.35, gy + 2.9 + Math.sin(t) * 2.35, z + nz * 0.12, 0.66, 0.66, 0.36, 0, stt); } for (const e of [-1, 1]) for (let k = 0; k < 5; k++) stone.box(e * 2.35, gy + 0.3 + k * 0.58, z + nz * 0.12, k % 2 ? 0.6 : 0.85, 0.5, 0.36, 0, stt);
+      if (nz === sz) portal('gate', 0, z + nz * 0.1, 0, nz, gA, 3.9, sz < 0 ? 'North gate' : 'South gate', { depth: 1.5 });
+      const ringOf = (r0, r1, d0, d1) => { const sh = new T.Shape(); sh.absarc(0, 0, r1, 0, Math.PI, false); sh.absarc(0, 0, r0, Math.PI, 0, true); const q = new T.ExtrudeGeometry(sh, { depth: d1 - d0, bevelEnabled: false, curveSegments: 28 }); uvScale(q, stt, stt); if (nz < 0) q.rotateY(Math.PI); q.translate(0, sy, z + nz * d0); X.stone.push(q.index ? q.toNonIndexed() : q); };
+      ringOf(pw, 2.32, -0.5, 0.16); ringOf(2.3, 2.62, -0.1, 0.27); ringOf(2.6, 2.86, -0.1, 0.4); // arch in three orders with a hood
+      stone.box(0, sy + 2.5, z + nz * 0.3, 0.52, 0.95, 0.66, 0, stt); stone.box(0, sy + 2.98, z + nz * 0.32, 0.7, 0.16, 0.76, 0, stt); { const m = new T.SphereGeometry(0.2, 12, 9); m.scale(0.9, 1.25, 0.8); m.translate(0, sy + 2.45, z + nz * 0.62); X.stone.push(m); } // keystone, carved with a head
+      for (const e of [-1, 1]) { const px = e * 2.43; stone.box(px, gA + 1.3, z + nz * 0.08, 0.86, 3.2, 0.4, 0, stt); stone.box(px, gA + 0.12, z + nz * 0.14, 1.02, 0.55, 0.56, 0, stt); stone.box(px, sy - 0.28, z + nz * 0.14, 0.96, 0.42, 0.52, 0, stt); stone.box(px, sy - 0.03, z + nz * 0.16, 1.08, 0.14, 0.62, 0, stt); // pilasters with a carved strip of lozenges and rings
+        for (let k = 0; k < 3; k++) { const y = gA + 0.72 + k * 0.72; const t = new T.TorusGeometry(0.2, 0.035, 6, 20); t.translate(px, y, z + nz * 0.29); X.stone.push(t); const d_ = new T.BoxGeometry(0.2, 0.2, 0.06); d_.rotateZ(Math.PI / 4); d_.translate(px, y + 0.36, z + nz * 0.29); X.stone.push(d_); } for (const w of [-0.34, 0.34]) stone.box(px + w, gA + 1.45, z + nz * 0.3, 0.06, 2.1, 0.06, 0, stt); }
       for (const x of [-5.45, 5.45]) { K.ground.add(x, fl[0] + 2.2, zz, rot); K.main.add(x, fl[1] + 2.0, zz, rot, { sx: 0.9, sy: 0.9, sz: 1 }); K.main.add(x, fl[2] + 1.9, zz, rot, { sx: 0.9, sy: 0.9, sz: 1 }); K.arch.add(x, fl[3] + 1.2, zz, rot, { sx: 0.9, sy: 0.75, sz: 1 }); K.top.add(x, D.end + 2.1, zz, rot, { sy: 0.8 }); }
       for (const x of [-1.05, 1.05]) { K.main.add(x, fl[2] + 2.3, zz, rot, { sx: 0.9, sy: 0.8, sz: 1 }); K.arch.add(x, fl[3] + 1.2, zz, rot, { sx: 0.9, sy: 0.75, sz: 1 }); K.top.add(x, D.end + 2.1, zz, rot, { sy: 0.8 }); }
       // four round turrets on each face, ribbed stone caps, balconies at the parapets
@@ -449,7 +463,7 @@ export function buildFounders(data, terrain) {
         for (let i = 0; i <= n; i++) K.pil.add(sx * (x0 + i * st), dk + 0.1, z + sz * 0.02, rot, { sx: 1.7, sy: D.mid - dk - 0.7, sz: 2.4 });
         balustrade(sx * 6.4, z + sz * 0.35, sx * x1, z + sz * 0.35, D.mid + 0.1, { balls: 1 });
         // steps up from the court beside the centre
-        const up = (sz < 0 ? gy + 1.5 : dk) - gy, N = Math.round(up / 0.17); for (let k = 0; k < N; k++) stone.box(sx * 6.0, gy + up - 0.09 - k * up / N, zf + sz * (0.1 + k * 0.32), 2.5, up / N + 0.06, 0.36, 0, stt); for (const e of [-1.4, 1.4]) for (let k = 0; k < N; k += 2) stone.box(sx * 6.0 + e, gy + up - k * up / N + 0.1, zf + sz * (0.1 + k * 0.32), 0.3, 1.0, 0.68, 0, stt); dark.box(sx * 6.0, gy + up + 1.25, z + sz * 0.06, 1.5, 2.5, 0.06); rects.push([sx * 6.0 - 1.5, sx * 6.0 + 1.5, Math.min(z, zf + sz * N * 0.32), Math.max(z, zf + sz * N * 0.32)]);
+        const up = (sz < 0 ? gy + 1.5 : dk) - gy, N = sz < 0 ? 11 : Math.round(up / 0.16), run = N * 0.31 + (N > 14 ? 1.3 : 0), depth = Math.abs(zf - z) - 0.05; flights.push({ id: 'court', kind: 'court', place: "Founder's Building, " + (sz < 0 ? 'North' : 'South') + ' Quadrangle', pts: [toScene(sx * 6.0, zf + sz * run), toScene(sx * 6.0, z + sz * 0.05)], foot: y0 + gy, top: y0 + gy + up, count: N, w: 2.5, style: 'founders', rails: 'none', topDepth: depth, fixed: true, evidence: 'Photographs of the North Quadrangle: two broad flights of about eleven dark steps between raked stone walls' + (sz < 0 ? '' : '; the South Quadrangle follows the same design') }); K.arch.add(sx * 6.0, gy + up + 1.25, z + sz * 0.04, rot, { sx: 1.25, sy: 1.2, sz: 1 }); rects.push([sx * 6.0 - 1.5, sx * 6.0 + 1.5, Math.min(z, zf + sz * run), Math.max(z, zf + sz * run)]);
       }
       // splayed centrepiece on each court front
       const R_ = 5.2, oc = new T.CylinderGeometry(R_, R_, D.mid + 0.6 + FOOT, 8, 1, true); oc.rotateY(Math.PI / 8); uvScale(oc, 2 * Math.PI * R_ * bt, (D.mid + FOOT) * bt); oc.translate(0, (D.mid + 0.6 - FOOT) / 2, oz); X.brick.push(oc);
@@ -476,8 +490,7 @@ export function buildFounders(data, terrain) {
   function plinth(z, h, w, y) { stone.box(0, y + 0.25, z, w + 1.6, 0.5, w + 1.6, 0, stt); stone.box(0, y + 0.65, z, w + 0.8, 0.3, w + 0.8, 0, stt); stone.box(0, y + 0.8 + h / 2, z, w, h, w, 0, stt); stone.box(0, y + 0.8 + h + 0.15, z, w + 0.5, 0.3, w + 0.5, 0, stt); }
   const put = (geo, x, y, z) => { geo.translate(x, y, z); X.marble.push(geo); };
   { // Queen Victoria standing beside a draped chair (NHLE 1189442): one square plinth with a baluster at each corner
-    const z = -QC, y = court[0] - y0; plinth(z, 1.7, 2.3, y); for (const [sx, s2] of cs) put(lathe([[0, 0], [0.24, 0], [0.3, 0.3], [0.24, 0.8], [0.16, 1.1], [0.26, 1.4], [0, 1.45]], 10), sx * 1.3, y + 0.95, z + s2 * 1.3);
-    const t = y + 2.8; put(lathe([[0, 0], [0.85, 0], [0.66, 0.6], [0.42, 1.25], [0.32, 1.6], [0.34, 1.95], [0.14, 2.15], [0, 2.18]], 14), 0.25, t, z); put(new T.SphereGeometry(0.2, 12, 8), 0.25, t + 2.36, z); put(new T.CylinderGeometry(0.15, 0.13, 0.14, 10), 0.25, t + 2.58, z); put(new T.BoxGeometry(0.8, 1.7, 0.8), -0.75, t + 0.85, z + 0.1);
+    const q = buildQueen(); q.position.set(0, court[0] - y0 + 0.1, -QC); q.rotation.y = Math.PI; g.add(q); // facing the gate; the plinth is centred on the listed grid reference (NHLE 1189442)
   }
   { // Thomas Holloway standing, Jane Holloway seated; plinth with a muse at each corner (NHLE 1028947)
     const z = QC, y = court[1] - y0; plinth(z, 2.0, 3.0, y); for (const [sx, s2] of cs) put(lathe([[0, 0], [0.42, 0], [0.36, 0.5], [0.24, 0.85], [0.14, 0.95], [0.16, 1.1], [0, 1.25]], 10), sx * 1.85, y + 0.8, z + s2 * 1.85);
@@ -486,7 +499,7 @@ export function buildFounders(data, terrain) {
 
   // ================= assemble
   const add = (geo, m, name, cast = true) => { const mesh = new T.Mesh(geo, m); mesh.name = 'founders:' + name; mesh.castShadow = cast; mesh.receiveShadow = true; g.add(mesh); return mesh; };
-  add(brick.geometry(), M.brick, 'brick'); add(stone.geometry(), M.stone, 'stone'); add(roof.geometry(), M.roof, 'roof'); add(dark.geometry(), M.dark, 'openings', false); add(mergeStd(archways), M.dark, 'archways', false); add(mergeStd(glazed), M.glass, 'cloister glass', false);
+  add(brick.geometry(), M.brick, 'brick'); add(stone.geometry(), M.stone, 'stone'); add(roof.geometry(), M.roof, 'roof'); add(dark.geometry(), M.dark, 'openings', false); if (archways.length) add(mergeStd(archways), M.dark, 'archways', false); add(floor.geometry(), MT.std('f:flags', { tex: MT.slabs('passage', { base: '#8f887a', tile: 2.4, slab: 0.6, size: 256 }), rough: 0.92, envI: 0.2 }), 'passage floor', false); add(mergeStd(glazed), M.glass, 'cloister glass', false);
   for (const [l, m, n] of [[X.brick, M.brick, 'curved-brick'], [X.stone, M.stone, 'curved-stone'], [X.roof, M.roof, 'cones-domes'], [X.lead, M.lead, 'lead'], [X.gold, M.gold, 'vanes'], [X.marble, M.marble, 'statues']]) if (l.length) add(mergeStd(l), m, n);
   // windows that would be below the ground on the high side are left out
   for (const k of ['ground', 'main', 'arch', 'top', 'small']) K[k].list = K[k].list.filter(o => o.y > 3.4 || lvl(o.x + Math.sin(o.ry) * 0.8, o.z + Math.cos(o.ry) * 0.8) < o.y - 0.75);
@@ -516,5 +529,5 @@ export function buildFounders(data, terrain) {
   const blockers = rects.map(rectToScene), outline = rectToScene([-HW - 2.5, HW + 2.5, -HL - 2.75, HL + 2.75]), quads = [-1, 1].map(sz => rectToScene([-qx, qx, sz * QC - Q / 2, sz * QC + Q / 2]));
   const features = { entrance: toScene(0, -HL - 4), clockTower: toScene(0, -HL + 6.5), northQuad: toScene(0, -QC), southQuad: toScene(0, QC), lanternTower: toScene(0, 0), chapel: toScene(21, 0), gallery: toScene(-21, 0), diningHall: toScene(0, 5), dragonTower: toScene(0, HL - 7), foundersSquareFront: toScene(HW + 2, 0), southFront: toScene(0, HL + 4) };
   g.updateMatrixWorld(true);
-  return { group: g, blockers, outline, quads, features, portals, planes, toScene, update, y0, court, H: D.wing, dims: D };
+  return { group: g, blockers, outline, quads, features, portals, planes, flights, lamps: lamps.map(([x, y, z]) => { const p = toScene(x, z); return [p[0], y0 + y, p[1]]; }), queen: (([x, z]) => [x, court[0], z, dirOut(0, -1)])(toScene(0, -QC)), toScene, update, y0, court, H: D.wing, dims: D };
 }
