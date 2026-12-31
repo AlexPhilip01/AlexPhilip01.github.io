@@ -8,27 +8,27 @@ Measured on the owner's MacBook in Chrome (the machine used for every earlier ph
 
 ## Time to draw one picture, milliseconds
 
-Both versions were loaded in the same way and timed one after the other. The Mac was in its slow state (about half its usual clock, as in Phase 5D), so compare the two columns with each other and not with earlier reports.
+Phase 5D (`dc008d0`) → Phase 5E (`daf7534`), each on a fresh page, in the same way, one after the other; the faster of two rounds. The Mac was in its slow state (about half its usual clock, as in Phase 5D), so compare the two numbers with each other and not with earlier reports.
 
-| View, Full effects, day | 5D | 5E |
-|---|---|---|
-| Main gate | 18.7 | 20.0 |
-| Founder's Square | 29.9 | 30.1 |
-| Founder's Building | 32.2 | 31.5 |
-| Library | 30.6 | 30.2 |
-| Woodland | 33.3 | 34.4 |
-| Pond | 29.5 | 36.7 |
-| Driving | 21.3 | 20.7 |
-| Sports | 27.3 | 26.1 |
-| Overview | 29.8 | 28.6 |
+| View | Full, day | Full, night | Light, day | Off, day |
+|---|---|---|---|---|
+| Main gate | 18.7 → 19 | 24.8 → 24.1 | 21.1 → 24.2 | 24.4 → 24.8 |
+| Founder's Square | 24.7 → 22.2 | 28.1 → 29 | 23.7 → 23.1 | 22.5 → 23 |
+| Founder's Building | 29.2 → 31 | 30.6 → 31.1 | 23.6 → 26.1 | 25.2 → 25.5 |
+| Library | 27.9 → 28.9 | 29 → 29.7 | 24.5 → 23.8 | 22.9 → 23.4 |
+| Woodland | 30.3 → 30.4 | 29.9 → 30.5 | 27.5 → 27.8 | 25 → 24.6 |
+| Pond | 33.3 → 32.5 | 33.6 → 34.5 | 30.5 → 30.6 | 26.6 → 26.9 |
+| Driving | 20.9 → 21.1 | 20.3 → 21 | 20.3 → 18.3 | 20.1 → 20.1 |
+| Sports | 25.5 → 26.1 | 26.1 → 25.9 | 26.2 → 26.1 | 25.7 → 26.3 |
+| Overview | 22.2 → 24.2 | 29.6 → 29.3 | 28.4 → 28.4 | 29.7 → 30.1 |
 
-At night the nine views took 0 to 9% less time than in 5D, the pond included (38.0 and 37.1). In 5D the pond's own two rounds gave 29.5 and 38.4, so its difference by day is within what the Mac varies by itself. With Light and Off the two versions lie on either side of each other. **There is no measurable difference in drawing time.**
+On average 5E takes 1% longer with Full effects by day, 1% by night, 1% with Light and 1% with Off. Single views differ by up to 15% either way, which is as much as two rounds of the same version differ. **The change is about 1 to 2%, near the limit of what this method can show.**
 
-Two earlier runs showed 5E 2 to 40% slower. They compared unlike scenes: 5D's traffic was moving and 5E's stood where it starts, because no frames ran. They are not used.
+Three earlier comparisons were thrown away. Two set moving traffic against traffic that stood still, and in one the page's program had been started twice, which broke the ground's shader.
 
 ## Draw calls
 
-In one identical view and moment: 802 in 5D, 807 in 5E. In the timed views 5E draws 5 to 8 more; some views show about 200 more because a reflection pass fell into the counted frame.
+In one identical view and moment: 802 in 5D, 807 in 5E. In the timed views the highest count is up to 200 above 5D in five views; runs of the same version differ by as much, depending on whether a reflection falls into a frame that also redraws the shadows.
 
 ## New work per frame
 
