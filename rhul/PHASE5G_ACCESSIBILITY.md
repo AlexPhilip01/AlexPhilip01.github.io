@@ -10,7 +10,7 @@
 | Controls without a name | 0 | 0 |
 | Text below the contrast of WCAG AA, judged over the worst possible scene behind the glass | 2 places: distances on orange buttons (3.96), two marks in the map's legend (4.17) | 0 |
 | Text under 12 px | The key caps in hints | 0 |
-| Panels over each other, or controls covered | 23 and 26, all in windows under 1,061 px | 0, but for one bar 15 px over the edge of a driving pad on a phone held sideways, corrected afterwards |
+| Panels over each other, or controls covered | 23 and 26, all in windows under 1,061 px | 0 |
 
 ## What was wrong on small windows
 
