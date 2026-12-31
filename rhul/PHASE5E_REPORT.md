@@ -2,7 +2,7 @@
 
 31 December 2026. Branch `rhul-phase5e-visual-audio-ui`. Not merged; `main` is untouched.
 
-**Preview:** @@PREVIEW@@
+**Preview:** https://raw.githack.com/AlexPhilip01/AlexPhilip01.github.io/37177dcc71166c3a7cd586601e8b259b49e863a8/rhul.html (commit `37177dc`; the only later commit adds this line)
 
 ## Where it starts
 
