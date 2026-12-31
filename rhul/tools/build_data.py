@@ -943,8 +943,11 @@ _sw = [LineString(r) for r in RN.side_runs()]
 def by_kerb(p):   # Phase 5F: a bollard that stands in the middle of a footway is set back to the kerb it lines
     q = min(_sw, key=lambda l: l.distance(Point(p)), default=None)
     if q is None or q.distance(Point(p)) > .7 and at(to_road, p) > .3: return p
-    best = min(([round(p[0] + math.cos(k * math.pi / 12) * r, 1), round(p[1] + math.sin(k * math.pi / 12) * r, 1)] for r in np.arange(0, 2.3, .1) for k in range(24)), key=lambda v: abs(at(to_road, v) - .55) * 3 + math.dist(v, p) + (5 if q.distance(Point(v)) < .45 else 0))
+    best = min(([round(p[0] + math.cos(k * math.pi / 12) * r, 1), round(p[1] + math.sin(k * math.pi / 12) * r, 1)] for r in np.arange(0, 2.3, .1) for k in range(24)), key=lambda v: abs(at(to_road, v) - .55) * 3 + math.dist(v, p) + (5 if min(l.distance(Point(v)) for l in _sw) < .47 else 0))
     return best
+for t_ in trees:   # a trunk does not stand in the middle of a footway
+    l = min(_sw, key=lambda l: l.distance(Point(t_[:2])))
+    if l.distance(Point(t_[:2])) < .45: t_[0], t_[1] = min(([round(t_[0] + math.cos(k * math.pi / 8) * r, 1), round(t_[1] + math.sin(k * math.pi / 8) * r, 1)] for r in np.arange(.3, 3, .2) for k in range(16)), key=lambda v: math.dist(v, t_[:2]) + (0 if min(q.distance(Point(v)) for q in _sw) > 1 and at(to_road, v) > .8 else 9))
 def LS(p): return [[round(a, 1), round(b, 1)] for a, b in LineString(p).simplify(0.25).coords]
 furn = dict(
     lamps=[p for p in map(off_path, pts2(F['lamps'])) if 0.5 < at(to_road, p) and at(to_way, p) < 6 and not in_solid(*p)],
@@ -996,6 +999,25 @@ campus = dict(
     founders=dict(FOUNDERS, square=SQUARE), outline=outline, buildings=buildings_out, trees=trees, routes=routes, furniture=furn, ponds=M26['ponds'], access=access, alignment=dict(check=ALIGN['check'], control_points=len(ALIGN['control_points']), about=ALIGN['about']), sources=dict(map=M26['source'], method=M26['method'], road_links=[dict(name=r['name'], width_m=r['w'], width='estimated', basis=r['basis']) for r in M26['roads'] + M26.get('surveyed_roads', [])]),
     places=places, road_register=road_register, roads=roads, paths=paths, sidewalks=RN.side_runs(lambda x, z: len(walls_ix.query(Point(x, z), predicate='within')) > 0), road_edges=road_edges, extras=extras)
 FS.paint(cls, fill); furn['lamps'] = [q for q in furn['lamps'] if math.dist(q[:2], (-94.0, -58.7)) > 1]   # Phase 5C: the square as mapped and photographed; no lamp stands in the middle of it
+# Phase 5F: posts stand behind the kerb. The kerb is a smooth line through the cells of the road, so a post that is clear of the cells can still be on the wrong side of it
+_kerb = [(a, b) for l in road_edges for a, b in zip(l, l[1:])]
+def kerb_side(p):   # distance to the kerb, negative on the carriageway
+    best = (9, 1)
+    for a, b in _kerb:
+        if abs(a[0] - p[0]) > 12 or abs(a[1] - p[1]) > 12: continue
+        dx, dz = b[0] - a[0], b[1] - a[1]; l = dx * dx + dz * dz or 1e-9; t = max(0, min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / l)); d = math.hypot(a[0] + dx * t - p[0], a[1] + dz * t - p[1])
+        if d < best[0]: best = (d, 1 if (p[0] - a[0]) * dz >= (p[1] - a[1]) * dx else -1)
+    return best[0] * best[1]
+for k_ in ('bollards', 'lamps'):
+    n_, keep = 0, []
+    for p in furn[k_]:
+        if kerb_side(p) < .3:
+            c_ = [[round(p[0] + math.cos(q * math.pi / 12) * r, 2), round(p[1] + math.sin(q * math.pi / 12) * r, 2)] for r in np.arange(.1, 3, .1) for q in range(24)]
+            c_ = [v for v in sorted(c_, key=lambda v: math.dist(v, p[:2])) if .35 <= kerb_side(v) and not in_solid(*v) and min((l.distance(Point(v)) for l in _sw), default=9) > .4]; n_ += 1
+            if not c_: print('  no room behind the kerb for', k_, p); continue
+            p = [*c_[0], *p[2:]]
+        keep.append(p)
+    print(k_, 'moved behind the kerb:', n_); furn[k_] = keep
 os.makedirs(OUT, exist_ok=True)
 json.dump(campus, open(os.path.join(OUT, 'campus.json'), 'w'), separators=(',', ':'))
 cv2.imwrite(os.path.join(OUT, 'landcover.png'), cls)

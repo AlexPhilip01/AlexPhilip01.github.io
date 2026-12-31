@@ -5613,11 +5613,11 @@ null,
 -170.1
 ],
 "by": "path",
-"m": 1.4,
+"m": 1.3,
 "paved": 0.67,
 "to": [
--19.0,
--169.2
+-18.8,
+-169.4
 ],
 "building": "mccrea",
 "m_gate": 293,
@@ -6735,17 +6735,17 @@ null,
 -25.2
 ],
 "by": "path",
-"m": 0.3,
+"m": 0.0,
 "paved": 1.0,
 "to": [
 189.9,
--25.5
+-25.2
 ],
 "building": "hub",
 "m_gate": 591,
 "road_m": 7,
 "steps": true,
-"m_no_steps": 621
+"m_no_steps": null
 },
 {
 "name": "The Hub, South entrance",

@@ -140,10 +140,15 @@ def wander(x, z, out=None, reach=45):   # a way on foot from a door to the neare
     return None
 SHUTAT = lambda i, t: any(abs(v - EL[int(i)].project(t)) < 1 for v in SHUT.get(int(i), ()))
 dests = []
+def landing(i, pt):   # steps whose end by the wall is also reached by a way without steps
+    e = edges[i]
+    if e['kind'] != 'steps': return False
+    w = min((Polygon(b['o']).buffer(0) for b in C['buildings']), key=lambda g: g.distance(pt)); n = min((e['a'], e['b']), key=lambda k: w.distance(Point(nodes[k])))
+    o = e['a'] if n == e['b'] else e['b']; return any(q['kind'] != 'steps' and o not in (q['a'], q['b']) and EL[k].distance(Point(nodes[n])) < .5 for k, q in enumerate(edges))
 def attach(name, x, z, kind, reach=30, need=.0):   # join a destination to the nearest point of the network that can be walked to in a straight line
     pt = Point(x, z); best = None
     for i in et.query(pt.buffer(reach)):
-        t = EL[int(i)].interpolate(EL[int(i)].project(pt)); d = t.distance(pt); score = d * (1 if paved((x, z), (t.x, t.y)) > .7 else 1.8) + (1.2 if edges[int(i)]['kind'] == 'steps' else 0)   # not half way up a flight of steps, where the top or the foot of it is as near
+        t = EL[int(i)].interpolate(EL[int(i)].project(pt)); d = t.distance(pt); score = d * (1 if paved((x, z), (t.x, t.y)) > .7 else 1.8) + (1.2 if landing(int(i), pt) else 0)   # not half way up a flight of steps whose landing at the door has a ramp too
         if (best is None or score < best[0]) and not SHUTAT(i, t) and not [c for c in crossing(LineString([pt, t])) if d > .5 and not (c[0] == 'building B25' and 'gate' in name) and not (kind == 'place' and c[0].startswith('building'))]: best = (score, d, 'p', int(i), (t.x, t.y))
     for i in rt.query(pt.buffer(reach)):
         t = RL[int(i)].interpolate(RL[int(i)].project(pt)); d = t.distance(pt); score = d * (1.1 if paved((x, z), (t.x, t.y)) > .7 else 2)

@@ -388,5 +388,15 @@ cv2.imwrite(os.path.join(HERE, '../data/landcover.png'), LC)
 import founders_square as FS; FS.apply(out, DTM, DSM, X0, Z0, C)   # Phase 5C
 import junction as JN
 out['junction'] = JN.export()
+# Phase 5F: planting beds, placed from photographs, give way to the footways beside the roads
+from shapely.geometry import Polygon as _Pg, LineString as _LS
+from shapely.ops import unary_union as _uu
+_foot = _uu([_LS(l).buffer(.9) for l in C.get('sidewalks', [])]); _beds = []
+for b in out['beds']:
+    g = _Pg(b['p']).buffer(0)
+    if not g.intersects(_foot): _beds.append(b); continue
+    for q in getattr(g.difference(_foot).buffer(-.15).buffer(.15, join_style=2), 'geoms', None) or [g.difference(_foot).buffer(-.15).buffer(.15, join_style=2)]:
+        if q.area > .8: _beds.append(dict(b, p=[[round(x, 1), round(z, 1)] for x, z in list(q.exterior.coords)[:-1]]))
+print('beds', len(out['beds']), '->', len(_beds)); out['beds'] = _beds
 json.dump(out, open(os.path.join(HERE, '../data/environment.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
 print({k: len(v) for k, v in out.items() if hasattr(v, '__len__')}); print({k: len(v) for k, v in F.items()}, 'wall heights', sorted({w['h'] for w in out['walls']}), 'hedge', [h['h'] for h in out['hedges']])
