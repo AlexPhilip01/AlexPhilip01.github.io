@@ -128,6 +128,7 @@ function chimneyParts(h, big = false) {
   return { brick: br.geometry(), stone: mergeStd([st.geometry(), cap]), pots: po.geometry() };
 }
 function mergeStd(list) { const s = new Soup(); const g = list.map(x => x.index ? x.toNonIndexed() : x); const out = new T.BufferGeometry(); let n = 0; g.forEach(x => n += x.attributes.position.count); const p = new Float32Array(n * 3), nn = new Float32Array(n * 3), u = new Float32Array(n * 2); let o = 0; g.forEach(x => { p.set(x.attributes.position.array, o * 3); nn.set(x.attributes.normal.array, o * 3); if (x.attributes.uv) u.set(x.attributes.uv.array, o * 2); o += x.attributes.position.count; }); out.setAttribute('position', new T.BufferAttribute(p, 3)); out.setAttribute('normal', new T.BufferAttribute(nn, 3)); out.setAttribute('uv', new T.BufferAttribute(u, 2)); out.computeBoundingSphere(); return out; }
+function balusterFar() { return lathe([[0.11, 0], [0.065, 0.22], [0.12, 0.42], [0.09, 0.7]], 4); }
 function balusterGeo() { return lathe([[0, 0], [0.11, 0], [0.11, 0.08], [0.07, 0.12], [0.06, 0.22], [0.12, 0.42], [0.06, 0.6], [0.08, 0.66], [0.12, 0.7], [0, 0.7]], 6); }
 function urnGeo() { return lathe([[0, 0], [0.22, 0], [0.22, 0.1], [0.12, 0.18], [0.3, 0.45], [0.28, 0.65], [0.16, 0.75], [0.2, 0.8], [0.06, 0.95], [0.08, 1.05], [0, 1.15]], 10); }
 function finialGeo(h = 2.2) { return lathe([[0, 0], [0.18, 0], [0.18, 0.15], [0.09, 0.3], [0.2, 0.55], [0.08, 0.8], [0.05, h * 0.75], [0.12, h * 0.8], [0.02, h]], 8); }
@@ -505,7 +506,11 @@ export function buildFounders(data, terrain) {
   // small repeated parts are only drawn when the camera is near enough to see them
   const centre = new T.Vector3(...[F.centre[0], y0, F.centre[1]]), fine = [], mid_ = [];
   for (const o of g.children) if (o.isInstancedMesh) { if (/baluster|finial|bullseye2|:paint|pilaster|urn/.test(o.name)) fine.push(o); else if (/column|lucarne/.test(o.name)) mid_.push(o); }
-  const update = cam => { const d = Math.hypot(cam.x - centre.x, cam.z - centre.z); for (const o of fine) o.visible = d < 330; for (const o of mid_) o.visible = d < 620; };
+  // the balusters: thousands of small turned posts. Those more than 75 m from the eye are drawn with a tenth of the triangles; at that distance one is about four pixels wide
+  const bal = g.children.find(o => o.isInstancedMesh && /baluster/.test(o.name)), far_ = bal && new T.InstancedMesh(balusterFar(), bal.material, bal.count), balM = bal && bal.instanceMatrix.array.slice(), balP = new T.Vector3(1e9, 0, 0);
+  if (bal) { far_.name = bal.name + ':far'; far_.castShadow = false; far_.receiveShadow = true; far_.frustumCulled = false; far_.count = 0; far_.userData = bal.userData; g.add(far_); fine.push(far_); }
+  const sortBal = cam => { if (balP.distanceToSquared(cam) < 25) return; balP.copy(cam); g.updateMatrixWorld(); const q = g.worldToLocal(balP.clone()), A = bal.instanceMatrix.array, B = far_.instanceMatrix.array, n = balM.length / 16; let a = 0, b = 0; for (let i = 0; i < n; i++) { const o = i * 16, dx = balM[o + 12] - q.x, dy = balM[o + 13] - q.y, dz = balM[o + 14] - q.z, near = dx * dx + dy * dy + dz * dz < 5625, D = near ? A : B, t = (near ? a++ : b++) * 16; for (let k = 0; k < 16; k++) D[t + k] = balM[o + k]; } bal.count = a; far_.count = b; bal.instanceMatrix.needsUpdate = far_.instanceMatrix.needsUpdate = true; };
+  const update = cam => { if (bal) sortBal(cam); const d = Math.hypot(cam.x - centre.x, cam.z - centre.z); for (const o of fine) o.visible = d < 330; for (const o of mid_) o.visible = d < 620; };
 
   // courtyard ground: grass quarters, pale paths with red bands and a circle round each statue (as photographed)
   const quadGround = new T.Group(); quadGround.name = 'founders:courtyards'; g.add(quadGround);
