@@ -3629,10 +3629,10 @@
 "role": "Block entrance",
 "confidence": "low",
 "evidence": "AccessAble guide: Highfield Court (photographs; door under a brown canopy below a glazed stair)",
-"x": -391.1,
-"z": -64.85,
-"nx": -0.4064,
-"nz": -0.9137,
+"x": -394.5,
+"z": -64.9,
+"nx": -0.4807,
+"nz": -0.8769,
 "look": {
 "leaves": 1,
 "w": 0.95,
@@ -3649,15 +3649,15 @@
 "mapped": false,
 "floor": 0,
 "edge": [
-17.84,
-17.84
+15.4,
+15.4
 ],
 "path": {
-"m": 8.3,
+"m": 6.6,
 "kind": "road",
 "to": [
--395.88,
--73.56
+-398.54,
+-72.05
 ],
 "clear": true
 },
@@ -4553,12 +4553,12 @@
 "confidence": "low",
 "evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
 "status": "Position inferred",
-"x": -393.16,
-"z": -63.94,
-"nx": -0.4064,
-"nz": -0.9137,
+"x": -392.75,
+"z": -65.86,
+"nx": -0.4807,
+"nz": -0.8769,
 "door": 97,
-"y": 2.8,
+"y": 2.4,
 "wall": 0,
 "over_window": false
 },
@@ -5021,8 +5021,8 @@
 "confidence": "low",
 "evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
 "status": "Position inferred",
-"x": 198.66,
-"z": -204.51,
+"x": 199,
+"z": -204.4,
 "nx": -1.0,
 "nz": -0.0,
 "door": 21,
@@ -5545,13 +5545,13 @@
 "confidence": "low",
 "evidence": "No photograph of a name sign was found. A standard campus board is used, and its place is a judgement",
 "status": "Position inferred",
-"x": -187.65,
-"z": -255.11,
+"x": -187.66,
+"z": -255.22,
 "nx": -0.998,
 "nz": 0.0628,
 "door": 40,
 "y": 2.4,
-"wall": 0.06,
+"wall": 0.05,
 "over_window": false
 },
 {

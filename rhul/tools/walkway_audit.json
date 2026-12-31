@@ -7528,35 +7528,21 @@ null,
 "name": "Highfield Court, Block entrance",
 "kind": "door",
 "at": [
--391.7,
+-395.2,
 -66.2
-],
-"line": [
-[
--391.7,
--66.2
-],
-[
--391.7,
--66.7
-],
-[
--397.3,
--72.8
-]
 ],
 "by": "road",
-"m": 8.8,
+"m": 6.7,
 "paved": 1.0,
 "to": [
--397.3,
--72.8
+-398.5,
+-72.0
 ],
 "building": "B56",
-"m_gate": 279,
-"road_m": 184,
+"m_gate": 278,
+"road_m": 185,
 "steps": true,
-"m_no_steps": 492
+"m_no_steps": 491
 },
 {
 "name": "Highfield Court, Block entrance",

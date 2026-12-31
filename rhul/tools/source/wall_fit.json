@@ -1,757 +1,757 @@
 {
 "doors": {
-"B14-2|Accessible entrance|-300": 0.35,
+"davison|Rear entrance|-27": 0,
+"windsor|Main entrance|-84": 0,
+"windsor|Main entrance, second doors|-78": 0,
+"shilling|Main entrance|199": 0,
+"bedford|Main entrance|72": 0,
+"bedford|Second entrance|67": 0,
+"bourne|Main entrance|87": 0,
+"bourne|East entrance|159": 0,
+"mccrea|Right wing entrance|-19": 0,
+"mccrea|Left wing entrance|-13": 0,
+"moore|Main entrance|-36": 0,
+"moore-annexe|Main entrance|-56": 0,
+"computer-centre|Main entrance|-76": 0,
+"tolansky|Front main entrance|75": 0,
+"tolansky|Rear entrance|48": 0,
+"tolansky|Side entrance|82": 0,
+"wilson|Front right entrance|79": 0,
+"wolfson|Main entrance|181": 0,
+"wolfson|Staircase door|166": 0,
+"queens|Main entrance|199": 0,
+"queens|Rear entrance|232": 0,
+"international|Main entrance|31": 0,
+"john-bowyer|Main entrance|207": 0,
+"munro-fox-lab|Main entrance|147": 0,
+"boilerhouse|Main entrance|-5": 0,
+"boilerhouse-2|Café entrance|-5": 0,
+"williams|Left entrance|-96": 0,
+"williams|Main entrance|-82": -0.01,
+"theatre|Caryl Churchill Theatre entrance|159": 0,
+"theatre|Katharine Worth Building entrance|137": 0,
+"sports|Main entrance|372": 0,
+"george-eliot-main|Main entrance and reception|-184": 0,
+"george-eliot-main|Side door beside the main entrance|-186": 0,
+"george-eliot-main|Rear doors to the garden|-169": 0,
+"george-eliot-main|Block E, doors E1 and E2|-163": 0,
+"george-eliot-15|Block F, front doors|-153": 0,
+"harvest-2|Block B, front doors|-209": 0,
+"harvest-3|Block C, front doors|-208": 0,
+"george-eliot-12|Block G, front doors|-188": 0,
+"george-eliot-7|Block J, front doors|-177": 0,
+"george-eliot-2|Block K, front doors|-169": 0,
+"george-eliot-6|Block L, front doors|-161": 0,
+"george-eliot-9|Block M, front doors|-164": 0,
+"george-eliot-13|Block N, front doors|-149": 0,
+"george-eliot-14|Block P, front doors|-131": 0,
+"george-eliot-8|Block T, front doors|-92": 0,
+"george-eliot-4|Block U, front doors|-91": 0,
+"george-eliot-1|Block V, front doors|-56": 0,
+"harvest-1|Block A, front doors|-210": 0,
+"george-eliot-10|Block H, front doors|-190": 0,
+"george-eliot-11|Block Q, front doors|-137": 0,
+"george-eliot-3|Block R, front doors|-136": -0.01,
+"george-eliot-5|Block S, front doors|-104": 0,
+"service-2|Service door|168": 0,
+"service-4|Store doors|181": 0,
+"hub|Main entrance|218": 0,
+"hub|North entrance|190": 0,
+"hub|South entrance|216": 0,
+"hub-south|Main entrance|160": 0,
 "B28|Main entrance|-48": 0.92,
-"B35|Main entrance|-223": 0,
+"union|Main entrance|87": 0,
+"union|Second entrance|102": 0,
+"packhorse|Front entrance|42": 0,
+"B64|Staircase entrance|234": 0,
+"B64|Staircase entrance|206": 0,
+"B64|Staircase entrance|179": 0.21,
+"B64|End entrance|247": 0.32,
+"B66|Staircase entrance|203": 0,
+"B66|Staircase entrance|270": 0,
+"B66|Staircase entrance|175": 0.01,
+"B66|Staircase entrance|239": 0.01,
+"reid-2|Block entrance|220": 0,
+"reid-2|Block entrance|237": 0,
+"reid-2|Block entrance|253": 0,
+"reid-1|Block entrance|287": 0,
+"reid-3|Block entrance|287": 0,
+"butler|Block entrance|266": 0,
+"butler|Block entrance|284": 0,
+"butler|Block entrance|228": 0,
+"tuke|Block entrance|249": 0,
+"tuke|Block entrance|281": 0,
+"williamson|Block entrance|191": 0,
+"runnymede-4|Flat entrance|312": 0,
+"runnymede-4|Flat entrance|319": 0,
+"runnymede-5|Flat entrance|339": 0,
+"runnymede-5|Flat entrance|331": 0,
+"runnymede-6|Flat entrance|279": 0,
+"runnymede-6|Flat entrance|296": 0,
+"runnymede-7|Flat entrance|316": 0,
+"runnymede-7|Flat entrance|301": 0,
+"runnymede-1|Main entrance|324": 0,
+"runnymede-2|Main entrance|319": 0,
+"runnymede-3|Main entrance|320": 0,
+"runnymede-8|Main entrance|325": 0,
+"B47|Block entrance|-373": 0,
+"B56|Block entrance|-394": 0,
+"B41-7|Block entrance|-420": 0,
 "B40|House entrance|-432": 0,
+"B41|House entrance|-462": 0,
+"B42|House entrance|-407": 0,
+"B46|House entrance|-401": 0,
 "B41-2|House entrance|-469": 0,
 "B41-3|House entrance|-449": 0,
 "B41-4|House entrance|-453": 0,
 "B41-5|House entrance|-433": 0,
 "B41-6|House entrance|-439": 0,
-"B41-7|Block entrance|-420": 0,
-"B41|House entrance|-462": 0,
-"B42|House entrance|-407": 0,
-"B46|House entrance|-401": 0,
-"B47|Block entrance|-373": 0,
-"B56|Block entrance|-391": 0,
-"B64|End entrance|247": 0.32,
-"B64|Staircase entrance|179": 0.21,
-"B64|Staircase entrance|206": 0,
-"B64|Staircase entrance|234": 0,
-"B66|Staircase entrance|175": 0.01,
-"B66|Staircase entrance|203": 0,
-"B66|Staircase entrance|239": 0.01,
-"B66|Staircase entrance|270": 0,
-"arts-annexe|Entrance|-39": 0,
-"arts-annexe|Second entrance|-32": 0,
+"B14-2|Accessible entrance|-300": 0.35,
+"B35|Main entrance|-223": 0,
+"horton|Main entrance|27": 0,
 "arts|Entrance|-4": 0,
 "arts|Second entrance|-24": 0,
-"bedford|Main entrance|72": 0,
-"bedford|Second entrance|67": 0,
-"boilerhouse-2|Caf\u00e9 entrance|-5": 0,
-"boilerhouse|Main entrance|-5": 0,
-"bourne|East entrance|159": 0,
-"bourne|Main entrance|87": 0,
-"butler|Block entrance|228": 0,
-"butler|Block entrance|266": 0,
-"butler|Block entrance|284": 0,
-"computer-centre|Main entrance|-76": 0,
-"davison|Rear entrance|-27": 0,
-"estates|Entrance|224": 0,
-"george-eliot-10|Block H, front doors|-190": 0,
-"george-eliot-11|Block Q, front doors|-137": 0,
-"george-eliot-12|Block G, front doors|-188": 0,
-"george-eliot-13|Block N, front doors|-149": 0,
-"george-eliot-14|Block P, front doors|-131": 0,
-"george-eliot-15|Block F, front doors|-153": 0,
-"george-eliot-1|Block V, front doors|-56": 0,
-"george-eliot-2|Block K, front doors|-169": 0,
-"george-eliot-3|Block R, front doors|-136": -0.01,
-"george-eliot-4|Block U, front doors|-91": 0,
-"george-eliot-5|Block S, front doors|-104": 0,
-"george-eliot-6|Block L, front doors|-161": 0,
-"george-eliot-7|Block J, front doors|-177": 0,
-"george-eliot-8|Block T, front doors|-92": 0,
-"george-eliot-9|Block M, front doors|-164": 0,
-"george-eliot-main|Block E, doors E1 and E2|-163": 0,
-"george-eliot-main|Main entrance and reception|-184": 0,
-"george-eliot-main|Rear doors to the garden|-169": 0,
-"george-eliot-main|Side door beside the main entrance|-186": 0,
-"harvest-1|Block A, front doors|-210": 0,
-"harvest-2|Block B, front doors|-209": 0,
-"harvest-3|Block C, front doors|-208": 0,
-"horton|Main entrance|27": 0,
-"hub-south|Main entrance|160": 0,
-"hub|Main entrance|218": 0,
-"hub|North entrance|190": 0,
-"hub|South entrance|216": 0,
-"international|Main entrance|31": 0,
-"john-bowyer|Main entrance|207": 0,
-"mccrea|Left wing entrance|-13": 0,
-"mccrea|Right wing entrance|-19": 0,
-"moore-annexe|Main entrance|-56": 0,
-"moore|Main entrance|-36": 0,
-"munro-fox-lab|Main entrance|147": 0,
-"packhorse|Front entrance|42": 0,
-"queens|Main entrance|198": 0,
-"queens|Rear entrance|232": 0,
-"reid-1|Block entrance|287": 0,
-"reid-2|Block entrance|220": 0,
-"reid-2|Block entrance|237": 0,
-"reid-2|Block entrance|253": 0,
-"reid-3|Block entrance|287": 0,
-"runnymede-1|Main entrance|324": 0,
-"runnymede-2|Main entrance|319": 0,
-"runnymede-3|Main entrance|320": 0,
-"runnymede-4|Flat entrance|312": 0,
-"runnymede-4|Flat entrance|319": 0,
-"runnymede-5|Flat entrance|331": 0,
-"runnymede-5|Flat entrance|339": 0,
-"runnymede-6|Flat entrance|279": 0,
-"runnymede-6|Flat entrance|296": 0,
-"runnymede-7|Flat entrance|301": 0,
-"runnymede-7|Flat entrance|316": 0,
-"runnymede-8|Main entrance|325": 0,
-"service-2|Service door|168": 0,
-"service-4|Store doors|181": 0,
-"shilling|Main entrance|199": 0,
-"sports|Main entrance|372": 0,
-"theatre|Caryl Churchill Theatre entrance|159": 0,
-"theatre|Katharine Worth Building entrance|137": 0,
-"tolansky|Front main entrance|75": 0,
-"tolansky|Rear entrance|48": 0,
-"tolansky|Side entrance|82": 0,
-"tuke|Block entrance|249": 0,
-"tuke|Block entrance|281": 0,
-"union|Main entrance|87": 0,
-"union|Second entrance|102": 0,
-"williamson|Block entrance|191": 0,
-"williams|Left entrance|-96": 0,
-"williams|Main entrance|-82": -0.01,
-"wilson|Front right entrance|79": 0,
-"windsor|Main entrance, second doors|-78": 0,
-"windsor|Main entrance|-84": 0,
-"wolfson|Main entrance|180": 0,
-"wolfson|Staircase door|166": 0
+"arts-annexe|Entrance|-39": 0,
+"arts-annexe|Second entrance|-32": 0,
+"estates|Entrance|224": 0
 },
 "signs": {
-"B14-2|Wetton's Terrace": {
-"bad": 0,
-"off": 0.35,
-"x": -306.67,
-"y": 2.4,
-"z": -134.96
-},
 "B14|Wetton's Annexe": {
-"bad": 0,
-"off": 0,
 "x": -327.8,
+"z": -172.4,
 "y": 2.8,
-"z": -172.4
+"off": 0,
+"bad": 0
 },
 "B15|Gardeners Lodge": {
-"bad": 0,
-"off": 0,
 "x": -151.64,
+"z": -171.76,
 "y": 1.75,
-"z": -171.76
+"off": 0,
+"bad": 0
 },
 "B28|Jane Holloway Hall": {
-"bad": 3,
-"off": 0,
 "x": -46.25,
+"z": 132.85,
 "y": 1.15,
-"z": 132.85
+"off": 0,
+"bad": 3
 },
 "B33|Nursery": {
-"bad": 0,
-"off": 0,
 "x": -375.25,
+"z": -208,
 "y": 1.75,
-"z": -208
-},
-"B35-2|Woodlands Cottage": {
-"bad": 0,
 "off": 0,
-"x": -198.26,
-"y": 1.75,
-"z": -208
+"bad": 0
 },
 "B35|Woodlands": {
-"bad": 0,
-"off": 0,
 "x": -224.97,
+"z": -190.34,
 "y": 3.8,
-"z": -190.34
+"off": 0,
+"bad": 0
 },
 "B37|Highfield Close": {
-"bad": 0,
-"off": 0,
 "x": -489.2,
+"z": -176.6,
 "y": 2.4,
-"z": -176.6
-},
-"B39-2|Highfield Close": {
-"bad": 0,
 "off": 0,
-"x": -513.35,
-"y": 2.4,
-"z": -147.95
+"bad": 0
 },
 "B39|Highfield Close": {
-"bad": 0,
-"off": 0,
 "x": -514.95,
+"z": -169.85,
 "y": 2.4,
-"z": -169.85
+"off": 0,
+"bad": 0
 },
 "B40|Penrose Court": {
-"bad": 2,
-"off": 0,
 "x": -430.61,
+"z": -160.35,
 "y": 1.5,
-"z": -160.35
-},
-"B41-2|Penrose Court": {
-"bad": 0,
 "off": 0,
-"x": -471.12,
-"y": 1.75,
-"z": -136.83
-},
-"B41-3|Penrose Court": {
-"bad": 0,
-"off": 0,
-"x": -450.56,
-"y": 1.75,
-"z": -132.97
-},
-"B41-4|Penrose Court": {
-"bad": 0,
-"off": 0,
-"x": -451.18,
-"y": 2,
-"z": -102.14
-},
-"B41-5|Penrose Court": {
-"bad": 0,
-"off": 0,
-"x": -430.25,
-"y": 1.75,
-"z": -101.6
-},
-"B41-6|Penrose Court": {
-"bad": 0,
-"off": 0,
-"x": -440.91,
-"y": 1.5,
-"z": -85.95
-},
-"B41-7|Highfield Court": {
-"bad": 0,
-"off": 0,
-"x": -421,
-"y": 1.75,
-"z": -57.74
+"bad": 2
 },
 "B41|Penrose Court": {
-"bad": 0,
-"off": 0,
 "x": -459.38,
+"z": -153.84,
 "y": 1.75,
-"z": -153.84
+"off": 0,
+"bad": 0
 },
 "B42|Penrose Court": {
-"bad": 0,
-"off": 0,
 "x": -405.92,
+"z": -136.7,
 "y": 2,
-"z": -136.7
+"off": 0,
+"bad": 0
 },
 "B43|Highfield Cottage": {
-"bad": 0,
-"off": 0,
 "x": -361.5,
+"z": -137.75,
 "y": 1.75,
-"z": -137.75
+"off": 0,
+"bad": 0
 },
 "B46|Penrose Court": {
-"bad": 0,
-"off": 0,
 "x": -402.81,
+"z": -118.61,
 "y": 2,
-"z": -118.61
+"off": 0,
+"bad": 0
 },
 "B47|Highfield Court": {
-"bad": 0,
-"off": 0,
 "x": -371.43,
+"z": -81.36,
 "y": 2.8,
-"z": -81.36
+"off": 0,
+"bad": 0
 },
 "B56|Highfield Court": {
-"bad": 0,
+"x": -392.75,
+"z": -65.86,
+"y": 2.4,
 "off": 0,
-"x": -393.16,
-"y": 2.8,
-"z": -63.94
+"bad": 0
 },
 "B57|Library Depository": {
-"bad": 0,
-"off": 0,
 "x": 363.55,
+"z": -27.8,
 "y": 1.75,
-"z": -27.8
+"off": 0,
+"bad": 0
 },
 "B64|Gowar Hall": {
-"bad": 0,
-"off": 0,
 "x": 236.1,
+"z": 173.77,
 "y": 1.75,
-"z": 173.77
+"off": 0,
+"bad": 0
 },
 "B66|Wedderburn Hall": {
-"bad": 0,
-"off": 0,
 "x": 200.54,
+"z": 191.34,
 "y": 3.2,
-"z": 191.34
-},
-"arts-annexe|Arts Annexe": {
-"bad": 0,
 "off": 0,
-"x": -37.17,
-"y": 1.75,
-"z": -147.1
-},
-"arts|Arts Building": {
-"bad": 0,
-"off": 0,
-"x": -6.4,
-"y": 2.4,
-"z": -124.14
-},
-"bedford|Bedford Building": {
-"bad": 0,
-"off": 0,
-"x": 75.76,
-"y": 1.75,
-"z": -155.29
-},
-"boilerhouse-2|Boilerhouse Cafe": {
-"bad": 12,
-"off": 0,
-"x": -3.17,
-"y": 1.75,
-"z": -282.73
+"bad": 0
 },
 "boilerhouse|Boilerhouse": {
-"bad": 0,
-"off": 0,
 "x": -3.16,
+"z": -270.56,
 "y": 3.2,
-"z": -270.56
-},
-"bourne-annexe|Bourne Annexe": {
-"bad": 0,
 "off": 0,
-"x": 125.6,
-"y": 1.75,
-"z": -126.6
-},
-"bourne|Bourne Building": {
-"bad": 0,
-"off": 0,
-"x": 87.3,
-"y": 1.75,
-"z": -179.2
-},
-"chestnuts|Chestnuts": {
-"bad": 0,
-"off": 0,
-"x": -1.2,
-"y": 1.75,
-"z": -377.05
-},
-"community-garden|Sutherland Lodge": {
-"bad": 0,
-"off": 0,
-"x": 121.25,
-"y": 1.75,
-"z": -406.25
-},
-"computer-centre|Computer Centre": {
-"bad": 31,
-"off": 0,
-"x": -75.77,
-"y": 1.75,
-"z": -180.4
-},
-"derbyshire|Derbyshire Building": {
-"bad": 0,
-"off": 0,
-"x": 156.4,
-"y": 1.75,
-"z": -73.16
-},
-"derbyshire|Electron Microscopy Unit": {
-"bad": 0,
-"off": 0,
-"x": 159.65,
-"y": 1.75,
-"z": -73
-},
-"estates|Estates": {
-"bad": 0,
-"off": 0,
-"x": 225.16,
-"y": 1.75,
-"z": -400.76
-},
-"futures|Futures Studio": {
-"bad": 0,
-"off": 0,
-"x": 145,
-"y": 1.75,
-"z": -367
-},
-"george-eliot-10|George Eliot, Block H": {
-"bad": 0,
-"off": 0,
-"x": -189.41,
-"y": 2.4,
-"z": -272.43
-},
-"george-eliot-11|George Eliot, Block Q": {
-"bad": 0,
-"off": 0,
-"x": -136.93,
-"y": 2.4,
-"z": -270.65
-},
-"george-eliot-12|George Eliot, Block G": {
-"bad": 0,
-"off": 0.06,
-"x": -187.65,
-"y": 2.4,
-"z": -255.11
-},
-"george-eliot-13|George Eliot, Block N": {
-"bad": 0,
-"off": 0.05,
-"x": -147.33,
-"y": 2.4,
-"z": -257.7
-},
-"george-eliot-14|George Eliot, Block P": {
-"bad": 0,
-"off": 0,
-"x": -129.44,
-"y": 2.8,
-"z": -244.16
-},
-"george-eliot-15|George Eliot, Block F": {
-"bad": 0,
-"off": 0.05,
-"x": -151.04,
-"y": 2.8,
-"z": -220.28
-},
-"george-eliot-1|George Eliot, Block V": {
-"bad": 0,
-"off": 0.05,
-"x": -58.2,
-"y": 2.4,
-"z": -342.76
-},
-"george-eliot-2|George Eliot, Block K": {
-"bad": 0,
-"off": 0.05,
-"x": -166.05,
-"y": 2.4,
-"z": -322.02
-},
-"george-eliot-3|George Eliot, Block R": {
-"bad": 0,
-"off": -0.01,
-"x": -135.05,
-"y": 2.4,
-"z": -315.08
-},
-"george-eliot-4|George Eliot, Block U": {
-"bad": 0,
-"off": 0.05,
-"x": -92.43,
-"y": 2.4,
-"z": -311.44
-},
-"george-eliot-5|George Eliot, Block S": {
-"bad": 0,
-"off": 0,
-"x": -102.07,
-"y": 2.4,
-"z": -309.94
-},
-"george-eliot-6|George Eliot, Block L": {
-"bad": 0,
-"off": 0.04,
-"x": -160.97,
-"y": 2.4,
-"z": -303.54
-},
-"george-eliot-7|George Eliot, Block J": {
-"bad": 0,
-"off": 0.05,
-"x": -177.65,
-"y": 2.4,
-"z": -314.15
-},
-"george-eliot-8|George Eliot, Block T": {
-"bad": 0,
-"off": 0,
-"x": -91.7,
-"y": 2.4,
-"z": -282.19
-},
-"george-eliot-9|George Eliot, Block M": {
-"bad": 0,
-"off": 0.05,
-"x": -165.49,
-"y": 2,
-"z": -285.05
-},
-"george-eliot-main|George Eliot Centre": {
-"bad": 0,
-"off": 0,
-"x": -186.8,
-"y": 1.75,
-"z": -238
-},
-"george-eliot-main|George Eliot, Block E": {
-"bad": 0,
-"off": 0,
-"x": -186.3,
-"y": 2.8,
-"z": -242.7
-},
-"greenhouses|Greenhouses": {
-"bad": 0,
-"off": 0,
-"x": 53.9,
-"y": 1.75,
-"z": -444.6
-},
-"gym|Gym": {
-"bad": 0,
-"off": 0,
-"x": 358,
-"y": 1.75,
-"z": 135.1
-},
-"harvest-1|George Eliot, Block A": {
-"bad": 0,
-"off": 0,
-"x": -209.87,
-"y": 2.4,
-"z": -291.18
-},
-"harvest-2|George Eliot, Block B": {
-"bad": 0,
-"off": 0,
-"x": -209.7,
-"y": 3.2,
-"z": -275.42
-},
-"harvest-3|George Eliot, Block C": {
-"bad": 0,
-"off": 0.05,
-"x": -206.22,
-"y": 3.2,
-"z": -244.83
-},
-"horton|Horton Building": {
-"bad": 0,
-"off": 0,
-"x": 29.51,
-"y": 1.75,
-"z": -191.95
-},
-"hub|The Hub": {
-"bad": 0,
-"off": 0,
-"x": 218.22,
-"y": 4.15,
-"z": -16
-},
-"john-bowyer|John Bowyer Building": {
-"bad": 0,
-"off": 0,
-"x": 209.05,
-"y": 2.4,
-"z": -134
-},
-"lamarr|Lamarr Lab": {
-"bad": 0,
-"off": 0,
-"x": 18.5,
-"y": 1.75,
-"z": -132.75
-},
-"mccrea|McCrea Building": {
-"bad": 0,
-"off": 0,
-"x": -17.07,
-"y": 2.4,
-"z": -169.98
+"bad": 0
 },
 "moore-annexe|Moore Annexe": {
-"bad": 0,
-"off": 0,
 "x": -54.61,
+"z": -239.25,
 "y": 1.75,
-"z": -239.25
-},
-"moore|Moore Building": {
-"bad": 8,
 "off": 0,
-"x": -33.07,
-"y": 2.4,
-"z": -196.32
-},
-"munro-fox-lab|Munro Fox Lab": {
-"bad": 0,
-"off": 0,
-"x": 147,
-"y": 1.75,
-"z": -217.97
-},
-"munro-fox|Munro Fox": {
-"bad": 0,
-"off": 0,
-"x": 106,
-"y": 1.75,
-"z": -210.5
-},
-"n01|Physics Department Workshop": {
-"bad": 0,
-"off": 0,
-"x": 67.31,
-"y": 1.75,
-"z": -279.19
-},
-"omnidrome|Omnidrome Research & Innovation Centre": {
-"bad": 0,
-"off": 0,
-"x": 252.38,
-"y": 1.75,
-"z": -382.38
-},
-"packhorse|The Packhorse": {
-"bad": 0,
-"off": 0,
-"x": 43.65,
-"y": 1.75,
-"z": -362.15
-},
-"queens|Queen's Building": {
-"bad": 0,
-"off": 0,
-"x": 198.66,
-"y": 1.75,
-"z": -204.51
-},
-"reid-1|Reid Hall, block 1": {
-"bad": 0,
-"off": 0,
-"x": 286.95,
-"y": 2,
-"z": -126.54
-},
-"reid-2|Reid Hall, block 3": {
-"bad": 0,
-"off": 0,
-"x": 219.42,
-"y": 1.75,
-"z": -88.85
-},
-"reid-3|Reid Hall, block 2": {
-"bad": 0,
-"off": 0,
-"x": 285.94,
-"y": 2.4,
-"z": -91.3
-},
-"runnymede-4|Runnymede 1": {
-"bad": 0,
-"off": 0,
-"x": 312.9,
-"y": 1.75,
-"z": 18.45
-},
-"runnymede-5|Runnymede 1": {
-"bad": 0,
-"off": 0,
-"x": 340.64,
-"y": 1.75,
-"z": -4.38
-},
-"runnymede-6|Runnymede 1": {
-"bad": 0,
-"off": 0,
-"x": 280.71,
-"y": 1.75,
-"z": 53.95
-},
-"runnymede-7|Runnymede 1": {
-"bad": 0,
-"off": 0,
-"x": 315.18,
-"y": 1.75,
-"z": 47.37
-},
-"service-3|Geochronology": {
-"bad": 0,
-"off": 0,
-"x": 153,
-"y": 2.8,
-"z": -240.25
-},
-"shilling|Shilling Building": {
-"bad": 0,
-"off": 0,
-"x": 203.13,
-"y": 1.75,
-"z": -127.9
-},
-"sports-3|Changing Rooms": {
-"bad": 0,
-"off": 0,
-"x": 372.25,
-"y": 1.75,
-"z": 111.75
-},
-"sports|Sports Centre": {
-"bad": 0,
-"off": 0,
-"x": 369.08,
-"y": 3.2,
-"z": 180.24
-},
-"theatre|Katharine Worth Building": {
-"bad": 0,
-"off": 0,
-"x": 136.85,
-"y": 1.75,
-"z": -449.25
-},
-"tolansky|Tolansky Lab": {
-"bad": 0,
-"off": 0,
-"x": 75.32,
-"y": 4.15,
-"z": -240.87
+"bad": 0
 },
 "williams|Williams Building": {
-"bad": 0,
-"off": 0,
 "x": -94.11,
+"z": -194.62,
 "y": 1.75,
-"z": -194.62
+"off": 0,
+"bad": 0
+},
+"moore|Moore Building": {
+"x": -33.07,
+"z": -196.32,
+"y": 2.4,
+"off": 0,
+"bad": 8
+},
+"computer-centre|Computer Centre": {
+"x": -75.77,
+"z": -180.4,
+"y": 1.75,
+"off": 0,
+"bad": 31
+},
+"mccrea|McCrea Building": {
+"x": -17.07,
+"z": -169.98,
+"y": 2.4,
+"off": 0,
+"bad": 0
+},
+"arts|Arts Building": {
+"x": -6.4,
+"z": -124.14,
+"y": 2.4,
+"off": 0,
+"bad": 0
+},
+"arts-annexe|Arts Annexe": {
+"x": -37.17,
+"z": -147.1,
+"y": 1.75,
+"off": 0,
+"bad": 0
+},
+"lamarr|Lamarr Lab": {
+"x": 18.5,
+"z": -132.75,
+"y": 1.75,
+"off": 0,
+"bad": 0
+},
+"horton|Horton Building": {
+"x": 29.51,
+"z": -191.95,
+"y": 1.75,
+"off": 0,
+"bad": 0
+},
+"tolansky|Tolansky Lab": {
+"x": 75.32,
+"z": -240.87,
+"y": 4.15,
+"off": 0,
+"bad": 0
 },
 "wilson|Wilson Lab": {
-"bad": 0,
-"off": 0,
 "x": 79,
+"z": -247.9,
 "y": 2.8,
-"z": -247.9
+"off": 0,
+"bad": 0
+},
+"munro-fox|Munro Fox": {
+"x": 106,
+"z": -210.5,
+"y": 1.75,
+"off": 0,
+"bad": 0
+},
+"munro-fox-lab|Munro Fox Lab": {
+"x": 147,
+"z": -217.97,
+"y": 1.75,
+"off": 0,
+"bad": 0
+},
+"bourne|Bourne Building": {
+"x": 87.3,
+"z": -179.2,
+"y": 1.75,
+"off": 0,
+"bad": 0
+},
+"bourne-annexe|Bourne Annexe": {
+"x": 125.6,
+"z": -126.6,
+"y": 1.75,
+"off": 0,
+"bad": 0
+},
+"bedford|Bedford Building": {
+"x": 75.76,
+"z": -155.29,
+"y": 1.75,
+"off": 0,
+"bad": 0
+},
+"john-bowyer|John Bowyer Building": {
+"x": 209.05,
+"z": -134,
+"y": 2.4,
+"off": 0,
+"bad": 0
+},
+"shilling|Shilling Building": {
+"x": 203.13,
+"z": -127.9,
+"y": 1.75,
+"off": 0,
+"bad": 0
+},
+"derbyshire|Electron Microscopy Unit": {
+"x": 159.65,
+"z": -73,
+"y": 1.75,
+"off": 0,
+"bad": 0
+},
+"derbyshire|Derbyshire Building": {
+"x": 156.4,
+"z": -73.16,
+"y": 1.75,
+"off": 0,
+"bad": 0
+},
+"n01|Physics Department Workshop": {
+"x": 67.31,
+"z": -279.19,
+"y": 1.75,
+"off": 0,
+"bad": 0
+},
+"queens|Queen's Building": {
+"x": 199,
+"z": -204.4,
+"y": 1.75,
+"off": 0,
+"bad": 0
 },
 "windsor|Windsor Building": {
-"bad": 0,
-"off": 0,
 "x": -89.46,
+"z": -104.54,
 "y": 1.75,
-"z": -104.54
+"off": 0,
+"bad": 0
+},
+"george-eliot-main|George Eliot Centre": {
+"x": -186.8,
+"z": -238,
+"y": 1.75,
+"off": 0,
+"bad": 0
+},
+"george-eliot-main|George Eliot, Block E": {
+"x": -186.3,
+"z": -242.7,
+"y": 2.8,
+"off": 0,
+"bad": 0
+},
+"futures|Futures Studio": {
+"x": 145,
+"z": -367,
+"y": 1.75,
+"off": 0,
+"bad": 0
+},
+"omnidrome|Omnidrome Research & Innovation Centre": {
+"x": 252.38,
+"z": -382.38,
+"y": 1.75,
+"off": 0,
+"bad": 0
+},
+"chestnuts|Chestnuts": {
+"x": -1.2,
+"z": -377.05,
+"y": 1.75,
+"off": 0,
+"bad": 0
+},
+"theatre|Katharine Worth Building": {
+"x": 136.85,
+"z": -449.25,
+"y": 1.75,
+"off": 0,
+"bad": 0
+},
+"community-garden|Sutherland Lodge": {
+"x": 121.25,
+"z": -406.25,
+"y": 1.75,
+"off": 0,
+"bad": 0
+},
+"packhorse|The Packhorse": {
+"x": 43.65,
+"z": -362.15,
+"y": 1.75,
+"off": 0,
+"bad": 0
+},
+"hub|The Hub": {
+"x": 218.22,
+"z": -16,
+"y": 4.15,
+"off": 0,
+"bad": 0
+},
+"sports|Sports Centre": {
+"x": 369.08,
+"z": 180.24,
+"y": 3.2,
+"off": 0,
+"bad": 0
+},
+"gym|Gym": {
+"x": 358,
+"z": 135.1,
+"y": 1.75,
+"off": 0,
+"bad": 0
+},
+"sports-3|Changing Rooms": {
+"x": 372.25,
+"z": 111.75,
+"y": 1.75,
+"off": 0,
+"bad": 0
+},
+"estates|Estates": {
+"x": 225.16,
+"z": -400.76,
+"y": 1.75,
+"off": 0,
+"bad": 0
+},
+"greenhouses|Greenhouses": {
+"x": 53.9,
+"z": -444.6,
+"y": 1.75,
+"off": 0,
+"bad": 0
+},
+"service-3|Geochronology": {
+"x": 153,
+"z": -240.25,
+"y": 2.8,
+"off": 0,
+"bad": 0
+},
+"george-eliot-1|George Eliot, Block V": {
+"x": -58.2,
+"z": -342.76,
+"y": 2.4,
+"off": 0.05,
+"bad": 0
+},
+"george-eliot-2|George Eliot, Block K": {
+"x": -166.05,
+"z": -322.02,
+"y": 2.4,
+"off": 0.05,
+"bad": 0
+},
+"george-eliot-3|George Eliot, Block R": {
+"x": -135.05,
+"z": -315.08,
+"y": 2.4,
+"off": -0.01,
+"bad": 0
+},
+"george-eliot-4|George Eliot, Block U": {
+"x": -92.43,
+"z": -311.44,
+"y": 2.4,
+"off": 0.05,
+"bad": 0
+},
+"george-eliot-5|George Eliot, Block S": {
+"x": -102.07,
+"z": -309.94,
+"y": 2.4,
+"off": 0,
+"bad": 0
+},
+"george-eliot-6|George Eliot, Block L": {
+"x": -160.97,
+"z": -303.54,
+"y": 2.4,
+"off": 0.04,
+"bad": 0
+},
+"george-eliot-7|George Eliot, Block J": {
+"x": -177.65,
+"z": -314.15,
+"y": 2.4,
+"off": 0.05,
+"bad": 0
+},
+"george-eliot-8|George Eliot, Block T": {
+"x": -91.7,
+"z": -282.19,
+"y": 2.4,
+"off": 0,
+"bad": 0
+},
+"george-eliot-9|George Eliot, Block M": {
+"x": -165.49,
+"z": -285.05,
+"y": 2,
+"off": 0.05,
+"bad": 0
+},
+"george-eliot-10|George Eliot, Block H": {
+"x": -189.41,
+"z": -272.43,
+"y": 2.4,
+"off": 0,
+"bad": 0
+},
+"george-eliot-11|George Eliot, Block Q": {
+"x": -136.93,
+"z": -270.65,
+"y": 2.4,
+"off": 0,
+"bad": 0
+},
+"george-eliot-12|George Eliot, Block G": {
+"x": -187.66,
+"z": -255.22,
+"y": 2.4,
+"off": 0.05,
+"bad": 0
+},
+"george-eliot-13|George Eliot, Block N": {
+"x": -147.33,
+"z": -257.7,
+"y": 2.4,
+"off": 0.05,
+"bad": 0
+},
+"george-eliot-14|George Eliot, Block P": {
+"x": -129.44,
+"z": -244.16,
+"y": 2.8,
+"off": 0,
+"bad": 0
+},
+"george-eliot-15|George Eliot, Block F": {
+"x": -151.04,
+"z": -220.28,
+"y": 2.8,
+"off": 0.05,
+"bad": 0
+},
+"harvest-1|George Eliot, Block A": {
+"x": -209.87,
+"z": -291.18,
+"y": 2.4,
+"off": 0,
+"bad": 0
+},
+"harvest-2|George Eliot, Block B": {
+"x": -209.7,
+"z": -275.42,
+"y": 3.2,
+"off": 0,
+"bad": 0
+},
+"harvest-3|George Eliot, Block C": {
+"x": -206.22,
+"z": -244.83,
+"y": 3.2,
+"off": 0.05,
+"bad": 0
+},
+"reid-1|Reid Hall, block 1": {
+"x": 286.95,
+"z": -126.54,
+"y": 2,
+"off": 0,
+"bad": 0
+},
+"reid-2|Reid Hall, block 3": {
+"x": 219.42,
+"z": -88.85,
+"y": 1.75,
+"off": 0,
+"bad": 0
+},
+"reid-3|Reid Hall, block 2": {
+"x": 285.94,
+"z": -91.3,
+"y": 2.4,
+"off": 0,
+"bad": 0
+},
+"runnymede-4|Runnymede 1": {
+"x": 312.9,
+"z": 18.45,
+"y": 1.75,
+"off": 0,
+"bad": 0
+},
+"runnymede-5|Runnymede 1": {
+"x": 340.64,
+"z": -4.38,
+"y": 1.75,
+"off": 0,
+"bad": 0
+},
+"runnymede-6|Runnymede 1": {
+"x": 280.71,
+"z": 53.95,
+"y": 1.75,
+"off": 0,
+"bad": 0
+},
+"runnymede-7|Runnymede 1": {
+"x": 315.18,
+"z": 47.37,
+"y": 1.75,
+"off": 0,
+"bad": 0
+},
+"B14-2|Wetton's Terrace": {
+"x": -306.67,
+"z": -134.96,
+"y": 2.4,
+"off": 0.35,
+"bad": 0
+},
+"B35-2|Woodlands Cottage": {
+"x": -198.26,
+"z": -208,
+"y": 1.75,
+"off": 0,
+"bad": 0
+},
+"B39-2|Highfield Close": {
+"x": -513.35,
+"z": -147.95,
+"y": 2.4,
+"off": 0,
+"bad": 0
+},
+"B41-2|Penrose Court": {
+"x": -471.12,
+"z": -136.83,
+"y": 1.75,
+"off": 0,
+"bad": 0
+},
+"B41-3|Penrose Court": {
+"x": -450.56,
+"z": -132.97,
+"y": 1.75,
+"off": 0,
+"bad": 0
+},
+"B41-4|Penrose Court": {
+"x": -451.18,
+"z": -102.14,
+"y": 2,
+"off": 0,
+"bad": 0
+},
+"B41-5|Penrose Court": {
+"x": -430.25,
+"z": -101.6,
+"y": 1.75,
+"off": 0,
+"bad": 0
+},
+"B41-6|Penrose Court": {
+"x": -440.91,
+"z": -85.95,
+"y": 1.5,
+"off": 0,
+"bad": 0
+},
+"B41-7|Highfield Court": {
+"x": -421,
+"z": -57.74,
+"y": 1.75,
+"off": 0,
+"bad": 0
+},
+"boilerhouse-2|Boilerhouse Cafe": {
+"x": -3.17,
+"z": -282.73,
+"y": 1.75,
+"off": 0,
+"bad": 12
 }
 }
 }

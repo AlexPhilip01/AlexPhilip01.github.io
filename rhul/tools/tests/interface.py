@@ -31,7 +31,7 @@ async def main():
         async with async_playwright() as p:
             b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
             for w, h, touch in SIZES:
-                if ONLY and ONLY != f'{w}x{h}': continue
+                if ONLY and f'{w}x{h}' not in ONLY.split(','): continue
                 c = await b.new_context(viewport=dict(width=w, height=h), has_touch=bool(touch), is_mobile=bool(touch)); pg = await c.new_page(); errs = []
                 pg.on('pageerror', lambda e: errs.append(str(e)[:200])); pg.on('console', lambda m: errs.append(m.text[:200]) if m.type == 'error' else None)
                 async def r(route):
@@ -46,7 +46,7 @@ async def main():
                     try:
                         if js: await pg.evaluate('(()=>{' + js + '})()')
                         await pg.wait_for_timeout(2200)
-                        try: await pg.wait_for_function("document.getAnimations().filter(a=>a.playState==='running'&&a.effect.getTiming().iterations!==Infinity).length===0", timeout=15000)
+                        try: await pg.wait_for_function("document.getAnimations().filter(a=>a.playState==='running'&&a.effect.getTiming().iterations!==Infinity).length===0", timeout=4000)
                         except Exception: pass
                         v = await pg.evaluate(PROBE)
                     except Exception as e: print('  %-26s FAIL %s' % (name, str(e)[:160].replace('\n', ' '))); continue

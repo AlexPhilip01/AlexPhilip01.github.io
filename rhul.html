@@ -259,7 +259,7 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
   @media (min-width: 1061px) and (max-height: 860px) { #busStops li i { display: none; } }
   @media (max-width: 1060px) { #findBtn, #mapBtn { font-size: 0; gap: 0; padding: 0; width: 44px; } #hint { max-width: min(560px, calc(100vw - 230px)); } }
   @media (max-width: 860px) { .tools .btn { font-size: 0; gap: 0; padding: 0; width: 44px; flex: none; } }
-  @media (min-width: 761px) and (max-width: 1060px) { #busPanel { top: max(84px, var(--below-bar, 84px)); max-height: calc(100vh - var(--below-bar, 84px) - 222px); overflow: auto; } #busPanel .acts { position: sticky; bottom: -16px; margin: 0 -18px -16px; padding: 10px 18px 16px; background: rgba(17, 24, 29, .96); } #card { top: max(84px, var(--below-bar, 84px)); max-height: calc(100vh - var(--below-bar, 84px) - 166px); } .map-frame:has(#mapGo:not([hidden])) .map-zoom { bottom: 150px; } }
+  @media (min-width: 761px) and (max-width: 1060px) { #busPanel { top: max(84px, var(--below-bar, 84px)); max-height: calc(100vh - var(--below-bar, 84px) - 222px); overflow: auto; } #busPanel .acts { position: sticky; bottom: -16px; margin: 0 -18px -16px; padding: 10px 18px 16px; background: rgba(17, 24, 29, .96); } #card { top: max(84px, var(--below-bar, 84px)); max-height: calc(100vh - var(--below-bar, 84px) - 184px); } .map-frame:has(#mapGo:not([hidden])) .map-zoom { bottom: 150px; } }
   @media (pointer: coarse) { .pad { display: flex; } #hint .keys { display: none; } #enter kbd { display: none; } #enter { bottom: calc(246px + env(safe-area-inset-bottom)); } }
   @media (pointer: coarse) and (max-height: 500px) { #enter { bottom: auto; top: calc(66px + env(safe-area-inset-top)); } }
   @media (max-width: 760px) {
@@ -290,6 +290,13 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
     #tourBar, #guideBar { top: auto; bottom: calc(8px + env(safe-area-inset-bottom)); max-width: calc(100vw - 320px); flex-wrap: wrap; } body.touch #tourBar, body.touch #guideBar { z-index: 7; }
   }
   #card.on ~ #guideBar { z-index: 5; } body.more-open .hud-top { z-index: 9; } body.more-open .pad, body.more-open .dash { visibility: hidden; } body.no-webgl #card { transform: none; opacity: 1; }
+  @media (min-width: 761px) and (max-width: 1060px) and (min-height: 521px) { body:has(#tourBar:not([hidden])) #card, body:has(#guideBar:not([hidden])) #card { top: calc(var(--below-bar, 84px) + 72px); max-height: calc(100vh - var(--below-bar, 84px) - 256px); } } /* below the bar of the tour or the way */
+  @media (min-width: 761px) and (max-width: 1060px) and (min-height: 521px) and (pointer: coarse) { #hint { max-width: calc(100vw - 480px); } #busPanel { right: 98px; } }
+  @media (max-width: 760px) and (pointer: coarse) and (min-height: 421px) { /* nothing over the driving pads, the way out of a talk or the zoom of the map */
+    .map-frame:has(#mapGo:not([hidden])) .map-zoom { bottom: 250px; } body.on-foot #guideBar, body.on-foot #tourBar { bottom: calc(246px + env(safe-area-inset-bottom)); } body.on-foot.guiding #enter { bottom: calc(372px + env(safe-area-inset-bottom)); }
+    body:has(#enter:not([hidden])) #card { bottom: calc(334px + env(safe-area-inset-bottom)); } #busPanel { bottom: calc(168px + env(safe-area-inset-bottom)); max-height: 46vh; overflow: auto; } body:has(#busPanel:not([hidden])) #enter { display: none; } }
+  @media (max-width: 359px) and (min-height: 421px) { body:has(#tourBar:not([hidden])) #card { bottom: calc(414px + env(safe-area-inset-bottom)); max-height: 148px; } body:has(#tourBar:not([hidden])):has(#card.on) #minimap, body:has(#enter:not([hidden])):has(#card.on) #minimap, body.on-foot.guiding #minimap, body:has(#busPanel:not([hidden])) #minimap { display: none; } .map-frame:has(#mapGo:not([hidden])) .map-zoom { bottom: 310px; } body.on-foot.guiding #enter { bottom: calc(410px + env(safe-area-inset-bottom)); } }
+  @media (max-height: 520px) { .legend, .map-note { display: none; } #tourBar, #guideBar { max-width: calc(100vw - 392px); } body.touch.on-foot #guideBar { left: calc(50% - 42px); } body:has(#card.on) #enter { left: calc(50% + 110px); } body:has(#tourBar:not([hidden])) .dash { display: none !important; } body:has(#tourBar:not([hidden])) #card { max-height: calc(100vh - 226px); } }
   @media (min-width: 1061px) and (pointer: coarse) { #busPanel { right: 98px; } } /* clear of the driving pads */
 </style>
 </head>
