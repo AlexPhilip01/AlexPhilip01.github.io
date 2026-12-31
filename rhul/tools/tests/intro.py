@@ -35,7 +35,7 @@ async def page(p, w=960, h=600, gesture=False, still=False, block=None, ctx=None
         elif 'localhost' in u or u[:5] in ('blob:', 'data:'): await route.continue_()
         else: await route.abort()
     await pg.route('**/*', r); await pg.goto('http://localhost:8151/rhul.html', wait_until='commit')
-    if wait == 'done': await pg.wait_for_function('window.__rhul && document.getElementById("loading").classList.contains("done")', timeout=240000); await pg.evaluate(LIGHT)
+    if wait == 'done': await pg.wait_for_function('window.__rhul && document.getElementById("loading").classList.contains("done")', timeout=240000); await pg.wait_for_timeout(5000 if gesture else 0); await pg.evaluate(LIGHT) # evaluate() counts as a press of the visitor, so the page is left alone until it has asked the browser
     return b, ctx, pg
 async def until(pg, js, s=120): await pg.wait_for_function(js, timeout=s * 1000)
 async def snap(pg, name): await pg.evaluate("()=>{const L=__rhul&&__rhul.look;if(L&&L.__draw)L.__draw(__rhul.camera)}") if name[:4] != 'load' else None; await pg.screenshot(path=PRE + name + '.jpg', type='jpeg', quality=86, timeout=180000)
