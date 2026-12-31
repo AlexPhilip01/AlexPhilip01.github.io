@@ -15,7 +15,7 @@
 //   four between them. That is 58 sash windows on each upper floor. The list entry gives 65; see PHASE3C_REPORT.md, section 3.
 // INFERRED: the other half of each front, and the north-east front, repeat the photographed half in mirror image.
 // ESTIMATED: exact window sizes and spacing, the windows of the court fronts, chimney positions, storey heights within the measured total, small ornament.
-import { T, Soup, instanced, mulberry32, lathe } from './util.js';
+import { T, Soup, instanced, lathe } from './util.js';
 import * as MT from './materials.js';
 import { buildQueen, buildHolloways, statueStone } from './statue.js';
 

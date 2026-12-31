@@ -46,7 +46,7 @@ A first correction (making the colours early, but still with an empty list) pass
 | | |
 |---|---|
 | Where | Hatchback, SUV and van to drive; traffic; buses |
-| Correction | The three to drive now carry the same lettering as the saloon |
+| Correction | The three to drive carry "ALEX P". The black saloon was overlooked here and got the same in Phase 5G |
 | Remains | **Partly corrected.** Plates in the traffic and on the buses are there, white in front and yellow behind, but blank. An invented registration may belong to somebody |
 
 ## Parts found

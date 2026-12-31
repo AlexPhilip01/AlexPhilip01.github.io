@@ -1,7 +1,6 @@
 // Ground: the terrain mesh (terrain.js) with one material whose shader blends tiled surface textures by the campus land-cover map
 // (traced from the campus map; see tools/build_data.py), plus kerbs along every road edge and the road markings.
 import { T, clamp, Soup, distToSegment, instanced, mulberry32, offsetRing, ringBounds, pointInRing } from './util.js';
-import { settle } from './terrain.js';
 import * as MT from './materials.js';
 
 export const CLS = { OUTSIDE: 0, LAWN: 1, WOOD: 2, ROAD: 3, PAVING: 5, PATH: 7 };

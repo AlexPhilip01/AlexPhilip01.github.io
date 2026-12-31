@@ -1,7 +1,7 @@
 // Cars, put together from the bodywork in carbody.js: glass, lamps, grille, doors, wheels, interior, plates and livery.
 // Local axes: +z forward, +x the car's left (nearside in the UK), y up from the road.
-import { T, clamp, mergeGeometries, flatten } from './util.js';
-import { shapeOf, Skin, Surface, band, round, soften, rod } from './carbody.js';
+import { T, clamp, flatten } from './util.js';
+import { shapeOf, Skin, Surface, band, round, soften } from './carbody.js';
 import { M, wheel, brake, blob, beam, lamp, blinkers, decal, soft, finish, apBadge } from './vehicles.js';
 import { driverSeat } from './crowd.js';
 

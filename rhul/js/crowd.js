@@ -182,7 +182,7 @@ export function looks(rnd, { sport = false, seated = false } = {}) {
 }
 
 // ---------------------------------------------------------------- a crowd. Offers one "mesh" per part of the body, with the same calls as an InstancedMesh
-export const PREP = { on: false }; const all = []; export { all as crowds }; const BONES = { torso: [0], head: [1], thigh: [2, 3], shin: [4, 5], shoe: [6, 7], upper: [8, 9], arm: [8, 9], fore: [10, 11], hips: [12] };
+export const PREP = { on: false }; const all = []; const BONES = { torso: [0], head: [1], thigh: [2, 3], shin: [4, 5], shoe: [6, 7], upper: [8, 9], arm: [8, 9], fore: [10, 11], hips: [12] };
 export function buildCrowd(parent, people, { rig = 'walker', name = 'people', phone = false, near = 13, mid = 48, leftFirst = rig !== 'walker' } = {}) {
   const N = Math.max(1, people.length), J = RIG[rig], D = new Float32Array(W * N * 4), tex = new T.DataTexture(D, W, N, T.RGBAFormat, T.FloatType); tex.minFilter = tex.magFilter = T.NearestFilter; tex.generateMipmaps = false; tex.needsUpdate = true; const f = J.foot, V3 = (x, y, z = 0) => new T.Vector3(x, y, z);
   const bind = [V3(0, rig === 'walker' ? J.hip : J.hip + 0.12), V3(0, J.neck), V3(-J.thx, J.th), V3(J.thx, J.th), V3(-J.thx, J.knee), V3(J.thx, J.knee), V3(-J.thx, f), V3(J.thx, f), V3(-J.shx, J.sh), V3(J.shx, J.sh), V3(-J.shx, J.elb), V3(J.shx, J.elb), V3(0, J.hip)];

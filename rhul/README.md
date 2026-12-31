@@ -201,7 +201,7 @@ Earlier versions had two wrong names: "Shilling Building" was on the John Bowyer
 footprint near car park 3.
 
 Outlines of 59 blocks and heights of 107 come from the 2023 laser survey. Buildings with several roof levels are described part by part in
-`tools/building_parts.py`. Façades rest on photographs for 68 of the 106 buildings, on an aerial photograph or published description for 17, and **are estimated for 21**. The information panel
+`tools/building_parts.py`. Façades rest on photographs for 78 of the 119 buildings, on an aerial photograph or published description for 20, and **are estimated for 21**. The information panel
 says which. Lists, sources and remaining assumptions are in [`EVIDENCE_REGISTER.md`](EVIDENCE_REGISTER.md) and [`PHASE3C_REPORT.md`](PHASE3C_REPORT.md).
 
 ## 8. Driving, collisions, cameras, map, tour and info panels

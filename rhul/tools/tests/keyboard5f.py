@@ -14,7 +14,7 @@ async def main():
     pg.on('console',lambda m: errs.append(m.text[:300]) if m.type=='error' else None); pg.on('pageerror',lambda e: errs.append('PAGEERR '+str(e)[:400]))
     async def r(route):
       u=route.request.url
-      if 'three.min.js' in u: await route.fulfill(body=JS,content_type='text/javascript')
+      if 'three.min.js' in u: await route.fulfill(body=JS,content_type='text/javascript',headers={'access-control-allow-origin':'*'})
       elif 'localhost' in u or u[:5] in('blob:','data:'): await route.continue_()
       else: await route.abort()
     await pg.route('**/*',r); await pg.goto('http://localhost:8143/rhul.html')

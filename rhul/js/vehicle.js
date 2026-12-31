@@ -1,11 +1,11 @@
-// The visitor's car, a black executive saloon without badges or lettering (vehicles.js), and its driving model.
-import { T, clamp, wrapAngle, distToSegment } from './util.js';
+// The visitor's car, a black executive saloon without badges (vehicles.js); its plates carry the owner's first name, not a registration, and its driving model.
+import { clamp, wrapAngle, distToSegment } from './util.js';
 import { CLS } from './ground.js';
 import { buildCarModel, carPaint } from './vehicles.js';
 import { Springs } from './ride.js';
 
 export function buildCar() {
-  return buildCarModel('saloon', { paint: carPaint('#030405', { metalness: 0, roughness: 0.3, envMapIntensity: 0.8 }), badge: false, plates: false });
+  return buildCarModel('saloon', { paint: carPaint('#030405', { metalness: 0, roughness: 0.3, envMapIntensity: 0.8 }), badge: false });
 }
 
 // ------------------------------------------------------------------ driving model

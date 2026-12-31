@@ -1,5 +1,5 @@
 // Street furniture, the main entrance, and lodges. Trees are in trees.js; planting, walls, courts and surroundings in environment.js.
-import { T, Soup, instanced, lathe, pointInRing } from './util.js';
+import { T, instanced, lathe, pointInRing } from './util.js';
 import * as MT from './materials.js';
 import { CLS } from './ground.js';
 import { settle } from './terrain.js';

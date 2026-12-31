@@ -1,5 +1,5 @@
 // Mini-map and full campus map, drawn from the same data as the 3D scene (no separately placed markers).
-import { clamp, pointInPoly, ringArea, ringCentroid } from './util.js';
+import { clamp, pointInPoly, ringArea } from './util.js';
 
 const COL = { 0: [235, 233, 226], 1: [214, 230, 192], 2: [170, 201, 150], 3: [128, 133, 143], 5: [226, 220, 207], 7: [221, 204, 166] };
 const CAT = { historic: '#b5523b', academic: '#4f6f94', residential: '#8f8478', social: '#d9762f', feature: '#b5523b', unknown: '#9a9ea6', sport: '#4f8f5a' };
@@ -177,4 +177,3 @@ export class CampusMap {
     }
   }
 }
-export function labelPoint(rings) { const c = ringCentroid(rings[0]); return c; }

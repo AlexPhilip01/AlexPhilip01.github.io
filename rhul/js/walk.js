@@ -1,7 +1,7 @@
 // The visitor on foot: walking and running with weight, stopped by anything solid, and the body that is seen from behind.
 import { T, clamp, wrapAngle, smoothstep } from './util.js';
 import { buildCrowd, placeWalker, stride, hipHeight, HAS } from './crowd.js';
-export const EYE = 1.62, WALK = 1.65, RUN = 4.3;
+export const WALK = 1.65, RUN = 4.3;
 const R = 0.24, STEP = 0.12, UP = 0.42, DOWN = 0.75; // half a person's width; how far one move goes; the highest kerb or step up; the deepest step down
 
 export class Walker {

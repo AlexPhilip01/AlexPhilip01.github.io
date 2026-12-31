@@ -195,18 +195,9 @@ export function instanced(geo, mat, list, { shadow = true, receive = true, color
 }
 
 // compute a correct bounding sphere for an InstancedMesh (r128 uses the base geometry's sphere, which breaks culling)
-export function fitInstancedBounds(im) {
-  const box = new T.Box3(), b = new T.Box3(), m = new T.Matrix4();
-  if (!im.geometry.boundingBox) im.geometry.computeBoundingBox();
-  for (let i = 0; i < im.count; i++) { im.getMatrixAt(i, m); b.copy(im.geometry.boundingBox).applyMatrix4(m); box.union(b); }
-  const sphere = new T.Sphere(); box.getBoundingSphere(sphere);
-  im.geometry = im.geometry.clone(); im.geometry.boundingSphere = sphere; im.geometry.boundingBox = box;
-  return im;
-}
 
 export function lathe(profile, segs = 16) { return new T.LatheGeometry(profile.map(([r, y]) => new T.Vector2(r, y)), segs); }
 
-export function disposeTree(o) { o.traverse(c => { if (c.geometry) c.geometry.dispose(); const m = c.material; if (m) (Array.isArray(m) ? m : [m]).forEach(x => x.dispose()); }); }
 
 // Merge every static, single-material mesh under `group` into one mesh per material (baked into the group's space).
 // Instanced meshes and anything `keep` returns true for are left alone. Cuts draw calls for detailed static props.

@@ -6,7 +6,7 @@
 // three instanced meshes: near, middle and far. The cards are ranked, and the vertex shader shrinks the lower ranks away and lets the others grow
 // as a tree goes further off, so that one level passes into the next without a jump. The sprays cast their own shadows, which makes the light
 // under trees dappled.
-import { ringBounds, T, distToSegment, mulberry32, hash2, mergeGeometries, pointInRing } from './util.js';
+import { ringBounds, T, distToSegment, mulberry32, hash2, pointInRing } from './util.js';
 import * as MT from './materials.js';
 import { CLS } from './ground.js';
 

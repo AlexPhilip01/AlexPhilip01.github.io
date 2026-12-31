@@ -1,6 +1,5 @@
 // Walking routes. The network (data/walk.json, from tools/walk_graph.py) holds the mapped paths, steps, crossings, squares and the ways to the doors, as they were
 // checked in Phase 5B: nothing goes through a wall or a building. Walking along a road counts a third longer, so a path is preferred where there is one.
-export const KIND = ['path', 'steps', 'road', 'underpass', 'bridge'];
 export const PACE = 1.4, STEP_PACE = 0.65; // metres a second, on the level and on steps: an ordinary walking pace
 const up = k => k === 1 || k === 4; // steps, and the footbridge that is reached by steps
 export class WalkRouter {
