@@ -31,13 +31,13 @@
    "ground_below_m": 26.72
   },
   "roads": {
-   "area_m2": 117451,
+   "area_m2": 116721,
    "change_median_m": 0.029,
    "change_p95_m": 0.13,
-   "change_max_m": 2.6
+   "change_max_m": 2.58
   },
   "footpaths": {
-   "evened_out": 69
+   "evened_out": 71
   },
   "north quad": {
    "level_m": 55.69,
@@ -79,11 +79,11 @@
   },
   "car park 9, strip 1428194667": {
    "level_m": [
-    30.21,
+    30.22,
     31.43
    ],
    "filled_in_before_m": [
-    30.33,
+    30.34,
     31.64
    ]
   },

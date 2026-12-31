@@ -219,14 +219,14 @@ export function buildMarkings(data, terrain, env) {
   // crossings at their mapped positions (tools/build_environment.py): [x, z, road direction, road width, kind, raised table]
   //   zebra: mapped as zebra; marked: mapped as marked, drawn as a zebra because that is the only marking recorded on campus
   //   courtesy: a raised table where mapped, without stripes; tactile paving only where it is mapped or in AccessAble's guide; signals: studded crossing on the public road
-  const stripes = [], studs = [], posts = [], signs = [], tact = [], tables = [], black = [];
+  const stripes = [], studs = [], tact = [], tables = [], black = [];
   for (const [x, z, a, w, kind, table, tactile] of env.crossings) {
     const nx = Math.cos(a), nz = -Math.sin(a), at = (u, v) => ({ x: x + nx * u + Math.sin(a) * v, z: z + nz * u + Math.cos(a) * v, ry: a });
     if (kind === 'zebra' || kind === 'marked') { const n = Math.max(2, Math.floor((w - 0.6) / 1.2)); for (let k = 0; k < n; k++) stripes.push(lay({ ...at((k - (n - 1) / 2) * 1.2, 0), sx: 0.6, sz: 2.6 }, 1.1)); }
     if (kind === 'signals') for (let k = 0; k * 0.5 < w; k++) for (const v of [-1.4, 1.4]) studs.push(lay({ ...at(-w / 2 + 0.25 + k * 0.5, v), sx: 0.12, sz: 0.12 }, 0.6));
     if (table) for (const v of [-2.6, 2.6]) for (let k = 0; k < 3; k++) tables.push(lay({ ...at((k - 1) * w / 3.4, v), sx: 0.5, sz: 0.9 }, 0.8));
     if (tactile) for (const sd of [-1, 1]) tact.push(lay({ ...at(sd * (w / 2 + 0.75), 0), sx: 0.8, sz: 2.4, up: 0.09 }, 0.8));
-    if (table && kind !== 'signals') for (const sd of [-1, 1]) { const q = at(sd * (w / 2 + 0.9), sd * 5); posts.push({ x: q.x, y: 1.3, z: q.z }); signs.push({ x: q.x, y: 2.35, z: q.z, ry: a + (sd > 0 ? Math.PI : 0) }); }
+// the warning signs at the raised zebras: roadsigns.js
   }
   for (const t of tact) t.y += t.up;
   g.add(instanced(flat, white, stripes, { shadow: false })); g.add(instanced(flat, white, studs, { shadow: false })); g.add(instanced(flat, white, tables, { shadow: false }));
@@ -255,14 +255,21 @@ export function buildMarkings(data, terrain, env) {
   // speed humps at mapped points: a low dark ramp with white arrowheads (appearance only; the car is not lifted)
   const arrows = []; for (const [x, z, a, w] of env.humps) { for (let n = Math.ceil((w - 0.4) / 0.8), k = 0; k < n; k++) { const u = (k + 0.5) / n * (w - 0.4) - (w - 0.4) / 2; for (const v of [-0.4, 0.4]) black.push(lay({ x: x + Math.cos(a) * u + Math.sin(a) * v, z: z - Math.sin(a) * u + Math.cos(a) * v, ry: a, sx: (w - 0.4) / n + 0.03, sz: 0.82 }, 0.4)); } for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) { const u = sd * w / 4, v = -sd * (0.55 - k * 0.3); arrows.push(lay({ x: x + Math.cos(a) * u + Math.sin(a) * v, z: z - Math.sin(a) * u + Math.cos(a) * v, ry: a, sx: 0.9 - k * 0.3, sz: 0.16 }, 0.8)); } }
   for (const o of arrows) o.y += 0.025; g.add(instanced(flat, MT.std('hump', { color: '#17171a', rough: 0.95, envI: 0.3 }), black.map(o => ({ ...o, y: o.y + 0.01 })), { shadow: false })); g.add(instanced(flat, white, arrows, { shadow: false }));
-  g.add(settle(instanced(new T.CylinderGeometry(0.045, 0.045, 2.6, 6), MT.std('post:grey', { color: '#8d9399', rough: 0.5, metal: 0.6 }), posts), terrain));
-  const st = document.createElement('canvas'); st.width = 64; st.height = 80; const x = st.getContext('2d', { willReadFrequently: true });
-  x.fillStyle = '#f4c419'; x.fillRect(0, 0, 64, 80); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(32, 6); x.lineTo(60, 54); x.lineTo(4, 54); x.closePath(); x.fill(); x.strokeStyle = '#d0202a'; x.lineWidth = 5; x.stroke();
-  x.fillStyle = '#111'; x.fillRect(29, 24, 6, 14); x.beginPath(); x.arc(32, 20, 4, 0, 7); x.fill(); x.fillRect(25, 38, 4, 10); x.fillRect(35, 38, 4, 10);
-  x.fillStyle = '#fff'; x.fillRect(6, 60, 52, 16); x.fillStyle = '#111'; x.font = '700 8px Arial'; x.textAlign = 'center'; x.fillText('Humped', 32, 67); x.fillText('crossing', 32, 75);
-  const stex = new T.CanvasTexture(st); stex.encoding = T.sRGBEncoding;
-  g.add(settle(instanced(new T.PlaneGeometry(0.7, 0.88), new T.MeshStandardMaterial({ map: stex, side: T.DoubleSide, roughness: 0.6 }), signs, { shadow: false }), terrain));
   return g;
+}
+
+// The footways beside the roads (Phase 5F): a tarmac surface of their own with a clean edge, from the kerb to a line of edging at the back. Round Founder's, where the paths are bound gravel, the ground itself shows them
+export function buildFootways(data, terrain, lc) {
+  const F = data.places[0], V = [], N = [], U = [], E = new Soup(), W = 0.86, road = (x, z) => lc.at(x, z) === CLS.ROAD, y = (x, z) => terrain.surface(x, z); let metres = 0;
+  for (const p of data.sidewalks || []) { if (Math.hypot(p[0][0] - F.x, p[0][1] - F.z) < 140) continue; const q = [], n = p.length; for (let i = 0; i < n; i++) { const a = p[Math.max(0, i - 2)], b = p[Math.min(n - 1, i + 2)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = (b[1] - a[1]) / l, nz = -(b[0] - a[0]) / l, [x, z] = p[i], side = s => { let w = W; while (w > 0.2 && road(x + nx * s * (w + 0.12), z + nz * s * (w + 0.12))) w -= 0.06; return w; }; q.push({ x, z, nx, nz, l: side(1), r: side(-1) }); }
+    for (const k of ['l', 'r']) for (let t = 0; t < 2; t++) { const c = q.map(o => o[k]); for (let i = 1; i < n - 1; i++) q[i][k] = Math.min(c[i], (c[i - 1] + c[i] + c[i + 1]) / 3); }
+    const at = (o, u) => { const w = u > 0 ? o.l * u : o.r * u, x = o.x + o.nx * w, z = o.z + o.nz * w; return [x, y(x, z) + 0.034, z]; }, put = v => { V.push(...v); U.push(v[0] / 2.6, v[2] / 2.6); N.push(0, 1, 0); };
+    for (let i = 1; i < n; i++) { const a = q[i - 1], b = q[i]; metres += Math.hypot(b.x - a.x, b.z - a.z); for (const [u, v] of [[-1, 0], [0, 1]]) { const A = at(a, u), B = at(b, u), C = at(b, v), D = at(a, v); for (const t of [A, B, C, A, C, D]) put(t); } }
+    // edging on the side away from the road
+    const mid = q[n >> 1], far = (() => { let a = 9, b = 9; for (let s = 0.5; s < 5; s += 0.25) { if (a === 9 && road(mid.x + mid.nx * s, mid.z + mid.nz * s)) a = s; if (b === 9 && road(mid.x - mid.nx * s, mid.z - mid.nz * s)) b = s; } return a < b ? -1 : 1; })();
+    for (let i = 1; i < n; i++) { const A = at(q[i - 1], far), B = at(q[i], far), L = Math.hypot(B[0] - A[0], B[2] - A[2]); if (L > 0.05) E.box((A[0] + B[0]) / 2, (A[1] + B[1]) / 2 + 0.004, (A[2] + B[2]) / 2, 0.06, 0.05, L + 0.02, Math.atan2(B[0] - A[0], B[2] - A[2])); } }
+  const g = new T.Group(); g.name = 'footways'; if (!V.length) return g; const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(V, 3)); G.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); G.setAttribute('uv', new T.Float32BufferAttribute(U, 2));
+  const m = MT.std('footway', { tex: MT.asphalt('footway', { base: '#8b8984', tile: 2.6 }), rough: 0.95, side: T.DoubleSide }); m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; const o = new T.Mesh(G, m); o.receiveShadow = true; o.name = 'ground:footways'; g.add(o); const e = new T.Mesh(E.geometry(), MT.std('footway:edge', { color: '#7f7d77', rough: 0.9 })); e.receiveShadow = true; g.add(e); g.userData.metres = Math.round(metres); return g;
 }
 
 // gullies along the kerbs and covers in the carriageway. Such ironwork is on every road; where it lies here is illustrative

@@ -50,7 +50,7 @@ PARTS = {
     'tolansky': (DSM, [
         dict(name='laboratories', style='tolansky', roof='flat', o=[[47.8, -239.8], [80.8, -239.4], [80.8, -208], [54.5, -208], [54.5, -214.5], [47.8, -214.5]]),
         dict(name='link to Horton', style='red_plain', roof='flat', o=[[45, -214.5], [54.5, -214.5], [54.5, -206.5], [45.8, -205.8]]),
-        dict(name='link to Wilson', style='red_plain', roof='flat', o=[[74.5, -239.4], [76.5, -243], [81, -242.6], [84.3, -237.2], [80.8, -233.5], [80.8, -239.4]])]),
+        dict(name='link to Wilson', style='red_plain', roof='flat', o=[[74.5, -239.4], [76.5, -243], [79, -242.8], [79, -243], [84, -238], [80.8, -233.5], [80.8, -239.4]])]),
     'theatre': (DSM, [
         dict(name='Caryl Churchill Theatre', style='theatre', roof='flat', o=[[161, -478], [179.6, -478], [179.6, -455], [178, -450.5], [173, -448.6], [167, -450], [163.4, -455.5], [161, -462]]),
         dict(name='Sutherland House', style='sutherland', roof='flat', o=[[136.5, -457], [142, -462], [155, -462], [155.5, -448], [137, -446]]),
@@ -132,7 +132,7 @@ PARTS = {
     'arts-annexe': (DSM, [dict(name='annexe', style='brick_low', roof='flat', mat='pale', o=[[-43.5, -147], [-36, -160.5], [-31, -157.5], [-39, -144]])]),
     # Phase 5B: the four small buildings between the Munro Fox Laboratory and Queen's Building. The campus map draws four, the 2023 survey and an aerial photograph show the same four.
     # Until Phase 5B 'service-2' stood at the edge of the road, about 18 m north-west of the real building, which was drawn a second time as 'service-4'; the long store beside it was missing.
-    'service-4': (DSM, [dict(name='long store', style='brick_low', roof='gable', roofmat='pale', o=[[178.8, -227.5], [183.7, -232.6], [201.3, -215.8], [196.5, -210.8]])]),
+    'service-4': (DSM, [dict(name='long store', style='brick_low', roof='gable', roofmat='pale', o=[[178.8, -227.5], [183.7, -232.6], [197, -219.9], [197, -211.3], [196.5, -210.8]])]),   # Phase 5F: ends at x = 197, 2 m short of Queen's Building; it was drawn 4 m too long and ran through that wall
     'service-2': (DSM, [dict(name='single-slope building', style='brick_low', roof='mono', mat='brown', rooflight=[0.2, 0.62, 0.72, 0.84], o=[[163.4, -243.6], [173.4, -234.4], [181.4, -242.2], [170.6, -251]])]),
     'estates': (DSM, [
         dict(name='workshops', style='depot', roof='flat', mat='white', o=[[219, -412], [251.2, -425], [257.6, -412.4], [225.8, -399.6]]),
@@ -152,6 +152,9 @@ OUTLINES = {
     'tuke': (DSM, [[230, -29.7], [269.5, -29.7], [281.5, -23.8], [301, -25.8], [301, -13.5], [289.5, -11], [288.5, 5.5], [276.5, 4], [276, -10], [265.5, -17], [230, -17]]),
     'hub-south': (DSM, [[151, 17], [176, 17], [176, 32], [174.5, 41.5], [153, 41.5], [152.5, 32], [151, 32]]),
     'hub-east': (DSM, [[176.4, 21], [189, 21], [188.5, 39.5], [176.4, 39.5]]),
+    # Phase 5F: both were still outlines traced from the drawn campus map, up to 6 m off and out of square. The mapped doors, (199.7, -207.4), (231.8, -183.5) and (181.4, -178.1), now lie in their walls
+    'queens': (DSM, [[199, -228.2], [241.6, -228.2], [241.6, -199.6], [266, -199.6], [266, -183], [215.3, -183], [215.3, -161.6], [199, -161.6]], [[[209.7, -211.3], [231.2, -211.3], [231.2, -199.6], [209.7, -199.6]]]),
+    'wolfson': (DSM, [[167, -209.7], [181.2, -209.7], [181.2, -149.4], [166, -149.4], [166, -206], [167, -206]]),
     'john-bowyer': (DSM, [[194, -149], [213.5, -149], [213.5, -143], [225.5, -143], [225.5, -134], [194, -134]]),
     'B28': (DSM, [[-49.5, 126.5], [-29, 118.8], [-24.8, 126.8], [-45, 135.3]]),
     'lamarr': (DSM, [[12.5, -137], [17, -144], [29.3, -136], [24.5, -128.5]]),

@@ -476,13 +476,25 @@ def reoutline(b, ring, holes, basis):
     b['o'], b['h'] = _ccw(ring), holes; b['align'] = dict(matched_to=basis, overlap=None); b['outline'] = 'survey'; cx, cz = ring_centroid(b['o']); L, W = obb(b['o']); lon, lat = to_wgs.transform(cx + E0, N0 - cz)
     b.update(c=[round(cx, 2), round(cz, 2)], obb=[round(L, 1), round(W, 1)], area=round(abs(ring_area(b['o'])) - sum(abs(ring_area(h)) for h in holes), 1), lat=round(lat, 6), lon=round(lon, 6), round=False)
 for b in list(buildings_out):
-    if b['id'] in BP.OUTLINES: reoutline(b, BP.OUTLINES[b['id']][1], [], BP.OUTLINES[b['id']][0])
+    if b['id'] in BP.OUTLINES: _q = BP.OUTLINES[b['id']]; reoutline(b, _q[1], [_ccw(h)[::-1] for h in (_q[2] if len(_q) > 2 else [])], _q[0])
     if b['id'] not in BP.PARTS: continue
     basis, ps = BP.PARTS[b['id']]; u = unary_union([Polygon(p['o']).buffer(0.9, join_style=2) for p in ps]).buffer(-0.9, join_style=2); blocks = sorted(getattr(u, 'geoms', [u]), key=lambda g: next(i for i, p in enumerate(ps) if g.buffer(0.5).contains(Polygon(p['o']).centroid))); base = dict(b)
     for k, g in enumerate(blocks):
         r = b if k == 0 else dict(base, id='%s-%d' % (base['id'], k + 1)); reoutline(r, _ring(g.simplify(0.15)), [_ccw([[round(x, 2), round(z, 2)] for x, z in list(q.coords)[:-1]])[::-1] for q in g.interiors if Polygon(q).area > 4], basis)
         r['parts'] = [dict(p, o=_ccw([list(q) for q in p['o']])) for p in ps if g.buffer(0.5).contains(Polygon(p['o']).centroid)]; r['block'] = base['id']
         if k: buildings_out.append(r)
+# Phase 5F: no two buildings stand in the same place. Where the outlines of neighbours that touch reach into each other (George Eliot blocks A and B, G and H: up to 0.8 m),
+# the lower one is cut back to the wall of the other. Items in the courts of Founder's are statue bases, not buildings
+overlaps = []
+for _i, _a in enumerate(buildings_out):
+    for _b in buildings_out[_i + 1:]:
+        if 'B25' in (_a['id'], _b['id']) or _a.get('parts') and _b.get('parts'): continue
+        _p, _q = Polygon(_a['o'], _a['h']).buffer(0), Polygon(_b['o'], _b['h']).buffer(0); _k = _p.intersection(_q).area
+        if _k < .05: continue
+        _t, _u, _g, _f = (_a, _b, _p, _q) if not _a.get('parts') and _p.area < _q.area or _b.get('parts') else (_b, _a, _q, _p); _d = _g.difference(_f.buffer(.02, join_style=2)); _d = max(getattr(_d, 'geoms', [_d]), key=lambda v: v.area).simplify(.05)
+        if _d.area < .85 * _g.area: raise SystemExit('buildings overlap by more than their outlines can be wrong: %s %s' % (_t['id'], _u['id']))
+        _t['o'] = _ring(_d); overlaps.append([_t['id'], _u['id'], round(_k, 1)])
+print('neighbouring outlines cut back to each other (building, neighbour, m2):', overlaps)
 # facades known from photographs (sources in PHASE3_REPORT.md) and roof heights from the surface model
 PHOTO = dict(mccrea='mccrea', queens='mccrea', wolfson='wolfson', bedford='bedford', moore='moore', davison='davison', windsor='windsor', horton='horton', shilling='shilling', B64='shingle_hall', B66='shingle_hall')
 DSM, DTM = BT.load('dsm_1m.png'), BT.load('dtm_1m.png'); ZX, ZZ = BT.CROP['e0'] - E0, N0 - BT.CROP['n1']
@@ -664,6 +676,7 @@ def _is_road(x, z):
 RN.widths_used.update(RN.widths(_is_road)); RN.set_buildings([b['o'] for b in buildings_out if b['id'] != 'B25'])
 RN.set_outline([P(x, z, 1) for x, z in MAP['outline']]); RN.set_ponds([p['o'] for p in M26['ponds']])
 RWIDTH = RN.paint(cls, new_to_grid, CELL_M, bcells, nearest_from, _is_road)
+_near7 = cv2.dilate((cls == 7).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0; cls[_near7 & (bcells > 0) & np.isin(cls, (1, 2))] = 7   # Phase 5F: under the walls beside a footway, so that no fringe of grass shows between the two
 # Car Park 9: opened under the rear of Gowar (tools/car_park9.py)
 import car_park9 as CP9
 _gw = next(b for b in buildings_out if b['id'] == 'B64'); _gd = BT.load('dtm_1m.png'); _gx, _gz = BT.CROP['e0'] - BT.E_ORG, BT.N_ORG - BT.CROP['n1']
@@ -925,10 +938,16 @@ def yellow_runs(l):
     if len(run) > 2: out.append(run)
     return [[c for p in r for c in p] for r in out]
 from shapely.geometry import LineString
+_sw = [LineString(r) for r in RN.side_runs()]
+def by_kerb(p):   # Phase 5F: a bollard that stands in the middle of a footway is set back to the kerb it lines
+    q = min(_sw, key=lambda l: l.distance(Point(p)), default=None)
+    if q is None or q.distance(Point(p)) > .7 and at(to_road, p) > .3: return p
+    best = min(([round(p[0] + math.cos(k * math.pi / 12) * r, 1), round(p[1] + math.sin(k * math.pi / 12) * r, 1)] for r in np.arange(0, 2.3, .1) for k in range(24)), key=lambda v: abs(at(to_road, v) - .55) * 3 + math.dist(v, p) + (5 if q.distance(Point(v)) < .45 else 0))
+    return best
 def LS(p): return [[round(a, 1), round(b, 1)] for a, b in LineString(p).simplify(0.25).coords]
 furn = dict(
     lamps=[p for p in map(off_path, pts2(F['lamps'])) if 0.5 < at(to_road, p) and at(to_way, p) < 6 and not in_solid(*p)],
-    bollards=[p for p in pts2(F['bollards']) if 0.4 < at(to_road, p) < 3 and not in_solid(*p)],
+    bollards=[p for p in map(by_kerb, pts2(F['bollards'])) if 0.3 < at(to_road, p) < 3 and not in_solid(*p)],
     zebras=[[*P(x, z, 1), round(ang_new(a), 4)] for x, z, a in F840['zebras'] if at(in_road, P(x, z, 1)) > 2],
     dashes=[q for q in RN.centre_dashes([P(x, z, 2) for x, z, a in F840['dashes']]) if at(in_road, q[:2]) > 1.2],
     yellow=[r for l in F['yellow'] for r in yellow_runs(l)],
@@ -974,7 +993,7 @@ campus = dict(
                                                      '5': 'paving/hardstanding', '7': 'footpath'}),
     removed_map_symbols=removed_symbols,
     founders=dict(FOUNDERS, square=SQUARE), outline=outline, buildings=buildings_out, trees=trees, routes=routes, furniture=furn, ponds=M26['ponds'], access=access, alignment=dict(check=ALIGN['check'], control_points=len(ALIGN['control_points']), about=ALIGN['about']), sources=dict(map=M26['source'], method=M26['method'], road_links=[dict(name=r['name'], width_m=r['w'], width='estimated', basis=r['basis']) for r in M26['roads'] + M26.get('surveyed_roads', [])]),
-    places=places, road_register=road_register, roads=roads, paths=paths, road_edges=road_edges, extras=extras)
+    places=places, road_register=road_register, roads=roads, paths=paths, sidewalks=RN.side_runs(), road_edges=road_edges, extras=extras)
 FS.paint(cls, fill); furn['lamps'] = [q for q in furn['lamps'] if math.dist(q[:2], (-94.0, -58.7)) > 1]   # Phase 5C: the square as mapped and photographed; no lamp stands in the middle of it
 os.makedirs(OUT, exist_ok=True)
 json.dump(campus, open(os.path.join(OUT, 'campus.json'), 'w'), separators=(',', ':'))

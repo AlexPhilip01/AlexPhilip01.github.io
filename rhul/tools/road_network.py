@@ -30,6 +30,10 @@ def load():
 
 WAYS, POINTS = load()
 WAYS[650]['p'] = WAYS[650]['p'][:2]   # only the fence beside the path from Prune Hill; the rest encloses a neighbouring field
+# Phase 5F: between the surveyed service buildings and the footway opposite, the middle of the road lies 0.5 to 0.9 m further south-west than mapped, so that both mapped footways and
+# two lanes fit between the walls. The corners shared with the side roads move with it
+_NARROW = {(165.4, -238.4): (164.7, -237.8), (174.1, -229.6): (173.5, -229.0), (175.1, -228.5): (174.5, -227.9), (176.7, -225.3): (176.0, -224.9), (181.3, -220.4): (180.7, -219.9), (187.3, -214.0): (186.7, -213.6)}
+for _w in (555, 636, 656): WAYS[_w]['p'] = [_NARROW.get(q, q) for q in WAYS[_w]['p']]
 # ---- which mapped ways are carriageway in the model (numbers are lines of the extract)
 PUBLIC = [209, 210, 270, 433, 442, 441, 28, 114, 115, 434, 435, 436, 443, 444, 445, 446, 714, 272, 224, 368, 223, 274, 12, 217, 694, 693, 275, 276, 277, 279, 3, 23, 415]
 # Phase 5B: the public streets round the campus, as far as the fine ground survey reaches. Ways mapped access=private (Camellia Mews, Danehurst Close,
@@ -76,7 +80,7 @@ def seglen(p): return sum(math.dist(a, b) for a, b in zip(p, p[1:]))
 
 # the lane between the Hub ramp (mapped November 2026) and Tuke: 4.1 m wide between the two; the mapped centre line clips both, so the car's line swings
 # up to 2.9 m on to ground the 2023 survey shows open
-SWING = {636: [(175.1, -228.5), (175.9, -231.3), (178.3, -234.3), (181.4, -236.9), (184.6, -237.2), (188.5, -235.6), (191.8, -233.9), (199.1, -231.8)],   # Phase 5B: midway between the two surveyed service buildings; the mapped line touches the corner of one
+SWING = {636: [(174.5, -227.9), (175.9, -231.3), (178.3, -234.3), (181.4, -236.9), (184.6, -237.2), (188.5, -235.6), (191.8, -233.9), (199.1, -231.8)],   # Phase 5B: midway between the two surveyed service buildings; the mapped line touches the corner of one
          723: [(216.6, -36.9), (219.6, -31.3), (224.6, -25.8), (227.5, -21.8), (227.9, -18.2), (229.0, -14.4), (232.6, -11.6), (248.0, 3.1)]}
 
 
@@ -171,7 +175,7 @@ def _strong(q):   # a corner shared by several paths moves the same way for all 
         for w, m in FOOT_MOST.items():
             for v in WAYS[w]['p']: _vm[v] = max(_vm.get(v, 0), m)
     return _vm.get(q, 0)
-def foot_line(i):
+def _mapped_foot(i):
     if i in _flines: return _flines[i]
     p = WAYS[i]['p']; out = []
     if not _fobst or 'layer' in WAYS[i]['t'] or 'bridge' in WAYS[i]['t']: _flines[i] = p; return p
@@ -195,7 +199,98 @@ def foot_line(i):
     return _flines[i]
 
 
-_opens = []
+# ---- Phase 5F: the footway beside a road. The map draws both, but the width of the road is only an estimate (widths()), and with it 1.6 km of mapped footway lay under
+#      the tarmac: people walked in the road and the way beside it seemed to be missing. Where the two run side by side the footway now keeps its place and the
+#      carriageway gives way, down to a width on which two vehicles pass. Only where that is not enough is the footway set further out (at most 1.6 m, within the
+#      error of the two sources), and never against a wall
+SIDE = 0.9                                    # half the width of a footway beside a road
+def half_least(i):
+    t = WAYS[i]['t']; one = t.get('oneway') == 'yes' or t.get('lanes') == '1'
+    return {'primary': 3.3, 'tertiary': 2.9}.get(WAYS[i]['k'], 1.9 if one or widths_used[i][0] < 4.4 else 2.5)
+_side = {}
+def _roads_near():
+    if 'tree' not in _side:
+        from shapely.geometry import LineString
+        from shapely.strtree import STRtree
+        import junction as JN
+        ids = [i for i in PUBLIC + CAMPUS + list(RESTRICTED) if len(line(i)) > 1]; g = [LineString(line(i)) for i in ids]; _side.update(ids=ids, g=g, tree=STRtree(g), skip=set(JN.WAYS))
+        from shapely.geometry import Polygon
+        o = [q for q in _obst[:-1] if q.geom_type == 'Polygon'] if _obst else []; _side.update(blds=o, bt=STRtree(o) if o else None)
+    return _side
+def beside(q, h):
+    """a footway passes q in direction h (radians, from +z towards +x). None, or (pushed point, kerb distance, road way) if it runs along a road there"""
+    from shapely.geometry import Point
+    S = _roads_near(); P = Point(q); best = None; cross = False; cand = []
+    for k in S['tree'].query(P.buffer(7)):
+        k = int(k); g = S['g'][k]; i = S['ids'][k]; d = g.distance(P); hw = widths_used[i][0] / 2
+        if d > hw + SIDE + .1 or any(math.dist(r['c'], q) < r['kerb'] + 3 for r in ROUNDS): continue
+        t = g.project(P); a, b = g.interpolate(max(0, t - .7)), g.interpolate(min(g.length, t + .7)); n = g.interpolate(t); along = abs(math.sin(math.atan2(b.x - a.x, b.y - a.y) - h))
+        if along > .42 or t < .3 or t > g.length - .3:
+            if d < hw + .4: cross = cross or along > .42
+            continue
+        cand.append((d, n, i, hw))
+    if cand: best = min(cand, key=lambda c: c[0]); cross = cross or any(c[0] < c[3] + .2 for c in cand if c[2] != best[2])   # the mouth of a side road
+    if best is None or cross or best[2] in S['skip'] or best[0] < 1.0: return None
+    d, n, i, hw = best; least = min(hw, half_least(i)); D = max(d, least + SIDE); ux, uz = (q[0] - n.x) / d, (q[1] - n.y) / d
+    while D > d + .02:      # not into a wall
+        e = Point(n.x + ux * D, n.y + uz * D)
+        if S['bt'] is None or all(S['blds'][int(k)].distance(e) >= .75 for k in S['bt'].query(e.buffer(.75))): break
+        D -= .1
+    D = min(max(D, d), d + 1.6); return (n.x + ux * D, n.y + uz * D), max(min(hw, D - SIDE), min(least, 2.2)), i
+_corner = {}
+def _corners():
+    if None not in _corner:
+        _corner[None] = 0
+        for w in WAYS:
+            if not outdoors(w) or w['k'] == 'steps' or not on_campus(w['p']): continue
+            p = _mapped_foot(w['i'])
+            for a, b in zip(p, p[1:]):
+                if math.dist(a, b) < .3: continue
+                h = math.atan2(b[0] - a[0], b[1] - a[1])
+                for q in (a, b):
+                    r = beside(q, h)
+                    if r and math.dist(r[0], q) > .05 and math.dist(r[0], q) > math.dist(_corner.get(q, q), q): _corner[q] = (round(r[0][0], 1), round(r[0][1], 1))
+    return _corner
+def foot_line(i):
+    if not widths_used or not _obst: return _mapped_foot(i)
+    k = ('side', i)
+    if k in _flines: return _flines[k]
+    p = _mapped_foot(i); c = _corners(); out = []; w = WAYS[i]
+    if w['k'] == 'steps' or 'layer' in w['t'] or 'bridge' in w['t']: _flines[k] = [c.get(q, q) for q in p]; return _flines[k]
+    for a, b in zip(p, p[1:]):
+        l = math.dist(a, b); n = max(1, int(l / 2)); h = math.atan2(b[0] - a[0], b[1] - a[1]); out.append(c.get(a, a))
+        for j in range(1, n):
+            q = (a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n); r = beside(q, h)
+            if r and math.dist(r[0], q) > .05: out.append((round(r[0][0], 1), round(r[0][1], 1)))
+            elif c.get(a, a) != a and j == 1 or c.get(b, b) != b and j == n - 1: out.append((round(q[0], 1), round(q[1], 1)))
+    out.append(c.get(p[-1], p[-1])); _flines[k] = [tuple(q) for j, q in enumerate(out) if not j or q != out[j - 1]]
+    return _flines[k]
+def side_bands():
+    """[(points, kerb distance, road way)]: where a footway runs along a road, in pieces of about half a metre"""
+    out = []
+    for w in WAYS:
+        if not outdoors(w) or w['k'] == 'steps' or not on_campus(w['p']) or 'layer' in w['t'] or 'bridge' in w['t']: continue
+        p = foot_line(w['i'])
+        for a, b in zip(p, p[1:]):
+            l = math.dist(a, b)
+            if l < .2: continue
+            n = max(1, int(l / .5)); h = math.atan2(b[0] - a[0], b[1] - a[1])
+            for j in range(n):
+                u, v = [(a[0] + (b[0] - a[0]) * t / n, a[1] + (b[1] - a[1]) * t / n) for t in (j, j + 1)]; m = ((u[0] + v[0]) / 2, (u[1] + v[1]) / 2); r = beside(m, h)
+                if r: out.append((u, v, r[1], r[2]))
+    return out
+
+
+def side_runs():
+    """the same as lines to draw: [[x, z], ...] for every footway beside a road, in one piece as long as it goes on"""
+    out = []
+    for u, v, _, _ in side_bands():
+        if out and math.dist(out[-1][-1], u) < .02: out[-1].append(v)
+        else: out.append([u, v])
+    return [[[round(a, 2), round(b, 2)] for a, b in r] for r in out if seglen(r) > 4]
+
+
+_opens, side_length = [], [0]
 def widths(is_road):
     """is_road(x, z): the surface drawn on the campus map. Returns {way: (width, basis)}."""
     res = {}
@@ -378,6 +473,9 @@ def paint(cls, to_grid, cell, bcells, nearest_from, is_road):
                        + [Point(r['c']).buffer(r['kerb']) for r in ROUNDS] + [Polygon(WAYS[i]['p']).buffer(.3) for i in OPEN_TARMAC])
     road = road.buffer(1.5).buffer(-1.5)                      # rounded inside corners at junctions, no slivers between a road and its bays
     road = road.difference(unary_union([LineString(p).buffer(.85, cap_style=2) for b in barriers() for p in b['parts']]))   # a road never runs under a mapped wall, fence or hedge
+    B = side_bands(); band = unary_union([LineString([u, v]).buffer(SIDE, cap_style=3) for u, v, _, _ in B]); roads_kept = unary_union([LineString(line(i)).buffer(min(W[i][0] / 2, max(2.2, half_least(i))) if half_least(i) > 2 else min(W[i][0] / 2, 1.9)) for i in W])
+    band = band.buffer(.15).buffer(-.15).difference(roads_kept); band = unary_union([g for g in getattr(band, 'geoms', [band]) if g.area > 7]); road = road.difference(band); road = road.buffer(-.35).buffer(.35)
+    side_length[0] = round(sum(math.dist(u, v) for u, v, _, _ in B))
     island = Polygon(WAYS[GATE_ISLAND]['p']).buffer(.15); road = road.difference(island)
     old = cls == 3; old7 = cls == 7; new = mask(road) & (bcells == 0); hit = mask(road) & (bcells > 0)
     nearest_from(old | old7, (1, 2, 5))
@@ -392,7 +490,7 @@ def paint(cls, to_grid, cell, bcells, nearest_from, is_road):
     cls[area & (bcells == 0) & np.isin(cls, (1, 2))] = 5
     cls[foot & (bcells == 0) & np.isin(cls, (0, 1, 2))] = 7
     edge_ = mask(unary_union([LineString(p).buffer(.3, cap_style=2) for b in barriers() for p in b['parts']])); new &= ~edge_   # the cells a wall itself stands on
-    cls[new] = 3; cls[mask(island)] = 5
+    cls[new] = 3; cls[mask(island)] = 5; cls[mask(band) & (bcells == 0) & ~new & ~edge_] = 7; print('footways beside roads: %d m kept clear of the carriageway' % side_length[0])
     k = cell * cell
     print('mapped roads: %.0f m2 of carriageway (%.0f m2 before), %.0f m2 the same, %.0f m2 of road over buildings left out' % (new.sum() * k, old.sum() * k, (new & old).sum() * k, hit.sum() * k))
     return W

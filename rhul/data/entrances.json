@@ -615,10 +615,10 @@
 "role": "Side entrance",
 "confidence": "medium",
 "evidence": "AccessAble guide: Tolansky Laboratory (rear entrances have pale metal doors)",
-"x": 82.34,
-"z": -235.13,
-"nx": 0.7265,
-"nz": 0.6872,
+"x": 82.02,
+"z": -235.22,
+"nx": 0.815,
+"nz": 0.5795,
 "look": {
 "leaves": 1,
 "w": 0.9,
@@ -628,16 +628,16 @@
 "mapped": true,
 "floor": 0,
 "edge": [
-2.85,
-2.24
+3.41,
+2.11
 ],
-"moved": 0.8,
+"moved": 1.1,
 "path": {
 "m": 0.1,
 "kind": "path",
 "to": [
-83.42,
--233.96
+83.22,
+-234.21
 ],
 "clear": true
 },
@@ -690,10 +690,10 @@
 "role": "Main entrance",
 "confidence": "high",
 "evidence": "AccessAble guide: Wolfson Laboratory (photographs; level, automatic, 205 cm, dark canopy, blue panel with the name)",
-"x": 180.37,
-"z": -178.06,
-"nx": 0.9991,
-"nz": -0.0415,
+"x": 181.2,
+"z": -178.1,
+"nx": 1.0,
+"nz": -0.0,
 "look": {
 "leaves": 2,
 "w": 2.05,
@@ -714,15 +714,15 @@
 "mapped": true,
 "floor": 0,
 "edge": [
-19.6,
-21.62
+31.6,
+28.7
 ],
-"moved": 1.0,
+"moved": 0.2,
 "path": {
 "m": 0.0,
 "kind": "path",
 "to": [
-181.97,
+182.8,
 -178.1
 ],
 "clear": true
@@ -734,10 +734,10 @@
 "role": "Staircase door",
 "confidence": "medium",
 "evidence": "Not photographed: plain metal door assumed",
-"x": 166.22,
-"z": -175.41,
-"nx": -0.9994,
-"nz": 0.0348,
+"x": 166.0,
+"z": -175.4,
+"nx": -1.0,
+"nz": -0.0,
 "look": {
 "leaves": 1,
 "w": 0.95,
@@ -748,16 +748,16 @@
 "mapped": true,
 "floor": 0,
 "edge": [
-19.39,
-35.49
+26.0,
+30.6
 ],
-"moved": 0.3,
+"moved": 0.1,
 "path": {
-"m": 0.0,
+"m": 0.2,
 "kind": "path",
 "to": [
 164.6,
--175.36
+-175.4
 ],
 "clear": true
 },
@@ -768,10 +768,10 @@
 "role": "Main entrance",
 "confidence": "high",
 "evidence": "AccessAble guide: Queen's Building (photographs; level, automatic, 210 cm)",
-"x": 198.34,
-"z": -207.24,
-"nx": -0.9932,
-"nz": 0.1161,
+"x": 199.0,
+"z": -207.4,
+"nx": -1.0,
+"nz": -0.0,
 "look": {
 "leaves": 2,
 "w": 2.1,
@@ -791,16 +791,16 @@
 "mapped": true,
 "floor": 0,
 "edge": [
-45.79,
-24.73
+45.8,
+20.8
 ],
-"moved": 1.4,
+"moved": 0.7,
 "path": {
-"m": 0.4,
+"m": 0.2,
 "kind": "path",
 "to": [
-197.14,
--207.12
+197.61,
+-207.42
 ],
 "clear": true
 },
@@ -811,9 +811,9 @@
 "role": "Rear entrance",
 "confidence": "medium",
 "evidence": "Mapped as step-free; not photographed",
-"x": 231.79,
-"z": -184.79,
-"nx": 0.0099,
+"x": 231.8,
+"z": -183.0,
+"nx": 0.0,
 "nz": 1.0,
 "look": {
 "leaves": 2,
@@ -824,16 +824,16 @@
 "mapped": true,
 "floor": 0,
 "edge": [
-35.36,
-6.94
+34.2,
+16.5
 ],
-"moved": 1.3,
+"moved": 0.5,
 "path": {
 "m": 5.6,
 "kind": "path",
 "to": [
-226.24,
--182.63
+226.4,
+-179.9
 ],
 "clear": true
 },
@@ -871,11 +871,11 @@
 ],
 "moved": 0.5,
 "path": {
-"m": 22.6,
+"m": 21.3,
 "kind": "path",
 "to": [
-20.91,
--286.17
+20.12,
+-288.19
 ],
 "clear": false
 },
@@ -1250,8 +1250,8 @@
 "m": 7.6,
 "kind": "path",
 "to": [
--191.78,
--238.1
+-191.81,
+-238.85
 ],
 "clear": false
 },
@@ -1477,9 +1477,9 @@
 "confidence": "medium",
 "evidence": "AccessAble guide: George Eliot Building; George Eliot Houses A to C, E and F, G to M, N to V (photographs: oak doors in a porch beside a coloured panel with the house number). On the side facing the nearest path",
 "x": -187.79,
-"z": -257.36,
+"z": -257.22,
 "nx": -0.998,
-"nz": 0.0629,
+"nz": 0.0628,
 "look": {
 "leaves": 1,
 "w": 1.0,
@@ -1493,15 +1493,15 @@
 "mapped": false,
 "floor": 0,
 "edge": [
-5.01,
-11.69
+4.87,
+11.36
 ],
 "path": {
 "m": 0.4,
 "kind": "path",
 "to": [
 -189.0,
--257.26
+-257.12
 ],
 "clear": true
 },
@@ -2034,11 +2034,11 @@
 6.79
 ],
 "path": {
-"m": 0.5,
+"m": 0.9,
 "kind": "path",
 "to": [
-167.6,
--238.18
+167.85,
+-238.51
 ],
 "clear": true
 },
@@ -2781,11 +2781,11 @@
 ],
 "moved": 1.0,
 "path": {
-"m": 0.5,
+"m": 0.3,
 "kind": "path",
 "to": [
-253.09,
--95.14
+253.13,
+-95.97
 ],
 "clear": true
 },
@@ -3532,11 +3532,11 @@
 15.34
 ],
 "path": {
-"m": 4.0,
+"m": 2.5,
 "kind": "path",
 "to": [
-316.29,
--35.72
+317.54,
+-36.63
 ],
 "clear": true
 },
@@ -4918,10 +4918,10 @@
 "evidence": "AccessAble guide: Wolfson Laboratory (photograph: white letters up a blue panel right of the doors, reading \"Wolfson\")",
 "status": "Photographed",
 "wording": "Wolfson",
-"x": 180.23,
-"z": -181.48,
-"nx": 0.9991,
-"nz": -0.0415,
+"x": 181.2,
+"z": -181.53,
+"nx": 1.0,
+"nz": -0.0,
 "door": 19
 },
 {
@@ -5023,8 +5023,8 @@
 "status": "Position inferred",
 "x": 198.66,
 "z": -204.51,
-"nx": -0.9932,
-"nz": 0.1161,
+"nx": -1.0,
+"nz": -0.0,
 "door": 21,
 "y": 1.75,
 "wall": 0,
@@ -5548,7 +5548,7 @@
 "x": -187.65,
 "z": -255.11,
 "nx": -0.998,
-"nz": 0.0629,
+"nz": 0.0628,
 "door": 40,
 "y": 2.4,
 "wall": 0.06,
