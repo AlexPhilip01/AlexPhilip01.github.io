@@ -219,7 +219,7 @@ def _roads_near():
         import junction as JN
         ids = [i for i in PUBLIC + CAMPUS + list(RESTRICTED) if len(line(i)) > 1]; g = [LineString(line(i)) for i in ids]; _side.update(ids=ids, g=g, tree=STRtree(g), skip=set(JN.WAYS))
         from shapely.geometry import Polygon
-        o = [q for q in _obst[:-1] if q.geom_type == 'Polygon'] if _obst else []; _side.update(blds=o, bt=STRtree(o) if o else None)
+        o = [q for q in _obst[:-1] if q.geom_type in ('Polygon', 'LineString')] if _obst else []; _side.update(blds=o, bt=STRtree(o) if o else None)
     return _side
 def beside(q, h):
     """a footway passes q in direction h (radians, from +z towards +x). None, or (pushed point, kerb distance, road way) if it runs along a road there"""

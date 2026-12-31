@@ -1,7 +1,7 @@
 {
 "paths": 903,
 "nodes": 770,
-"metres": 18364,
+"metres": 18363,
 "ends": [
 {
 "n": 15,
@@ -3776,15 +3776,6 @@ null,
 ]
 },
 {
-"way": 612,
-"kind": "footway",
-"what": "fence",
-"at": [
-148.8,
-90.0
-]
-},
-{
 "way": 664,
 "kind": "footway",
 "what": "building munro-fox",
@@ -6202,7 +6193,7 @@ null,
 183.8
 ],
 "building": "sports",
-"m_gate": 878,
+"m_gate": 877,
 "road_m": 29,
 "steps": true,
 "m_no_steps": 1005
@@ -6911,7 +6902,7 @@ null,
 "m_gate": 696,
 "road_m": 7,
 "steps": true,
-"m_no_steps": 813
+"m_no_steps": 812
 },
 {
 "name": "Gowar Hall, Staircase entrance",
@@ -6928,7 +6919,7 @@ null,
 159.4
 ],
 "building": "B64",
-"m_gate": 665,
+"m_gate": 664,
 "road_m": 7,
 "steps": true,
 "m_no_steps": 781
@@ -6948,7 +6939,7 @@ null,
 160.1
 ],
 "building": "B64",
-"m_gate": 640,
+"m_gate": 639,
 "road_m": 7,
 "steps": true,
 "m_no_steps": 756
@@ -6971,7 +6962,7 @@ null,
 "m_gate": 710,
 "road_m": 7,
 "steps": true,
-"m_no_steps": 827
+"m_no_steps": 826
 },
 {
 "name": "Wedderburn Hall, Staircase entrance",
@@ -6988,7 +6979,7 @@ null,
 187.8
 ],
 "building": "B66",
-"m_gate": 664,
+"m_gate": 663,
 "road_m": 7,
 "steps": true,
 "m_no_steps": 780
@@ -7011,7 +7002,7 @@ null,
 "m_gate": 708,
 "road_m": 7,
 "steps": true,
-"m_no_steps": 825
+"m_no_steps": 824
 },
 {
 "name": "Wedderburn Hall, Staircase entrance",
@@ -7031,7 +7022,7 @@ null,
 "m_gate": 635,
 "road_m": 7,
 "steps": true,
-"m_no_steps": 752
+"m_no_steps": 751
 },
 {
 "name": "Wedderburn Hall, Staircase entrance",
@@ -7051,7 +7042,7 @@ null,
 "m_gate": 701,
 "road_m": 7,
 "steps": true,
-"m_no_steps": 818
+"m_no_steps": 817
 },
 {
 "name": "Reid Hall, block 3, Block entrance",
@@ -8527,7 +8518,7 @@ null,
 148.2
 ],
 "building": "gym",
-"m_gate": 817,
+"m_gate": 816,
 "road_m": 29,
 "steps": true,
 "m_no_steps": 944
@@ -8719,18 +8710,18 @@ null,
 -197.8,
 -212.3
 ],
-"by": "path",
-"m": 9.6,
-"paved": 0.71,
+"by": "road",
+"m": 5.8,
+"paved": 0.56,
 "to": [
--188.3,
--213.6
+-192.0,
+-213.1
 ],
 "building": "B35-2",
-"m_gate": 174,
-"road_m": 7,
+"m_gate": 155,
+"road_m": 74,
 "steps": false,
-"m_no_steps": 174
+"m_no_steps": 155
 },
 {
 "name": "Highfield Close (no door known)",
@@ -9052,7 +9043,7 @@ null,
 "m_gate": 597,
 "road_m": 12,
 "steps": true,
-"m_no_steps": 714
+"m_no_steps": 713
 },
 {
 "name": "Main entrance, vehicles",
