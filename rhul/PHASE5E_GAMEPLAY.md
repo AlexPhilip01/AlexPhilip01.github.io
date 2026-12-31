@@ -56,3 +56,10 @@ The 17 stops are unchanged. New: go back a stop, choose any stop from a list, an
 ## Controls
 
 Keyboard and mouse, or touch: driving pads that also walk, and a Run button. All buttons are at least 44 by 44 CSS pixels. The settings have moved from the toolbar into one panel behind **⋯**.
+
+## Pictures
+
+![On foot](docs/phase5e-on-foot.jpg)
+![Driving and settings](docs/phase5e-driving.jpg)
+![The map with the ways to a place](docs/phase5e-map.jpg)
+![Layout at phone size, in a desktop browser](docs/phase5e-phone-layout.jpg)

@@ -25,6 +25,11 @@ Each script is one expression that returns JSON. Open `rhul.html`, wait for it t
 | `streets.js` | Drives from the main gate to each public street and back, then from street to street |
 | `traffic.js` | Twenty minutes of traffic: overlaps, vehicles that never move on, red lights, bus stops |
 | `students.js` | Ten minutes of the people round Founder's: roads, walls, buildings, height |
+| `foot.js` | Phase 5E: the visitor walks by himself from the main entrance to all 182 destinations |
+| `play.js` | Phase 5E: pace, getting in and out, camera, landmarks, car, indicators, people at doors and in front of a car, ways to every place |
+| `camera.js` | Phase 5E: rays from the visitor to the camera all round Founder's |
+| `soak.js` | Phase 5E: 200 rounds of everything a visitor does, counting shapes, textures, elements and memory |
+| `keyboard.py` | Phase 5E: thirty actions with real keys and mouse |
 | `hit.js` | Names whatever is solid within a car's width of each road |
 
 `../audit_connectivity.py` checks the data itself. Its results are `audit_phase4c.json` and `audit_phase4d.json`.

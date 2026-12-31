@@ -43,3 +43,8 @@ All of it is made by the page from tones and noise. There is no recording, so th
 | Footsteps | By surface: road, paving, path, grass, woodland |
 
 One switch and one volume for everything; the birds have their own switch. The settings are remembered in the browser.
+
+## Pictures
+
+![People](docs/phase5e-people.jpg)
+![Landmarks](docs/phase5e-landmarks.jpg)
