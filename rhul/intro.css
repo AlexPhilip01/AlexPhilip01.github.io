@@ -1,0 +1,56 @@
+/* The introduction (js/intro.js). Opacity and transforms are set there, frame by frame, from the narration's own clock; this file only says what things look like. */
+#intro { --ease: cubic-bezier(.2, .7, .2, 1); --edge: clamp(22px, 5vw, 84px); --bar: 74px; position: fixed; inset: 0; z-index: 39; overflow: hidden; color: #fff; user-select: none; -webkit-user-select: none; }
+#intro.going { pointer-events: none; } #intro:focus { outline: none; }
+body.intro-on > :not(#intro):not(#scene):not(#loading) { visibility: hidden !important; }
+#intro p, #intro h1, #intro h2, #intro figure { margin: 0; } #intro a { color: inherit; text-underline-offset: 3px; text-decoration-color: rgba(255, 255, 255, .4); } #intro a:hover { text-decoration-color: currentColor; }
+
+.i-shade, .i-dip, .i-scene, .i-pic, .i-lines { position: absolute; inset: 0; }
+.i-shade { background: radial-gradient(ellipse 70% 75% at 50% 46%, rgba(14, 18, 21, .74), rgba(14, 18, 21, .46)); } .i-dip { background: #0e1215; opacity: 0; visibility: hidden; pointer-events: none; }
+.i-scene { opacity: 0; visibility: hidden; overflow: hidden; } .i-pic { will-change: transform; opacity: 0; } .i-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+[data-scene=founders] .i-pic img { object-position: 60% 62%; } [data-scene=library] .i-pic img { object-position: 46% 34%; }
+[data-scene=founders]::after, [data-scene=library]::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10, 13, 16, .86), rgba(10, 13, 16, .5) 24%, rgba(10, 13, 16, .04) 52%, rgba(10, 13, 16, .04) 78%, rgba(10, 13, 16, .42)); }
+
+/* titles: the rule draws itself, then the words rise into place */
+.i-title { position: absolute; z-index: 1; left: var(--edge); bottom: calc(var(--bar) + clamp(30px, 6.5vh, 74px)); max-width: min(900px, calc(100vw - 2 * var(--edge))); }
+.i-title h2 { font-weight: 300; font-size: clamp(27px, 4.2vw, 62px); line-height: 1.12; letter-spacing: .085em; text-transform: uppercase; text-wrap: balance; transform: translateY(calc((1 - var(--g, 1)) * 16px)); text-shadow: 0 1px 30px rgba(0, 0, 0, .35); }
+.i-title i, [data-part=creator] i { display: block; width: 84px; height: 2px; margin: clamp(14px, 2.2vh, 22px) 0; background: #ed6d2c; transform: scaleX(var(--g, 1)); transform-origin: 0 50%; }
+.i-title p { font-size: clamp(15px, 1.35vw, 20px); font-weight: 500; color: rgba(255, 255, 255, .9); transform: translateY(calc((1 - var(--g, 1)) * 10px)); }
+.cc .i-title { bottom: calc(var(--bar) + clamp(84px, 12vh, 118px)); }
+.i-credit { position: absolute; z-index: 1; left: var(--edge); top: clamp(20px, 3.4vh, 34px); font-size: 12.5px; line-height: 20px; color: rgba(255, 255, 255, .92); text-shadow: 0 1px 10px rgba(0, 0, 0, .6); }
+
+/* the photograph of Professor Mitchell is small (240 by 320), so it is shown small and whole */
+[data-scene=professor] { background: radial-gradient(ellipse 80% 90% at 50% 44%, #242c31, #12171a); }
+.i-lines { background: url(assets/contours-orange.svg) center / cover; opacity: .13; }
+.i-panel { position: absolute; left: 50%; top: calc(50% - var(--bar) / 2); display: flex; align-items: center; gap: clamp(28px, 4.6vw, 72px); width: max-content; max-width: calc(100vw - 2 * var(--edge)); translate: -50% -50%; }
+.i-panel .i-pic { position: relative; inset: auto; flex: none; width: 270px; height: 360px; border: 1px solid rgba(255, 255, 255, .2); box-shadow: 0 26px 70px rgba(0, 0, 0, .5); background: #1a2024; } .i-panel .i-pic img { object-fit: contain; }
+.i-panel .i-title { position: static; max-width: none; } .i-panel .i-title h2 { font-size: clamp(25px, 3.1vw, 44px); } .i-title small { display: block; margin-top: 26px; font-size: 13px; line-height: 1.5; color: rgba(255, 255, 255, .72); max-width: 330px; }
+
+/* the welcome, the attribution and the way in */
+.i-plate { position: absolute; left: 0; right: 0; top: 0; bottom: var(--bar); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px var(--edge); opacity: 0; visibility: hidden; }
+.i-crest { display: block; background: #fff; padding: 18px 14px 14px; box-shadow: 0 18px 60px rgba(0, 0, 0, .35); } .i-crest img { display: block; width: clamp(150px, 26vh, 224px); height: auto; }
+.i-uni { margin-top: clamp(16px, 3vh, 28px) !important; text-transform: uppercase; } .i-uni b { display: block; font-weight: 700; font-size: clamp(15px, 1.4vw, 19px); letter-spacing: .24em; margin-right: -.24em; } .i-uni span { display: block; margin-top: 7px; font-size: 12px; font-weight: 600; letter-spacing: .3em; margin-right: -.3em; color: rgba(255, 255, 255, .82); }
+.i-name { margin-top: clamp(16px, 3.4vh, 34px) !important; font-weight: 300; font-size: clamp(27px, 4.4vw, 64px); line-height: 1.12; letter-spacing: .12em; margin-right: -.12em !important; text-transform: uppercase; text-wrap: balance; text-shadow: 0 1px 30px rgba(0, 0, 0, .35); }
+.i-by { font-size: clamp(15px, 1.5vw, 21px); font-weight: 500; letter-spacing: .06em; color: rgba(255, 255, 255, .9); } .i-by + .i-name { margin-top: 10px !important; } [data-part=creator] i { transform-origin: 50% 50%; } .i-own { font-size: 14px; color: rgba(255, 255, 255, .8); }
+.i-note { margin-top: clamp(12px, 2vh, 20px) !important; font-size: clamp(14.5px, 1.2vw, 17px); color: rgba(255, 255, 255, .88); }
+.i-go { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: clamp(20px, 4vh, 40px); transition: opacity .7s var(--ease), transform .7s var(--ease); } .wait .i-go, .wait .i-note { opacity: 0; } .wait .i-go { visibility: hidden; transform: translateY(10px); }
+#intro button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; } #intro[data-state=welcome] #introPlay.main { order: -1; }
+#intro .i-btn { min-height: 52px; padding: 0 28px; border-radius: 3px; font-weight: 600; font-size: 15px; border: 1px solid rgba(255, 255, 255, .55); background: rgba(14, 18, 21, .35); transition: background .2s, border-color .2s; } #intro .i-btn:hover { background: rgba(255, 255, 255, .16); border-color: #fff; }
+#intro .i-btn.main { background: #c5500f; border-color: #c5500f; } #intro .i-btn.main:hover { background: #ad440b; border-color: #ad440b; } #introEnter { text-transform: uppercase; letter-spacing: .1em; font-size: 14px !important; }
+#intro :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+/* words for whoever cannot or does not want to listen */
+.i-cap { position: absolute; z-index: 2; left: 50%; bottom: calc(var(--bar) + 4px); translate: -50% 0; width: max-content; max-width: min(620px, calc(100vw - 48px)); padding: 7px 16px; border-radius: 3px; background: rgba(10, 13, 16, .82); font-size: 15.5px; line-height: 1.45; text-align: center; text-wrap: balance; opacity: 0; visibility: hidden; }
+.i-sign { position: absolute; right: var(--edge); top: clamp(20px, 3.4vh, 34px); font-size: 13px; font-weight: 600; letter-spacing: .04em; color: rgba(255, 255, 255, .92); text-shadow: 0 1px 10px rgba(0, 0, 0, .6); } .i-sign::before { content: ''; display: inline-block; width: 22px; height: 1px; margin-right: 12px; vertical-align: 4px; background: #ed6d2c; }
+#intro[data-state=welcome] .i-sign, #intro[data-state=end] .i-sign { top: auto; bottom: calc(var(--bar) + 16px); }
+
+.i-bar { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: var(--bar); display: flex; align-items: center; gap: 6px; padding: 0 calc(var(--edge) - 12px) 0; background: rgba(12, 15, 18, .8); }
+.i-gap { flex: 1; } #intro .i-ico { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 3px; } #intro .i-txt { min-height: 44px; padding: 0 14px; border-radius: 3px; font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, .9); white-space: nowrap; } #intro .i-ico:hover, #intro .i-txt:hover { background: rgba(255, 255, 255, .12); color: #fff; } #intro .i-txt[aria-pressed=true] { box-shadow: inset 0 -2px #ed6d2c; }
+#introVol { --v: 60%; -webkit-appearance: none; appearance: none; width: 118px; height: 44px; margin: 0 10px 0 0; background: transparent; cursor: pointer; } #introVol::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, #ed6d2c var(--v), rgba(255, 255, 255, .34) 0); } #introVol::-moz-range-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, #ed6d2c var(--v), rgba(255, 255, 255, .34) 0); }
+#introVol::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6.5px; border-radius: 50%; background: #fff; } #introVol::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: #fff; }
+#intro[data-state=welcome] #introReplay, #intro[data-state=welcome] #introSkip, #intro[data-state=welcome] #introLeave, #intro[data-state=end] #introReplay, #intro[data-state=end] #introSkip, #intro[data-state=end] #introLeave { display: none; } /* the same choices are the two large buttons there */
+
+@media (max-width: 900px) { #introReplay { display: none; } #introVol { width: 84px; } }
+@media (max-width: 720px) { #intro { --bar: 64px; } #introCC { display: none; } #intro .i-txt { padding: 0 9px; font-size: 13px; } .i-panel { flex-direction: column; align-items: flex-start; gap: 22px; } .i-panel .i-pic { width: 180px; height: 240px; } .i-title small { margin-top: 14px; } .i-btn { width: 100%; } .i-credit { left: auto; right: var(--edge); top: calc(clamp(20px, 3.4vh, 34px) + 26px); } }
+@media (max-width: 480px) { #introVol { display: none; } } /* a phone has its own volume keys */
+@media (max-height: 620px) { .i-crest { padding: 10px 8px 8px; } .i-crest img { width: 118px; } .i-panel .i-pic { width: 198px; height: 264px; } #intro { --bar: 60px; } }
+@media (max-height: 430px) { .i-plate .i-crest, .i-uni { display: none; } }

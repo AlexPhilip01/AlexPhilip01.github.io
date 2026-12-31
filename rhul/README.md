@@ -1,4 +1,4 @@
-# RHUL Campus Drive: reconstruction notes
+# RHUL Digital Campus: reconstruction notes
 
 `rhul.html` is a drivable 3D model of Royal Holloway's Egham campus. This folder holds its code, data and the
 pipeline that builds the data. The page before this rebuild is kept unchanged as

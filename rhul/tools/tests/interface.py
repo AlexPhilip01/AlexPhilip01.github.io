@@ -39,7 +39,7 @@ async def main():
                     if 'three.min.js' in u: await route.fulfill(body=JS, content_type='text/javascript', headers={'access-control-allow-origin': '*'})
                     elif 'localhost' in u or u[:5] in ('blob:', 'data:'): await route.continue_()
                     else: await route.abort()
-                await pg.route('**/*', r); await pg.goto('http://localhost:8177/rhul.html')
+                await pg.route('**/*', r); await pg.goto('http://localhost:8177/rhul.html?nointro')
                 await pg.wait_for_function('window.__rhul && document.getElementById("loading").classList.contains("done")', timeout=170000); await pg.wait_for_timeout(1500); await pg.evaluate("__rhul.setLook('off');window.requestAnimationFrame=f=>setTimeout(()=>f(performance.now()),900);0")   # few pictures: only the interface is looked at
                 print(f'\n== {w} x {h}' + (' touch' if touch else ''))
                 for name, js in STATES:

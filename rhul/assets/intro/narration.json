@@ -1,0 +1,72 @@
+{
+ "voice": "Synthetic British English voice: Kokoro 0.19, bf_emma (Apache License 2.0)",
+ "length": 41.955,
+ "phrases": [
+  {
+   "t": 0.8,
+   "end": 3.365,
+   "sentence": 0,
+   "text": "Welcome to RHUL Digital Campus."
+  },
+  {
+   "t": 4.265,
+   "end": 6.98,
+   "sentence": 1,
+   "text": "Explore a detailed interactive representation of"
+  },
+  {
+   "t": 7.1,
+   "end": 9.89,
+   "sentence": 1,
+   "text": "Royal Holloway, University of London."
+  },
+  {
+   "t": 10.79,
+   "end": 14.07,
+   "sentence": 2,
+   "text": "Discover its iconic architecture, campus landmarks,"
+  },
+  {
+   "t": 15.87,
+   "end": 17.045,
+   "sentence": 2,
+   "text": "academic buildings,"
+  },
+  {
+   "t": 19.145,
+   "end": 21.165,
+   "sentence": 2,
+   "text": "library and surrounding environment."
+  },
+  {
+   "t": 22.665,
+   "end": 23.89,
+   "sentence": 3,
+   "text": "Drive through the campus,"
+  },
+  {
+   "t": 24.01,
+   "end": 28.2,
+   "sentence": 3,
+   "text": "explore on foot and discover the places that make this university distinctive."
+  },
+  {
+   "t": 29.2,
+   "end": 34.48,
+   "sentence": 4,
+   "text": "This independent digital campus experience was designed and developed by Alex Philip."
+  },
+  {
+   "t": 35.58,
+   "end": 38.145,
+   "sentence": 5,
+   "text": "Welcome to RHUL Digital Campus."
+  },
+  {
+   "t": 38.595,
+   "end": 40.655,
+   "sentence": 6,
+   "text": "Your exploration begins here."
+  }
+ ]
+}

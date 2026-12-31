@@ -103,7 +103,7 @@ export function buildEntrance(data, lc, terrain) {
   // Alex's plaque, as in the original project
   const pl = document.createElement('canvas'); pl.width = 512; pl.height = 200; const px = pl.getContext('2d', { willReadFrequently: true });
   px.fillStyle = '#e2dccb'; px.fillRect(0, 0, 512, 200); px.strokeStyle = '#8a7a5a'; px.lineWidth = 8; px.strokeRect(10, 10, 492, 180);
-  px.fillStyle = '#3a3226'; px.textAlign = 'center'; px.font = '600 26px Georgia, serif'; px.fillText('CAMPUS DRIVE BY', 256, 62); px.font = '700 60px Georgia, serif'; px.fillText('ALEX PHILIP', 256, 128); px.font = '500 20px Georgia, serif'; px.fillText('MSc Information Security 2022–2024', 256, 168);
+  px.fillStyle = '#3a3226'; px.textAlign = 'center'; px.font = '600 26px Georgia, serif'; px.fillText('DIGITAL CAMPUS BY', 256, 62); px.font = '700 60px Georgia, serif'; px.fillText('ALEX PHILIP', 256, 128); px.font = '500 20px Georgia, serif'; px.fillText('MSc Information Security 2022–2024', 256, 168);
   const pt = new T.CanvasTexture(pl); pt.encoding = T.sRGBEncoding;
   // it stands on the coping of the low white wall left of the drive, turned with that wall so that it faces people arriving from Egham Hill
   const cw = new T.Group(); cw.name = 'contribution wall'; cw.userData.unit = true; cw.position.set(9.15, 1.475, -1.22); cw.rotation.y = Math.atan2(-2.2, -4.6); g.add(cw);
