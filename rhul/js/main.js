@@ -39,7 +39,9 @@ import { WalkRouter } from './walkroute.js';
 import { metres, minutes } from './guide.js';
 import { buildLandmarks } from './landmarks.js';
 import { buildComings } from './comings.js';
-import { Sound } from './audio.js';
+import { Sound, LEVELS as LEVELS_OF } from './audio.js';
+import { segments, faders } from './panel.js';
+import { buildProfessor, TOPICS, TITLE as PROF, ROLE as PROF_ROLE } from './professor.js';
 import { buildPlay } from './play.js';
 import { FACTS, FACT_SRC } from './facts.js';
 
@@ -49,7 +51,8 @@ const coarse = matchMedia('(pointer: coarse)').matches;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const BASE = new URL('../', import.meta.url).href; // rhul/
 
-function progress(label, f) { performance.mark('rhul:' + label); const el = $('loadingBar'); if (el) el.style.width = Math.round(f * 100) + '%'; const t = $('loadingText'); if (t) t.textContent = label; }
+function progress(label, f) { // the bar and the ground lines move by transform, so they keep gliding while the page is busy building
+  performance.mark('rhul:' + label); const p = Math.round(f * 100), t = $('loadingText'), b = $('loadingBar'), c = document.querySelector('.land .cover'), o = $('loadingPct'), m = $('loadingMeter'); if (t) t.textContent = label; if (b) b.style.transform = `translateX(${p - 100}%)`; if (c) c.style.transform = `translateX(${p}%)`; if (o) o.textContent = p + '%'; if (m) { m.setAttribute('aria-valuenow', p); m.setAttribute('aria-valuetext', p + '%, ' + label); } }
 // The land-cover image is read back pixel by pixel, so it must not taint the canvas. Some hosts (for example preview
 // services) redirect images to another origin; fetching the bytes and decoding them from a local blob URL keeps the
 // image same-origin wherever it is served from.
@@ -61,7 +64,7 @@ async function loadImage(src) {
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
 async function main() {
-  progress('Loading campus data…', 0.03);
+  progress('Reading the campus survey', 0.03);
   let data, img, terrain, env, doorCfg, walkNet;
   try {
     [data, img, terrain, env, doorCfg, walkNet] = await Promise.all([dataFile(BASE, 'campus.json').then(r => r.json()), loadImage('landcover.png'), Terrain.load(BASE), dataFile(BASE, 'environment.json').then(r => r.json()), dataFile(BASE, 'entrances.json').then(r => r.json()), dataFile(BASE, 'walk.json').then(r => r.json())]); data.doors = doorCfg.doors; data.signs = doorCfg.signs;
@@ -93,7 +96,7 @@ async function main() {
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
 
   // ---------------------------------------------------------------- campus
-  progress('Laying out the grounds…', 0.12); await nextFrame();
+  progress('Laying out the grounds', 0.12); await nextFrame();
   const lc = makeLandcover(data, img);
   const under = env.underpass ? new Underpass(env.underpass, terrain) : null; // before the ground is drawn: it leaves out the cells over the path
   if (square) square.attach();
@@ -101,20 +104,20 @@ async function main() {
   scene.add(buildKerbs(data, terrain, env)); if (!isPhone) scene.add(buildIronwork(data, terrain, lc)); const markings = buildMarkings(data, terrain, env); scene.add(markings);
   const nearby = () => { for (const [o, x, z, d] of markings.userData.near || []) o.visible = Math.hypot(camera.position.x - x, camera.position.y - terrain.surface(x, z), camera.position.z - z) < d; };
   const ponds = buildPonds(data, terrain); scene.add(ponds);
-  progress("Building Founder's Building…", 0.25); await nextFrame();
+  progress("Raising Founder's Building", 0.25); await nextFrame();
   const founders = buildFounders(data, terrain); founders.features.foundersSquare = founders.toScene(data.founders.dims.W / 2 + 24, 0); scene.add(founders.group);
-  progress('Building the campus…', 0.45); await nextFrame();
+  progress('Raising the campus buildings', 0.45); await nextFrame();
   const blds = buildBuildings(data, founders, terrain, { phone: isPhone }); scene.add(blds.group);
-  progress('Hanging the doors…', 0.55); await nextFrame();
+  progress('Hanging the doors', 0.55); await nextFrame();
   const stairs = buildStairs(terrain, { data, lc, phone: isPhone });
   const entrances = buildEntrances(doorCfg, { data, terrain, lc, founders, list: blds.list, stairs, phone: isPhone }); scene.add(entrances.group); const library = buildLibrary(data, entrances, terrain, { stairs, phone: isPhone }); if (library) { scene.add(library.group); sky.onChange(n => library.setNight(n)); } sky.onChange(n => entrances.setNight(n));
-  progress('Planting trees…', 0.6); await nextFrame();
+  progress('Planting the trees', 0.6); await nextFrame();
   const trees = buildTrees(data, env, lc, founders, terrain, { phone: isPhone }); scene.add(trees.group);
-  progress('Street furniture…', 0.72); await nextFrame();
+  progress('Placing lamps, benches and signs', 0.72); await nextFrame();
   const furniture = buildFurniture(data, lc, founders, terrain); scene.add(furniture);
   const entrance = buildEntrance(data, lc, terrain); scene.add(entrance.group);
   const extras = buildExtras(data, terrain); scene.add(extras);
-  progress('Beds, walls and neighbours…', 0.76); await nextFrame();
+  progress('Finishing the gardens', 0.76); await nextFrame();
   const bridge = env.footbridge ? new Footbridge(env.footbridge, terrain) : null;
   const surroundings = buildEnvironment(env, data, lc, founders, terrain, { bridge, phone: isPhone, stairs }); scene.add(surroundings.group); if (square) scene.add(square.build(ground.near, stairs, isPhone)); for (const f of founders.flights) stairs.flight(f); scene.add(stairs.finish());
   sky.onChange(n => surroundings.setNight(n)); const bear = env.colossus ? await buildBear(BASE, env.colossus, terrain).catch(e => { console.warn('bear', e); return null; }) : null; if (bear) scene.add(bear.group);
@@ -153,7 +156,7 @@ async function main() {
   const identities = items.filter(i => i.b && i.b.data.identities).flatMap(i => i.b.data.identities.map(d => ({ name: d.name, at: d.at, item: i })));
   for (const d of identities) points.push({ label: d.name, lx: d.at[0], lz: d.at[1], area: false, entry: null, minK: 0 });
   // ---------------------------------------------------------------- collision grid
-  progress('Working out where you can drive…', 0.8); await nextFrame();
+  progress('Connecting roads and paths', 0.8); await nextFrame();
   const xs = data.outline.map(p => p[0]), zs = data.outline.map(p => p[1]);
   const grid = new Grid(Math.min(...xs) - 250, Math.min(...zs) - 250, Math.max(...xs) + 250, Math.max(...zs) + 250, 0.5, terrain);
   items.forEach((it, idx) => {
@@ -214,7 +217,8 @@ async function main() {
   // ---------------------------------------------------------------- cameras, map, tour
   const rig = new CameraRig(camera, canvas, grid, terrain);
   rig.under = under; rig.still = reduceMotion;
-  const sound = new Sound(), nearPeople = (x, z, r) => { const o = []; for (const l of [walkers.walkers, students.people, comings.people]) for (const q of l) if (!q.away && !q.gone && Math.abs(q.x - x) < r && Math.abs(q.z - z) < r) o.push(q); return o; };
+  let professor = null;
+  const sound = new Sound(), nearPeople = (x, z, r) => { const o = []; for (const l of [walkers.walkers, students.people, comings.people, professor ? [professor] : []]) for (const q of l) if (!q.away && !q.gone && Math.abs(q.x - x) < r && Math.abs(q.z - z) < r) o.push(q); return o; };
   rig.pos.set(driver.x - 260, 270, driver.z + 160); rig.target.set(founders.features.lanternTower[0], founders.y0, founders.features.lanternTower[1]);
   camera.position.copy(rig.pos); camera.lookAt(rig.target);
   rig.setMode('chase', { force: true }); rig.blend = reduceMotion ? 1 : 0;
@@ -222,6 +226,8 @@ async function main() {
   map.points = points;
   const tour = new Tour({ router, driver, rig, foliage: trees.foliage, junction, onStop: s => { showEntry(s.entry, { auto: true }); highlight(s.item || null); }, onState: st => tourUI(st) });
   play = buildPlay({ bridge, scene, driver, car, rig, tour, router, walk, grid, lc, terrain, stairs, under, env, phone: isPhone, near: nearPeople, vehicles: fleet, sound, landmarks: buildLandmarks({ founders, entrance, env, data, entrances, scene, ground: terrain }), say: m => toast(m), onChange: () => modeUI(), onGuide: (st, S) => guideUI(st, S) });
+  // Professor Chris Mitchell, outside the Bedford Building, where the university gives the office of the Information Security Group. A simulated character (professor.js)
+  { const d = entrances.doors.find(q => q.building === 'bedford' && /Main/.test(q.role || '')); if (d) { const w = play.walker; professor = buildProfessor({ scene, door: d, walker: w, surface: (x, z) => terrain.surface(x, z), phone: isPhone, near: nearPeople }); play.landmarks.push(Object.defineProperties({ id: 'professor', name: PROF, talk: true, r: 4.6, up: 1.50, dist: 1.75, pitch: 0.03, brief: '' }, { at: { get: () => professor.at }, yaw: { get: () => professor.h + 0.42 }, y: { get: () => professor.y } })); } }
   rig.walker = play.walker; const here = () => play.foot ? play.walker : driver;
   const F = founders.features;
   const near = (p, d = 1) => p;
@@ -309,7 +315,7 @@ async function main() {
     }
     const it = item || (e && e.ref.building ? itemFor(e.ref.building) : null), goal = goalOf(e, item), title = e ? e.name : item.b.data.name || 'Building ' + item.key;
     html = html.replace('<p class="sources">', factsHTML(it) + '<p class="sources">'); if (!/class="sources"/.test(html)) html += factsHTML(it);
-    html = `<button class="btn small ghost x" data-act="close" aria-label="Close panel">✕</button>` + html + `<div class="go">${goal ? '<button class="btn small" data-act="walk">Walk there <i></i></button><button class="btn small" data-act="drive">Drive there <i></i></button><button class="btn small ghost" data-act="steer">Drive it myself</button>' : ''}<button class="btn small ghost" data-act="focus">Focus camera</button></div>`;
+    html = `<button class="btn small ghost x" data-act="close" aria-label="Close panel">Close</button>` + html + `<div class="go">${goal ? '<button class="btn small" data-act="walk">Walk there <i></i></button><button class="btn small" data-act="drive">Drive there <i></i></button><button class="btn small ghost" data-act="steer">Drive it myself</button>' : ''}<button class="btn small ghost" data-act="focus">Focus camera</button></div>`;
     cardBody.innerHTML = html; card.classList.remove('brief'); card.classList.add('on'); card.dataset.key = key; card.scrollTop = 0; if (goal) travel(goal, cardBody);
     cardBody.querySelectorAll('[data-near]').forEach(b => { b.onclick = () => { const q = itemFor(b.dataset.near); if (q) selectItem(q); }; }); if (goal) { cardBody.querySelector('[data-act="walk"]').onclick = () => go(goal, 'walk'); cardBody.querySelector('[data-act="steer"]').onclick = () => go(goal, 'drive'); }
     cardBody.querySelector('[data-act="focus"]').onclick = () => focusOn(e, item);
@@ -324,16 +330,24 @@ async function main() {
   }
   // one line at the bottom of the picture: what can be done here
   const enterEl = $('enter'), eBtn = $('enterBtn'), xBtn = $('carHere'); let atDoor = null, atMark = null, promptKey = '';
-  const act = () => { if (play.S.inspecting) { play.leave(); return; } if (atDoor && !(atMark && play.foot && atMark.closer)) showEntrance(atDoor); else if (atMark) lookAt(atMark); else if (lastMile && lastMile.ready) { const g = lastMile; lastMile = null; go(g, 'walk'); } };
+  const act = () => { if (play.S.inspecting) { if (professor && professor.talking) endTalk(); else play.leave(); return; } if (atDoor && !(atMark && play.foot && atMark.closer)) showEntrance(atDoor); else if (atMark) lookAt(atMark); else if (lastMile && lastMile.ready) { const g = lastMile; lastMile = null; go(g, 'walk'); } };
   eBtn.onclick = act; xBtn.onclick = () => carKey();
-  function lookAt(l) { started(); map.setOpen(false); const e = l.entry; shownKey = 'mark:' + l.id; dismissed = null; cardBody.innerHTML = `<h2>${esc(l.name)}</h2><p>${esc(l.brief)}</p>${l.func ? `<p class="sig">${esc(l.func)}</p>` : ''}<div class="card-actions">${e ? '<button class="btn small" data-act="more">More about it</button>' : ''}<button class="btn small ghost" data-act="back">Go back</button></div>`; card.classList.add('on', 'brief'); card.dataset.key = shownKey; const m = cardBody.querySelector('[data-act="more"]'); if (m) m.onclick = () => { card.classList.remove('brief'); showEntry(e); }; cardBody.querySelector('[data-act="back"]').onclick = () => { play.leave(); hideCard(); }; play.inspect(l); }
+  // talking: a panel with subjects to choose from. The answers are facts about him with their sources, told in the third person; he is never given words of his own
+  function talk() {
+    const P = professor; started(); map.setOpen(false); if (play.guide.active) play.guide.stop(); shownKey = 'mark:professor'; dismissed = null; const asked = new Set(['real']);
+    const show = id => { const q = TOPICS.find(t => t.id === id); asked.add(id); if (q) P.answer(); $('talkText').innerHTML = q ? `<h3>${esc(q.ask)}</h3>${q.text.map(t => `<p>${esc(t)}</p>`).join('')}${q.src.length ? `<p class="sources">Sources: ${q.src.map(u => `<a href="${u.url}" target="_blank" rel="noopener">${esc(u.label)}</a>`).join(' · ')}</p>` : ''}` : '<p>The professor turns to you and nods. What would you like to know?</p>'; for (const b of cardBody.querySelectorAll('[data-topic]')) { b.setAttribute('aria-pressed', String(b.dataset.topic === id)); b.classList.toggle('seen', asked.has(b.dataset.topic) && b.dataset.topic !== id); } };
+    cardBody.innerHTML = `<button class="btn small ghost x" data-act="close" aria-label="End the conversation">Close</button><h2>${esc(PROF)}</h2><p class="func">${esc(PROF_ROLE)}</p><div id="talkText" aria-live="polite"></div><div class="topics" role="group" aria-label="Ask about">${TOPICS.map(t => `<button class="btn small" type="button" data-topic="${t.id}" aria-pressed="false">${esc(t.ask)}</button>`).join('')}</div><p class="fine">Simulated character in an independent project. Professor Mitchell has not taken part in it or endorsed it, and this is not an official university service.</p>`;
+    card.classList.add('on', 'talk'); card.classList.remove('brief'); card.dataset.key = shownKey; card.scrollTop = 0; for (const b of cardBody.querySelectorAll('[data-topic]')) b.onclick = () => show(b.dataset.topic); cardBody.querySelector('[data-act="close"]').onclick = endTalk; show(null); P.start(); play.inspect(play.landmarks.find(l => l.talk)); const f = cardBody.querySelector('[data-topic]'); if (f && !isPhone) f.focus({ preventScroll: true });
+  }
+  function endTalk() { if (professor) professor.stop(); play.leave(); hideCard(); }
+  function lookAt(l) { if (l.talk) return talk(); started(); map.setOpen(false); const e = l.entry; shownKey = 'mark:' + l.id; dismissed = null; cardBody.innerHTML = `<h2>${esc(l.name)}</h2><p>${esc(l.brief)}</p>${l.func ? `<p class="sig">${esc(l.func)}</p>` : ''}<div class="card-actions">${e ? '<button class="btn small" data-act="more">More about it</button>' : ''}<button class="btn small ghost" data-act="back">Go back</button></div>`; card.classList.add('on', 'brief'); card.dataset.key = shownKey; const m = cardBody.querySelector('[data-act="more"]'); if (m) m.onclick = () => { card.classList.remove('brief'); showEntry(e); }; cardBody.querySelector('[data-act="back"]').onclick = () => { play.leave(); hideCard(); }; play.inspect(l); }
   function doorPrompt() {
     const fly = rig.mode === 'drone', m = here(), x = fly ? camera.position.x : m.x, z = fly ? camera.position.z : m.z, look = !!play.S.inspecting, busy = !hasStarted || map.open || tour.active || !!tour.autopilot || play.S.boarding || (!fly && !look && ((!play.foot && Math.abs(driver.v) > 7) || rig.mode === 'orbit')) || (fly && camera.position.y - terrain.sample(x, z) > 14);
     const d = busy || look ? null : entrances.near(x, z, fly ? 14 : play.foot ? 5 : 20); let l = busy || look || fly ? null : play.landmark(); if (l) { l.closer = !d || Math.hypot(l.at[0] - x, l.at[1] - z) < Math.hypot(d.out[0] - x, d.out[1] - z); } const c = play.foot && !busy && !look && !fly && play.inCar(x, z, 2.2); if (d !== atDoor && shownKey === 'door' && !d) hideCard(); atDoor = d; atMark = l;
     const end = lastMile && lastMile.ready && !busy && !look && !d && !l, useDoor = d && !(l && play.foot && l.closer), key = look ? 'look' : end ? 'end' : (useDoor ? 'd' + d.name + d.x : l ? 'l' + l.id : '') + (c ? '|c' : ''); if (key === promptKey) return; promptKey = key; enterEl.hidden = !key; if (!key) return;
-    const say = (n, b) => { $('enterName').textContent = n; eBtn.hidden = !b; if (b) eBtn.innerHTML = b + ' <kbd>E</kbd>'; }; if (look) say(play.S.inspecting.name, 'Go back'); else if (end) say(lastMile.name + ': the last ' + metres(lastMile.left) + ' are on foot', 'Walk there'); else if (useDoor) say(d.name + (d.role && !/^Main/.test(d.role) ? ' · ' + d.role : ''), 'Enter'); else if (l) say(l.name, 'Look closer'); else say('Your car', ''); xBtn.hidden = !c;
+    const say = (n, b) => { $('enterName').textContent = n; eBtn.hidden = !b; if (b) eBtn.innerHTML = b + ' <kbd>E</kbd>'; }; if (look) say(play.S.inspecting.name, professor && professor.talking ? 'Goodbye' : 'Go back'); else if (end) say(lastMile.name + ': the last ' + metres(lastMile.left) + ' are on foot', 'Walk there'); else if (useDoor) say(d.name + (d.role && !/^Main/.test(d.role) ? ' · ' + d.role : ''), 'Enter'); else if (l) say(l.name, l.talk ? 'Talk' : 'Look closer'); else say('Your car', ''); xBtn.hidden = !c;
   }
-  function hideCard() { card.classList.remove('on', 'brief'); shownKey = null; }
+  function hideCard() { card.classList.remove('on', 'brief', 'talk'); shownKey = null; }
   function focusOn(e, item) {
     const it = item || (e && e.ref.building ? itemFor(e.ref.building) : null);
     const p = it ? it.centre : entryPos(e); if (!p) return;
@@ -360,7 +374,7 @@ async function main() {
 
   // ---------------------------------------------------------------- input
   const keys = {};
-  const isTyping = e => { const t = e.target; return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable); };
+  const isTyping = e => { const t = e.target; return t && ((t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'range') || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable); };
   const DRIVE = { arrowup: 'up', w: 'up', arrowdown: 'down', s: 'down', arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right', ' ': 'space', shift: 'shift', q: 'q', e: 'e' };
   addEventListener('keydown', e => {
     if (isTyping(e)) { if (e.key === 'Escape') e.target.blur(); return; }
@@ -374,19 +388,19 @@ async function main() {
     if ((k === 'e' && rig.mode !== 'drone') || (k === 'enter' && document.activeElement === document.body)) { if (!enterEl.hidden) act(); }
     else if (k === 'x') carKey();
     else if (k === ',' || k === '<') blink(1); else if (k === '.' || k === '>') blink(-1); else if (k === '/') blink(0);
-    else if (k === 'j') lampBtn.click(); else if (k === 'v') { if (play.guide.active) play.guide.stop(); else if (atMark || atDoor) act(); }
+    else if (k === 'j') { setLamps(LAMPS[(LAMPS.indexOf(play.S.lamps) + 1) % 3]); toast('Headlights: ' + play.S.lamps + '.'); } else if (k === 'u') setSound(!sound.on); else if (k === '/') { e.preventDefault(); openSearch(); } else if (k === 'v') { if (play.guide.active) play.guide.stop(); else if (atMark || atDoor) act(); }
     else if (k === 'b' && play.guide.active) $('guideAuto').click();
     else if (k === 'c') { cycleCam(); }
     else if (k >= '1' && k <= '4') { const m = views()[+k - 1]; play.S.inspecting = null; if (m === 'orbit') rig.setMode('orbit', { target: [here().x, 1.5, here().z], dist: play.foot ? 14 : 30 }); else rig.setMode(m); keepView(m); setCamButton(); }
     else if (k === 'm') { map.setOpen(!map.open); }
-    else if (k === 'escape') { if (map.open) map.setOpen(false); else if ($('help').hidden === false) $('help').hidden = true; else if (document.body.classList.contains('more-open')) closeMore(); else if (play.S.inspecting) { play.leave(); hideCard(); } else { hideCard(); highlight(null); } }
+    else if (k === 'escape') { if (map.open) map.setOpen(false); else if ($('help').hidden === false) $('help').hidden = true; else if (document.body.classList.contains('more-open')) closeMore(); else if (professor && professor.talking) endTalk(); else if (play.S.inspecting) { play.leave(); hideCard(); } else { hideCard(); highlight(null); } }
     else if (k === 'r') $('resetBtn').click();
     else if (k === 't') { toggleTour(); }
     else if (k === 'p' && tour.active) { tour.pause(); }
     else if (k === 'n' && tour.active) { tour.skip(); }
-    else if (k === 'l') { timeBtn.click(); }
-    else if (k === 'k') { if (look.ok) $('gradeBtn').click(); }
-    else if (k === 'g') { if (look.ok) lookBtn.click(); }
+    else if (k === 'l') { nextTime(); }
+    else if (k === 'k') { if (look.ok) nextGrade(); }
+    else if (k === 'g') { if (look.ok) nextLook(); }
     else if (k === 'f') { setRoadRules(!driver.roadRules); }
     else if (k === 'h' || k === '?') { $('help').hidden = !$('help').hidden; }
   });
@@ -417,8 +431,8 @@ async function main() {
   function exploreStop() { const s = tour.stops[tour.k]; if (play.foot) { play.getIn(true); play.seated(); tour.away(false); toast('Back to the tour.'); return; } const p = s.approach || s.focus; tour.away(true); if (play.standAt(p[0], p[1], s.focus)) toast('Look round on foot. The tour waits; press “Resume tour” to go on.'); else { tour.away(false); toast('There is no room to stand here.'); } }
   // indicators and lamps
   const blink = side => { if (play.foot) return; if (side === 0) { play.signals.hazard = !play.signals.hazard; play.signals.side = 0; } else play.signals.set(side); };
-  $('sigL').addEventListener('click', () => blink(1)); $('sigR').addEventListener('click', () => blink(-1)); const lampBtn = $('lampBtn'), LAMPS = ['auto', 'on', 'off'];
-  lampBtn.addEventListener('click', () => { play.S.lamps = LAMPS[(LAMPS.indexOf(play.S.lamps) + 1) % 3]; car.setNight(play.lamps(sky.look ? sky.look.night : 0)); lampBtn.textContent = 'Headlights: ' + play.S.lamps; });
+  $('sigL').addEventListener('click', () => blink(1)); $('sigR').addEventListener('click', () => blink(-1)); const LAMPS = ['auto', 'on', 'off'];
+  const setLamps = v => { play.S.lamps = v; car.setNight(play.lamps(sky.look ? sky.look.night : 0)); lampSeg.set(v); }, lampSeg = segments($('lampSeg'), [['auto', 'Auto'], ['on', 'On'], ['off', 'Off']], setLamps, 'lampLab'); lampSeg.set(play.S.lamps);
   // being shown the way
   const gBar = $('guideBar'); function guideUI(st, S) { const A = st.active; gBar.hidden = !A; document.body.classList.toggle('guiding', !!A); if (!A) { if (st.why === 'near') toast('This is as near to ' + st.name + ' as one can get on foot here.'); if (st.why === 'arrived') { toast('You have arrived: ' + st.name + '.'); if (st.mode === 'drive') { const g = S.goal || lastGoal; if (g) { const e = play.estimate(g); if (e.walk && e.walk.metres > 25) lastMile = { ...g, ready: true, left: e.walk.metres }; } } } return; } lastGoal = A.goal; $('guideIcon').textContent = st.next ? st.next.icon : ''; $('guideNext').textContent = st.next ? (st.next.in > 8 ? 'In ' + metres(st.next.in) + ': ' : '') + st.next.text : ''; $('guideLeft').textContent = metres(st.left) + ' · ' + minutes(st.seconds) + ' to ' + A.name; const a = $('guideAuto'); a.textContent = A.mode === 'walk' ? (S.auto ? 'I will walk' : 'Walk for me') : 'Drive for me'; a.setAttribute('aria-pressed', String(!!S.auto)); const n = $('guideSteps'); n.hidden = A.mode !== 'walk'; n.setAttribute('aria-pressed', String(S.noSteps)); }
   let lastGoal = null; $('guideAuto').addEventListener('click', () => { const A = play.guide.active; if (!A) return; if (A.mode === 'walk') { play.S.auto = !play.S.auto; play.guide.emit(); } else driveThere(A.goal.x, A.goal.z, A.name); });
@@ -435,7 +449,7 @@ async function main() {
   $('tourStop').addEventListener('click', () => tour.stop()); $('tourBack').addEventListener('click', () => tour.back()); $('tourWalk').addEventListener('click', exploreStop); const tourPick = $('tourPick'); tour.stops.forEach((q, i) => { const o = document.createElement('option'); o.value = i; o.textContent = (i + 1) + '. ' + q.title; tourPick.appendChild(o); }); tourPick.addEventListener('change', () => { if (play.foot) { play.getIn(true); play.seated(); } tour.jump(+tourPick.value); tourPick.blur(); });
   function tourUI(st) {
     const bar = $('tourBar'), on = st.active || !!st.autopilot;
-    bar.hidden = !on; tourBtn.setAttribute('aria-pressed', String(st.active)); tourBtn.textContent = st.active ? (isPhone ? 'Stop' : 'Stop tour') : (isPhone ? 'Tour' : 'Auto tour');
+    bar.hidden = !on; tourBtn.setAttribute('aria-pressed', String(st.active)); tourBtn.textContent = st.active ? (isPhone ? 'Stop' : 'Stop tour') : (isPhone ? 'Tour' : 'Guided tour');
     for (const id of ['tourPause', 'tourSkip', 'tourBack', 'tourWalk', 'tourPick']) $(id).hidden = !st.active; if (st.active) tourPick.value = st.k; $('tourWalk').textContent = play && play.foot ? 'Resume tour' : 'Look round on foot'; if (st.active && play && play.foot) $('tourPause').hidden = true;
     $('tourPause').textContent = st.paused ? 'Resume' : 'Pause';
     if (st.autopilot) $('tourTitle').textContent = 'Driving to ' + st.autopilot.label;
@@ -455,31 +469,33 @@ async function main() {
   $('minimap').addEventListener('click', () => { map.setOpen(true); started(); });
   $('minimap').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); map.setOpen(true); } });
   $('helpBtn').addEventListener('click', () => { $('help').hidden = !$('help').hidden; closeMore(); });
-  const moreBtn = $('moreBtn'); function closeMore() { document.body.classList.remove('more-open'); moreBtn.setAttribute('aria-expanded', 'false'); }
+  const moreBtn = $('moreBtn'); $('moreClose').addEventListener('click', () => { closeMore(); moreBtn.focus(); }); const openSearch = () => { closeMore(); map.setOpen(true); searchIn.focus(); }; $('findBtn').addEventListener('click', openSearch); function closeMore() { document.body.classList.remove('more-open'); moreBtn.setAttribute('aria-expanded', 'false'); }
   moreBtn.addEventListener('click', () => { const o = document.body.classList.toggle('more-open'); moreBtn.setAttribute('aria-expanded', String(o)); });
   for (const id of ['resetBtn']) $(id).addEventListener('click', () => setTimeout(closeMore, 400)); canvas.addEventListener('pointerdown', closeMore);
   if (isPhone) tourBtn.textContent = 'Tour';
   $('helpClose').addEventListener('click', () => { $('help').hidden = true; });
   $('resetBtn').addEventListener('click', () => { tour.stop(); if (play.foot) { const d = play.fetchCar(); toast(d === null ? 'There is no road near enough to bring the car to.' : 'Your car is now on the nearest road, ' + metres(d) + ' away.'); } else { driver.resetToRoad(); toast('Car moved to the nearest road.'); } });
-  function setRoadRules(v) { driver.roadRules = v; const b = $('rulesBtn'); b.setAttribute('aria-pressed', String(!v)); b.textContent = v ? 'Roads only' : 'Free roam'; toast(v ? 'Roads only: the car stays on campus roads and car parks.' : 'Free roam: footpaths, lawns and woods at walking pace.'); }
-  $('rulesBtn').addEventListener('click', () => setRoadRules(!driver.roadRules));
+  function setRoadRules(v) { driver.roadRules = v; $('rulesBtn').checked = !v; toast(v ? 'Roads only: the car stays on campus roads and car parks.' : 'Free roam: footpaths, lawns and woods at walking pace.'); }
+  $('rulesBtn').addEventListener('change', () => setRoadRules(!$('rulesBtn').checked));
   // time of day
-  const timeBtn = $('timeBtn'), TIME_LABEL = { morning: 'Morning', midday: 'Midday', afternoon: 'Afternoon', golden: 'Golden hour', sunset: 'Sunset', dusk: 'Dusk', night: 'Night' }, ALIAS = { day: 'afternoon', evening: 'night' };
+  const TIME_LABEL = { morning: 'Morning', midday: 'Midday', afternoon: 'Afternoon', golden: 'Golden hour', sunset: 'Sunset', dusk: 'Dusk', night: 'Night' }, ALIAS = { day: 'afternoon', evening: 'night' };
   let timeNow = 'afternoon';
-  function setTime(name, glide = 0) { name = ALIAS[name] || name; if (TIME_LABEL[name] === undefined) return; timeNow = name; sky.go(name, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : glide); timeBtn.textContent = TIME_LABEL[name]; timeBtn.setAttribute('aria-label', 'Time of day: ' + TIME_LABEL[name] + '. Press to change.'); }
-  timeBtn.addEventListener('click', () => { setTime(TIMES[(TIMES.indexOf(timeNow) + 1) % TIMES.length], 3); toast(TIME_LABEL[timeNow] + (timeNow === 'dusk' || timeNow === 'night' ? ': lamps on; which windows are lit is illustrative.' : '.')); });
+  const timeSeg = segments($('timeSeg'), Object.entries(TIME_LABEL), n => pickTime(n)); timeSeg.set(timeNow);
+  function setTime(name, glide = 0) { name = ALIAS[name] || name; if (TIME_LABEL[name] === undefined) return; timeNow = name; sky.go(name, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : glide); timeSeg.set(name); }
+  const pickTime = n => { setTime(n, 3); toast(TIME_LABEL[timeNow] + (timeNow === 'dusk' || timeNow === 'night' ? ': lamps on; which windows are lit is illustrative.' : '.')); }, nextTime = () => pickTime(TIMES[(TIMES.indexOf(timeNow) + 1) % TIMES.length]);
   // effects: full, light or off; stepped down by itself on slow devices until the visitor chooses
   // colour profiles, on top of the light of the hour
-  const gradeBtn = $('gradeBtn'), GRADES = Object.keys(PROFILES), GRADE_LABEL = { natural: 'Natural', cinematic: 'Cinematic', evening: 'Evening' };
-  function setGrade(k) { look.profile = k; gradeBtn.textContent = 'Colour: ' + GRADE_LABEL[k].toLowerCase(); } setGrade('natural'); if (!look.ok) gradeBtn.hidden = true;
-  gradeBtn.addEventListener('click', () => { setGrade(GRADES[(GRADES.indexOf(look.profile) + 1) % GRADES.length]); toast(look.level === 'off' ? 'Colour profiles need effects set to full or light.' : 'Colour: ' + GRADE_LABEL[look.profile] + '.'); });
-  const lookBtn = $('lookBtn'), LOOK_LABEL = { full: 'Effects: full', light: 'Effects: light', off: 'Effects: off' }; let autoLook = true;
-  function setLook(l, auto = false) { if (!auto) autoLook = false; look.setLevel(l); if (detail) detail.set(look.level !== 'off'); lookBtn.textContent = LOOK_LABEL[look.level]; }
-  lookBtn.textContent = LOOK_LABEL[look.level]; if (!look.ok) lookBtn.hidden = true;
-  lookBtn.addEventListener('click', () => { setLook(LEVELS[(LEVELS.indexOf(look.level) + 1) % LEVELS.length]); toast(LOOK_LABEL[look.level] + (look.level === 'off' ? ' (fastest).' : look.level === 'light' ? ': smaller reflections and softer shafts.' : ': reflections, light shafts, glow and colour.')); });
+  const GRADES = Object.keys(PROFILES), GRADE_LABEL = { natural: 'Natural', cinematic: 'Cinematic', evening: 'Evening' }, LOOK_LABEL = { full: 'Full', light: 'Light', off: 'Off' }; let autoLook = true;
+  const pickGrade = k => { setGrade(k); toast(look.level === 'off' ? 'Colour profiles need effects set to full or light.' : 'Colour: ' + GRADE_LABEL[k].toLowerCase() + '.'); }, nextGrade = () => pickGrade(GRADES[(GRADES.indexOf(look.profile) + 1) % GRADES.length]), gradeSeg = segments($('gradeSeg'), GRADES.map(k => [k, GRADE_LABEL[k]]), pickGrade, 'gradeLab');
+  function setGrade(k) { look.profile = k; gradeSeg.set(k); }
+  // blurred glass costs a little on every frame, so it goes with the effects: with them off, or on a phone, panels are plain and nearly solid
+  const showLook = () => { lookSeg.set(look.level); gradeSeg.disable(!look.ok || look.level === 'off'); document.body.classList.toggle('no-blur', isPhone || look.level === 'off'); };
+  const pickLook = l => { setLook(l); toast('Effects: ' + LOOK_LABEL[look.level].toLowerCase() + (look.level === 'off' ? ' (fastest).' : look.level === 'light' ? ': smaller reflections and softer shafts.' : ': reflections, light shafts, glow and colour.')); }, nextLook = () => pickLook(LEVELS[(LEVELS.indexOf(look.level) + 1) % LEVELS.length]), lookSeg = segments($('lookSeg'), LEVELS.map(k => [k, LOOK_LABEL[k]]), pickLook, 'lookLab'); if (!look.ok) lookSeg.disable(true);
+  function setLook(l, auto = false) { if (!auto) autoLook = false; look.setLevel(l); if (detail) detail.set(look.level !== 'off'); showLook(); }
+  setGrade('natural'); showLook();
   // how much traffic
-  const trafBtn = $('trafBtn'), LEVEL = ['low', 'normal', 'high']; const setTraffic = n => { traffic.density(n); junction.density(n); trafBtn.textContent = 'Traffic: ' + n; trafBtn.setAttribute('aria-label', 'Traffic: ' + n + '. Press to change.'); };
-  trafBtn.addEventListener('click', () => { setTraffic(LEVEL[(LEVEL.indexOf(traffic.level) + 1) % 3]); toast('Traffic: ' + traffic.level + '. Cars already on the road finish their journeys.'); }); setTraffic('normal');
+  const trafSeg = segments($('trafSeg'), [['low', 'Low'], ['normal', 'Normal'], ['high', 'High']], n => { setTraffic(n); toast('Traffic: ' + n + '. Cars already on the road finish their journeys.'); }, 'trafLab'), setTraffic = n => { traffic.density(n); junction.density(n); trafSeg.set(n); };
+  setTraffic('normal');
   // shuttle panel
   const busPanel = $('busPanel'), busBtn = $('busBtn'), busList = $('busStops');
   busList.innerHTML = ['<li>Egham Station <i>off the map</i></li>', ...fleet.stops.map(s => `<li>${s.name} <i>${s.where}</i></li>`), '<li>Egham Station <i>off the map</i></li>'].join('');
@@ -520,11 +536,13 @@ async function main() {
   }
   searchIn.addEventListener('input', runSearch); searchIn.addEventListener('focus', runSearch); $('bigmap').addEventListener('pointerdown', () => { results.hidden = true; });
   searchIn.addEventListener('keydown', e => { if (e.key === 'Enter' && results._hits && results._hits.length) { choose(results._hits[0]); } });
-  // sound: off until switched on, because browsers allow none before a press. One switch for everything, a volume, and the birds can be silenced by themselves
-  const soundBtn = $('soundBtn'), birdBtn = $('birdBtn'), volIn = $('volume'), kept = (() => { try { return JSON.parse(localStorage.getItem('rhul-sound')) || {}; } catch (e) { return {}; } })(), keep = o => { Object.assign(kept, o); try { localStorage.setItem('rhul-sound', JSON.stringify(kept)); } catch (e) { /* not allowed here */ } }; let birds = kept.birds !== false; sound.volume = clamp(kept.volume === undefined ? 0.6 : +kept.volume || 0, 0, 1); volIn.value = Math.round(sound.volume * 100);
-  const birdsNow = () => { wild.volume(sound.volume * 0.85); wild.sound(sound.on && birds); birdBtn.setAttribute('aria-pressed', String(birds)); birdBtn.textContent = birds ? 'Birdsong on' : 'Birdsong off'; };
+  // sound: off until switched on, because browsers allow none before a press. One switch, a master volume, and separate ones for ambience, vehicles and effects; all remembered
+  const soundBtn = $('soundBtn'), birdBtn = $('birdBtn'), kept = (() => { try { return JSON.parse(localStorage.getItem('rhul-sound2')) || {}; } catch (e) { return {}; } })(), keep = o => { Object.assign(kept, o); try { localStorage.setItem('rhul-sound2', JSON.stringify(kept)); } catch (e) { /* not allowed here */ } }; let birds = kept.birds !== false;
+  const mix = faders($('mix'), [['master', 'Master'], ['ambience', 'Ambience'], ['vehicles', 'Vehicles'], ['effects', 'Effects']], (which, v) => { sound.set(which, v); keep({ [which]: v }); if (!sound.on && v > 0) setSound(true); });
+  for (const k in LEVELS_OF) { if (kept[k] !== undefined && isFinite(kept[k])) sound.set(k, +kept[k]); mix.set(k, sound.levels[k]); }
+  const birdsNow = () => { wild.sound(sound.on && birds, sound); birdBtn.checked = birds; };
   function setSound(v) { try { sound.toggle(v); } catch (e) { toast('This browser would not start sound.'); return; } soundBtn.setAttribute('aria-pressed', String(sound.on)); soundBtn.textContent = sound.on ? 'Sound on' : 'Sound off'; birdsNow(); }
-  soundBtn.addEventListener('click', () => setSound(!sound.on)); birdBtn.addEventListener('click', () => { birds = !birds; keep({ birds }); if (birds && !sound.on) setSound(true); else birdsNow(); }); volIn.addEventListener('input', () => { sound.setVolume(volIn.value / 100); keep({ volume: sound.volume }); if (!sound.on && sound.volume > 0) setSound(true); birdsNow(); }); birdsNow();
+  soundBtn.addEventListener('click', () => { setSound(!sound.on); toast(sound.on ? 'Sound on. Volumes are in Settings.' : 'Sound off.'); }); birdBtn.addEventListener('change', () => { birds = birdBtn.checked; keep({ birds }); if (birds && !sound.on) setSound(true); else birdsNow(); }); birdsNow();
   const ear = new T.Vector3(), waters = (data.ponds || []).map(q => ringCentroid(q.o)), hearing = { t: 0, crowd: 0, wood: 0, near: null, k: 0, water: [1e5, 1e5] };
   function hear(dt) {
     if (!sound.on) return; const q = camera.position; camera.getWorldDirection(ear); const g = terrain.sample(q.x, q.z), h = Math.max(0, q.y - g), H = hearing;
@@ -579,7 +597,7 @@ async function main() {
     else if (auto) driver.update(dt, auto);
     else if (play.mustStop(false, pushed.up ? 1 : pushed.down ? -1 : 0)) { driver.update(dt, { steer: (pushed.left ? 1 : 0) - (pushed.right ? 1 : 0), handbrake: true, hands: true }); if (time - (play.S.toldStop ?? -99) > 15) { play.S.toldStop = time; toast('The car stops for somebody in front of it.'); } }
     else driver.update(dt, { throttle: pushed.up ? 1 : 0, brake: pushed.down ? 1 : 0, steer: (pushed.left ? 1 : 0) - (pushed.right ? 1 : 0), handbrake: keys.space, hands: true });
-    play.update(dt, pushed, { auto: auto && !play.foot ? auto : null, dead: map.open });
+    play.update(dt, pushed, { auto: auto && !play.foot ? auto : null, dead: map.open }); if (professor) professor.update(dt, { x: here().x, z: here().z, foot: play.foot }, camera);
     car.root.position.set(driver.x, driver.y, driver.z); car.root.rotation.set(driver.pitch, driver.h, driver.roll, 'YXZ');
     driver.springs.apply(car.body, car.wheels);
     for (const w of car.wheels) { w.w.rotation.x = driver.wheelRot; if (w.front) w.hub.rotation.y = driver.steer; }
@@ -605,13 +623,13 @@ async function main() {
   }
   addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); if (map.open) map.resizeBig(); });
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-  progress('Planning the traffic…', 0.93); await nextFrame(); for (let t0 = performance.now(); traffic.prepare();) if (performance.now() - t0 > 60) { await nextFrame(); t0 = performance.now(); } // every route is worked out now, so that no frame waits for one later
-  progress('Preparing the view…', 0.95); await nextFrame();
+  progress('Starting the shuttle and traffic', 0.93); await nextFrame(); for (let t0 = performance.now(); traffic.prepare();) if (performance.now() - t0 > 60) { await nextFrame(); t0 = performance.now(); } // every route is worked out now, so that no frame waits for one later
+  progress('Preparing the view', 0.95); await nextFrame();
   { // build every shader and upload the textures now, so that new areas do not stutter when first seen
     trees.update(camera.position); founders.update(camera.position); blds.trim.update(camera.position); look.warm(camera); { const off = []; scene.traverse(o => { if (o.isMesh && o.frustumCulled) { o.frustumCulled = false; off.push(o); } }); const shy = [], open = o => { for (; o; o = o.parent) if (!o.visible) { o.visible = true; shy.push(o); } }; scene.traverse(o => { if (o.isMesh && (/:(near|middle|far)$/.test(o.name) || o.parent && /^traffic:/.test(o.parent.name))) open(o); }); PREP.on = true; /* people, players and traffic of every level of detail too, although nobody of that kind is in view */ look.render(camera); PREP.on = false; for (const o of shy) o.visible = false; for (const o of off) o.frustumCulled = true; } /* and send every shape to the graphics card */ const seen = new Set(); scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'normalMap', 'roughnessMap']) if (m[k] && m[k].image && !seen.has(m[k])) { seen.add(m[k]); renderer.initTexture(m[k]); } });
   }
-  progress('Ready', 1);
-  $('loading').classList.add('done'); setTimeout(() => { $('loading').hidden = true; }, 600);
+  progress('Welcome', 1);
+  $('loading').classList.add('done'); setTimeout(() => { $('loading').hidden = true; }, 1150);
   const readyAt = performance.now();
   requestAnimationFrame(frame);
   if (coarse) document.body.classList.add('touch');
@@ -625,9 +643,9 @@ async function main() {
     sky.sky.position.copy(camera.position); trees.update(camera.position); founders.update(camera.position); blds.trim.update(camera.position); if (detail) detail.update(camera.position, true); camera.updateMatrixWorld(); football.update(0, camera); tennis.update(0, camera); gridiron.update(0, camera); onlookers.update(0, camera); students.update(0.02, camera); wild.update(0.02, camera, driver); fleet.show(camera); traffic.show(camera); junction.view(camera); nearby(); car.root.visible = !hideCar;
     look.groundY = terrain.sample(camera.position.x, camera.position.z); look.render(camera); const url = canvas.toDataURL('image/jpeg', 0.88); car.root.visible = true; return url;
   }
-  window.__rhul = { bridge, play, comings, walk, walker: play.walker, guide: play.guide, sound, setSound, go, goalOf, driveThere, toGate, carKey, lookAt, act, modeUI, hear, facts: FACTS, wild, square, library, stairs, under, prompt: { check: doorPrompt, start: () => { hasStarted = true; } }, trim: blds.trim, entrances, doorCfg, tennis, gridiron, onlookers, students, walkers, junction, fleet, keepDistance, car, traffic, football, env, start: entrance.start, THREE: T, renderer, scene, camera, driver, rig, tour, map, items, grid, lc, terrain, data, founders, keys, select: k => selectItem(itemFor(k)), entries: ENTRIES, frameAvg: () => frameAvg, trees, view, sun, sky, setTime, setGrade, look, setLook, detail, lights: MT };
+  window.__rhul = { get professor() { return professor; }, talk, endTalk, bridge, play, comings, walk, walker: play.walker, guide: play.guide, sound, setSound, go, goalOf, driveThere, toGate, carKey, lookAt, act, modeUI, hear, facts: FACTS, wild, square, library, stairs, under, prompt: { check: doorPrompt, start: () => { hasStarted = true; } }, trim: blds.trim, entrances, doorCfg, tennis, gridiron, onlookers, students, walkers, junction, fleet, keepDistance, car, traffic, football, env, start: entrance.start, THREE: T, renderer, scene, camera, driver, rig, tour, map, items, grid, lc, terrain, data, founders, keys, select: k => selectItem(itemFor(k)), entries: ENTRIES, frameAvg: () => frameAvg, trees, view, sun, sky, setTime, setGrade, look, setLook, detail, lights: MT };
   if (/[?&]test\b/.test(location.search)) import('./devicetest.js').then(m => m.deviceTest(window.__rhul, setLook, readyAt)); // self-test for real devices
   void pointInPoly; void near;
 }
-function fail(msg) { const t = $('loadingText'); if (t) t.textContent = msg; const b = $('loadingBar'); if (b) b.style.background = '#c0392b'; }
+function fail(msg) { const t = $('loadingText'), l = $('loading'); if (l) l.classList.add('failed'); if (t) t.textContent = msg; }
 main().catch(e => { console.error(e); fail('Something went wrong while building the campus: ' + e.message); });

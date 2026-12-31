@@ -1,12 +1,10 @@
-# Artwork supplied by the owner
+# Artwork
 
-`vehicles.json` names one file: the logo shown on the front doors and the back of the security cars. It is empty now.
+`Royal-Holloway-RHUL-logo.png` is the university's crest, exactly as the owner of this project supplied it on 31 December 2026 (350 by 250 pixels; he called it `Royal-Holloway-RHUL-logo.webp`, it arrived as a PNG). Alex Philip states that the university has given permission to use its logo and branding in this project. The file has not been redrawn, recoloured, cropped or enlarged. It appears in two places:
 
-The university asks partners outside it to request the logo from DesignStudio@rhul.ac.uk, see [its logo page](https://www.royalholloway.ac.uk/about-us/our-brand/logo/). The project therefore does not include the logo, and does not draw a copy of it.
+1. the opening screen, `rhul.html`;
+2. the front doors and the back of the three security cars. `vehicles.json` names the file; set it to `null` to take it off.
 
-If you have permission to use it:
+A larger original, or an SVG, would be sharper on high-density screens. Replace the file under the same name to use one.
 
-1. Put the official file, a PNG or SVG with a transparent background, in this folder.
-2. Name it in `vehicles.json`, for example `{ "securityLogo": "royal-holloway-logo.png" }`.
-
-The file is shown whole, in its own colours and proportions. Nothing is drawn over it.
+`contours.svg` and `contours-orange.svg` are the real contour lines of the campus, three metres apart, drawn by `tools/build_contours.py` from Environment Agency laser survey data (Open Government Licence v3.0).

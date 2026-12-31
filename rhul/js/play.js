@@ -49,7 +49,7 @@ export function buildPlay({ scene, driver, car, rig, tour, router, walk, grid, l
   // ---------------------------------------------------------------- a closer look
   function inspect(l) { S.back = rig.mode === 'orbit' ? (S.foot ? S.footMode : S.carMode) : rig.mode; S.inspecting = l; rig.inspect(l, l.y !== undefined ? l.y : terrain.surface(l.at[0], l.at[1])); onChange(); }
   function leave() { if (!S.inspecting) return; S.inspecting = null; rig.setMode(S.back || (S.foot ? S.footMode : S.carMode), { force: true }); onChange(); }
-  const landmark = () => { const m = from(); let b = null, bd = 1; for (const l of landmarks) { const d = Math.hypot(l.at[0] - m.x, l.at[1] - m.z) / (S.foot ? l.r : l.r + 6); if (d < bd) { bd = d; b = l; } } return b; };
+  const landmark = () => { const m = from(); let b = null, bd = 1; for (const l of landmarks) { if (l.talk && !S.foot) continue; /* people are spoken to on foot */ const d = Math.hypot(l.at[0] - m.x, l.at[1] - m.z) / (S.foot ? l.r : l.r + 6); if (d < bd) { bd = d; b = l; } } return b; };
 
   // ---------------------------------------------------------------- each frame
   const mover = { foot: true, wid: 0.5 }; let tick = 0, was = false, wrong = 0, told = -99, time = 0, stood = 0;
@@ -77,7 +77,7 @@ export function buildPlay({ scene, driver, car, rig, tour, router, walk, grid, l
   }
   function update(dt, k, { auto = null, dead = false } = {}) {
     time += dt; if (S.stopping && Math.abs(driver.v) < 0.12) stepOut(); if (S.foot) onFoot(dt, k, dead);
-    if (S.foot && rig.mode !== 'eyes' && !(rig.mode === 'walk' && rig.foot.d < 0.55)) visitor.pose(walker, dt); else visitor.hide();
+    if (S.foot && !(S.inspecting && S.inspecting.talk) && rig.mode !== 'eyes' && !(rig.mode === 'walk' && rig.foot.d < 0.55)) visitor.pose(walker, dt); else visitor.hide();
     // indicators: by hand, or by the autopilot from the way ahead
     const fl = auto && auto.steer !== undefined ? (tour.autopilot ? tour.autopilot.follow : tour.follow) : null; let want = null; if (fl) { if ((tick -= dt) <= 0) { tick = 0.2; const c = fl.cum, at = s => { let i = fl.i; while (i > 0 && c[i] > s) i--; while (i < c.length - 2 && c[i + 1] < s) i++; const a = fl.pts[i], b = fl.pts[Math.min(fl.pts.length - 1, i + 1)]; return [a[0], a[1], Math.atan2(b[0] - a[0], b[1] - a[1])]; }; const t = turning(at, c[fl.i], 5, Math.abs(driver.v)); if (t) { S.sig = t; S.sigT = 0.9; } else if ((S.sigT = (S.sigT || 0) - 0.2) <= 0) S.sig = 0; } want = S.sig || 0; }
     signals.update(dt, driver.turned || 0, driver.steer, want); const l = signals.left, r = signals.right; car.indicate(l, r); if ((l || r) !== was) { was = l || r; if (!S.foot) sound.tick(was); }
