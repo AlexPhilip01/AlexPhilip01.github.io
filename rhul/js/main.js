@@ -512,11 +512,12 @@ async function main() {
   // search
   const searchIn = $('mapSearch'), results = $('mapResults');
   const searchables = ENTRIES.concat(streets).map(e => ({ name: e.name, sub: e.id.startsWith('street:') ? 'Public road' : CONF_LABEL[e.conf], entry: e })).concat(items.filter(i => !i.entry && i.kind === 'building' && !i.b.data.identities && (!i.b.data.name || i.label || i.b.data.group)).map(i => ({ name: i.b.data.name || 'Building ' + i.key, sub: (ARCH[i.b.arch] || {}).label || '', item: i })), identities.map(d => ({ name: d.name, sub: (ARCH[d.item.b.arch] || {}).label || '', item: d.item })));
+  if (professor) searchables.push({ name: PROF, sub: 'Simulated character, outside the Bedford Building', person: true, w0: ['isg', 'information security group', 'professor', 'prof'] });
   function runSearch() {
     const q = searchIn.value.trim().toLowerCase(); results.innerHTML = '';
     const known = s => { const f = FACTS[s.item ? s.item.key : s.entry && s.entry.ref.building] || {}; return (f.F || []).concat(f.D || []); };
     if (!q) { const hits = OFTEN.map(n => searchables.find(s => s.name === n)).filter(Boolean); results.hidden = !hits.length; fill(hits); return; }
-    const ask = ALSO[q] || [q], hits = searchables.map(s => { const n = s.name.toLowerCase(), f = known(s).find(t => ask.some(w => t.toLowerCase().includes(w))); return f && f.toLowerCase() === q ? { ...s, sub: f, w: 4 } : n.includes(q) ? { ...s, w: n.startsWith(q) ? 3 : 2.5 } : f ? { ...s, sub: f, w: 2 } : s.entry && (s.entry.func + ' ' + s.entry.text.join(' ')).toLowerCase().includes(q) ? { ...s, w: 1 } : null; }).filter(Boolean).sort((x, y) => y.w - x.w).slice(0, 8);
+    const ask = ALSO[q] || [q], hits = searchables.map(s => { const n = s.name.toLowerCase(), f = known(s).find(t => ask.some(w => t.toLowerCase().includes(w))); return s.person ? (n.includes(q) || (q.length > 2 && s.w0.some(w => w.startsWith(q))) ? { ...s, w: 2.6 } : null) : f && f.toLowerCase() === q ? { ...s, sub: f, w: 4 } : n.includes(q) ? { ...s, w: n.startsWith(q) ? 3 : 2.5 } : f ? { ...s, sub: f, w: 2 } : s.entry && (s.entry.func + ' ' + s.entry.text.join(' ')).toLowerCase().includes(q) ? { ...s, w: 1 } : null; }).filter(Boolean).sort((x, y) => y.w - x.w).slice(0, 8);
     results.hidden = false;
     if (!hits.length) { results.innerHTML = '<li class="none">No match. Try part of the name, such as “Bourne” or “Reid”.</li>'; return; }
     fill(hits);
@@ -529,6 +530,7 @@ async function main() {
   // the place chosen on the map, and the ways there
   const goBar = $('mapGo'); let picked = null; function pick(goal, name, more) { picked = goal; goBar.hidden = !goal; if (!goal) return; $('mapGoName').textContent = name; travel(goal, goBar); goBar.querySelector('[data-act="walk"]').onclick = () => go(goal, 'walk'); goBar.querySelector('[data-act="drive"]').onclick = () => driveThere(goal.x, goal.z, goal.name); goBar.querySelector('[data-act="steer"]').onclick = () => go(goal, 'drive'); goBar.querySelector('[data-act="info"]').onclick = more; }
   function choose(h) {
+    if (h.person) { results.hidden = true; searchIn.value = h.name; const b = itemFor('bedford'); map.centreOn(professor.x, professor.z, 3); map.selected = b || null; if (b) selectItem(b); pick({ name: h.name, x: professor.x, z: professor.z }, h.name, () => { map.setOpen(false); if (b) selectItem(b, { fromSearch: true }); }); return; }
     results.hidden = true; searchIn.value = h.name;
     const it = h.item || (h.entry.ref.building ? itemFor(h.entry.ref.building) : null), p = it ? it.centre : entryPos(h.entry);
     if (p) map.centreOn(p[0], p[1], 2.2); map.selected = it || null; const open = () => { map.setOpen(false); if (it) selectItem(it, { fromSearch: true }); else selectItem({ entry: h.entry }, { fromSearch: true }); };

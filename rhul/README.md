@@ -51,16 +51,17 @@ The pipeline is deterministic: running it again produces a byte-identical `campu
 | T, P, N | Start or stop the guided tour, pause, skip to the next stop. Any driving key takes over. |
 | F | Roads only / free roam (footpaths and lawns at walking pace) |
 | R | Move the car back to the nearest road |
+| U | Sound on or off |
 | H or ? | Help |
 | Esc | Close the map, panel or help |
 
-On touch screens the page shows on-screen pedals and steering. The toolbar folds the less-used buttons into a ⋯ menu.
+On touch screens the page shows on-screen pedals and steering. The toolbar shows icons; the rest is in Settings.
 
 ## 3. Code layout
 
 | File | Purpose |
 |---|---|
-| `rhul.html` | Page shell, HUD, map panel, help dialog and loading screen. Keeps the original page's metadata, colours and fonts. |
+| `rhul.html` | Page shell, HUD, map panel, help dialog and loading screen. Style and markup were redesigned in Phase 5E. |
 | `js/main.js` | Start-up, renderer, sky and lighting, scene assembly, collision fill, HUD wiring, picking, keyboard and touch input, frame loop. Exposes `window.__rhul` for automated tests. |
 | `js/terrain.js` | Ground heights: loading, sampling, the terrain mesh, and helpers that seat objects on it. |
 | `js/founders.js` | Parametric Founder's Building (section 6). |
@@ -70,7 +71,7 @@ On touch screens the page shows on-screen pedals and steering. The toolbar folds
 | `js/ground.js` | Land-cover raster, splat-shaded ground, kerbs, road markings. |
 | `js/landscape.js` | Trees (five species, level of detail), lamps, bollards, barriers, benches, boundary walls, entrance gates, lodges, footbridge, tennis courts. |
 | `js/collision.js` | 0.5 m occupancy grid: hard and soft obstacles, building heights and owners. Used for collisions, camera avoidance and picking. |
-| `js/vehicle.js` | Car model and kinematic driving model. |
+| `js/vehicle.js` | The visitor's car and the kinematic driving model. |
 | `js/cameras.js` | Chase, driver, drone, orbit and cinematic cameras with smooth blending and building avoidance. |
 | `js/router.js` | Road-graph routing (Dijkstra) with path smoothing and a path follower (speed profile, multi-point turns, recovery). |
 | `js/tour.js` | Guided tour and *Drive there*. |
@@ -91,6 +92,7 @@ On touch screens the page shows on-screen pedals and steering. The toolbar folds
 | `js/square.js`, `js/library.js`, `js/wildlife.js`, `tools/founders_square.py`, `tools/pondside.py`, `tools/library_routes.json`, `tools/tests/library.js`, `tools/tests/wildlife.js` | Phase 5C: Founder's Square, library entrances and ramps, animals, dog walkers, pond edge ([`PHASE5C_REPORT.md`](PHASE5C_REPORT.md)) |
 | `js/trees.js`, `js/detail.js`, `js/render.js`, `js/materials.js`, `js/sky.js`, `tools/tests/perf.js` | Phase 5D: leaf-spray trees, ground relief, reflections, light and seven times of day ([`PHASE5D_REPORT.md`](PHASE5D_REPORT.md)) |
 | `js/play.js`, `walk.js`, `walkroute.js`, `guide.js`, `comings.js`, `react.js`, `ride.js`, `landmarks.js`, `footbridge.js`, `audio.js`, `facts.js`, `data/walk.json` | Phase 5E: the visitor on foot, being shown the way, people at doors, car handling, landmarks, sound ([`PHASE5E_GAMEPLAY_REPORT.md`](PHASE5E_GAMEPLAY_REPORT.md)) |
+| `js/carbody.js`, `cars.js`, `professor.js`, `panel.js`, `assets/` | Phase 5E, visual and audio upgrade: car bodies and their assembly, Professor Chris Mitchell as a simulated character, the settings controls, the supplied crest and the contour lines of the opening screen. Report: `PHASE5E_REPORT.md`. |
 | `js/crowd.js`, `js/vehicles.js`, `js/bus8.js`, `js/wildlife.js` | Phase 5D: bodies of people, vehicles and animals ([`PHASE5D_ASSETS.md`](PHASE5D_ASSETS.md)) |
 | `js/tennis.js`, `js/gridiron.js`, `js/onlookers.js`, `js/athletes.js`, `tools/sports.py` | Phase 4E sports: the four tennis courts, American football on Eastfield, and people watching ([`PHASE4E_SPORTS.md`](PHASE4E_SPORTS.md)). |
 | `js/fleet.js`, `js/passengers.js`, `js/vehicles.js`, `assets/` | Phase 4E shuttle bus, passengers, security cars and the visitor's saloon ([`PHASE4E_REPORT.md`](PHASE4E_REPORT.md), [`PHASE4E_EVIDENCE.md`](PHASE4E_EVIDENCE.md)). |
