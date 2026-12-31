@@ -117,7 +117,7 @@ export function buildBus() {
   const wheels = []; for (const z of BUS.axles) for (const s of [-1, 1]) { const hub = new T.Group(), w = new T.Group(); hub.position.set(s * (X - 0.17), BUS.R, z); body.add(hub); w.add(wheel(BUS.R, 0.28, s, { style: 3 })); hub.add(w); wheels.push({ hub, w, front: z > 0 }); }
   root.add(blob(3.3, 9.6)); const bm = beam(); bm.position.set(0, 0.06, H2 + 5.8); root.add(bm);
   flatten(body, { keep: o => o === driver || leaves.includes(o) || wheels.some(w => w.hub === o) });
-  return finish({ root, body, wheels, leaves, doors, R: BUS.R, len: BUS.L, wid: BUS.W, axles: BUS.axles, head, tail, rev, ind, beamM: bm });
+  return finish({ root, body, wheels, leaves, doors, driver, R: BUS.R, len: BUS.L, wid: BUS.W, axles: BUS.axles, head, tail, rev, ind, beamM: bm });
 }
 
 // The same bodies for ordinary traffic, drawn with instancing: one draw call per material for all the cars of a kind.

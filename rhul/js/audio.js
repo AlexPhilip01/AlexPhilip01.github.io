@@ -24,6 +24,7 @@ export class Sound {
     const motor = name => { const g = c.createGain(), l = filt('lowpass', 260, g), o = [[1, 0.6], [1.007, 0.35], [0.5, 0.4]].map(([m, v]) => { const q = c.createOscillator(); q.setPeriodicWave(wave); q.frequency.value = 30; q.connect(gain(v, l)); q.start(); return [q.frequency, m]; }); g.gain.value = 0; this[name] = { name, o, f: l.frequency, g: g.gain, p: pan(g, this.bus.vehicles) }; };
     bed('air', 'ambience', 190); bed('road', 'vehicles', 300); bed('tyres', 'vehicles', 240); motor('car'); motor('bus8');
   }
+  rest(v) { if (this.ctx) { if (v) this.ctx.suspend(); else if (this.on) this.ctx.resume(); } } // while the page is paused
   toggle(v = !this.on) { if (v && !this.ctx) this.start(); this.on = v; if (this.ctx) { if (v) this.ctx.resume(); this.out.gain.setTargetAtTime(v ? this.levels.master : 0, this.ctx.currentTime, v ? 0.5 : 0.12); if (!v) setTimeout(() => { if (!this.on && this.ctx.state === 'running') this.ctx.suspend(); }, 900); } return this.on; }
   // which: master, ambience, vehicles or effects; v from 0 to 1
   set(which, v) { this.levels[which] = clamp(v, 0, 1); if (!this.ctx) return; if (which === 'master') { if (this.on) this.out.gain.setTargetAtTime(this.levels.master, this.ctx.currentTime, 0.08); } else this.bus[which].gain.setTargetAtTime(this.levels[which], this.ctx.currentTime, 0.08); }

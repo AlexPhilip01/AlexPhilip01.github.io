@@ -18,8 +18,12 @@ export function buildLandmarks({ founders, entrance, env, data, entrances, scene
   if (env.pondside) { const [a, b] = env.pondside.bridge; add('pond-bridge', 'Footbridge between the ponds', [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], { entry: E('woodland'), up: 0.6, dist: 9, pitch: 0.25, r: 10, brief: 'The bridge and the small fall beside it are inferred, not photographed.' }); }
   add('underpass', 'Footpath under the road', [149.2, 79.6], { entry: E('underpass'), up: -2.4, dist: 11, pitch: 0.1, yaw: 1.65, r: 12, brief: 'About 4 m below the road above it. Its width, walls and lights are assumed.' });
   const sp = door('sports', 'Main'); if (sp) add('sports', 'Sports Centre, entrance', out(sp, 1), { entry: E('sports'), up: 2, dist: 16, pitch: 0.14, yaw: face(sp), r: 16, brief: 'Gym, sports hall, 3G pitch and hockey pitch.' });
-  { const c = env.tennis.reduce((s, q) => [s[0] + q[0] / env.tennis.length, s[1] + q[1] / env.tennis.length], [0, 0]); add('tennis', 'Tennis courts', c, { entry: E('tennis'), up: 1, dist: 40, pitch: 0.42, r: 42, brief: 'Four hard courts. The players and their games are invented.' }); }
-  if (env.american_football) add('eastfield', 'Eastfield', env.american_football.c, { entry: E('eastfield'), up: 1, dist: 62, pitch: 0.4, r: 60, brief: 'The American football field. The teams and the game are invented.' });
-  { const c = env.football[0].c; add('nobles', 'Nobles Field', c, { entry: E('nobles'), up: 1, dist: 70, pitch: 0.4, r: 62, brief: 'Grass football pitches beside the Sports Centre. The match is invented.' }); }
+  { const c = env.tennis.reduce((s, q) => [s[0] + q[0] / env.tennis.length, s[1] + q[1] / env.tennis.length], [0, 0]); add('tennis', 'Tennis courts', c, { sport: 'tennis', entry: E('tennis'), up: 1, dist: 40, pitch: 0.42, r: 42, brief: 'Four hard courts. The players and their games are invented.' }); }
+  if (env.american_football) add('eastfield', 'Eastfield', env.american_football.c, { sport: 'gridiron', entry: E('eastfield'), up: 1, dist: 62, pitch: 0.4, r: 60, brief: 'The American football field. The teams and the game are invented.' });
+  { const c = env.football[0].c; add('nobles', 'Nobles Field', c, { sport: 'football', entry: E('nobles'), up: 1, dist: 70, pitch: 0.4, r: 62, brief: 'Grass football pitches beside the Sports Centre. The match is invented.' }); }
+  // pages where real photographs can be seen. They are linked, not copied: the pictures belong to others
+  const V = ['Victorian Web', 'https://victorianweb.org/art/architecture/holloway/1.html'], T = ['the official virtual tour', 'https://virtualexperience.royalholloway.ac.uk/file_hosting/virtual-tour-2025/life.html'], D = ['Royal Holloway: Davison Building', 'https://www.royalholloway.ac.uk/student-life/our-campus/explore-the-campus/places-of-interest/the-emily-wilding-davison-building/'];
+  const PH = { 'clock-tower': V, 'south-front': V, queen: T, holloways: T, 'founders-square': T, library: D, colossus: ['Royal Holloway: our mascot', 'https://www.royalholloway.ac.uk/about-us/our-history/our-story/our-mascot-colossus/'], sports: T };
+  for (const l of L) if (PH[l.id]) l.photo = PH[l.id];
   void ground; return L;
 }

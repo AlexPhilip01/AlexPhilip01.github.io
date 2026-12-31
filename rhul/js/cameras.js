@@ -82,7 +82,7 @@ export class CameraRig {
     if (this.mode === 'chase') {
       if (!this.drag && this.look.idle > 2.5 && Math.abs(car.v) > 1) { this.look.yaw *= Math.max(0, 1 - dt * 1.5); this.look.pitch *= Math.max(0, 1 - dt * 1.5); }
       const back = car.v < -0.5 && Math.abs(this.look.yaw) < 0.2;
-      const ang = car.h + (back ? 0 : Math.PI) + this.look.yaw, dist = 9.5 * Math.cos(this.look.pitch * 0.6), hgt = 3.9 + this.look.pitch * 9;
+      const ang = car.h + (back ? 0 : Math.PI) + this.look.yaw, V = car.view && car.view.dist ? car.view : null, dist = (V ? V.dist : 9.5) * Math.cos(this.look.pitch * 0.6), hgt = (V ? V.up : 3.9) + this.look.pitch * 9;
       Tg.set(car.x + (Math.abs(this.look.yaw) < 0.3 ? fx * 5 : 0), car.y + 1.3, car.z + (Math.abs(this.look.yaw) < 0.3 ? fz * 5 : 0));
       P.set(car.x + Math.sin(ang) * dist, 0, car.z + Math.cos(ang) * dist);
       // above the car, and never below the ground behind it when driving downhill
@@ -96,7 +96,7 @@ export class CameraRig {
     } else if (this.mode === 'driver') {
       // UK cars are right-hand drive: the driver sits on the right (local -x)
       const rx = -Math.cos(car.h), rz = Math.sin(car.h);
-      this.pos.set(car.x + rx * 0.37 - fx * 0.04, car.y + 1.19, car.z + rz * 0.37 - fz * 0.04);
+      const [ex, ey, ez] = car.view && car.view.eye || [-0.37, 1.19, -0.04]; this.pos.set(car.x - rx * ex + fx * ez, car.y + ey, car.z - rz * ex + fz * ez);
       const yaw = car.h + this.look.yaw, pitch = -this.look.pitch * 0.6 - (car.pitch || 0) * Math.cos(this.look.yaw);
       this.target.set(this.pos.x + Math.sin(yaw) * 10, this.pos.y + Math.tan(pitch) * 10, this.pos.z + Math.cos(yaw) * 10);
     } else if (this.mode === 'walk' || this.mode === 'eyes') {
@@ -104,7 +104,7 @@ export class CameraRig {
       // walking by keyboard alone: the camera comes round behind by itself
       if (!eyes && !this.drag && this.look.idle > 1.6 && w.v > 0.5 && !this.still) { const d = wrapAngle(w.h - w.view); if (Math.abs(d) < 2.5) w.view = wrapAngle(w.view + clamp(d, -1, 1) * dt * (w.v > 2.4 ? 1.5 : 1.0)); }
       const bob = this.still ? 0 : Math.sin(w.stride * Math.PI * 2) * (w.v > 2.4 ? 0.03 : 0.014) * Math.min(1, w.v), k = 1 - Math.exp(-dt * 13); f.y = f.y === undefined || Math.abs(f.y - w.y) > 1.2 ? w.y : f.y + (w.y - f.y) * k;
-      if (eyes) { const h = f.y + 1.62 + bob, ahead = 0.1; this.pos.set(w.x + vx * ahead, h, w.z + vz * ahead); this.target.set(this.pos.x + vx * c0 * 10, h - s0 * 10, this.pos.z + vz * c0 * 10); f.d = 0.4; }
+      if (eyes) { const h = f.y + 1.62 - 0.44 * (w.sit || 0) + bob, ahead = 0.1; this.pos.set(w.x + vx * ahead, h, w.z + vz * ahead); this.target.set(this.pos.x + vx * c0 * 10, h - s0 * 10, this.pos.z + vz * c0 * 10); f.d = 0.4; }
       else { const rx = -vz, rz = vx, h = f.y + 1.5 + bob * 0.4, side = this.room(w.x, h, w.z, rx, 0, rz, f.side + 0.05) - 0.05, px = w.x + rx * Math.max(0, side), pz = w.z + rz * Math.max(0, side); let up = 0, free = this.room(px, h, pz, -vx * c0, s0, -vz * c0, f.dist); if (free < 1.1) for (const q of [0.75, 1.15]) { const a = Math.max(f.pitch, q), r = this.room(px, h, pz, -vx * Math.cos(a), Math.sin(a), -vz * Math.cos(a), Math.min(f.dist, 2.6)); if (r > free + 0.4) { free = r; up = a - f.pitch; } } /* a wall close behind: look down from above it instead */ f.up = (f.up || 0) + (up - (f.up || 0)) * (1 - Math.exp(-dt * 5)); const cp = Math.cos(f.pitch + f.up), sp = Math.sin(f.pitch + f.up); if (f.up > 0.02) free = this.room(px, h, pz, -vx * cp, sp, -vz * cp, up ? Math.min(f.dist, 2.6) : f.dist); f.d = free < f.d ? free : f.d + (free - f.d) * (1 - Math.exp(-dt * 3.2)); const d = Math.max(0.12, f.d); this.pos.set(px - vx * cp * d, h + sp * d, pz - vz * cp * d); this.target.set(px + vx * cp * 6, h - sp * 6, pz + vz * cp * 6); }
     } else if (this.mode === 'drone') {
       const d = this.drone, gh = this.grid.heightAt(d.pos.x, d.pos.z); if (d.pos.y < gh + 4) d.pos.y = gh + 4;

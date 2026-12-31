@@ -15,7 +15,8 @@ import { buildStairs } from './stairs.js';
 import { buildEnvironment } from './environment.js';
 import { Grid } from './collision.js';
 import { Terrain } from './terrain.js';
-import { buildCar, Driver } from './vehicle.js';
+import { Driver } from './vehicle.js';
+import { buildGarage, VEHICLES } from './garage.js';
 import { CameraRig, MODES, FOOT_MODES, MODE_LABEL } from './cameras.js';
 import { Underpass } from './underpass.js';
 import { Footbridge, WAYS as BRIDGE } from './footbridge.js';
@@ -189,7 +190,7 @@ async function main() {
   flatten(entrance.group); flatten(extras); flatten(furniture); flatten(surroundings.group, { keep: o => surroundings.arms.includes(o) || o.isPoints || !!(o.userData && o.userData.keep) }); flatten(founders.group, { keep: o => /^statue:|Queen/.test(o.name) }); flatten(blds.group.getObjectByName('chimneys'));
 
   // ---------------------------------------------------------------- car, traffic, people
-  const car = buildCar(); scene.add(car.root);
+  let car = null; // the visitor's vehicle, chosen in garage.js once the driver and the fleet exist
   const router = new Router(data.roads, data.access, { oneway: env.oneway, permit: env.permit_gates });
   // pedestrian-only zones (campus.json, access register) are closed to the car in every mode, and so are the two quads
   const walkOnly = (data.access || []).filter(a => a.status === 'pedestrian' && a.pts.length > 1);
@@ -203,8 +204,8 @@ async function main() {
   let play = null, comings = null; const movers = () => play && play.foot ? [play.mover] : [driver]; // what people on the paths have to look out for: the visitor, in the car or on foot
   const junction = buildJunction(env, scene, terrain, grid, { phone: isPhone }), traffic = buildTraffic(data, scene, terrain, { env, junction, router, lc, grid, phone: isPhone });
   const walkers = buildWalkers(data, scene, { surface: (x, z, e) => under && e && [].concat(e[6] || []).includes(env.underpass.way) && under.inside(x, z) ? under.floor(x, z) : (bridge && e && BRIDGE.includes(e[6]) && bridge.height(x, z)) || stairs.surface(x, z) }, isPhone ? 14 : 40, grid, [...BRIDGE, 781, env.underpass ? env.underpass.way : -1], (x, z) => lc.at(x, z) === 3 && !(under && under.inside(x, z))); { const own = junction.walkers; junction.walkers = () => own().concat(walkers.onRoad(), comings ? comings.onRoad() : [], play ? play.onRoad() : []); const step = junction.update; junction.update = (dt, cam, cars = []) => { step(dt, cam, cars); const all = cars.concat(driver), about = movers(); walkers.update(dt, all, about); if (comings) comings.update(dt, all, about); }; } // everybody on foot moves together, so that nobody stands still in a road
-  const tennis = buildTennis(env, scene, terrain, isPhone), gridiron = buildGridiron(env, scene, terrain, isPhone), onlookers = buildOnlookers(env, data, scene, terrain, { lc, grid, phone: isPhone, gridiron }); for (const [x, z] of (tennis.solid || []).concat(gridiron.solid || [])) grid.fillCircle(x, z, 0.15, true);
-  const football = buildFootball(env, scene, terrain, isPhone); for (const [x, z] of football.solid || []) grid.fillCircle(x, z, 0.15, true);
+  const football = buildFootball(env, scene, terrain, isPhone), tennis = buildTennis(env, scene, terrain, isPhone), gridiron = buildGridiron(env, scene, terrain, isPhone), onlookers = buildOnlookers(env, data, scene, terrain, { lc, grid, phone: isPhone, gridiron, football, tennis }); for (const [x, z] of (tennis.solid || []).concat(gridiron.solid || [])) grid.fillCircle(x, z, 0.15, true);
+  for (const [x, z] of football.solid || []) grid.fillCircle(x, z, 0.15, true);
 
   const students = buildStudents({ env, data, scene, terrain, lc, grid, stairs, founders, square, phone: isPhone });
   const walk = new WalkRouter(walkNet); comings = buildComings({ bridge, fields: [env.american_football && { ...env.american_football, L: 110, W: 49 }, ...(env.football || [])].filter(Boolean), scene, walk, entrances, lc, grid, stairs, under, terrain, phone: isPhone, clear: l => { for (let i = 1; i < l.pts.length; i++) { const [a, b] = [l.pts[i - 1], l.pts[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l.kind[i] === 3) continue; for (let q = 0; q < L; q += 0.5) if (i > 2 && i < l.pts.length - 2 && grid.isSolid(a[0] + (b[0] - a[0]) * q / L, a[1] + (b[1] - a[1]) * q / L, true)) return false; } return true; } }); sky.onChange(n => comings.setShare(n > 0.55 ? 0.35 : 1));
@@ -213,6 +214,7 @@ async function main() {
   // the shuttle bus and the security cars. The logo is only shown if the owner has added the university's file (assets/README.md)
   const logo = await fetch('rhul/assets/vehicles.json').then(r => r.json()).then(c => c.securityLogo ? fetch('rhul/assets/' + c.securityLogo).then(r => r.ok ? r.blob() : null).then(b => b && new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = URL.createObjectURL(b); /* a local copy: some hosts send these files from another address, and the graphics card refuses pictures from elsewhere */ })) : null).catch(() => null);
   const fleet = buildFleet({ data, env, scene, terrain, router, lc, grid, junction, phone: isPhone, logo }); fleet.share(traffic.vehicles); for (const c of fleet.cars) c.gives = c.gives.concat(traffic.sideRoads(c.path)); /* the security cars give way at the same side roads as everybody else */ driver.dyn = (x, z) => fleet.hits(x, z) || junction.onIsland(x, z);
+  car = buildGarage({ scene, driver, fleet });
   sky.onChange(n => { car.setNight(play ? play.lamps(n) : n); fleet.setNight(n); traffic.setNight(n); students.setNight(n); if (sky.hour !== null) traffic.setHour(sky.hour); }); if (sky.hour !== null) traffic.setHour(sky.hour);
   // ---------------------------------------------------------------- cameras, map, tour
   const rig = new CameraRig(camera, canvas, grid, terrain);
@@ -225,7 +227,7 @@ async function main() {
   const map = new CampusMap({ env, doors: entrances.doors, bus8: traffic.buses.map(b => b.r.path.pts),  mini: $('minimap'), big: $('bigmap'), bigWrap: $('mapPanel'), data, lc, items, onSelect: (it, o) => { selectItem(it, o); const g = it && goalOf(it.entry || null, it.kind ? it : null); pick(g, g ? g.name : '', () => { map.setOpen(false); selectItem(it, { fromSearch: true }); }); }, getCar: () => rig.mode === 'drone' ? { x: rig.drone.pos.x, z: rig.drone.pos.z, h: rig.drone.yaw } : play && play.foot ? play.walker : driver, getParked: () => rig.mode === 'drone' || (play && play.foot) ? driver : null, getGoal: () => play && play.guide.active ? play.guide.at(play.guide.active.total) : null, getRoute: () => (play && play.guide.route) || tour.route, getTraffic: () => traffic.vehicles.filter(v => v.mode !== 'away').map(v => v.isBus ? { x: v.x, z: v.z, c: '#7b3fb0', r: 1.5 } : { x: v.x, z: v.z }).concat(fleet.agents.filter(a => a.mode !== 'away').map((a, i) => ({ x: a.x, z: a.z, c: a === fleet.bus ? '#1f5fd0' : '#ffffff', r: a === fleet.bus ? 1.5 : 1.2 }))) });
   map.points = points;
   const tour = new Tour({ router, driver, rig, foliage: trees.foliage, junction, onStop: s => { showEntry(s.entry, { auto: true }); highlight(s.item || null); }, onState: st => tourUI(st) });
-  play = buildPlay({ bridge, scene, driver, car, rig, tour, router, walk, grid, lc, terrain, stairs, under, env, phone: isPhone, near: nearPeople, vehicles: fleet, sound, landmarks: buildLandmarks({ founders, entrance, env, data, entrances, scene, ground: terrain }), say: m => toast(m), onChange: () => modeUI(), onGuide: (st, S) => guideUI(st, S) });
+  play = buildPlay({ bridge, scene, driver, car, rig, tour, router, walk, grid, lc, terrain, stairs, under, env, phone: isPhone, near: nearPeople, vehicles: fleet, sound, square, games: { tennis, football, gridiron }, landmarks: buildLandmarks({ founders, entrance, env, data, entrances, scene, ground: terrain }), say: m => toast(m), onChange: () => modeUI(), onGuide: (st, S) => guideUI(st, S) });
   // Professor Chris Mitchell, outside the Bedford Building, where the university gives the office of the Information Security Group. A simulated character (professor.js)
   { const d = entrances.doors.find(q => q.building === 'bedford' && /Main/.test(q.role || '')); if (d) { const w = play.walker; professor = buildProfessor({ scene, door: d, walker: w, surface: (x, z) => terrain.surface(x, z), phone: isPhone, near: nearPeople }); play.landmarks.push(Object.defineProperties({ id: 'professor', name: PROF, talk: true, r: 4.6, up: 1.50, dist: 1.75, pitch: 0.03, brief: '' }, { at: { get: () => professor.at }, yaw: { get: () => professor.h + 0.42 }, y: { get: () => professor.y } })); } }
   rig.walker = play.walker; const here = () => play.foot ? play.walker : driver;
@@ -287,7 +289,7 @@ async function main() {
   const timeText = m => m ? metres(m.metres) + ' · ' + minutes(m.seconds) : 'no way found';
   function travel(goal, box) { const m = play.estimate(goal), w = box.querySelector('[data-act="walk"] i'), d = box.querySelector('[data-act="drive"] i'); if (w) w.textContent = timeText(m.walk) + (m.walk && m.walk.steps ? ' · steps' : ''); if (d) d.textContent = timeText(m.drive) + (m.drive && m.drive.short > 60 ? ', then ' + metres(m.drive.short) + ' on foot' : ''); return m; }
   function go(goal, mode) { map.setOpen(false); started(); if (!play.lead(goal, mode)) { toast(mode === 'walk' ? (play.S.noSteps ? 'No way without steps is known. Allow steps to see the way.' : 'No way on foot is known.') : 'No road leads there.'); return false; } hideCard(); toast((mode === 'walk' ? 'Follow the arrows on foot to ' : 'Follow the arrows by road to ') + goal.name + '.'); return true; }
-  let lastMile = null; function driveThere(x, z, name) { map.setOpen(false); started(); play.guide.stop(); if (play.foot) play.getIn(true); const run = () => { if (tour.driveTo(x, z, name)) { rig.setMode('chase'); modeUI(); lastMile = goalNow(x, z, name); toast('Driving to ' + name + ' by road. Press any driving key to take over.'); } else toast('No road leads there.'); }; if (play.foot) { play.seated(); } run(); }
+  let lastMile = null; function driveThere(x, z, name) { map.setOpen(false); started(); if (!shortOnes()) return; play.guide.stop(); if (play.foot) play.getIn(true); const run = () => { if (tour.driveTo(x, z, name)) { rig.setMode('chase'); modeUI(); lastMile = goalNow(x, z, name); toast('Driving to ' + name + ' by road. Press any driving key to take over.'); } else toast('No road leads there.'); }; if (play.foot) { play.seated(); } run(); }
   const goalNow = (x, z, name) => { const it = items.find(i => i.centre && Math.hypot(i.centre[0] - x, i.centre[1] - z) < 0.5); return { name, building: it ? it.key : undefined, x, z }; };
   // what is known about a building from published lists, its entrances, and what stands next to it
   const list = a => '<ul class="plain">' + a.map(t => `<li>${esc(t)}</li>`).join('') + '</ul>', src = q => `<a href="${q.url}" target="_blank" rel="noopener">${esc(q.label)}</a>`;
@@ -330,7 +332,8 @@ async function main() {
   }
   // one line at the bottom of the picture: what can be done here
   const enterEl = $('enter'), eBtn = $('enterBtn'), xBtn = $('carHere'); let atDoor = null, atMark = null, promptKey = '';
-  const act = () => { if (play.S.inspecting) { if (professor && professor.talking) endTalk(); else play.leave(); return; } if (atDoor && !(atMark && play.foot && atMark.closer)) showEntrance(atDoor); else if (atMark) lookAt(atMark); else if (lastMile && lastMile.ready) { const g = lastMile; lastMile = null; go(g, 'walk'); } };
+  let atSeat = null, atHouse = null;
+  const act = () => { if (play.S.seat) { play.stand(); return; } if (play.S.inspecting) { if (professor && professor.talking) endTalk(); else { play.leave(); if (shownKey && String(shownKey).startsWith('mark:')) hideCard(); } return; } if (atSeat) { play.sit(atSeat); return; } if (atDoor && !(atMark && play.foot && atMark.closer)) showEntrance(atDoor); else if (atMark) lookAt(atMark); else if (atHouse) { const it = atHouse; map.selected = null; selectItem(it); } else if (lastMile && lastMile.ready) { const g = lastMile; lastMile = null; go(g, 'walk'); } };
   eBtn.onclick = act; xBtn.onclick = () => carKey();
   // talking: a panel with subjects to choose from. The answers are facts about him with their sources, told in the third person; he is never given words of his own
   function talk() {
@@ -340,14 +343,27 @@ async function main() {
     card.classList.add('on', 'talk'); card.classList.remove('brief'); card.dataset.key = shownKey; card.scrollTop = 0; for (const b of cardBody.querySelectorAll('[data-topic]')) b.onclick = () => show(b.dataset.topic); cardBody.querySelector('[data-act="close"]').onclick = endTalk; show(null); P.start(); play.inspect(play.landmarks.find(l => l.talk)); const f = cardBody.querySelector('[data-topic]'); if (f && !isPhone) f.focus({ preventScroll: true });
   }
   function endTalk() { if (professor) professor.stop(); play.leave(); hideCard(); }
-  function lookAt(l) { if (l.talk) return talk(); started(); map.setOpen(false); const e = l.entry; shownKey = 'mark:' + l.id; dismissed = null; cardBody.innerHTML = `<h2>${esc(l.name)}</h2><p>${esc(l.brief)}</p>${l.func ? `<p class="sig">${esc(l.func)}</p>` : ''}<div class="card-actions">${e ? '<button class="btn small" data-act="more">More about it</button>' : ''}<button class="btn small ghost" data-act="back">Go back</button></div>`; card.classList.add('on', 'brief'); card.dataset.key = shownKey; const m = cardBody.querySelector('[data-act="more"]'); if (m) m.onclick = () => { card.classList.remove('brief'); showEntry(e); }; cardBody.querySelector('[data-act="back"]').onclick = () => { play.leave(); hideCard(); }; play.inspect(l); }
+  function lookAt(l) {
+    if (l.talk) return talk(); started(); map.setOpen(false); if (play.S.seat) play.stand(); const e = l.entry, game = l.sport && play.sport.has(l.sport); shownKey = 'mark:' + l.id; dismissed = null; const by = nearMarks(l);
+    cardBody.innerHTML = `<h2>${esc(l.name)}</h2>` + (game ? '<div class="score" id="score"><small></small><b></b><span></span></div>' + `<div class="card-actions" role="group" aria-label="Where to watch from">${Object.entries(play.sport.names).map(([k, n]) => `<button class="btn small" data-from="${k}" type="button">${n}</button>`).join('')}${l.sport === 'tennis' ? '<button class="btn small ghost" data-act="other" type="button">Other court</button>' : ''}</div>` : '') + `<p>${esc(l.brief)}</p>${l.func ? `<p class="sig">${esc(l.func)}</p>` : ''}` + (l.photo ? `<p class="sources">Real photographs: <a href="${l.photo[1]}" target="_blank" rel="noopener">${esc(l.photo[0])}</a></p>` : '') +
+      `<div class="card-actions">${e ? '<button class="btn small" data-act="more">More about it</button>' : ''}<button class="btn small ghost" data-act="back">Go back</button></div>` + (by.length ? `<details open><summary>Nearby</summary><div class="near">${by.map(([d, q]) => `<button class="btn small ghost" data-mark="${esc(q.id)}">${esc(q.name)} <i>${metres(d)}</i></button>`).join('')}</div></details>` : '');
+    card.classList.remove('talk'); card.classList.add('on', 'brief'); card.dataset.key = shownKey; const on = (a, f) => { const b = cardBody.querySelector(`[data-act="${a}"]`); if (b) b.onclick = f; }; on('more', () => { card.classList.remove('brief'); showEntry(e); }); on('back', () => { play.leave(); hideCard(); });
+    cardBody.querySelectorAll('[data-mark]').forEach(b => { b.onclick = () => { const q = play.landmarks.find(m => m.id === b.dataset.mark); play.leave(); hideCard(); go({ name: q.name, x: q.at[0], z: q.at[1] }, play.foot ? 'walk' : 'drive'); }; });
+    play.inspect(l); if (!game) return; const from = v => { play.sport.look(v, rig.orbit); cardBody.querySelectorAll('[data-from]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.from === v))); }; cardBody.querySelectorAll('[data-from]').forEach(b => { b.onclick = () => from(b.dataset.from); }); from(play.sport.S.view); on('other', () => { play.sport.next(); play.sport.look(play.sport.S.view, rig.orbit); scoreLine(); }); scoreLine();
+  }
+  function scoreLine() { const l = play.S.inspecting, b = $('score'); if (!b || !l || !l.sport) return; const t = play.sport.text(l.sport), h = t.title + '|' + t.score + '|' + t.more; if (b.dataset.h === h) return; b.dataset.h = h; b.children[0].textContent = t.title; b.children[1].textContent = t.score; b.children[2].textContent = t.more; }
+  // the building one stands beside, by its walls and not by its middle. Only buildings whose name is known
+  function houseBy(x, z) { for (const r of [2, 5, 8]) for (let a = 0; a < 6.28; a += 0.524) { const o = grid.ownerAt(x + Math.cos(a) * r, z + Math.sin(a) * r); if (o >= 0 && items[o] && (items[o].entry || (items[o].b && items[o].b.data.name))) return items[o]; } return null; }
+  // what else is near a landmark, and how far it is
+  const nearMarks = l => play.landmarks.filter(q => q !== l && !q.talk).map(q => [Math.hypot(q.at[0] - l.at[0], q.at[1] - l.at[1]), q]).filter(q => q[0] > 12).sort((a, b) => a[0] - b[0]).slice(0, 3);
   function doorPrompt() {
     const fly = rig.mode === 'drone', m = here(), x = fly ? camera.position.x : m.x, z = fly ? camera.position.z : m.z, look = !!play.S.inspecting, busy = !hasStarted || map.open || tour.active || !!tour.autopilot || play.S.boarding || (!fly && !look && ((!play.foot && Math.abs(driver.v) > 7) || rig.mode === 'orbit')) || (fly && camera.position.y - terrain.sample(x, z) > 14);
-    const d = busy || look ? null : entrances.near(x, z, fly ? 14 : play.foot ? 5 : 20); let l = busy || look || fly ? null : play.landmark(); if (l) { l.closer = !d || Math.hypot(l.at[0] - x, l.at[1] - z) < Math.hypot(d.out[0] - x, d.out[1] - z); } const c = play.foot && !busy && !look && !fly && play.inCar(x, z, 2.2); if (d !== atDoor && shownKey === 'door' && !d) hideCard(); atDoor = d; atMark = l;
-    const end = lastMile && lastMile.ready && !busy && !look && !d && !l, useDoor = d && !(l && play.foot && l.closer), key = look ? 'look' : end ? 'end' : (useDoor ? 'd' + d.name + d.x : l ? 'l' + l.id : '') + (c ? '|c' : ''); if (key === promptKey) return; promptKey = key; enterEl.hidden = !key; if (!key) return;
-    const say = (n, b) => { $('enterName').textContent = n; eBtn.hidden = !b; if (b) eBtn.innerHTML = b + ' <kbd>E</kbd>'; }; if (look) say(play.S.inspecting.name, professor && professor.talking ? 'Goodbye' : 'Go back'); else if (end) say(lastMile.name + ': the last ' + metres(lastMile.left) + ' are on foot', 'Walk there'); else if (useDoor) say(d.name + (d.role && !/^Main/.test(d.role) ? ' · ' + d.role : ''), 'Enter'); else if (l) say(l.name, l.talk ? 'Talk' : 'Look closer'); else say('Your car', ''); xBtn.hidden = !c;
+    const d = busy || look ? null : entrances.near(x, z, fly ? 14 : play.foot ? 5 : 20); let l = busy || look || fly ? null : play.landmark(); if (l) { l.closer = !d || Math.hypot(l.at[0] - x, l.at[1] - z) < Math.hypot(d.out[0] - x, d.out[1] - z); } const c = play.foot && !busy && !look && !fly && play.inCar(x, z, 2.2); if (d !== atDoor && shownKey === 'door' && !d) hideCard(); atDoor = d; atMark = l; const seated = play.S.seat; atSeat = busy || look || fly || seated ? null : play.seatNear();
+    atHouse = busy || look || fly || d || l || seated || atSeat || c || !play.foot || selected || play.guide.active || card.classList.contains('on') ? null : houseBy(x, z);
+    const end = lastMile && lastMile.ready && !busy && !look && !d && !l, useDoor = d && !(l && play.foot && l.closer), key = seated ? 'seated' : atSeat ? 'seat' + atSeat.on : look ? 'look' : end ? 'end' : (useDoor ? 'd' + d.name + d.x : l ? 'l' + l.id : atHouse ? 'h' + atHouse.key : '') + (c ? '|c' : ''); if (key === promptKey) return; promptKey = key; enterEl.hidden = !key; if (!key) return;
+    const say = (n, b) => { $('enterName').textContent = n; eBtn.hidden = !b; if (b) eBtn.innerHTML = b + ' <kbd>E</kbd>'; }; if (seated) say('Sitting down. Drag to look round', 'Stand up'); else if (atSeat) say(atSeat.on, 'Sit down'); else if (look) say(play.S.inspecting.name, professor && professor.talking ? 'Goodbye' : 'Go back'); else if (end) say(lastMile.name + ': the last ' + metres(lastMile.left) + ' are on foot', 'Walk there'); else if (useDoor) say(d.name + (d.role && !/^Main/.test(d.role) ? ' · ' + d.role : ''), 'Enter'); else if (l) say(l.name, l.talk ? 'Talk' : l.sport && play.sport.has(l.sport) ? 'Watch' : 'Look closer'); else if (atHouse) say(atHouse.entry ? atHouse.entry.name : atHouse.b.data.name, 'About it'); else say('Your car', ''); xBtn.hidden = !c;
   }
-  function hideCard() { card.classList.remove('on', 'brief', 'talk'); shownKey = null; }
+  function hideCard() { if (play && play.S.inspecting && play.S.inspecting.sport && shownKey === 'mark:' + play.S.inspecting.id) play.leave(); card.classList.remove('on', 'brief', 'talk'); shownKey = null; }
   function focusOn(e, item) {
     const it = item || (e && e.ref.building ? itemFor(e.ref.building) : null);
     const p = it ? it.centre : entryPos(e); if (!p) return;
@@ -377,6 +393,7 @@ async function main() {
   const isTyping = e => { const t = e.target; return t && ((t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'range') || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable); };
   const DRIVE = { arrowup: 'up', w: 'up', arrowdown: 'down', s: 'down', arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right', ' ': 'space', shift: 'shift', q: 'q', e: 'e' };
   addEventListener('keydown', e => {
+    if (paused && !isTyping(e)) { if (!$('garage').hidden) { if (e.key === 'Escape') openGarage(false); return; } if (e.key === 'Escape' || e.key.toLowerCase() === 'p') { e.preventDefault(); if ($('help').hidden) pause(false); else $('help').hidden = true; } return; }
     if (isTyping(e)) { if (e.key === 'Escape') e.target.blur(); return; }
     const k = e.key.toLowerCase();
     if (DRIVE[k]) {
@@ -393,10 +410,12 @@ async function main() {
     else if (k === 'c') { cycleCam(); }
     else if (k >= '1' && k <= '4') { const m = views()[+k - 1]; play.S.inspecting = null; if (m === 'orbit') rig.setMode('orbit', { target: [here().x, 1.5, here().z], dist: play.foot ? 14 : 30 }); else rig.setMode(m); keepView(m); setCamButton(); }
     else if (k === 'm') { map.setOpen(!map.open); }
-    else if (k === 'escape') { if (map.open) map.setOpen(false); else if ($('help').hidden === false) $('help').hidden = true; else if (document.body.classList.contains('more-open')) closeMore(); else if (professor && professor.talking) endTalk(); else if (play.S.inspecting) { play.leave(); hideCard(); } else { hideCard(); highlight(null); } }
+    else if (k === 'p' && tour.active) { tour.pause(); }
+    else if (k === 'y') openGarage($('garage').hidden);
+    else if (k === 'p') pause(true);
+    else if (k === 'escape') { if (!$('garage').hidden) openGarage(false); else if (map.open) map.setOpen(false); else if ($('help').hidden === false) $('help').hidden = true; else if (document.body.classList.contains('more-open')) closeMore(); else if (professor && professor.talking) endTalk(); else if (play.S.inspecting) { play.leave(); hideCard(); } else if (card.classList.contains('on') || selected) { hideCard(); highlight(null); } else pause(true); }
     else if (k === 'r') $('resetBtn').click();
     else if (k === 't') { toggleTour(); }
-    else if (k === 'p' && tour.active) { tour.pause(); }
     else if (k === 'n' && tour.active) { tour.skip(); }
     else if (k === 'l') { nextTime(); }
     else if (k === 'k') { if (look.ok) nextGrade(); }
@@ -429,6 +448,24 @@ async function main() {
   footBtn.addEventListener('click', carKey); runBtn.addEventListener('click', () => { play.S.run = !play.S.run; runBtn.setAttribute('aria-pressed', String(play.S.run)); });
   function modeUI() { const f = play.foot; document.body.classList.toggle('on-foot', f); footBtn.textContent = f ? (isPhone ? 'Car' : 'Back to the car') : (isPhone ? 'Walk' : 'Get out and walk'); footBtn.title = f ? 'Get back in, or bring the car here if it is far away (X)' : 'Stop and get out of the car (X)'; runBtn.hidden = !f; setCamButton(); promptKey = '-'; }
   function exploreStop() { const s = tour.stops[tour.k]; if (play.foot) { play.getIn(true); play.seated(); tour.away(false); toast('Back to the tour.'); return; } const p = s.approach || s.focus; tour.away(true); if (play.standAt(p[0], p[1], s.focus)) toast('Look round on foot. The tour waits; press “Resume tour” to go on.'); else { tour.away(false); toast('There is no room to stand here.'); } }
+  // ---- a pause: the campus stands still, the sound stops, and the way on is one press away
+  let paused = false, pauseShot = 0; const pauseEl = $('pause'), garageEl = $('garage');
+  function pause(v) {
+    if (v === paused) return; if (v && !$('loading').hidden && !$('loading').classList.contains('done')) return; paused = v; pauseEl.hidden = !v; document.body.classList.toggle('paused', v); sound.rest(v); for (const k in keys) keys[k] = false; for (const k in touch) touch[k] = false; if (!v) { openGarage(false); canvas.focus({ preventScroll: true }); return; } started(); closeMore();
+    const m = here(), h = houseBy(m.x, m.z), A = play.guide.active; $('pauseWhere').textContent = [play.foot ? 'On foot' : 'In the ' + car.spec.name.toLowerCase(), h ? 'beside ' + (h.entry ? h.entry.name : h.b.data.name) : '', tour.active ? `on the tour, stop ${tour.k + 1} of ${tour.stops.length}` : A ? 'on the way to ' + A.name : '', TIME_LABEL[timeNow].toLowerCase()].filter(Boolean).join(', ') + '.';
+    $('pauseTour').textContent = tour.active ? 'End the tour' : 'Guided tour'; $('pauseGuide').hidden = !A; $('pauseGo').focus({ preventScroll: true });
+  }
+  const after = f => () => { pause(false); f(); };
+  $('pauseGo').onclick = () => pause(false); $('pauseMap').onclick = after(() => map.setOpen(true)); $('pauseTour').onclick = after(toggleTour); $('pauseGate').onclick = after(toGate); $('pauseSet').onclick = after(() => { if (!document.body.classList.contains('more-open')) $('moreBtn').click(); }); $('pauseHelp').onclick = () => { $('help').hidden = false; }; $('pauseCar').onclick = () => openGarage(true); $('pauseGuide').onclick = after(() => play.guide.stop());
+  pauseEl.addEventListener('keydown', e => { if (e.key !== 'Tab') return; const L = [...pauseEl.querySelectorAll('button:not([hidden])')], i = L.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === L.length - 1) { e.preventDefault(); L[e.shiftKey ? L.length - 1 : 0].focus(); } });
+  // ---- which vehicle
+  const carList = $('carList'); carList.innerHTML = VEHICLES.map(q => `<button type="button" role="radio" data-car="${q.id}" aria-checked="false"><b>${q.name}</b><span>${q.what}</span></button>`).join('');
+  function openGarage(v) { if (v && tour.active && !paused) { toast('End the tour first, then change the vehicle.'); return; } garageEl.hidden = !v; if (!v) { if (paused) $('pauseCar').focus({ preventScroll: true }); return; } closeMore(); started(); garageUI(); const b = carList.querySelector('[aria-checked="true"]'); if (b) b.focus({ preventScroll: true }); }
+  function garageUI() { for (const b of carList.children) b.setAttribute('aria-checked', String(b.dataset.car === car.spec.id)); $('carNow').textContent = car.spec.name; }
+  function chooseCar(id) { if (tour.active || tour.autopilot) tour.stop('vehicle'); const why = car.choose(id); garageUI(); if (why) { toast(why); return false; } car.root.position.set(driver.x, driver.y, driver.z); car.root.rotation.set(driver.pitch, driver.h, driver.roll, 'YXZ'); openGarage(false); if (paused) pause(false); toast(car.spec.name + '. ' + car.spec.what + '.'); return true; }
+  for (const b of carList.children) b.onclick = () => chooseCar(b.dataset.car);
+  carList.addEventListener('keydown', e => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); const L = [...carList.children]; L[(L.indexOf(document.activeElement) + d + L.length) % L.length].focus(); });
+  $('garageClose').onclick = () => openGarage(false); $('carBtn').onclick = () => openGarage(true); garageEl.addEventListener('pointerdown', e => { if (e.target === garageEl) openGarage(false); }); garageUI();
   // indicators and lamps
   const blink = side => { if (play.foot) return; if (side === 0) { play.signals.hazard = !play.signals.hazard; play.signals.side = 0; } else play.signals.set(side); };
   $('sigL').addEventListener('click', () => blink(1)); $('sigR').addEventListener('click', () => blink(-1)); const LAMPS = ['auto', 'on', 'off'];
@@ -442,7 +479,9 @@ async function main() {
   camBtn.addEventListener('click', () => { cycleCam(); started(); });
   setCamButton();
   const tourBtn = $('tourBtn');
-  function toggleTour() { started(); play.guide.stop(); if (tour.active) tour.stop(); else { if (play.foot) { play.getIn(true); play.seated(); } hideCard(); tour.start(0); toast('Guided tour: the car drives itself along campus roads. Use the arrow keys or WASD to take over at any time.'); } }
+  // the tour and Drive There were proved with an ordinary car. A long vehicle cannot take every one of those corners
+  const shortOnes = () => { if (!driver.big) return true; const was = driver.v; driver.v = 0; const why = car.choose('saloon'); if (why) { driver.v = was; toast(why); return false; } toast('The shuttle is too long for some of these corners, so the black saloon takes over.'); return true; };
+  function toggleTour() { started(); if (!tour.active && !shortOnes()) return; play.guide.stop(); if (tour.active) tour.stop(); else { if (play.foot) { play.getIn(true); play.seated(); } hideCard(); tour.start(0); toast('Guided tour: the car drives itself along campus roads. Use the arrow keys or WASD to take over at any time.'); } }
   tourBtn.addEventListener('click', toggleTour);
   $('tourPause').addEventListener('click', () => tour.pause());
   $('tourSkip').addEventListener('click', () => tour.skip());
@@ -512,24 +551,28 @@ async function main() {
   // search
   const searchIn = $('mapSearch'), results = $('mapResults');
   const searchables = ENTRIES.concat(streets).map(e => ({ name: e.name, sub: e.id.startsWith('street:') ? 'Public road' : CONF_LABEL[e.conf], entry: e })).concat(items.filter(i => !i.entry && i.kind === 'building' && !i.b.data.identities && (!i.b.data.name || i.label || i.b.data.group)).map(i => ({ name: i.b.data.name || 'Building ' + i.key, sub: (ARCH[i.b.arch] || {}).label || '', item: i })), identities.map(d => ({ name: d.name, sub: (ARCH[d.item.b.arch] || {}).label || '', item: d.item })));
+  for (const l of play.park.lots) if (!['9', '17'].includes(l.no)) searchables.push({ name: l.name, sub: l.bays.length ? l.bays.length + ' bays drawn here' : 'Sign on the map', lot: l, w0: ['parking', 'car park', 'cp' + l.no.toLowerCase(), 'cp ' + l.no.toLowerCase()] });
   if (professor) searchables.push({ name: PROF, sub: 'Simulated character, outside the Bedford Building', person: true, w0: ['isg', 'information security group', 'professor', 'prof'] });
   function runSearch() {
     const q = searchIn.value.trim().toLowerCase(); results.innerHTML = '';
     const known = s => { const f = FACTS[s.item ? s.item.key : s.entry && s.entry.ref.building] || {}; return (f.F || []).concat(f.D || []); };
     if (!q) { const hits = OFTEN.map(n => searchables.find(s => s.name === n)).filter(Boolean); results.hidden = !hits.length; fill(hits); return; }
-    const ask = ALSO[q] || [q], hits = searchables.map(s => { const n = s.name.toLowerCase(), f = known(s).find(t => ask.some(w => t.toLowerCase().includes(w))); return s.person ? (n.includes(q) || (q.length > 2 && s.w0.some(w => w.startsWith(q))) ? { ...s, w: 2.6 } : null) : f && f.toLowerCase() === q ? { ...s, sub: f, w: 4 } : n.includes(q) ? { ...s, w: n.startsWith(q) ? 3 : 2.5 } : f ? { ...s, sub: f, w: 2 } : s.entry && (s.entry.func + ' ' + s.entry.text.join(' ')).toLowerCase().includes(q) ? { ...s, w: 1 } : null; }).filter(Boolean).sort((x, y) => y.w - x.w).slice(0, 8);
+    const ask = ALSO[q] || [q], hits = searchables.map(s => { const n = s.name.toLowerCase(), f = known(s).find(t => ask.some(w => t.toLowerCase().includes(w))); return s.person || s.lot ? (n.includes(q) || (q.length > 2 && s.w0.some(w => w.startsWith(q))) ? { ...s, w: 2.6 } : null) : f && f.toLowerCase() === q ? { ...s, sub: f, w: 4 } : n.includes(q) ? { ...s, w: n.startsWith(q) ? 3 : 2.5 } : f ? { ...s, sub: f, w: 2 } : s.entry && (s.entry.func + ' ' + s.entry.text.join(' ')).toLowerCase().includes(q) ? { ...s, w: 1 } : null; }).filter(Boolean).sort((x, y) => y.w - x.w).slice(0, 8);
     results.hidden = false;
     if (!hits.length) { results.innerHTML = '<li class="none">No match. Try part of the name, such as “Bourne” or “Reid”.</li>'; return; }
     fill(hits);
   }
-  const OFTEN = ["Founder's Building", 'Emily Wilding Davison Building', "Founder's Square", 'International Building', 'Sports Centre', "Students' Union", 'The Hub', 'Main entrance gates and Gate Lodge'], ALSO = { food: ['dining', 'kitchen', 'caf', 'pub'], eat: ['dining', 'kitchen', 'caf'], coffee: ['caf'], cafe: ['caf'], doctor: ['gp surgery'], gym: ['fitness'], maths: ['mathematics'], shop: ['union shop'], library: ['library'], careers: ['careers'], computing: ['computer science'] };
+  const OFTEN = ["Founder's Building", 'Emily Wilding Davison Building', "Founder's Square", 'International Building', 'Sports Centre', "Students' Union", 'The Hub', 'Main entrance gates and Gate Lodge'], ALSO = { food: ['dining', 'kitchen', 'caf', 'pub'], eat: ['dining', 'kitchen', 'caf'], coffee: ['caf'], cafe: ['caf'], doctor: ['gp surgery'], gym: ['fitness'], maths: ['mathematics'], shop: ['union shop'],  library: ['library'], careers: ['careers'], computing: ['computer science'] };
   function fill(hits) {
     results.innerHTML = ''; hits.forEach((h, i) => { const li = document.createElement('li'); li.innerHTML = `<button type="button"><b>${esc(h.name)}</b><span>${esc(h.sub)}</span></button>`; li.firstChild.onclick = () => choose(h); results.appendChild(li); if (!i) results.dataset.first = ''; });
     results._hits = hits;
   }
+  // a car park: only what the maps say about it
+  function parkCard(l, goal) { selectItem(null); shownKey = 'park'; cardBody.innerHTML = `<button class="btn small ghost x" data-act="close" aria-label="Close panel">Close</button><p class="eyebrow"><span class="conf conf-map">${esc(CONF_LABEL.map)}</span></p><h2>${esc(l.name)}</h2><p class="func">${l.bays.length ? l.bays.length + ' marked bays are drawn here, from OpenStreetMap. The real number may differ.' : 'The sign is on the map. No separate bays are drawn.'}</p><p>Who may park, and when, is not modelled. See the university’s own car park map before you travel.</p>${sourcesHTML(['rh_parking', 'osm'])}<div class="go"><button class="btn small" data-act="walk">Walk there <i></i></button><button class="btn small" data-act="drive">Drive there <i></i></button><button class="btn small ghost" data-act="steer">Drive it myself</button></div>`; card.classList.remove('brief', 'talk'); card.classList.add('on'); card.dataset.key = 'park'; card.scrollTop = 0; travel(goal, cardBody); const on = (a, f) => { cardBody.querySelector(`[data-act="${a}"]`).onclick = f; }; on('walk', () => go(goal, 'walk')); on('steer', () => go(goal, 'drive')); on('drive', () => driveThere(goal.x, goal.z, goal.name)); on('close', () => hideCard()); }
   // the place chosen on the map, and the ways there
   const goBar = $('mapGo'); let picked = null; function pick(goal, name, more) { picked = goal; goBar.hidden = !goal; if (!goal) return; $('mapGoName').textContent = name; travel(goal, goBar); goBar.querySelector('[data-act="walk"]').onclick = () => go(goal, 'walk'); goBar.querySelector('[data-act="drive"]').onclick = () => driveThere(goal.x, goal.z, goal.name); goBar.querySelector('[data-act="steer"]').onclick = () => go(goal, 'drive'); goBar.querySelector('[data-act="info"]').onclick = more; }
   function choose(h) {
+    if (h.lot) { const l = h.lot, g = play.park.goalOf(l), goal = { name: l.name, x: g.x, z: g.z, bay: g.bay, park: true }; results.hidden = true; searchIn.value = l.name; map.setOpen(true); map.centreOn(l.x, l.z, 2.6); map.selected = null; pick(goal, l.name, () => { map.setOpen(false); parkCard(l, goal); }); return; }
     if (h.person) { results.hidden = true; searchIn.value = h.name; const b = itemFor('bedford'); map.centreOn(professor.x, professor.z, 3); map.selected = b || null; if (b) selectItem(b); pick({ name: h.name, x: professor.x, z: professor.z }, h.name, () => { map.setOpen(false); if (b) selectItem(b, { fromSearch: true }); }); return; }
     results.hidden = true; searchIn.value = h.name;
     const it = h.item || (h.entry.ref.building ? itemFor(h.entry.ref.building) : null), p = it ? it.centre : entryPos(h.entry);
@@ -592,6 +635,7 @@ async function main() {
   const fsun = new T.Vector3();
   function frame(now) {
     if (probe) { probe.push(now - last); last = now; if (probe.length < 9) { requestAnimationFrame(frame); return; } cap = clamp(middle(probe.slice(2)), 4, 50); probe = null; capAt = lastAdapt = now; }
+    if (paused) { last = now; lastAdapt = now; if (now - pauseShot > 160) { pauseShot = now; look.groundY = terrain.sample(camera.position.x, camera.position.z); look.render(camera); } requestAnimationFrame(frame); return; } // nothing moves; the picture is drawn a few times a second, in case the window or the effects change
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now; time += dt;
     frameAvg = frameAvg * 0.95 + (dt * 1000) * 0.05;
     // driving
@@ -618,7 +662,7 @@ async function main() {
     const texel = (2 * SHR) / SH; focus.x = Math.round(focus.x / texel) * texel; focus.z = Math.round(focus.z / texel) * texel;
     fsun.copy(sunDir).multiplyScalar(300).add(focus); sun.position.copy(fsun); sun.target.position.copy(focus); sun.target.updateMatrixWorld();
     sky.step(dt); sky.sky.position.copy(camera.position);
-    if (now - proxCheck > 250) { proxCheck = now; proximity(); permitNote(); busStatus(); }
+    if (now - proxCheck > 250) { proxCheck = now; proximity(); permitNote(); scoreLine(); busStatus(); }
     map.draw(); hear(dt); zoneNote();
     { const w = play.walker, t = play.foot ? w.v > 2.4 ? 'Running' : w.v > 0.15 ? 'Walking' : 'On foot' : Math.round(Math.abs(driver.v) * 2.237) + ' mph'; if (speedEl.textContent !== t) speedEl.textContent = t; const L = play.signals.left, R = play.signals.right; if (L !== dash.l) sigL.classList.toggle('on', dash.l = L); if (R !== dash.r) sigR.classList.toggle('on', dash.r = R); }
     if (tour.active || tour.autopilot) $('tourDist').textContent = tour.phase === 'drive' ? tour.remainingLabel() : 'Looking around';
@@ -650,7 +694,7 @@ async function main() {
     sky.sky.position.copy(camera.position); trees.update(camera.position); founders.update(camera.position); blds.trim.update(camera.position); if (detail) detail.update(camera.position, true); camera.updateMatrixWorld(); football.update(0, camera); tennis.update(0, camera); gridiron.update(0, camera); onlookers.update(0, camera); students.update(0.02, camera); wild.update(0.02, camera, driver); fleet.show(camera); traffic.show(camera); junction.view(camera); nearby(); car.root.visible = !hideCar;
     look.groundY = terrain.sample(camera.position.x, camera.position.z); look.render(camera); const url = canvas.toDataURL('image/jpeg', 0.88); car.root.visible = true; return url;
   }
-  window.__rhul = { get professor() { return professor; }, talk, endTalk, bridge, play, comings, walk, walker: play.walker, guide: play.guide, sound, setSound, go, goalOf, driveThere, toGate, carKey, lookAt, act, modeUI, hear, facts: FACTS, wild, square, library, stairs, under, prompt: { check: doorPrompt, start: () => { hasStarted = true; } }, trim: blds.trim, entrances, doorCfg, tennis, gridiron, onlookers, students, walkers, junction, fleet, keepDistance, car, traffic, football, env, start: entrance.start, THREE: T, renderer, scene, camera, driver, rig, tour, map, items, grid, lc, terrain, data, founders, keys, select: k => selectItem(itemFor(k)), entries: ENTRIES, frameAvg: () => frameAvg, frameCap: () => cap, pixelRatio: () => pr, trees, view, sun, sky, setTime, setGrade, look, setLook, detail, lights: MT };
+  window.__rhul = { get professor() { return professor; }, talk, endTalk, bridge, play, comings, walk, walker: play.walker, guide: play.guide, sound, setSound, go, goalOf, driveThere, toGate, carKey, lookAt, act, modeUI, hear, facts: FACTS, wild, square, library, stairs, under, prompt: { check: doorPrompt, start: () => { hasStarted = true; } }, trim: blds.trim, entrances, doorCfg, tennis, gridiron, onlookers, students, walkers, junction, fleet, keepDistance, car, chooseCar, openGarage, pause, get paused() { return paused; }, houseBy, search: q => { searchIn.value = q; runSearch(); return (results._hits || []).map(h => h.name); }, chooseHit: i => choose(results._hits[i]), searchables, traffic, football, env, start: entrance.start, THREE: T, renderer, scene, camera, driver, rig, tour, map, items, grid, lc, terrain, data, founders, keys, select: k => selectItem(itemFor(k)), entries: ENTRIES, frameAvg: () => frameAvg, frameCap: () => cap, pixelRatio: () => pr, trees, view, sun, sky, setTime, setGrade, look, setLook, detail, lights: MT };
   if (/[?&]test\b/.test(location.search)) import('./devicetest.js').then(m => m.deviceTest(window.__rhul, setLook, readyAt)); // self-test for real devices
   void pointInPoly; void near;
 }

@@ -174,7 +174,7 @@ export function buildEnvironment(env, data, lc, founders, terrain, { bridge = nu
   if (!fs.empty) { const o = new T.Mesh(fs.geometry(), mesh); o.name = 'mesh fences'; group.add(o); } put(B(0.07, 1, 0.07), MT.std('fence:post', { color: '#3b403d', rough: 0.6, metal: 0.4 }), fp, { shadow: !phone });
 
   // ---------------------------------------------------------------- car-park bay lines: mapped car parks, layout illustrative
-  { const m = MT.std('paint:bay', { color: '#c9c9c3', rough: 0.75 }), l = []; m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4; for (const [x, z, a] of env.bays) for (const o of [-1.2, 1.2]) { const X = x + Math.cos(a) * o, Z = z - Math.sin(a) * o; l.push({ x: X, z: Z, y: terrain.surface(X, Z) + 0.03, sx: 0.09, sz: 4.7, ...terrain.tilt(X, Z, a, 2) }); } group.add(instanced(B(1, 0.02, 1), m, l, { shadow: false })); }
+  { const m = MT.std('paint:bay', { color: '#c9c9c3', rough: 0.75 }), l = []; m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4; for (const [x, z, a] of env.bays) for (const o of [-1.2, 1.2]) { const X = x + Math.cos(a) * o, Z = z - Math.sin(a) * o; l.push({ x: X, z: Z, y: terrain.surface(X, Z) + 0.03, sx: 0.09, sz: 4.7, ry: a, ...terrain.tilt(X, Z, a, 2) }); } group.add(instanced(B(1, 0.02, 1), m, l, { shadow: false })); }
 
   // ---------------------------------------------------------------- planting beds. Outlines mapped or placed from photographs; plants follow the campus photographs
   {

@@ -232,7 +232,14 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
   #busStops { list-style: none; margin: 10px 0 0; padding: 0; } #busStops li { position: relative; padding: 0 0 7px 20px; color: var(--muted); } #busStops li i { font-style: normal; font-size: 12px; opacity: .85; display: block; line-height: 1.25; } #busStops li::before { content: ''; position: absolute; left: 2px; top: 5px; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--muted); } #busStops li::after { content: ''; position: absolute; left: 6px; top: 15px; bottom: -4px; width: 1px; background: var(--muted); opacity: .5; } #busStops li:last-child::after { display: none; } #busStops li.done::before { background: var(--muted); } #busStops li.next { color: var(--text); font-weight: 700; } #busStops li.next::before { background: var(--orange); border-color: var(--orange); box-shadow: 0 0 0 4px rgba(237,109,44,.28); }
 
   /* help */
-  #help { position: fixed; inset: 0; z-index: 25; background: rgba(13, 18, 22, .55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  /* pause and vehicles */
+  .veil { position: fixed; inset: 0; z-index: 24; background: rgba(13, 18, 22, .42); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; padding: 16px; } .no-blur .veil { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(13, 18, 22, .66); } #garage { z-index: 26; }
+  .pause-box { width: min(340px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: var(--solid); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 24px 70px rgba(0,0,0,.42); padding: 24px; display: grid; gap: 8px; animation: pop .25s var(--ease); scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.28) transparent; } .pause-box h2 { margin: 0; font-size: 22px; } .pause-box p { margin: 0 0 8px; color: var(--muted); line-height: 1.5; font-size: 14px; } .pause-box .btn { width: 100%; justify-content: flex-start; } .pause-box .btn[hidden] { display: none; } .pause-box .btn.primary { justify-content: center; } .pause-box .x { width: 44px; justify-content: center; position: absolute; top: 14px; right: 14px; border-color: transparent; }
+  .pause-box.wide { width: min(600px, 100%); position: relative; } #carList { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } #carList button { display: grid; gap: 3px; min-height: 64px; padding: 11px 14px; text-align: left; border-radius: var(--r2); border: 1px solid var(--line); background: var(--raise); color: var(--text); font: inherit; cursor: pointer; transition: background .18s var(--ease), border-color .18s var(--ease); } #carList button:hover { background: var(--raise2); } #carList b { font-weight: 700; font-size: 15px; } #carList span { color: var(--muted); font-size: 13px; line-height: 1.4; } #carList [aria-checked="true"] { border-color: var(--act); box-shadow: inset 0 0 0 1px var(--act); background: var(--raise2); }
+  @media (max-width: 520px) { #carList { grid-template-columns: 1fr; } #carList button { min-height: 56px; padding: 8px 14px; } } @media (max-height: 520px) { .pause-box { grid-template-columns: 1fr 1fr; width: min(560px, 100%); padding: 16px 20px; gap: 6px; } .pause-box h2, .pause-box p { grid-column: 1 / -1; } .pause-box.wide { display: block; } .pause-box.wide p { margin-bottom: 10px; } }
+  .card-actions + p { margin-top: 14px; } .near .btn i { white-space: nowrap; }
+  .score { display: grid; gap: 2px; margin: 10px 0 12px; padding: 12px 14px; border-radius: var(--r2); background: var(--raise); } .score small { color: var(--muted); font-size: 12.5px; font-weight: 600; } .score b { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.3; } .score span { color: var(--muted); font-size: 13.5px; min-height: 1.4em; } body.paused .pad { visibility: hidden; }
+  #help { position: fixed; inset: 0; z-index: 27; background: rgba(13, 18, 22, .55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px; }
   .help-box { background: var(--solid); border-radius: 22px; box-shadow: 0 24px 70px rgba(0,0,0,.42); max-width: 740px; max-height: 90vh; overflow: auto; padding: 26px 30px; animation: pop .3s var(--ease); } .help-box .x { float: right; margin: -8px -10px 0 10px; border-color: transparent; } .help-box h2 { font-size: 22px; margin: 0 0 14px; } .help-box h3 { font-size: 16px; margin: 24px 0 6px; } .help-box p { line-height: 1.65; margin: 0 0 10px; color: #dfe3e5; } .help-box table { border-collapse: collapse; width: 100%; } .help-box td { padding: 8px 16px 8px 0; vertical-align: top; border-top: 1px solid var(--line); line-height: 1.5; } .help-box tr:first-child td { border-top: 0; } .help-box td:first-child { white-space: nowrap; font-weight: 600; }
 
   /* opening screen: white, the university's crest as supplied, and the real contour lines of the campus filling with orange as it is built */
@@ -323,6 +330,7 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
       <div class="line"><span id="lookLab">Visual effects</span><div class="seg" id="lookSeg"></div></div>
       <div class="line"><span id="gradeLab">Colour</span><div class="seg" id="gradeSeg"></div></div></div>
     <div class="grp"><h3>Car and traffic</h3>
+      <div class="line"><span>Vehicle</span><button class="btn small" id="carBtn" type="button" title="Choose another vehicle (Y)"><span id="carNow">Black saloon</span></button></div>
       <div class="line"><span id="lampLab">Headlights</span><div class="seg" id="lampSeg"></div></div>
       <div class="line"><span id="trafLab">Traffic</span><div class="seg" id="trafSeg"></div></div>
       <label class="switch"><span>Free roam <small>paths and lawns at walking pace</small></span><input type="checkbox" role="switch" id="rulesBtn"><i></i></label></div>
@@ -351,7 +359,6 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
 
 <aside id="card" aria-live="polite"><div id="cardBody"></div></aside>
 <section id="busPanel" hidden aria-label="Buses: university shuttle and public route 8">
-  <button class="btn small ghost ico x" id="busClose" type="button">Close</button>
   <button class="btn small ghost ico x" id="busClose" type="button">Close</button>
   <h2>University shuttle <small>RHU</small></h2>
   <p id="busNow" role="status"></p><p id="busWho"></p>
@@ -400,6 +407,29 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
   </div>
 </div>
 
+<div id="pause" class="veil" hidden role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+  <div class="pause-box">
+    <h2 id="pauseTitle">Paused</h2>
+    <p id="pauseWhere"></p>
+    <button class="btn primary" id="pauseGo" type="button">Carry on</button>
+    <button class="btn ghost" id="pauseGuide" type="button" hidden>Stop showing the way</button>
+    <button class="btn" id="pauseMap" type="button">Map and search</button>
+    <button class="btn" id="pauseCar" type="button">Change vehicle</button>
+    <button class="btn" id="pauseTour" type="button">Guided tour</button>
+    <button class="btn" id="pauseGate" type="button">Main entrance</button>
+    <button class="btn" id="pauseSet" type="button">Settings</button>
+    <button class="btn" id="pauseHelp" type="button">Controls and about</button>
+  </div>
+</div>
+<div id="garage" class="veil" hidden role="dialog" aria-modal="true" aria-labelledby="garageTitle">
+  <div class="pause-box wide">
+    <button class="btn small ghost ico x" id="garageClose" type="button">Close</button>
+    <h2 id="garageTitle">Choose a vehicle</h2>
+    <p>All of them already drive on this campus. Each has its own size, turning circle and view.</p>
+    <div id="carList" role="radiogroup" aria-labelledby="garageTitle"></div>
+  </div>
+</div>
+
 <div id="help" hidden role="dialog" aria-label="Controls and about">
   <div class="help-box">
     <button class="btn small ghost ico x" id="helpClose" type="button">Close</button>
@@ -411,15 +441,16 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
       <tr><td><kbd>,</kbd> <kbd>.</kbd> <kbd>/</kbd></td><td>Indicate left, right, hazard lights. The steering cancels an indicator after the turn. <kbd>J</kbd> headlights</td></tr>
       <tr><td><kbd>X</kbd></td><td>Get out and walk; back in the car. If the car is far away it is brought to the nearest road</td></tr>
       <tr><td>On foot</td><td>Arrows or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk, <kbd>Shift</kbd> runs, drag looks round, scroll moves the camera nearer. <kbd>1</kbd> from behind, <kbd>2</kbd> first person</td></tr>
-      <tr><td><kbd>E</kbd> or <kbd>Enter</kbd></td><td>What the line at the bottom offers: a door, or a closer look at a landmark</td></tr>
+      <tr><td><kbd>E</kbd> or <kbd>Enter</kbd></td><td>What the line at the bottom offers: a door, a closer look at a landmark, a seat, a game to watch, or the building beside you</td></tr>
       <tr><td><kbd>B</kbd> · <kbd>V</kbd></td><td>While arrows show the way: walk or drive it for me · stop showing the way</td></tr>
       <tr><td><kbd>C</kbd> or <kbd>1</kbd>–<kbd>4</kbd></td><td>Camera: chase, driver, drone (fly with arrows/WASD, <kbd>Q</kbd>/<kbd>E</kbd> down/up, <kbd>Shift</kbd> faster), orbit</td></tr>
       <tr><td>Drag · scroll · pinch</td><td>Look around · zoom (orbit and drone)</td></tr>
       <tr><td>Tap or click a building</td><td>Information, focus the camera, or the way there: on foot, or by road</td></tr>
       <tr><td><kbd>M</kbd></td><td>Campus map with search</td></tr>
-      <tr><td><kbd>T</kbd> · <kbd>P</kbd> · <kbd>N</kbd></td><td>Start/stop the guided tour · pause · skip to the next stop. Any driving key takes over.</td></tr>
+      <tr><td><kbd>T</kbd> · <kbd>P</kbd> · <kbd>N</kbd></td><td>Start/stop the guided tour · pause it · skip to the next stop. Any driving key takes over.</td></tr>
       <tr><td><kbd>U</kbd></td><td>Sound on or off. Settings has a master volume and separate volumes for ambience, vehicles and effects. All sounds are made by the page, none is a recording</td></tr>
-      <tr><td><kbd>/</kbd></td><td>Search the campus</td></tr>
+      <tr><td><kbd>Y</kbd></td><td>Choose another vehicle: saloon, security car, shuttle bus, hatchback, SUV or van</td></tr>
+      <tr><td><kbd>Esc</kbd> or <kbd>P</kbd></td><td>Pause. The campus stands still until you go on</td></tr>
       <tr><td><kbd>F</kbd></td><td>Roads only / free roam (footpaths and lawns at walking pace)</td></tr>
       <tr><td><kbd>L</kbd></td><td>Change the light: morning to night in seven steps</td></tr>
       <tr><td><kbd>G</kbd></td><td>Visual effects: full, light or off (off is fastest)</td></tr>
@@ -429,8 +460,6 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
     <p>Building names and outlines come from the official campus map (June 2026). The map is a drawing rather than a survey, so every position has been corrected against OpenStreetMap and the Environment Agency's laser survey. The hills, slopes and most building heights are surveyed too. Of the 106 buildings, 68 follow public photographs, simplified; 17 take their colour and roof form from an aerial photograph or a published description; 21 have estimated façades. Each building's panel says which applies. Paths, walls, benches, bus stops and neighbouring houses stand where OpenStreetMap records them, but their exact design, most tree species, the plants and the neighbours' colours are illustrative. Full notes are in <a href="https://github.com/AlexPhilip01/alexphilip01.github.io/tree/main/rhul" target="_blank" rel="noopener">rhul/README.md</a>.</p>
     <p>Contains Environment Agency information © Environment Agency and database right 2022 and 2023 (Open Government Licence v3.0). Contains OpenStreetMap data © OpenStreetMap contributors (ODbL).</p>
     <h3>About</h3>
-    <p>The crest on the opening screen is the university’s own, used unaltered; Alex Philip reports that the university has given permission for this project. The simulated character of Professor Chris Mitchell is explained in his panel.</p>
-    <p>The crest on the opening screen is the university’s own, used unaltered; Alex Philip reports that the university has given permission for this project. The simulated character of Professor Chris Mitchell is explained in his panel.</p>
     <p>The crest on the opening screen is the university’s own, used unaltered; Alex Philip reports that the university has given permission for this project. The simulated character of Professor Chris Mitchell is explained in his panel.</p>
     <p>Made with affection by Alex Philip, MSc Information Security 2022–2024. An unofficial tribute, not affiliated with or endorsed by Royal Holloway, University of London. For official information visit <a href="https://www.royalholloway.ac.uk" target="_blank" rel="noopener">royalholloway.ac.uk</a>.</p>
     <p><a href="index.html">Alex's portfolio</a> · <a href="drive.html">The London drive</a> · <a href="rhul-classic.html">The original pixel edition</a> · <a href="https://www.linkedin.com/in/alexphilip170803/" target="_blank" rel="noopener">LinkedIn</a></p>
@@ -460,7 +489,7 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
 </template>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>if (!window.THREE) { document.getElementById('loading').classList.add('failed'); document.getElementById('loading').classList.add('failed'); document.getElementById('loading').classList.add('failed'); document.getElementById('loadingText').textContent = 'The 3D library (three.js) could not be loaded. Check your connection and reload.'; }</script>
+<script>if (!window.THREE) { document.getElementById('loading').classList.add('failed'); document.getElementById('loadingText').textContent = 'The 3D library (three.js) could not be loaded. Check your connection and reload.'; }</script>
 <script type="module" src="rhul/js/main.js"></script>
 </body>
 </html>
