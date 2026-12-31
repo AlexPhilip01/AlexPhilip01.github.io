@@ -79,6 +79,10 @@ async def blocked(p):
     print('first visit, browser asks for a press first'); b, c, pg = await page(p, gesture=True); await pg.wait_for_timeout(4000); s = await pg.evaluate(STATE); ok('waits at the welcome', s['state'] == 'welcome' and s['paused']); t = await pg.inner_text('.i-go'); ok('offers both ways', 'Play introduction' in t and 'RHUL DIGITAL CAMPUS' in t.upper(), t.replace('\n', ' / '))
     await snap(pg, 'blocked'); await pg.click('#introPlay'); await until(pg, "__rhul.intro.state==='playing' && __rhul.intro.audio.currentTime>1"); ok('one press starts the voice', True); await pg.click('#introLeave'); await until(pg, "__rhul.intro.state==='off'"); s = await pg.evaluate(STATE); ok('“Continue to campus” goes straight in, silent', s['paused'] and s['hud'] == 'visible'); ok('no errors', not pg.errs, pg.errs); await b.close()
 
+async def covered(p):
+    print('window no longer drawn'); b, c, pg = await page(p); await until(pg, '__rhul.intro.t>2'); await pg.evaluate("()=>{const r=window.requestAnimationFrame;window.__held=[];window.requestAnimationFrame=f=>{window.__held.push(f);return 0};window.__go=()=>{window.requestAnimationFrame=r;for(const f of window.__held.splice(0))r(f)}}")
+    await pg.wait_for_timeout(6500); s = await pg.evaluate(STATE); ok('the voice waits', s['paused'] and s['state'] == 'playing', s['at']); await pg.evaluate('__go()'); await pg.wait_for_timeout(1500); z = await pg.evaluate(STATE); ok('and goes on with the pictures', not z['paused'] and z['at'] > s['at'] and abs(z['at'] - z['t']) < .3); await b.close()
+
 async def missing(p):
     print('files missing'); b, c, pg = await page(p, block=lambda u: 'gone' if '/intro/' in u and '.json' not in u else None); await pg.wait_for_timeout(2500); s = await pg.evaluate(STATE); ok('without the narration it does not pretend to start', s['state'] == 'welcome'); await pg.evaluate(WATCH); await pg.click('#introPlay'); await until(pg, '__rhul.intro.t>10'); await pg.wait_for_timeout(1500)
     ok('plays with the words written instead', not (await pg.evaluate(STATE))['voice'] and len(await pg.inner_text('#introCap')) > 5); ok('the 3D campus is drawn where the photograph is missing', not await pg.evaluate('__rhul.intro.covered')); await snap(pg, 'missing'); await until(pg, "__rhul.intro.state==='end'", 90); ok('still reaches the end', True); await pg.click('#introEnter'); await until(pg, "__rhul.intro.state==='off'"); ok('and the campus', (await pg.evaluate(STATE))['hud'] == 'visible'); print('   ', pg.errs[:4]); await b.close()
@@ -119,7 +123,7 @@ async def main():
     try:
         async with async_playwright() as p:
             if not ONLY: timing()
-            for f in (load, first, blocked, missing, slow, still, sizes):
+            for f in (load, first, blocked, covered, missing, slow, still, sizes):
                 if not ONLY or f.__name__ in ONLY:
                     try: await f(p)
                     except Exception as e: ok(f.__name__ + ' ran to its end', False, str(e)[:300])

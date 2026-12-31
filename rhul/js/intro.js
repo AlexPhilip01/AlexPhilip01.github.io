@@ -91,6 +91,7 @@ export class Intro {
   sound() { // made once; the file is fetched whole, so that a replay needs no second download and a missing file is noticed at once
     if (this.ready) return this.ready;
     const a = this.audio = new Audio(); a.preload = 'auto'; this.level();
+    a.addEventListener('timeupdate', () => { if (this.state === 'playing' && !a.paused && performance.now() - this.now > 4000) { a.pause(); this.waiting = true; } }); // the browser has stopped drawing this window (another one covers it, or the screen sleeps): the voice waits for the pictures
     return this.ready = Promise.all([fetch(this.base + 'narration.mp3').then(r => { if (!r.ok) throw new Error('narration ' + r.status); return r.blob(); }), fetch(this.base + 'narration.json').then(r => r.json())])
       .then(([b, j]) => { this.phrases = j.phrases; this.length = j.length; a.src = URL.createObjectURL(b); this.voice = true; return true; })
       .catch(e => { console.warn('introduction', e.message); this.voice = false; this.ready = null; if (!this.phrases) return fetch(this.base + 'narration.json').then(r => r.json()).then(j => { this.phrases = j.phrases; }).catch(() => {}).then(() => false); return false; });
@@ -124,7 +125,7 @@ export class Intro {
     if (heard) { try { this.audio.currentTime = 0; await this.audio.play(); } catch (e) { this.voice = false; } if (this.state !== 'loading') { this.audio.pause(); return; } }
     this.run();
   }
-  run() { this.state = 'playing'; this.t = 0; this.clock = null; this.photo('founders'); this.keep({ seen: true }); this.level(); this.words(); this.el.focus({ preventScroll: true }); }
+  run() { this.state = 'playing'; this.waiting = false; this.now = performance.now(); this.t = 0; this.clock = null; this.photo('founders'); this.keep({ seen: true }); this.level(); this.words(); this.el.focus({ preventScroll: true }); }
   skip() { if (this.audio) this.audio.pause(); this.dipIn = this.now; this.door('end'); }
   door(state) { this.state = state; this.words(); const f = () => { if (this.active) this.$(state === 'welcome' && !this.seen ? 'introPlay' : 'introEnter').focus({ preventScroll: true }); }; this.t = state === 'end' ? 1e3 : 0; this.draw(); f(); }
   words() {
@@ -149,6 +150,7 @@ export class Intro {
   update(now) {
     this.now = now; if (this.state === 'leaving') { this.fade(now); return; }
     if (this.state === 'playing') {
+      if (this.waiting) { this.waiting = false; if (this.voice && !document.hidden) this.audio.play().catch(() => this.silent()); }
       if (this.voice) { this.t = this.audio.currentTime; if (this.audio.ended) this.t = Math.max(this.t, this.length); }
       else { if (this.clock == null) this.clock = now - this.t * 1000; this.t = (now - this.clock) / 1000; } // no voice: the same timing by the page's clock, with the words written
       if (this.t > 4) this.photo('professor'); if (this.t > 8.5) this.photo('library');
