@@ -7,7 +7,7 @@
 //  * One <audio> element, made once. Photographs are asked for shortly before they are needed. If one is missing the same place is shown in 3D.
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = u => { u = clamp(u); return u * u * (3 - 2 * u); };
-const KEY = 'rhul-intro';
+const KEY = 'rhul-introduction';
 
 // When each part is on, in seconds of narration. The phrases are in assets/intro/narration.json; the test intro.js checks one against the other.
 export const SCENES = [
