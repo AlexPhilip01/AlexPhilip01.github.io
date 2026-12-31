@@ -23,6 +23,18 @@ export const FACES = {
   616: x => { disc(x, RED); x.fillStyle = '#fff'; x.fillRect(46, 104, 164, 48); }
 };
 
+// ---------------------------------------------------------------- mapped signs, car park signs and bins are points on a map: a few of them fall on the edge of a modelled road or in a wall.
+// Each such one is moved the shortest way to clear ground (Phase 5F). Car park signs, whose direction nobody has mapped, are turned square to the road that passes them.
+export function settleSigns(env, data, lc) {
+  const rings = data.buildings.map(b => b.o), road = (x, z) => lc.at(x, z) === CLS.ROAD, dist = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1e-9), 0, 1); return Math.hypot(a[0] + dx * t - x, a[1] + dz * t - z); };
+  const wall = (x, z) => rings.some(r => { let b = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { if (Math.abs(r[i][0] - x) > 90) return false; if (dist(x, z, r[j], r[i]) < 0.7) return true; if (r[i][1] > z !== r[j][1] > z && x < (r[j][0] - r[i][0]) * (z - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) b = !b; } return b; }), paths = data.paths.edges.map(e => e[4]), onPath = (x, z) => paths.some(p => { for (let i = 1; i < p.length; i++) if (Math.abs(p[i][0] - x) < 40 && dist(x, z, p[i - 1], p[i]) < 0.4) return true; return false; });
+  const clear = (x, z, r) => { if (road(x, z) || wall(x, z)) return false; for (let a = 0; a < 6.2; a += 0.785) if (road(x + Math.cos(a) * r, z + Math.sin(a) * r)) return false; return true; }, moved = [];
+  const settle = (s, r, kind) => { if (clear(s[0], s[1], r)) return; for (let d = 0.1; d < 5; d += 0.1) for (let a = 0; a < 6.28; a += 0.262) { const x = s[0] + Math.cos(a) * d, z = s[1] + Math.sin(a) * d; if (clear(x, z, r) && !onPath(x, z)) { moved.push([kind, s[0], s[1], +d.toFixed(1)]); s[0] = +x.toFixed(2); s[1] = +z.toFixed(2); return; } } moved.push([kind, s[0], s[1], null]); };
+  for (const s of env.signs) settle(s, 0.4, 'sign ' + s[3]); for (const b of env.furniture.bins) settle(b, 0.35, 'bin');
+  for (const s of env.parking_signs) { settle(s, 0.45, 'car park ' + s[3]); let bd = 16, h = null; for (const e of data.roads.edges) for (let i = 1; i < e[4].length; i++) { const a = e[4][i - 1], b = e[4][i], d = dist(s[0], s[1], a, b); if (d < bd) { bd = d; h = Math.atan2(b[0] - a[0], b[1] - a[1]); } } if (h !== null) s[2] = Math.cos(h - s[2]) < 0 ? h + Math.PI : h; }
+  return moved;
+}
+
 // ---------------------------------------------------------------- diagram 544 with the plate "Humped crossing" (547.8), on the yellow backing board seen on the campus
 const W = 0.78, H = 1.02, LOW = 2.1; // the board, and the height of its lower edge above the footway
 function board() {
@@ -47,7 +59,7 @@ export function buildCrossingSigns({ env, data, terrain, lc, grid, trees }) {
       // the road as the driver comes along it, walked backwards from the crossing
       const L = [[A[0] + (B[0] - A[0]) * e.t, A[1] + (B[1] - A[1]) * e.t], ...(along ? p.slice(0, e.i).reverse() : p.slice(e.i))].filter((v, i, l) => !i || Math.hypot(v[0] - l[i - 1][0], v[1] - l[i - 1][1]) > 0.05); if (L.length < 2) continue;
       const at = s => { let i = 1; for (;;) { const u = L[i - 1], v = L[i], l = Math.hypot(v[0] - u[0], v[1] - u[1]); if (s <= l || i === L.length - 1) { const X = u[0] + (v[0] - u[0]) * s / l, Z = u[1] + (v[1] - u[1]) * s / l; return [X, Z, Math.atan2(u[0] - v[0], u[1] - v[1]), terrain.surface(X, Z)]; } s -= l; i++; } };
-      const q = seat({ back: { at, s: 0 }, lc, grid, paths, crowns }); if (q) out.push({ ...q, crossing: [x, z], way }); else out.push({ missing: true, crossing: [x, z], way }); } }
+      const q = seat({ back: { at, s: 0 }, lc, grid, paths, crowns }); if (q) { const m = env.signs.find(s => s[3] === '544' && Math.hypot(s[0] - q.x, s[1] - q.z) < 6); if (m) { q.x = m[0]; q.z = m[1]; q.mapped = true; } } if (q) out.push({ ...q, crossing: [x, z], way }); else out.push({ missing: true, crossing: [x, z], way }); } }
   const S = out.filter(q => !q.missing), M = new T.Object3D(), put = (geo, m, f) => { const o = new T.InstancedMesh(geo, m, Math.max(1, S.length)); S.forEach((q, i) => { M.position.set(q.x, terrain.surface(q.x, q.z), q.z); M.rotation.set(0, q.ry, 0); f(M, q); M.updateMatrix(); o.setMatrixAt(i, M.matrix); }); o.count = S.length; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; g.add(o); return o; };
   const lift = (y, d) => (o, q) => { o.position.y += y; o.position.x += Math.sin(q.ry) * d; o.position.z += Math.cos(q.ry) * d; }, back = new T.PlaneGeometry(W, H); back.rotateY(Math.PI); const metal = MT.std('post:grey', { color: '#8d9399', rough: 0.5, metal: 0.6 });
   put(new T.CylinderGeometry(0.038, 0.038, LOW + H + 0.3, 10), metal, lift((LOW + H) / 2 - 0.15, 0)); put(new T.PlaneGeometry(W, H), board(), lift(LOW + H / 2, 0.062)).name = 'crossing signs:face'; put(back, MT.std('sign:back2', { color: '#8b9093', rough: 0.55, metal: 0.4 }), lift(LOW + H / 2, 0.052)); put(new T.BoxGeometry(W * 0.8, 0.045, 0.03), metal, lift(LOW + H * 0.28, 0.036)); put(new T.BoxGeometry(W * 0.8, 0.045, 0.03), metal, lift(LOW + H * 0.76, 0.036));

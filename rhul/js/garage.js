@@ -22,8 +22,8 @@ export function buildGarage({ scene, driver, fleet, sound = null }) {
   for (const m of Object.values(made)) root.add(m.root);
   function model(q) {
     if (made[q.id]) return made[q.id]; let m;
-    if (q.id === 'security') m = another(fleet.cars[0].model, null, false); else if (q.id === 'shuttle') { m = buildBus(); m.occ = m.driver; m.glass = null; } else m = buildCarModel(q.kind, { paint: carPaint(new T.Color(q.paint).convertSRGBToLinear()), badge: false, plates: false, seat: false });
-    m.root.position.set(0, 0, 0); m.root.rotation.set(0, 0, 0); m.root.visible = true; for (const w of m.wheels) { w.hub.rotation.y = 0; w.w.rotation.x = 0; } if (!q.len) { q.len = m.len; q.wid = m.wid; q.axles = m.axles; q.R = m.R; if (!q.view && m.occ) { const p = m.occ.position; q.view = { eye: [p.x, p.y + 0.69, p.z + 0.10] }; } } root.add(m.root); return made[q.id] = m;
+    if (q.id === 'security') m = another(fleet.cars[0].model, null, false); else if (q.id === 'shuttle') { m = buildBus(); m.occ = m.driver; m.glass = null; } else m = buildCarModel(q.kind, { paint: carPaint(new T.Color(q.paint).convertSRGBToLinear()), badge: false, seat: false });
+    m.root.position.set(0, 0, 0); m.root.rotation.set(0, 0, 0); m.root.visible = false; /* seen only once it is taken: a choice refused for want of room must not leave it standing over the present vehicle */ for (const w of m.wheels) { w.hub.rotation.y = 0; w.w.rotation.x = 0; } if (!q.len) { q.len = m.len; q.wid = m.wid; q.axles = m.axles; q.R = m.R; if (!q.view && m.occ) { const p = m.occ.position; q.view = { eye: [p.x, p.y + 0.69, p.z + 0.10] }; } } root.add(m.root); return made[q.id] = m;
   }
   // needles, gear letter: only for the vehicle one sits in, and only seen from the driver's seat
   function instruments() {

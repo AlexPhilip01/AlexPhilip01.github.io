@@ -28,7 +28,7 @@ import { buildTraffic, buildWalkers } from './traffic.js';
 import { buildFleet } from './fleet.js';
 import { buildStudents } from './students.js';
 import { buildJunction } from './junction.js';
-import { buildCrossingSigns } from './roadsigns.js';
+import { settleSigns, buildCrossingSigns } from './roadsigns.js';
 import { buildFootball } from './football.js';
 import { buildTennis } from './tennis.js';
 import { buildGridiron } from './gridiron.js';
@@ -99,7 +99,7 @@ async function main() {
 
   // ---------------------------------------------------------------- campus
   progress('Laying out the grounds', 0.12); await nextFrame();
-  const lc = makeLandcover(data, img);
+  const lc = makeLandcover(data, img), movedSigns = settleSigns(env, data, lc);
   const under = env.underpass ? new Underpass(env.underpass, terrain) : null; // before the ground is drawn: it leaves out the cells over the path
   if (square) square.attach();
   const ground = buildGround(data, lc, terrain, env); scene.add(ground.group); if (under) { let gm = null; ground.group.traverse(o => { if (o.name === 'terrain:near') gm = gm || o.material; }); scene.add(under.build(gm)); ground.near = gm; }
@@ -696,7 +696,7 @@ async function main() {
     sky.sky.position.copy(camera.position); trees.update(camera.position); founders.update(camera.position); blds.trim.update(camera.position); if (detail) detail.update(camera.position, true); camera.updateMatrixWorld(); football.update(0, camera); tennis.update(0, camera); gridiron.update(0, camera); onlookers.update(0, camera); students.update(0.02, camera); wild.update(0.02, camera, driver); fleet.show(camera); traffic.show(camera); junction.view(camera); nearby(); car.root.visible = !hideCar;
     look.groundY = terrain.sample(camera.position.x, camera.position.z); look.render(camera); const url = canvas.toDataURL('image/jpeg', 0.88); car.root.visible = true; return url;
   }
-  window.__rhul = { get professor() { return professor; }, talk, endTalk, bridge, play, comings, walk, walker: play.walker, guide: play.guide, sound, setSound, go, goalOf, driveThere, toGate, carKey, lookAt, act, modeUI, hear, facts: FACTS, wild, square, library, stairs, under, prompt: { check: doorPrompt, start: () => { hasStarted = true; } }, trim: blds.trim, entrances, doorCfg, tennis, gridiron, onlookers, students, walkers, junction, fleet, keepDistance, car, chooseCar, openGarage, pause, get paused() { return paused; }, houseBy, roadSigns, search: q => { searchIn.value = q; runSearch(); return (results._hits || []).map(h => h.name); }, chooseHit: i => choose(results._hits[i]), searchables, traffic, football, env, start: entrance.start, THREE: T, renderer, scene, camera, driver, rig, tour, map, items, grid, lc, terrain, data, founders, keys, select: k => selectItem(itemFor(k)), entries: ENTRIES, frameAvg: () => frameAvg, frameCap: () => cap, pixelRatio: () => pr, trees, view, sun, sky, setTime, setGrade, look, setLook, detail, lights: MT };
+  window.__rhul = { get professor() { return professor; }, talk, endTalk, bridge, play, comings, walk, walker: play.walker, guide: play.guide, sound, setSound, go, goalOf, driveThere, toGate, carKey, lookAt, act, modeUI, hear, facts: FACTS, wild, square, library, stairs, under, prompt: { check: doorPrompt, start: () => { hasStarted = true; } }, trim: blds.trim, entrances, doorCfg, tennis, gridiron, onlookers, students, walkers, junction, fleet, keepDistance, car, chooseCar, openGarage, pause, get paused() { return paused; }, houseBy, roadSigns, movedSigns, search: q => { searchIn.value = q; runSearch(); return (results._hits || []).map(h => h.name); }, chooseHit: i => choose(results._hits[i]), searchables, traffic, football, env, start: entrance.start, THREE: T, renderer, scene, camera, driver, rig, tour, map, items, grid, lc, terrain, data, founders, keys, select: k => selectItem(itemFor(k)), entries: ENTRIES, frameAvg: () => frameAvg, frameCap: () => cap, pixelRatio: () => pr, trees, view, sun, sky, setTime, setGrade, look, setLook, detail, lights: MT };
   if (/[?&]test\b/.test(location.search)) import('./devicetest.js').then(m => m.deviceTest(window.__rhul, setLook, readyAt)); // self-test for real devices
   void pointInPoly; void near;
 }

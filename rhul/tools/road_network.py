@@ -281,10 +281,11 @@ def side_bands():
     return out
 
 
-def side_runs():
+def side_runs(solid=lambda x, z: False):
     """the same as lines to draw: [[x, z], ...] for every footway beside a road, in one piece as long as it goes on"""
     out = []
     for u, v, _, _ in side_bands():
+        if solid(*u) or solid(*v): continue
         if out and math.dist(out[-1][-1], u) < .02: out[-1].append(v)
         else: out.append([u, v])
     return [[[round(a, 2), round(b, 2)] for a, b in r] for r in out if seglen(r) > 4]

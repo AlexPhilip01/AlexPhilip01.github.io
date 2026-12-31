@@ -143,7 +143,7 @@ dests = []
 def attach(name, x, z, kind, reach=30, need=.0):   # join a destination to the nearest point of the network that can be walked to in a straight line
     pt = Point(x, z); best = None
     for i in et.query(pt.buffer(reach)):
-        t = EL[int(i)].interpolate(EL[int(i)].project(pt)); d = t.distance(pt); score = d * (1 if paved((x, z), (t.x, t.y)) > .7 else 1.8)
+        t = EL[int(i)].interpolate(EL[int(i)].project(pt)); d = t.distance(pt); score = d * (1 if paved((x, z), (t.x, t.y)) > .7 else 1.8) + (1.2 if edges[int(i)]['kind'] == 'steps' else 0)   # not half way up a flight of steps, where the top or the foot of it is as near
         if (best is None or score < best[0]) and not SHUTAT(i, t) and not [c for c in crossing(LineString([pt, t])) if d > .5 and not (c[0] == 'building B25' and 'gate' in name) and not (kind == 'place' and c[0].startswith('building'))]: best = (score, d, 'p', int(i), (t.x, t.y))
     for i in rt.query(pt.buffer(reach)):
         t = RL[int(i)].interpolate(RL[int(i)].project(pt)); d = t.distance(pt); score = d * (1.1 if paved((x, z), (t.x, t.y)) > .7 else 2)

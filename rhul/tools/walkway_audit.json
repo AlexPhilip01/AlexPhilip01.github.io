@@ -5613,11 +5613,11 @@ null,
 -170.1
 ],
 "by": "path",
-"m": 1.3,
+"m": 1.4,
 "paved": 0.67,
 "to": [
--18.8,
--169.4
+-19.0,
+-169.2
 ],
 "building": "mccrea",
 "m_gate": 293,
@@ -5839,17 +5839,17 @@ null,
 -178.1
 ],
 "by": "path",
-"m": 0.0,
+"m": 0.7,
 "paved": 1.0,
 "to": [
-182.7,
+182.0,
 -178.1
 ],
 "building": "wolfson",
-"m_gate": 596,
+"m_gate": 602,
 "road_m": 7,
 "steps": true,
-"m_no_steps": null
+"m_no_steps": 630
 },
 {
 "name": "Wolfson Building, Staircase door",
@@ -6735,17 +6735,17 @@ null,
 -25.2
 ],
 "by": "path",
-"m": 0.0,
+"m": 0.3,
 "paved": 1.0,
 "to": [
 189.9,
--25.2
+-25.5
 ],
 "building": "hub",
 "m_gate": 591,
 "road_m": 7,
 "steps": true,
-"m_no_steps": null
+"m_no_steps": 621
 },
 {
 "name": "The Hub, South entrance",

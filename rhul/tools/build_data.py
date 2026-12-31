@@ -882,6 +882,7 @@ outline = [P(x, z, 1) for x, z in MAP['outline']]
 from shapely.strtree import STRtree
 solids = [make_valid(Polygon(b['o'])).buffer(1.6) for b in buildings_out if b['arch'] != 'founders'] + [Polygon(p['o']).buffer(1.0) for p in M26['ponds']]
 tree_ix = STRtree(solids)
+walls_ix = STRtree([make_valid(Polygon(b['o'])).buffer(.1) for b in buildings_out if b['arch'] != 'founders'])
 def in_solid(x, z):
     return len(tree_ix.query(Point(x, z), predicate='within')) > 0
 all_trees = [[*P(x, z, 1), round(sz * 1.05, 2)] for x, z, sz in MAP['trees'] + OLD_TREES]
@@ -993,7 +994,7 @@ campus = dict(
                                                      '5': 'paving/hardstanding', '7': 'footpath'}),
     removed_map_symbols=removed_symbols,
     founders=dict(FOUNDERS, square=SQUARE), outline=outline, buildings=buildings_out, trees=trees, routes=routes, furniture=furn, ponds=M26['ponds'], access=access, alignment=dict(check=ALIGN['check'], control_points=len(ALIGN['control_points']), about=ALIGN['about']), sources=dict(map=M26['source'], method=M26['method'], road_links=[dict(name=r['name'], width_m=r['w'], width='estimated', basis=r['basis']) for r in M26['roads'] + M26.get('surveyed_roads', [])]),
-    places=places, road_register=road_register, roads=roads, paths=paths, sidewalks=RN.side_runs(), road_edges=road_edges, extras=extras)
+    places=places, road_register=road_register, roads=roads, paths=paths, sidewalks=RN.side_runs(lambda x, z: len(walls_ix.query(Point(x, z), predicate='within')) > 0), road_edges=road_edges, extras=extras)
 FS.paint(cls, fill); furn['lamps'] = [q for q in furn['lamps'] if math.dist(q[:2], (-94.0, -58.7)) > 1]   # Phase 5C: the square as mapped and photographed; no lamp stands in the middle of it
 os.makedirs(OUT, exist_ok=True)
 json.dump(campus, open(os.path.join(OUT, 'campus.json'), 'w'), separators=(',', ':'))
