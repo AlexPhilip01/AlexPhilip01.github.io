@@ -388,7 +388,7 @@ async function main() {
     if ((k === 'e' && rig.mode !== 'drone') || (k === 'enter' && document.activeElement === document.body)) { if (!enterEl.hidden) act(); }
     else if (k === 'x') carKey();
     else if (k === ',' || k === '<') blink(1); else if (k === '.' || k === '>') blink(-1); else if (k === '/') blink(0);
-    else if (k === 'j') { setLamps(LAMPS[(LAMPS.indexOf(play.S.lamps) + 1) % 3]); toast('Headlights: ' + play.S.lamps + '.'); } else if (k === 'u') setSound(!sound.on); else if (k === '/') { e.preventDefault(); openSearch(); } else if (k === 'v') { if (play.guide.active) play.guide.stop(); else if (atMark || atDoor) act(); }
+    else if (k === 'j') { setLamps(LAMPS[(LAMPS.indexOf(play.S.lamps) + 1) % 3]); toast('Headlights: ' + play.S.lamps + '.'); } else if (k === 'u') setSound(!sound.on); else if (k === 'v') { if (play.guide.active) play.guide.stop(); else if (atMark || atDoor) act(); }
     else if (k === 'b' && play.guide.active) $('guideAuto').click();
     else if (k === 'c') { cycleCam(); }
     else if (k >= '1' && k <= '4') { const m = views()[+k - 1]; play.S.inspecting = null; if (m === 'orbit') rig.setMode('orbit', { target: [here().x, 1.5, here().z], dist: play.foot ? 14 : 30 }); else rig.setMode(m); keepView(m); setCamButton(); }
@@ -451,7 +451,7 @@ async function main() {
     const bar = $('tourBar'), on = st.active || !!st.autopilot;
     bar.hidden = !on; tourBtn.setAttribute('aria-pressed', String(st.active)); tourBtn.textContent = st.active ? (isPhone ? 'Stop' : 'Stop tour') : (isPhone ? 'Tour' : 'Guided tour');
     for (const id of ['tourPause', 'tourSkip', 'tourBack', 'tourWalk', 'tourPick']) $(id).hidden = !st.active; if (st.active) tourPick.value = st.k; $('tourWalk').textContent = play && play.foot ? 'Resume tour' : 'Look round on foot'; if (st.active && play && play.foot) $('tourPause').hidden = true;
-    $('tourPause').textContent = st.paused ? 'Resume' : 'Pause';
+    $('tourPause').textContent = st.paused ? 'Resume' : 'Pause'; $('tourPause').classList.toggle('paused', !!st.paused); $('tourPause').title = (st.paused ? 'Resume' : 'Pause') + ' (P)';
     if (st.autopilot) $('tourTitle').textContent = 'Driving to ' + st.autopilot.label;
     else if (st.active) $('tourTitle').textContent = `Stop ${st.k + 1} of ${st.n}: ${st.stop.title}`;
     if (st.reason && st.reason.startsWith('arrived:')) { toast('Arrived: ' + st.reason.slice(8)); if (lastMile) { const e = play.estimate(lastMile); if (e.walk && e.walk.metres > 25) { lastMile.ready = true; lastMile.left = e.walk.metres; } } } else if (st.reason && !st.active) lastMile = null;

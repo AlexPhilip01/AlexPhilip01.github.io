@@ -5,7 +5,7 @@ import { T, clamp } from './util.js';
 import { makePath, Agent, giveWays, roundabouts } from './drive.js';
 import { signal } from './ride.js';
 import * as MT from './materials.js';
-import { buildBus, buildCarModel, carPaint, decal, BUS } from './vehicles.js';
+import { buildBus, buildCarModel, another, carPaint, decal, BUS } from './vehicles.js';
 import { buildPassengers } from './passengers.js';
 import { CLS } from './ground.js';
 
@@ -61,13 +61,13 @@ export function buildFleet({ data, env, scene, terrain, router, lc, grid, juncti
   // the university's own logo file, if the owner has permission to use it and adds it (assets/README.md). It is shown whole, in its own colours and proportions
   const crest = (max, tall) => { const r = logo.width / logo.height, w = Math.min(max, tall * r), t = new T.Texture(logo); t.encoding = T.sRGBEncoding; t.anisotropy = 4; t.needsUpdate = true; return new T.Mesh(new T.PlaneGeometry(w, w / r), new T.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.35, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); };
   const livery = (body, m) => { const put = (o, x, y, z, ry, rx = 0) => { o.position.set(x, y, z); o.rotation.set(rx, ry, 0, 'YXZ'); body.add(o); };
-    for (const s of [1, -1]) { put(band(1.06, 0.105, 'CAMPUS WATCH SECURITY PATROL'), s * m.side(0.32), 0.545, 0.325, s * Math.PI / 2); if (logo) put(crest(0.5, 0.2), s * (m.side(0.3) - 0.002), 0.775, 0.31, s * Math.PI / 2, -0.04); }
+    for (const s of [1, -1]) { m.drape(band(1.0, 0.105, 'CAMPUS WATCH SECURITY PATROL'), s, 0.345, 0.555); if (logo) m.drape(crest(0.5, 0.25), s, 0.36, 0.755); }
     put(band(1.0, 0.1, 'CAMPUS WATCH SECURITY PATROL'), 0, 0.545, -m.back(0.545) - 0.012, Math.PI); if (logo) put(crest(0.4, 0.14), -0.40, 0.72, -m.back(0.72) - 0.004, Math.PI); };
   const patrols = [
     { name: 'Security 1', where: 'Main entrance, car park 12 and Egham Hill', way: [[-251.3, -110.4], [-270, -55.2], [-381.2, 88.3], [-400.8, 53.7], [-300, -87.4], [-256.6, -118.2], [-251.3, -110.4]], at: [-247, -78], pause: [[-360, 56]] },
     { name: 'Security 2', where: "Central campus: Founder's, the academic roads and The Hub", way: [[-172.8, -100.2], [-12.3, -207], [100, -319], [134.5, -272.1], [193, -201.8], [178.2, -72], [190, -33], [178.2, -72], [193, -201.8], [134.5, -272.1], [100, -319], [-12.3, -207], [-172.8, -100.2], [-213.9, -64.9], [-172.8, -100.2]], at: [-30, -190], pause: [[60, -290], [184, -115]] },
     { name: 'Security 3', where: 'Sports Centre, Prune Hill and Bakeham Lane', way: [[-381.2, 88.3], [-300, 200], [-100, 228], [96, 243], [322, 273], [345, 200], [352, 214], [322, 273], [96, 243], [-100, 228], [-300, 200], [-400.8, 53.7], [-300, -87.4], [-256.6, -118.2], [-251.3, -110.4], [-270, -55.2], [-381.2, 88.3]], at: [60, 240], pause: [[345, 200]] }];
-  const cars = patrols.map((q, i) => { const model = buildCarModel('patrol', { paint, trim: 'chrome', badge: false, livery, beacon: true, sill: true }); model.root.name = q.name; const p = makePath(router, a30, q.way, { wb: model.axles[0] - model.axles[1], grid, half: 1.25, junction, lat: 1.6, cruise: 6.2, fast: 10.5, loop: true }), a = new Agent(q.name, model, p, terrain, i + 1); a.where = q.where; a.s = p.nearest(...q.at); a.lights = junction.lightsOn(p); a.gives = giveWays(p); a.pauses = q.pause.map(w => ({ s: p.nearest(...w), t: 0 })); a.pose(); scene.add(model.root); return a; });
+  let first = null; const cars = patrols.map((q, i) => { const model = first ? another(first, '#1c2733') : first = buildCarModel('patrol', { paint, trim: 'chrome', badge: false, livery, beacon: true, sill: true }); model.root.name = q.name; const p = makePath(router, a30, q.way, { wb: model.axles[0] - model.axles[1], grid, half: 1.25, junction, lat: 1.6, cruise: 6.2, fast: 10.5, loop: true }), a = new Agent(q.name, model, p, terrain, i + 1); a.where = q.where; a.s = p.nearest(...q.at); a.lights = junction.lightsOn(p); a.gives = giveWays(p); a.pauses = q.pause.map(w => ({ s: p.nearest(...w), t: 0 })); a.pose(); scene.add(model.root); return a; });
   const agents = [B, ...cars];
   // giving way at the mini-roundabouts: one security car at a time, the next waits at the line
   const giveWay = roundabouts(router);

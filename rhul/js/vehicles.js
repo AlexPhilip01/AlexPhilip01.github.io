@@ -4,8 +4,8 @@
 import { T, clamp, mergeGeometries, flatten } from './util.js';
 import * as MT from './materials.js';
 import { driverSeat } from './crowd.js';
-import { buildCarModel } from './cars.js';
-export { buildCarModel };
+import { buildCarModel, another } from './cars.js';
+export { buildCarModel, another };
 
 export const M = {
   tyre: () => MT.std('car:tyre', { color: '#141416', rough: 0.85 }), dark: () => MT.std('veh:dark', { color: '#0c0d0f', rough: 0.7 }), gloss: () => MT.std('veh:gloss', { color: '#08090a', rough: 0.18, metal: 0.3, envI: 1.1 }),

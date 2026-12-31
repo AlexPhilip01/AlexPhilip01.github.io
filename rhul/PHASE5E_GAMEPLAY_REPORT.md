@@ -1,6 +1,6 @@
 # Phase 5E: advanced gameplay and interactive campus experience
 
-Branch `rhul-phase5e-interactive-gameplay`, from the finished Phase 5D (`dc008d0`). `main` was not touched and nothing was merged. The commit and preview are at the end of [PHASE5E_EVIDENCE.md](PHASE5E_EVIDENCE.md).
+Branch `rhul-phase5e-interactive-gameplay`, from the finished Phase 5D (`dc008d0`). `main` was not touched and nothing was merged. The commit and preview are at the end of [PHASE5E_GAMEPLAY_EVIDENCE.md](PHASE5E_GAMEPLAY_EVIDENCE.md).
 
 ![Before and after](docs/phase5e-before-after.jpg)
 
@@ -31,7 +31,7 @@ The black saloon, the security cars, the shuttle and the number 8 keep their loo
 
 ## Not completed
 
-Tests on real phones or tablets, frame rate in ordinary use, and listening to the sound. Interiors are not modelled, on purpose. See [PHASE5E_DEFECTS.md](PHASE5E_DEFECTS.md).
+Tests on real phones or tablets, frame rate in ordinary use, and listening to the sound. Interiors are not modelled, on purpose. See [PHASE5E_GAMEPLAY_DEFECTS.md](PHASE5E_GAMEPLAY_DEFECTS.md).
 
 ## Before Phase 5F
 
@@ -43,4 +43,4 @@ Tests on real phones or tablets, frame rate in ordinary use, and listening to th
 
 ## Documents
 
-[Gameplay](PHASE5E_GAMEPLAY.md) · [Interactions](PHASE5E_INTERACTIONS.md) · [Performance](PHASE5E_PERFORMANCE.md) · [Defects](PHASE5E_DEFECTS.md) · [Evidence](PHASE5E_EVIDENCE.md)
+[Gameplay](PHASE5E_GAMEPLAY.md) · [Interactions](PHASE5E_INTERACTIONS.md) · [Performance](PHASE5E_GAMEPLAY_PERFORMANCE.md) · [Defects](PHASE5E_GAMEPLAY_DEFECTS.md) · [Evidence](PHASE5E_GAMEPLAY_EVIDENCE.md)

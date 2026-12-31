@@ -5,7 +5,7 @@ import { buildCarModel, carPaint } from './vehicles.js';
 import { Springs } from './ride.js';
 
 export function buildCar() {
-  return buildCarModel('saloon', { paint: carPaint('#050608', { metalness: 0.2 }), badge: false, plates: false });
+  return buildCarModel('saloon', { paint: carPaint('#030405', { metalness: 0, roughness: 0.3, envMapIntensity: 0.8 }), badge: false, plates: false });
 }
 
 // ------------------------------------------------------------------ driving model

@@ -1,6 +1,6 @@
 # Phase 5E: walking, driving and moving round the campus
 
-What the visitor can do, how it works, and where it stops short. Test results are in [PHASE5E_EVIDENCE.md](PHASE5E_EVIDENCE.md).
+What the visitor can do, how it works, and where it stops short. Test results are in [PHASE5E_GAMEPLAY_EVIDENCE.md](PHASE5E_GAMEPLAY_EVIDENCE.md).
 
 ## On foot
 

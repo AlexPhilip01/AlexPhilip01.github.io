@@ -64,6 +64,11 @@
 <link rel="modulepreload" href="rhul/js/carbody.js">
 <link rel="modulepreload" href="rhul/js/professor.js">
 <link rel="preload" as="image" href="rhul/assets/Royal-Holloway-RHUL-logo.png">
+<link rel="modulepreload" href="rhul/js/panel.js">
+<link rel="modulepreload" href="rhul/js/cars.js">
+<link rel="modulepreload" href="rhul/js/carbody.js">
+<link rel="modulepreload" href="rhul/js/professor.js">
+<link rel="preload" as="image" href="rhul/assets/Royal-Holloway-RHUL-logo.png">
 <script>
 // Start the data downloads at once. Not <link rel="preload">: some preview hosts redirect these files to another address, and a redirected preload may not be usable by the page.
 window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'landcover.png', 'terrain.json', 'terrain_near.bin', 'terrain_far.bin', 'walk.json'].forEach(function (f) { var p = window.rhulEarly[f] = fetch('rhul/data/' + f); p.catch(function () {}); });
@@ -84,7 +89,7 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
   [hidden] { display: none !important; }
   /* glass surfaces */
   .brand, .tools, .opt, #card, #guideBar, #tourBar, #busPanel, #hint, #enter, #toast, .speed, .blink, .pad button { background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border: 1px solid var(--line); box-shadow: var(--lift); }
-  body.no-blur { --blur: none; --glass: rgba(17, 24, 29, .92); }
+  body.no-blur { --blur: none; --glass: rgba(17, 24, 29, .92); } body.no-blur .opt, body.no-blur #card { background: rgba(17, 24, 29, .965); }
   @media (prefers-reduced-transparency: reduce) { :root { --blur: none; --glass: var(--solid); } }
   :focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 7px rgba(17, 24, 29, .75); }
   .opt, #card, #busPanel, .help-box, #mapResults { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.28) transparent; }
@@ -121,6 +126,7 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
   #mapIn { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5.500v13M5.500 12h13'/%3E%3C/svg%3E"); }
   #mapOut { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.500 12h13'/%3E%3C/svg%3E"); }
   #tourPause { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6v12M15 6v12'/%3E%3C/svg%3E"); }
+  #tourPause.paused { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 5.5v13l10-6.5L8 5.5Z'/%3E%3C/svg%3E"); }
   #tourSkip { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 6 8 6-8 6V6ZM18 6v12'/%3E%3C/svg%3E"); }
   #tourBack, .btn[data-act="back"] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m18 6-8 6 8 6V6ZM6 6v12'/%3E%3C/svg%3E"); }
   #tourStop { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='6.500' y='6.500' width='11' height='11' rx='2'/%3E%3C/svg%3E"); }
@@ -188,7 +194,7 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
   /* bars: the way, the tour, the choice on the map, what is at hand */
   #guideBar, #tourBar { position: fixed; left: 50%; top: calc(max(14px, env(safe-area-inset-top)) + 68px); transform: translateX(-50%); z-index: 7; display: flex; gap: 8px; align-items: center; border-radius: 18px; padding: 8px 8px 8px 14px; max-width: calc(100vw - 24px); }
   #guideIcon { flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--act); color: #fff; font-weight: 700; font-size: 22px; line-height: 40px; text-align: center; } .gt { display: flex; flex-direction: column; min-width: 180px; margin-right: 6px; } #guideNext { font-weight: 700; font-size: 15px; line-height: 1.35; } #guideLeft { font-size: 13px; line-height: 1.4; color: var(--muted); font-variant-numeric: tabular-nums; }
-  #tourTitle { font-weight: 700; } #tourDist { font-size: 13px; color: var(--muted); min-width: 70px; font-variant-numeric: tabular-nums; }
+  #tourBar .btn, #guideBar .btn { flex: none; } #tourTitle { font-weight: 700; } #tourDist { font-size: 13px; color: var(--muted); min-width: 70px; font-variant-numeric: tabular-nums; }
   #tourPick { min-height: 44px; max-width: 170px; font-weight: 600; font-size: 13px; background: var(--solid); border: 1px solid var(--line2); border-radius: var(--r2); padding: 0 8px; }
   #mapGo { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; background: var(--solid); border-radius: 18px; padding: 8px 8px 8px 18px; box-shadow: var(--lift); width: max-content; max-width: calc(100% - 20px); } #mapGo b { font-weight: 700; font-size: 15px; margin-right: 8px; } #mapGo .btn[data-act="walk"], #mapGo .btn[data-act="drive"] { background: var(--act); border-color: transparent; color: #fff; } #mapGo .btn[data-act="walk"]:hover, #mapGo .btn[data-act="drive"]:hover { background: var(--act2); } #mapGo .btn i { color: #ffe9dc; }
   #enter { position: fixed; left: 50%; bottom: calc(108px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 5; display: flex; align-items: center; gap: 10px; border-radius: 18px; padding: 7px 7px 7px 18px; font-weight: 700; font-size: 15px; max-width: calc(100vw - 24px); animation: up .28s var(--ease); } @keyframes up { from { opacity: 0; transform: translate(-50%, 10px); } }
@@ -206,17 +212,17 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
   #mapPanel { position: fixed; inset: 0; z-index: 20; background: rgba(13, 18, 22, .5); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
   .map-frame { position: relative; width: min(1240px, 100%); height: min(880px, 100%); background: #ebe9e2; border-radius: 22px; box-shadow: 0 24px 70px rgba(0,0,0,.42); display: flex; flex-direction: column; overflow: hidden; animation: pop .3s var(--ease); } @keyframes pop { from { opacity: 0; transform: scale(.985); } }
   .map-bar { display: flex; gap: 8px; padding: 12px; background: var(--solid); align-items: center; flex-wrap: wrap; position: relative; z-index: 3; } .map-bar h2 { margin: 0 10px 0 8px; }
-  #mapSearch { flex: 1; min-width: 160px; min-height: 44px; font-weight: 600; font-size: 15px; background: rgba(0,0,0,.28); border: 1px solid var(--line2); border-radius: var(--r2); padding: 0 16px; transition: border-color .18s; } #mapSearch::placeholder { color: #a5b0b8; font-weight: 500; } #mapSearch:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px rgba(237,109,44,.3); }
+  #mapSearch { flex: 1; min-width: 160px; min-height: 44px; font-weight: 600; font-size: 15px; background: rgba(0,0,0,.28); border: 1px solid var(--line2); border-radius: var(--r2); padding: 0 16px; transition: border-color .18s; } #mapSearch::-webkit-search-cancel-button { filter: grayscale(1) brightness(0) invert(.85); height: 18px; } #mapSearch::placeholder { color: #a5b0b8; font-weight: 500; } #mapSearch:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px rgba(237,109,44,.3); }
   #mapResults { position: absolute; top: calc(100% - 4px); left: 12px; right: 12px; margin: 0; padding: 6px; list-style: none; background: var(--solid); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--lift); max-height: 50vh; overflow: auto; z-index: 3; }
   #mapResults button { width: 100%; min-height: 46px; text-align: left; background: none; border: 0; border-radius: 9px; padding: 6px 12px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px; } #mapResults button:hover, #mapResults button:focus { background: var(--raise2); outline: none; } #mapResults span { color: var(--muted); font-size: 13px; text-align: right; } #mapResults .none { padding: 12px; color: var(--muted); }
   #bigmap { flex: 1; width: 100%; min-height: 0; display: block; touch-action: none; cursor: grab; }
-  .legend { position: absolute; left: 14px; bottom: 44px; background: rgba(22, 30, 36, .92); border-radius: 14px; padding: 6px 16px 10px; font-size: 12.5px; line-height: 1.75; max-width: 290px; box-shadow: var(--lift); } .legend details:not([open]) { margin-bottom: -4px; } .legend b { font-weight: 700; font-size: 13.5px; } .legend i { display: inline-block; width: 18px; height: 10px; border-radius: 3px; margin-right: 7px; vertical-align: middle; } .legend .row { white-space: nowrap; } .legend summary { list-style: none; line-height: 38px; min-height: 38px; }
+  .legend { position: absolute; left: 14px; bottom: 44px; background: rgba(22, 30, 36, .92); border-radius: 14px; padding: 6px 16px 10px; font-size: 12.5px; line-height: 1.75; width: max-content; max-width: min(360px, calc(100% - 100px)); box-shadow: var(--lift); } .map-frame:has(#mapGo:not([hidden])) .legend, .map-frame:has(#mapGo:not([hidden])) .map-zoom { bottom: 88px; } .legend details:not([open]) { margin-bottom: -4px; } .legend b { font-weight: 700; font-size: 13.5px; } .legend i { display: inline-block; width: 18px; height: 10px; border-radius: 3px; margin-right: 7px; vertical-align: middle; } .legend .row { white-space: nowrap; } .legend summary { list-style: none; line-height: 44px; min-height: 44px; }
   .map-zoom { position: absolute; right: 14px; bottom: 44px; display: flex; flex-direction: column; gap: 6px; } .map-zoom .btn { background: var(--solid); box-shadow: var(--lift); } .map-zoom .btn:hover { background: #26313a; }
   .map-note { position: absolute; right: 14px; top: 80px; max-width: 260px; font-size: 12px; line-height: 1.45; color: #2a3238; background: rgba(255,255,255,.82); border-radius: 10px; padding: 8px 12px; }
 
   /* buses */
   #busPanel { position: fixed; right: 16px; top: calc(max(14px, env(safe-area-inset-top)) + 66px); z-index: 5; width: 282px; border-radius: 20px; padding: 16px 18px; font-size: 13.5px; line-height: 1.45; }
-  #busPanel h2 { font-size: 15.5px; margin: 0 0 6px; } #busPanel h2 small { font-weight: 600; font-size: 12.5px; color: var(--muted); margin-left: 4px; } #busPanel p { margin: 0 0 4px; } #busPanel .note { font-size: 12px; color: var(--muted); margin: 6px 0 10px; } #busPanel .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+  #busPanel h2 { font-size: 15.5px; margin: 0 0 6px; } #busPanel h2 small { font-weight: 600; font-size: 12.5px; color: var(--muted); margin-left: 4px; } #busPanel p { margin: 0 0 4px; } #busPanel .note { font-size: 12px; color: var(--muted); margin: 6px 0 10px; } #busPanel .x { float: right; margin: -8px -10px 0 6px; border-color: transparent; } #busPanel .acts { display: flex; flex-wrap: wrap; gap: 8px; }
   #busPanel h2.b8 { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 12px; } #bus8Now { list-style: none; margin: 0 0 4px; padding: 0; } #bus8Now b { font-weight: 700; }
   #busStops { list-style: none; margin: 10px 0 0; padding: 0; } #busStops li { position: relative; padding: 0 0 7px 20px; color: var(--muted); } #busStops li i { font-style: normal; font-size: 12px; opacity: .85; display: block; line-height: 1.25; } #busStops li::before { content: ''; position: absolute; left: 2px; top: 5px; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--muted); } #busStops li::after { content: ''; position: absolute; left: 6px; top: 15px; bottom: -4px; width: 1px; background: var(--muted); opacity: .5; } #busStops li:last-child::after { display: none; } #busStops li.done::before { background: var(--muted); } #busStops li.next { color: var(--text); font-weight: 700; } #busStops li.next::before { background: var(--orange); border-color: var(--orange); box-shadow: 0 0 0 4px rgba(237,109,44,.28); }
 
@@ -227,10 +233,10 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
   /* opening screen: white, the university's crest as supplied, and the real contour lines of the campus filling with orange as it is built */
   #loading { position: fixed; inset: 0; z-index: 40; background: #fff; color: #1d262c; display: grid; place-items: center; transition: opacity .9s var(--ease), transform 1.1s var(--ease), visibility 0s 1.1s; }
   #loading.done { opacity: 0; transform: scale(1.045); visibility: hidden; pointer-events: none; }
-  .land, .land i { position: absolute; inset: 0; } .land { overflow: hidden; -webkit-mask: radial-gradient(ellipse 52% 60% at 50% 48%, transparent 45%, #000 100%); mask: radial-gradient(ellipse 52% 60% at 50% 48%, transparent 45%, #000 100%); } .land .lines { background: url(rhul/assets/contours.svg) center / cover; } .land .lit { background: url(rhul/assets/contours-orange.svg) center / cover; } .land .cover { background: #fff; transform-origin: 100% 50%; transition: transform 1.6s var(--ease); }
+  .land, .land i { position: absolute; inset: 0; } .land { overflow: hidden; -webkit-mask: radial-gradient(ellipse 52% 60% at 50% 48%, transparent 45%, #000 100%); mask: radial-gradient(ellipse 52% 60% at 50% 48%, transparent 45%, #000 100%); } .land .lines { background: url(rhul/assets/contours.svg) center / cover; } .land .lit { background: url(rhul/assets/contours-orange.svg) center / cover; } .land::after { content: ''; position: absolute; left: 50%; bottom: 0; width: min(720px, 100%); height: 90px; margin-left: calc(min(720px, 100%) / -2); background: radial-gradient(closest-side, #fff 55%, transparent); } .land .cover { background: #fff; transform-origin: 100% 50%; transition: transform 1.6s var(--ease); }
   .intro { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; width: min(440px, calc(100vw - 48px)); }
   .crest { display: block; width: 294px; height: auto; margin-bottom: 14px; } .uni { margin: 0; text-transform: uppercase; } .uni b { display: block; font-weight: 800; font-size: 25px; line-height: 1.2; letter-spacing: .13em; margin-right: -.13em; } .uni span { display: block; margin-top: 6px; font-weight: 600; font-size: 13px; letter-spacing: .235em; margin-right: -.235em; color: #56636c; }
-  #loading h1 { margin: 30px 0 22px; padding-top: 28px; position: relative; font-weight: 700; font-size: 15px; line-height: 1.4; letter-spacing: .09em; margin-right: -.09em; text-transform: uppercase; color: #b84a10; } #loading h1::before { content: ''; position: absolute; top: 0; left: 50%; width: 36px; height: 3px; margin-left: -18px; background: #ed6d2c; }
+  #loading h1 { margin: 30px 0 22px; padding-top: 28px; position: relative; font-weight: 700; font-size: 16.5px; line-height: 1.4; letter-spacing: .08em; margin-right: -.08em; text-transform: uppercase; color: #b84a10; } #loading h1::before { content: ''; position: absolute; top: 0; left: 50%; width: 36px; height: 3px; margin-left: -18px; background: #ed6d2c; }
   .load { width: 100%; } .bar { height: 3px; border-radius: 2px; background: #e4e8ea; overflow: hidden; } #loadingBar { height: 100%; background: #ed6d2c; border-radius: 2px; transform: translateX(-100%); transition: transform 1.6s var(--ease); will-change: transform; }
   .loadline { display: flex; justify-content: space-between; gap: 16px; margin-top: 12px; font-size: 14px; color: #56636c; text-align: left; } #loadingPct { font-weight: 700; color: #1d262c; font-variant-numeric: tabular-nums; }
   .own { position: absolute; left: 24px; right: 24px; bottom: max(22px, env(safe-area-inset-bottom)); margin: 0; text-align: center; font-size: 12.5px; color: #56636c; } #loading.failed .bar { visibility: hidden; } #loading.failed #loadingText { color: #a3260f; font-weight: 600; } #loading.failed #loadingPct { display: none; }
@@ -265,7 +271,7 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
   }
   @media (max-width: 760px) and (pointer: coarse) { #card { bottom: calc(166px + env(safe-area-inset-bottom)); max-height: 34vh; } #tourBar, #guideBar { bottom: calc(166px + env(safe-area-inset-bottom)); } }
   @media (max-width: 480px) { .brand { display: none; } }
-  @media (max-width: 359px) { .hud-top { padding-left: 4px; padding-right: 4px; } .tools { gap: 0; padding: 2px; } .fader { grid-template-columns: 72px 1fr 38px; } .seg button { min-width: 50px; padding: 0 6px; } }
+  @media (max-width: 359px) { .hud-top { padding-left: 2px; padding-right: 2px; gap: 0; } .tools { gap: 0; padding: 1px; } .fader { grid-template-columns: 72px 1fr 38px; } .seg button { min-width: 50px; padding: 0 6px; } }
   @media (min-width: 761px) and (max-height: 520px), (max-width: 760px) and (max-height: 420px) { /* a phone held sideways */
     .hud-top { padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left)); } .brand span, .speed, #hint { display: none; } .brand { min-height: 52px; }
     body:not(.touch) .dash { display: none; } body.touch .dash { left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); transform: translateX(-50%); }
@@ -287,7 +293,7 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
   <a class="brand" href="index.html" title="Back to Alex Philip's portfolio"><b>RHUL 3D Campus</b><span>Unofficial tribute by Alex Philip</span></a>
   <span class="spacer"></span>
   <div class="tools">
-    <button class="btn" id="findBtn" type="button" title="Search the campus ( / )">Search</button>
+    <button class="btn" id="findBtn" type="button" title="Search the campus">Search</button>
     <button class="btn" id="mapBtn" type="button" title="Campus map (M)">Map</button>
     <button class="btn" id="tourBtn" type="button" aria-pressed="false" title="Guided tour (T)">Guided tour</button>
     <button class="btn" id="footBtn" type="button">Get out and walk</button>
@@ -317,14 +323,15 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
 </header>
 
 
+
 <div id="tourBar" hidden role="status" aria-live="polite">
   <span id="tourTitle"></span><span id="tourDist"></span>
   <select id="tourPick" aria-label="Choose a stop"></select>
-  <button class="btn small ghost" id="tourBack" type="button">Back</button>
-  <button class="btn small" id="tourPause" type="button">Pause</button>
-  <button class="btn small" id="tourSkip" type="button">Skip</button>
+  <button class="btn small ghost ico" title="Previous stop" id="tourBack" type="button">Back</button>
+  <button class="btn small ico" title="Pause (P)" id="tourPause" type="button">Pause</button>
+  <button class="btn small ico" title="Next stop (N)" id="tourSkip" type="button">Skip</button>
   <button class="btn small" id="tourWalk" type="button">Look round on foot</button>
-  <button class="btn small ghost" id="tourStop" type="button">Stop</button>
+  <button class="btn small ghost ico" title="End the tour" id="tourStop" type="button">Stop</button>
 </div>
 <div id="guideBar" hidden role="status" aria-live="off" aria-label="The way to your destination">
   <span id="guideIcon" aria-hidden="true"></span><span class="gt"><b id="guideNext"></b><span id="guideLeft"></span></span>
@@ -335,6 +342,7 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
 
 <aside id="card" aria-live="polite"><div id="cardBody"></div></aside>
 <section id="busPanel" hidden aria-label="Buses: university shuttle and public route 8">
+  <button class="btn small ghost ico x" id="busClose" type="button">Close</button>
   <h2>University shuttle <small>RHU</small></h2>
   <p id="busNow" role="status"></p><p id="busWho"></p>
   <ol id="busStops"></ol>
@@ -342,7 +350,7 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
   <h2 class="b8">Public bus 8 <small>First Bus</small></h2>
   <ul id="bus8Now"></ul>
   <p class="note">Slough to Heathrow T5. It stops on Egham Hill, not on the campus. Times here are invented: check First Bus.</p>
-  <div class="acts"><button class="btn small" id="busWatch" type="button">Watch shuttle</button> <button class="btn small" id="bus8Watch" type="button">Watch 8</button> <button class="btn small ghost" id="busClose" type="button">Close</button></div>
+  <div class="acts"><button class="btn small" id="busWatch" type="button">Watch shuttle</button> <button class="btn small" id="bus8Watch" type="button">Watch 8</button></div>
 </section>
 <canvas id="minimap" role="button" tabindex="0" aria-label="Map of the campus around you (press to open the full map)"></canvas>
 <div class="dash"><button class="blink" id="sigL" type="button" aria-label="Indicate left"></button><div class="speed" id="speed">0 mph</div><button class="blink" id="sigR" type="button" aria-label="Indicate right"></button></div>
@@ -412,6 +420,7 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
     <p>Contains Environment Agency information © Environment Agency and database right 2022 and 2023 (Open Government Licence v3.0). Contains OpenStreetMap data © OpenStreetMap contributors (ODbL).</p>
     <h3>About</h3>
     <p>The crest on the opening screen is the university’s own, used unaltered; Alex Philip reports that the university has given permission for this project. The simulated character of Professor Chris Mitchell is explained in his panel.</p>
+    <p>The crest on the opening screen is the university’s own, used unaltered; Alex Philip reports that the university has given permission for this project. The simulated character of Professor Chris Mitchell is explained in his panel.</p>
     <p>Made with affection by Alex Philip, MSc Information Security 2022–2024. An unofficial tribute, not affiliated with or endorsed by Royal Holloway, University of London. For official information visit <a href="https://www.royalholloway.ac.uk" target="_blank" rel="noopener">royalholloway.ac.uk</a>.</p>
     <p><a href="index.html">Alex's portfolio</a> · <a href="drive.html">The London drive</a> · <a href="rhul-classic.html">The original pixel edition</a> · <a href="https://www.linkedin.com/in/alexphilip170803/" target="_blank" rel="noopener">LinkedIn</a></p>
   </div>
@@ -440,7 +449,7 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
 </template>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>if (!window.THREE) { document.getElementById('loading').classList.add('failed'); document.getElementById('loadingText').textContent = 'The 3D library (three.js) could not be loaded. Check your connection and reload.'; }</script>
+<script>if (!window.THREE) { document.getElementById('loading').classList.add('failed'); document.getElementById('loading').classList.add('failed'); document.getElementById('loadingText').textContent = 'The 3D library (three.js) could not be loaded. Check your connection and reload.'; }</script>
 <script type="module" src="rhul/js/main.js"></script>
 </body>
 </html>
