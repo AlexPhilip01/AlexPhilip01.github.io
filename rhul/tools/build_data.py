@@ -929,15 +929,32 @@ def off_path(p):
             q = [round(p[0] + math.cos(k * math.pi / 8) * r, 1), round(p[1] + math.sin(k * math.pi / 8) * r, 1)]
             if at(np.isin(cls, (1, 2, 5)), q): return q
     return p
-def yellow_runs(l):
-    pts = [P(l[k], l[k + 1], 2) for k in range(0, len(l) - 1, 2)]; run, out = [], []
-    for p in pts:
-        if 0 < at(in_road, p) < 1.8: run.append(p)
+from shapely.geometry import LineString
+def along_kerb(p, h):   # Phase 5F: a yellow line follows a kerb, 0.45 m from it; it does not cross the mouth of a side road
+    best = None
+    for l in road_edges:
+        for a, b in zip(l, l[1:]):
+            if abs(a[0] - p[0]) > 9 or abs(a[1] - p[1]) > 9: continue
+            dx, dz = b[0] - a[0], b[1] - a[1]; L = math.hypot(dx, dz) or 1e-9; t = max(0, min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / L ** 2)); q = (a[0] + dx * t, a[1] + dz * t); d = math.dist(q, p)
+            if best is None or d < best[0]: best = (d, abs(math.cos(math.atan2(dx, dz) - h)), [round(q[0] - dz / L * .45, 2), round(q[1] + dx / L * .45, 2)])   # the road lies on this side of the line
+    return best[2] if best and best[0] < 2.4 and best[1] > .75 else None
+def yellow_runs(l):   # the pieces that lay near a kerb of the old project, then brought to the kerb
+    pts, run, out = [P(l[k], l[k + 1], 2) for k in range(0, len(l) - 1, 2)], [], []
+    for p in pts + [None]:
+        if p is not None and 0 < at(in_road, p) < 1.8: run.append(p); continue
+        if len(run) > 2: out += to_kerb(run)
+        run = []
+    return out
+def to_kerb(pts):
+    pts = [[a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n] for a, b in zip(pts, pts[1:]) for n in [max(1, round(math.dist(a, b)))] for k in range(n)] + pts[-1:]; run, out = [], []
+    for i_, p in enumerate(pts):
+        u, v = pts[max(0, i_ - 2)], pts[min(len(pts) - 1, i_ + 2)]; q = along_kerb(p, math.atan2(v[0] - u[0], v[1] - u[1])); q = q if q and at(in_road, q) > 0 else None
+        if q and (not run or math.dist(run[-1], q) < 2.5): run += [q] if not run or math.dist(run[-1], q) > .3 else []
         else:
-            if len(run) > 2: out.append(run)
-            run = []
-    if len(run) > 2: out.append(run)
-    return [[c for p in r for c in p] for r in out]
+            if len(run) > 3: out.append(run)
+            run = [q] if q else []
+    if len(run) > 3: out.append(run)
+    return [[round(c, 2) for p in LineString(r).simplify(.05).coords for c in p] for r in out]
 from shapely.geometry import LineString
 _sw = [LineString(r) for r in RN.side_runs()]
 def by_kerb(p):   # Phase 5F: a bollard that stands in the middle of a footway is set back to the kerb it lines
