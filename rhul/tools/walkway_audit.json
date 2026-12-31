@@ -8887,20 +8887,20 @@ null,
 "name": "Car park 12",
 "kind": "car park",
 "at": [
--351.8,
-22.8
+-356.6,
+26.8
 ],
 "by": "road",
 "m": 2.3,
-"paved": 1.0,
+"paved": 0.75,
 "to": [
--350.2,
-24.4
+-354.7,
+28.1
 ],
-"m_gate": 192,
-"road_m": 144,
+"m_gate": 198,
+"road_m": 150,
 "steps": false,
-"m_no_steps": 192
+"m_no_steps": 198
 },
 {
 "name": "Car park 2",

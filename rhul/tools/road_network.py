@@ -34,6 +34,10 @@ WAYS[650]['p'] = WAYS[650]['p'][:2]   # only the fence beside the path from Prun
 # two lanes fit between the walls. The corners shared with the side roads move with it
 _NARROW = {(165.4, -238.4): (164.7, -237.8), (174.1, -229.6): (173.5, -229.0), (175.1, -228.5): (174.5, -227.9), (176.7, -225.3): (176.0, -224.9), (181.3, -220.4): (180.7, -219.9), (187.3, -214.0): (186.7, -213.6)}
 for _w in (555, 636, 656): WAYS[_w]['p'] = [_NARROW.get(q, q) for q in WAYS[_w]['p']]
+# Phase 5F: the one-way road past the tennis courts lies between their mapped fence and the mapped hedge, 0.75 m nearer to the fence than to the hedge. A car on its middle line touched
+# the fence; between its ends it is set in the middle of the gap
+assert WAYS[48]['p'][2:4] == [(-315.0, -11.5), (-357.4, 31.8)] or [tuple(round(v, 1) for v in q) for q in WAYS[48]['p'][2:4]] == [(-315.0, -11.5), (-357.4, 31.8)]
+WAYS[48]['p'] = [*WAYS[48]['p'][:3], (-319.8, -7.7), (-354.5, 27.8), *WAYS[48]['p'][3:]]
 # ---- which mapped ways are carriageway in the model (numbers are lines of the extract)
 PUBLIC = [209, 210, 270, 433, 442, 441, 28, 114, 115, 434, 435, 436, 443, 444, 445, 446, 714, 272, 224, 368, 223, 274, 12, 217, 694, 693, 275, 276, 277, 279, 3, 23, 415]
 # Phase 5B: the public streets round the campus, as far as the fine ground survey reaches. Ways mapped access=private (Camellia Mews, Danehurst Close,
