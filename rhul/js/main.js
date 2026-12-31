@@ -211,7 +211,7 @@ async function main() {
   const wild = buildWildlife({ env, data, scene, terrain, lc, grid, stairs, trees, founders, students, phone: isPhone }); wild.block(grid); sky.onChange(n => wild.setNight(n));
 
   // the shuttle bus and the security cars. The logo is only shown if the owner has added the university's file (assets/README.md)
-  const logo = await fetch('rhul/assets/vehicles.json').then(r => r.json()).then(c => c.securityLogo ? new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = 'rhul/assets/' + c.securityLogo; }) : null).catch(() => null);
+  const logo = await fetch('rhul/assets/vehicles.json').then(r => r.json()).then(c => c.securityLogo ? fetch('rhul/assets/' + c.securityLogo).then(r => r.ok ? r.blob() : null).then(b => b && new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = URL.createObjectURL(b); /* a local copy: some hosts send these files from another address, and the graphics card refuses pictures from elsewhere */ })) : null).catch(() => null);
   const fleet = buildFleet({ data, env, scene, terrain, router, lc, grid, junction, phone: isPhone, logo }); fleet.share(traffic.vehicles); for (const c of fleet.cars) c.gives = c.gives.concat(traffic.sideRoads(c.path)); /* the security cars give way at the same side roads as everybody else */ driver.dyn = (x, z) => fleet.hits(x, z) || junction.onIsland(x, z);
   sky.onChange(n => { car.setNight(play ? play.lamps(n) : n); fleet.setNight(n); traffic.setNight(n); students.setNight(n); if (sky.hour !== null) traffic.setHour(sky.hour); }); if (sky.hour !== null) traffic.setHour(sky.hour);
   // ---------------------------------------------------------------- cameras, map, tour
