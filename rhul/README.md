@@ -20,8 +20,13 @@ python3 -m http.server 8000
 ```
 
 GitHub Pages serves the same files. All paths are relative (`rhul/js/main.js` resolves `../data/` from its own
-URL). The only external dependency is three.js r128, loaded from cdnjs as before. The original page used the same
-version, so no new library was added. Fonts come from Google Fonts, also as before.
+URL). Since Phase 6C nothing comes from another server: Three.js r128 and the typeface are in `vendor/`. The same files
+can be installed as an app on a phone, tablet or computer and run without a connection, and are packed as a desktop
+application for macOS, Windows and Linux. See the [installation guide](PHASE6C_INSTALLATION_GUIDE.md) and the
+[release guide](PHASE6C_RELEASE_GUIDE.md).
+
+**After every change of a file the campus needs, run `python3 rhul/tools/make_precache.py`.** It writes the list of files
+with their checksums that the offline copy and the desktop application are made from. The build stops if it is out of date.
 
 Regenerating the data (only needed after editing the pipeline; run all of them, in this order):
 
@@ -63,6 +68,10 @@ On touch screens the page shows on-screen pedals and steering. The toolbar shows
 |---|---|
 | `rhul.html` | Page shell, HUD, map panel, help dialog and loading screen. Style and markup were redesigned in Phase 5E. |
 | `js/main.js` | Start-up, renderer, sky and lighting, scene assembly, collision fill, HUD wiring, picking, keyboard and touch input, frame loop. Exposes `window.__rhul` for automated tests. |
+| `js/device.js` | Recognises phone, tablet, laptop, desktop or a computer without graphics hardware and chooses the starting quality; remembers settings on the device. |
+| `js/offline.js`, `js/offlinestore.js`, `../rhul-sw.js` | Installable app: saving all files with checksums, updates, full screen; the worker that downloads; the service worker that answers without a connection. |
+| `precache.json`, `version.json`, `manifest.json`, `offline.html`, `icons/`, `vendor/` | File list with checksums, version, app manifest, fallback page, icons, Three.js and typeface. |
+| `desktop/` | The desktop application (Electron): window, rules, build settings. |
 | `js/terrain.js` | Ground heights: loading, sampling, the terrain mesh, and helpers that seat objects on it. |
 | `js/founders.js` | Parametric Founder's Building (section 6). |
 | `js/buildings.js` | All other buildings, extruded from surveyed footprints and dressed by architectural archetype. |

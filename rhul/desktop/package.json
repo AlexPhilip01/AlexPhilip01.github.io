@@ -20,7 +20,7 @@
     "appId": "io.github.alexphilip01.rhul",
     "copyright": "Built by Alex Philip",
     "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["main.js", "preload.js", "package.json", "app/**/*"],
+    "files": ["main.js", "preload.js", "package.json", "LICENCES.md", "app/**/*"],
     "asar": true,
     "electronLanguages": ["en", "en-GB", "en-US"],
     "artifactName": "RHUL_Digital_Campus_Offline_Desktop-${version}-${os}-${arch}.${ext}",

@@ -16,7 +16,7 @@ class H(http.server.SimpleHTTPRequestHandler):
 http.server.ThreadingHTTPServer.allow_reuse_address = True; srv = http.server.ThreadingHTTPServer(('127.0.0.1', PORT), H); srv.daemon_threads = True; threading.Thread(target=srv.serve_forever, daemon=True).start()
 if which in ('chrome', 'edge'):
     o = webdriver.ChromeOptions() if which == 'chrome' else webdriver.EdgeOptions(); [o.add_argument(a) for a in ('--window-size=1280,800', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist')]; d = (webdriver.Chrome if which == 'chrome' else webdriver.Edge)(options=o)
-elif which == 'firefox': o = webdriver.FirefoxOptions(); o.set_preference('webgl.force-enabled', True); d = webdriver.Firefox(options=o); d.set_window_size(1280, 800)
+elif which == 'firefox': o = webdriver.FirefoxOptions(); o.set_preference('webgl.force-enabled', True); d = webdriver.Firefox(options=o); d.set_window_size(*((800, 560) if sys.platform == 'linux' else (1280, 800))) # the Linux machine has no graphics hardware: smaller, or it draws less than a picture a second
 elif which == 'safari': d = webdriver.Safari(); d.set_window_size(1280, 800)
 else:
     o = webdriver.SafariOptions(); o.set_capability('platformName', 'iOS'); o.set_capability('safari:useSimulator', True); o.set_capability('safari:deviceType', 'iPhone' if which == 'ios' else 'iPad'); d = webdriver.Safari(options=o)

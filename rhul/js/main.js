@@ -88,9 +88,12 @@ async function main() {
   // ---------------------------------------------------------------- renderer and scene
   const canvas = $('scene');
   let renderer;
-  try { renderer = new T.WebGLRenderer({ canvas, antialias: isPhone, powerPreference: 'high-performance', preserveDrawingBuffer: /[?&]capture/.test(location.search) }); }
+  const tries = again.count();
+  try { renderer = new T.WebGLRenderer({ canvas, antialias: isPhone && !tries, powerPreference: 'high-performance', preserveDrawingBuffer: /[?&]capture/.test(location.search) }); }
   catch (e) { document.body.classList.add('no-webgl'); fail('Your browser could not start WebGL, which this 3D campus needs.'); return; }
   const device = profileFor({ gpu: gpuName(renderer.getContext()) }); if (/[?&]capture/.test(location.search)) Object.assign(device, { maxPR: isPhone ? 1.5 : 2, shadow: isPhone ? 1024 : 2048, look: isPhone ? 'off' : coarse ? 'light' : 'full' }); // pictures for the tests are always made the same way
+  gfx = renderer.getContext(); canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (!window.__rhul) again(); }); // taken away while the campus is still being built: once more, with less
+  if (tries) Object.assign(device, { maxPR: 1, shadow: 512, look: 'off' });
   const maxPR = Math.min(devicePixelRatio || 1, device.maxPR);
   let pr = maxPR;
   renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false);
@@ -751,4 +754,13 @@ async function main() {
   void pointInPoly; void near;
 }
 function fail(msg) { const t = $('loadingText'), l = $('loading'); if (l) l.classList.add('failed'); if (t) t.textContent = msg; }
-main().catch(e => { console.error(e); window.rhulFailed = e.name + ': ' + e.message + '\n' + e.stack; fail('Something went wrong while building the campus: ' + e.message); });
+// the graphics processor was taken away while the campus was being built (phones do that when memory is short). Starts again by itself, twice at most, with a simpler picture
+let gfx = null, restarting = false;
+function again() {
+  if (restarting) return; restarting = true; const n = again.count();
+  if (n >= 2) { try { sessionStorage.removeItem('rhul-again'); } catch (e) { /* not allowed here */ } window.rhulFailed = 'graphics processor lost while building'; fail('This device took the graphics processor away while the campus was being built. Close other tabs and apps, then load the page again.'); return; }
+  try { sessionStorage.setItem('rhul-again', n + 1); } catch (e) { window.rhulFailed = 'graphics processor lost while building'; fail('The graphics processor stopped. Please load the page again.'); return; }
+  fail('Starting again with a simpler picture…'); setTimeout(() => location.reload(), 600);
+}
+again.count = () => { try { return +sessionStorage.getItem('rhul-again') || 0; } catch (e) { return 0; } };
+main().then(() => setTimeout(() => { try { sessionStorage.removeItem('rhul-again'); } catch (e) { /* not allowed here */ } }, 20000)).catch(e => { if (gfx && gfx.isContextLost()) { again(); return; } console.error(e); window.rhulFailed = e.name + ': ' + e.message + '\n' + e.stack; fail('Something went wrong while building the campus: ' + e.message); });
