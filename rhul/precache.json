@@ -1,6 +1,6 @@
 {
 "name": "6.3.0",
-"version": "71882f335e57",
+"version": "d393d92eb8e2",
 "files": [
 {
 "path": "rhul.html",
@@ -209,8 +209,8 @@
 },
 {
 "path": "rhul/js/main.js",
-"size": 111154,
-"sha256": "874152d1979d0839027da77ce1c146c613ca0a032d379c6850b0dd10c53f5d96"
+"size": 111218,
+"sha256": "f12db7bfbda07099bc650b4a331f165eaae81c419d3366059c51c71be6454537"
 },
 {
 "path": "rhul/js/map.js",

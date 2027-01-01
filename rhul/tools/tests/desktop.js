@@ -2,6 +2,7 @@
 // node desktop.js <executable> [picture prefix]       (run inside "unshare -n", sandbox-exec or behind a firewall rule: see .github/workflows/rhul-release.yml)
 const path = require('path'), { _electron } = require(path.join(__dirname, '..', '..', 'desktop', 'node_modules', 'playwright-core')), [exe, pre] = process.argv.slice(2);
 let n = 0; const bad = [], ok = (name, v, note = '') => { n++; console.log((v ? '  ok   ' : '  FAIL ') + name, note); if (!v) bad.push(name); };
+setTimeout(() => { console.log('BROKE OFF after seven minutes'); process.exit(3); }, 420000).unref();
 (async () => {
   const start = async () => { const app = await _electron.launch({ executablePath: exe, args: [...(process.env.RHUL_APP ? [process.env.RHUL_APP] : []), ...(process.env.RHUL_ARGS || '').split(' ').filter(Boolean), '--rhul-test'], timeout: 180000 }), pg = await app.firstWindow(); pg.errs = []; pg.on('pageerror', e => pg.errs.push(String(e).slice(0, 200))); pg.on('console', m => m.type() === 'error' && pg.errs.push(m.text().slice(0, 200))); await pg.waitForFunction(() => window.__rhul && document.getElementById('loading').classList.contains('done'), null, { timeout: 400000 }); return [app, pg]; };
   let t = Date.now(), [app, pg] = await start(); ok('it opens and the campus is ready', true, ((Date.now() - t) / 1000).toFixed(1) + ' s, ' + process.platform + ' ' + process.arch);

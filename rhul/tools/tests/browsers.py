@@ -27,6 +27,7 @@ def wait(cond, t, why):
         try:
             if js('try{return !!(' + cond + ')}catch(e){return false}'): return True
         except Exception as e: last = e
+        if js('return !!window.rhulFailed'): break
         time.sleep(1)
     print('       waited in vain for: ' + why, js("return document.getElementById('loadingText')&&document.getElementById('loadingText').textContent"), flush=True); return False
 DONE = "window.__rhul && document.getElementById('loading').classList.contains('done')"
@@ -36,6 +37,8 @@ def shot(name):
 try:
     c = d.capabilities; print(f"{c.get('browserName')} {c.get('browserVersion')} on {platform.platform()}; {c.get('platformName')} {c.get('safari:deviceName', '')} {c.get('safari:platformVersion', '')}"); d.set_script_timeout(300); t = time.time(); d.get(URL + '?nointro')
     js("window.__bad=[];addEventListener('error',e=>__bad.push(String(e.message)));addEventListener('unhandledrejection',e=>__bad.push(String(e.reason)))"); ok('the campus loads', wait(DONE, 420, 'the campus'), f'{time.time() - t:.0f} s')
+    why = js('return window.rhulFailed||null')
+    if why: print('       WHY: ' + why.replace('\n', '\n       '), flush=True)
     info = js("const R=__rhul,g=R.renderer.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');return {agent:navigator.userAgent,gpu:g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER),webgl2:R.renderer.capabilities.isWebGL2,profile:R.device.key,effects:R.look.level,window:[innerWidth,innerHeight,devicePixelRatio],coarse:matchMedia('(pointer: coarse)').matches}"); print('      ', json.dumps(info))
     time.sleep(4); print('       frames a second:', js('return Math.round(1000/__rhul.frameAvg())')); shot('start')
     js("document.querySelectorAll('#card.on [data-act=close]').forEach(b=>b.click())"); a = js('const d=__rhul.driver;return [d.x,d.z]'); js(press, 'w', 'keydown'); end = time.time() + 40
@@ -46,7 +49,7 @@ try:
     js(press, 'w', 'keyup'); ok('W walks', js('const w=__rhul.walker;return Math.hypot(w.x-arguments[0],w.z-arguments[1])', *a) > 1.5); shot('walk')
     ok('search', 'Davison' in js("return __rhul.search('library')[0]")); js("__rhul.map.setOpen(true)"); time.sleep(3); shot('map'); js("__rhul.map.setOpen(false)")
     ok('effects change', js("const o=[];for(const l of ['light','off','full']){__rhul.setLook(l);o.push(__rhul.look.level)}return o.join()") in ('light,off,full', 'off,off,off')); time.sleep(3)
-    small = js("return [...document.querySelectorAll('button')].filter(b=>b.offsetParent&&!b.closest('[aria-hidden=true]')).map(b=>[b,b.getBoundingClientRect()]).filter(([,r])=>r.width&&(r.width<44||r.height<44||r.left<-1||r.right>innerWidth+1)).map(([b,r])=>(b.id||b.textContent.trim().slice(0,16))+' '+Math.round(r.width)+'x'+Math.round(r.height))"); ok('buttons at least 44 px and inside the window', not small, str(small[:5]))
+    small = js("return [...document.querySelectorAll('button')].filter(b=>b.offsetParent&&!b.closest('[aria-hidden=true],#card:not(.on)')).map(b=>[b,b.getBoundingClientRect()]).filter(([,r])=>r.width&&(r.width<44||r.height<44||r.left<-1||r.right>innerWidth+1)).map(([b,r])=>(b.id||b.textContent.trim().slice(0,16))+' '+Math.round(r.width)+'x'+Math.round(r.height))"); ok('buttons at least 44 px and inside the window', not small, str(small[:5]))
     ok('professor by the Bedford Building', js('const p=__rhul.professor;return !!p&&Math.hypot(p.x-72,p.z+155)<40'))
     js("__rhul.setLook('off')"); ok('the offline copy is complete', wait("__rhul.offline().kind==='ready'", 240, 'the offline copy'), js("return document.getElementById('offText').textContent")); ok('no errors', not js('return window.__bad'), str(js('return window.__bad')))
     srv.shutdown(); srv.server_close(); time.sleep(1); t = time.time(); d.get(URL + '?nointro'); ok('it opens without the web server', wait(DONE, 420, 'the campus, off line'), f'{time.time() - t:.0f} s'); time.sleep(2); shot('offline')

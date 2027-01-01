@@ -11,6 +11,7 @@ concurrency: { group: rhul-release, cancel-in-progress: true }
 defaults: { run: { shell: bash } }
 jobs:
   desktop:
+    if: "!contains(github.event.head_commit.message, '[browsers]')"
     strategy: { fail-fast: false, matrix: { include: [{ os: macos-latest, target: mac }, { os: windows-latest, target: win }, { os: ubuntu-latest, target: linux }] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
@@ -29,6 +30,7 @@ jobs:
         run: |
           mkdir -p logs; A=$(ls rhul/desktop/dist/*-arm64.dmg); hdiutil attach "$A" -mountpoint /tmp/rhul -nobrowse -quiet; cp -R "/tmp/rhul/RHUL Digital Campus.app" /Applications/; hdiutil detach /tmp/rhul -quiet
           { sw_vers; codesign --verify --deep --strict --verbose=2 "/Applications/RHUL Digital Campus.app" 2>&1; codesign -dv "/Applications/RHUL Digital Campus.app" 2>&1 | grep -i 'signature\|identifier'; spctl -a -vv "/Applications/RHUL Digital Campus.app" 2>&1 || true; } | tee logs/desktop-mac-signature.txt
+          sudo -v; (sleep 480; sudo pfctl -d) >/dev/null 2>&1 & # whatever happens, the connection comes back
           echo "block drop quick on ! lo0 all" | sudo pfctl -ef - || true
           (curl -sS -m 8 https://example.com >/dev/null 2>&1 && echo "connection: still there" || echo "connection: none") | tee logs/desktop-mac.txt
           node rhul/tools/tests/desktop.js "/Applications/RHUL Digital Campus.app/Contents/MacOS/RHUL Digital Campus" logs/desktop-mac- 2>&1 | tee -a logs/desktop-mac.txt; R=${PIPESTATUS[0]}; sudo pfctl -d || true; sleep 5; exit $R
@@ -81,7 +83,7 @@ jobs:
         with: { name: logs-links, path: logs }
   draft:
     needs: [desktop, browsers, links]
-    if: always() && !cancelled()
+    if: always() && !cancelled() && needs.desktop.result != 'skipped'
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:

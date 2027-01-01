@@ -751,4 +751,4 @@ async function main() {
   void pointInPoly; void near;
 }
 function fail(msg) { const t = $('loadingText'), l = $('loading'); if (l) l.classList.add('failed'); if (t) t.textContent = msg; }
-main().catch(e => { console.error(e); fail('Something went wrong while building the campus: ' + e.message); });
+main().catch(e => { console.error(e); window.rhulFailed = e.name + ': ' + e.message + '\n' + e.stack; fail('Something went wrong while building the campus: ' + e.message); });
