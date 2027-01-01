@@ -72,8 +72,15 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: 'logs-browser-${{ matrix.os }}-${{ matrix.b }}', path: logs }
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p logs; python3 rhul/tools/check_links.py logs/links.csv | tee logs/links.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: logs-links, path: logs }
   draft:
-    needs: [desktop, browsers]
+    needs: [desktop, browsers, links]
     if: always() && !cancelled()
     runs-on: ubuntu-latest
     permissions: { contents: write }
