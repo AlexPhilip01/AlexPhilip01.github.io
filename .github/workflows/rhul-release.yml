@@ -12,7 +12,7 @@ defaults: { run: { shell: bash } }
 jobs:
   desktop:
     if: "!contains(github.event.head_commit.message, '[browsers]')"
-    strategy: { fail-fast: false, matrix: { include: [{ os: macos-latest, target: mac }, { os: windows-latest, target: win }, { os: ubuntu-latest, target: linux }] } }
+    strategy: { fail-fast: false, matrix: { include: [{ os: macos-15, target: mac }, { os: windows-latest, target: win }, { os: ubuntu-latest, target: linux }] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
@@ -92,7 +92,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: |
-            adb shell "echo '_ --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line"; adb shell am set-debug-app --persistent com.android.chrome || true
+            adb shell "echo '_ --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line"; adb shell am set-debug-app --persistent com.android.chrome || true; adb shell wm size 540x1200; adb shell wm density 210; adb shell settings put global hide_error_dialogs 1
             bash -c "python3 -u rhul/tools/tests/simulator.py android . logs/browser-emulator- 2>&1 | tee logs/browser-android-emulator.txt; exit \${PIPESTATUS[0]}"
       - if: always()
         uses: actions/upload-artifact@v4

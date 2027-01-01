@@ -32,8 +32,9 @@ def shot(name):
     else: run('xcrun', 'simctl', 'io', 'booted', 'screenshot', f)
 def go(url): print(run('adb', 'shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', url.replace('&', '\\&')).stderr if which == 'android' else run('xcrun', 'simctl', 'openurl', 'booted', url).stderr, end='')
 if which == 'android': run('adb', 'reverse', f'tcp:{PORT}', f'tcp:{PORT}')
-go(f'http://localhost:{PORT}/rhul.html?nointro'); end = time.time() + 2000; k = 0; done = False
+go(f'http://localhost:{PORT}/rhul.html?nointro'); end = time.time() + 2000; k = 0; again = time.time() + 150; done = False
 while time.time() < end and not done:
+    if not said and time.time() > again: again += 150; print('       no sign of the page yet: asked for again', flush=True); shot('waiting'); go(f'http://localhost:{PORT}/rhul.html?nointro')
     while k < len(said):
         name, good, note = (said[k] + [None, ''])[:3]; k += 1
         if name == 'END': done = True
