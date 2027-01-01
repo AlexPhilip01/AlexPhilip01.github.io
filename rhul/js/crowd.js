@@ -104,13 +104,13 @@ function body(J, q) {
 
 // ---------------------------------------------------------------- shading
 const W = 48, C0 = 39; // table: 13 bones of three texels each, then colours and measures
-const VERT = `uniform sampler2D uBones; uniform vec2 uSize; uniform vec3 uBind[13]; attribute vec3 aF; attribute vec4 aB; attribute vec2 aS; attribute float iid;
+const VERT = `uniform highp sampler2D uBones; uniform vec2 uSize; uniform vec3 uBind[13]; attribute vec3 aF; attribute vec4 aB; attribute vec2 aS; attribute float iid;
 varying vec3 vB, vTop, vLeg, vSkin, vHair, vTrim, vShoe, vBag; varying vec4 vK; varying float vS;
 vec4 cell(float c) { return texture2D(uBones, vec2((c + 0.5) / uSize.x, (iid + 0.5) / uSize.y)); }
 vec3 bone(float b, vec3 p, float w) { float c = b * 3.0; vec4 q = vec4(p, w); return vec3(dot(cell(c), q), dot(cell(c + 1.0), q), dot(cell(c + 2.0), q)); }
 void human(inout vec3 p, inout vec3 n) {
   vec4 a = cell(39.0), b = cell(40.0), c = cell(41.0), d = cell(42.0), e = cell(43.0), f = cell(44.0), g = cell(45.0); vTop = a.rgb; vLeg = b.rgb; vSkin = c.rgb; vHair = d.rgb; vShoe = e.rgb; vTrim = f.rgb; vBag = g.rgb; vK = vec4(d.a, e.a, f.a, g.a); vS = aS.x;
-  float on = aS.y < 0.5 ? 1.0 : mod(floor(b.a / exp2(aS.y)), 2.0); p += aF * a.a; vB = p; float s = aS.x, bare = (s > 6.5 && s < 7.5 && (d.a > 1.5 || (d.a > 0.5 && p.y < uBind[10].y + 0.116))) || (s > 2.5 && s < 3.5 && (e.a > 0.5 && e.a < 1.5 || e.a > 2.5 && e.a < 3.5) && p.y < uBind[4].y + 0.068) ? 0.0 : 1.0;
+  float on = aS.y < 0.5 ? 1.0 : mod(floor((b.a + 0.5) / floor(exp2(aS.y) + 0.5)), 2.0) /* exp2 is not exact on every graphics card */; p += aF * a.a; vB = p; float s = aS.x, bare = (s > 6.5 && s < 7.5 && (d.a > 1.5 || (d.a > 0.5 && p.y < uBind[10].y + 0.116))) || (s > 2.5 && s < 3.5 && (e.a > 0.5 && e.a < 1.5 || e.a > 2.5 && e.a < 3.5) && p.y < uBind[4].y + 0.068) ? 0.0 : 1.0;
   p += n * aB.w * (bare * (s < 2.5 || s > 6.5 ? 0.0115 : e.a > 1.5 && e.a < 2.5 ? 0.0 : 0.012) + c.a * 0.016 * (s < 2.5 ? 1.6 : 0.8)); // cloth lies a little off the skin; heavier people are wider
   int i = int(aB.x + 0.5), j = int(aB.y + 0.5); vec3 q = bone(aB.x, p - uBind[i], 1.0), m = bone(aB.x, n, 0.0); if (aB.z < 0.999) { q = mix(bone(aB.y, p - uBind[j], 1.0), q, aB.z); m = mix(bone(aB.y, n, 0.0), m, aB.z); } p = on > 0.5 ? q : vec3(0.0, -99.0, 0.0); n = normalize(m);
 }

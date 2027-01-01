@@ -233,7 +233,7 @@ vec3 weather(vec3 p){ float a = mn(p * 0.11), b = mn(p * vec3(1.3, 0.16, 1.3)); 
 `;
 // Relief: the eye's ray is followed into the wall until it meets the painted height layer, so window recesses have real sides that open and close as one passes.
 // Fades out between 26 and 44 m, where a recess is smaller than a pixel or two.
-const RELIEF_FN = `uniform sampler2D uHgt; uniform float uRel;
+const RELIEF_FN = `uniform highp sampler2D uHgt; uniform float uRel;
 vec2 sunk(vec2 uv, vec3 p, vec3 n) {
   float z = length(p); vec2 u1 = dFdx(uv), u2 = dFdy(uv); vec3 q1 = dFdx(p), q2 = dFdy(p); if (uRel < 0.5 || z > 44.0) return uv; float det = u1.x * u2.y - u1.y * u2.x; if (abs(det) < 1e-12) return uv;
   vec3 A = (q1 * u2.y - q2 * u1.y) / det, B = (q2 * u1.x - q1 * u2.x) / det, d = p / z; float c = max(0.22, -dot(d, n)); vec3 e = d + n * dot(-d, n);
