@@ -1,0 +1,4 @@
+// The tour with "next" pressed every seven seconds: after every press, where the car is. lc3 is road, lc5 paving; the last number is the distance from the middle of the nearest road.
+(()=>{const R=__rhul,d=R.driver,tr=R.tour,J=R.junction,T=R.traffic,F=R.fleet,dt=1/30,o=[];const world=()=>{J.update(dt,null,T.vehicles.concat(F.agents));T.update(dt,d,null,F.agents);F.update(dt,d,null,T.vehicles)};const sim=s=>{for(let i=0;i<s/dt;i++){const c=tr.update(dt);const k=R.keepDistance(c);d.update(dt,k||{brake:1});world()}};
+const rec=n=>o.push([n,tr.k,tr.phase,+d.x.toFixed(1),+d.z.toFixed(1),+d.v.toFixed(1),'lc'+R.lc.at(d.x,d.z),+Math.hypot(...(()=>{const q=R.terrain&&tr.router.nearest(d.x,d.z);return[q.x-d.x,q.z-d.z]})()).toFixed(1)]);
+R.goalOf;d.place(106.7,-319.9,1);tr.start(0);sim(20);rec('s');for(let i=0;i<16;i++){tr.next();sim(7);rec(i)}return o.map(q=>q.join(' ')).join('\n')})()

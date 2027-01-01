@@ -157,7 +157,7 @@ export class Follower {
     this.i = best;
     if (this.recover > 0) { // a short sequence of escape moves: straight ahead, then reverse on opposite lock, then straight back
       this.recover -= dt; const st = this.recStage % 3;
-      if (st === 0) return { steer: 0, throttle: car.v < 1.5 ? 0.8 : 0, brake: car.v < -0.3 ? 1 : 0 };
+      if (st === 0) return { steer: 0, throttle: car.v < 1.5 ? 0.8 : 0, brake: 0 };
       if (st === 1) return { steer: this.recSteer, throttle: 0, brake: car.v > 0.3 ? 1 : 0.8 };
       return { steer: 0, throttle: 0, brake: car.v > 0.3 ? 1 : 0.8 };
     }
@@ -171,10 +171,12 @@ export class Follower {
       const T = this.turn; T.t += dt; T.still = Math.abs(car.v) < 0.3 ? T.still + dt : 0;
       if (Math.abs(dh) < 0.6) this.turn = null;
       else {
+        // the car turns on the road, not on the lawn beside it: change direction when the end that leads has left the carriageway, and go backwards gently
+        const L = (car.len || 4.9) / 2, off = f => car.surface && car.surface(car.x + Math.sin(car.h) * f, car.z + Math.cos(car.h) * f) !== 3; if (T.t > 0.5 && Math.abs(car.v) > 0.3 && Math.sign(car.v) === T.phase && off(T.phase * (L + 0.3)) && !off(-T.phase * L * 0.5)) { T.phase = -T.phase; T.t = 0; T.still = 0; }
         // each phase runs long enough for the wheels to swing lock to lock; switch early only if properly blocked
         if ((T.phase === 1 && (T.t > 3.4 || (T.t > 1.2 && T.still > 0.9))) || (T.phase === -1 && (T.t > 2.8 || (T.t > 1.2 && T.still > 0.9)))) { T.phase = -T.phase; T.t = 0; T.still = 0; }
-        if (T.phase === 1) return { steer: T.dir, throttle: car.v < 2.4 ? 1 : 0, brake: car.v < -0.3 ? 1 : 0 };
-        return { steer: -T.dir, throttle: 0, brake: car.v > 0.3 ? 1 : 1 };
+        if (T.phase === 1) return { steer: car.v < -0.3 ? 0 : T.dir, throttle: car.v < 2.4 ? 1 : 0, brake: 0 }; // the brake pedal means backwards once the car rolls backwards, so the throttle stops it
+        return { steer: -T.dir, throttle: 0, brake: car.v > -2 ? 1 : 0 };
       }
     }
     const rem = this.remaining();

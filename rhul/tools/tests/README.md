@@ -13,6 +13,11 @@ Each script is one expression that returns JSON. Open `rhul.html`, wait for it t
 | `cp9.js` | Drives in and out of every bay line of Car Park 9, there from the main gate and on to the exit; checks headroom, walls and that Car Park 17 is separate |
 | `football.js` | Plays ten minutes of the match and checks players, ball and boundaries |
 | `fleet.js` | An hour of shuttle, security cars and traffic: stops, doors, passengers, clearances |
+| `people.js` | Everybody on foot against every moving vehicle, and every pair of vehicles; 40 minutes unless `window.__minutes` says otherwise. Runs differ a little from each other, so repeat it |
+| `kerbs.js` | The body of every vehicle that drives by itself against the edge of the carriageway, along its whole track |
+| `gathering.js` | The groups near the doors: not on a road, in a wall or a door, and nobody walks through them |
+| `tourskip.js` | The tour with "next" pressed every few seconds: the car stays on the road when it has to turn round |
+| `steady.js` | Nobody who walks jumps sideways |
 | `junction.js` | Every turn at the crossroads, then 100 minutes of traffic at three densities: red lights, overlaps, people |
 | `sports.js` | 30 minutes each of tennis and American football: sizes, ball, rackets, overlaps; 20 minutes of people nearby |
 | `player.js` | The visitor's car at the crossroads, driving itself and driven into a waiting car |
