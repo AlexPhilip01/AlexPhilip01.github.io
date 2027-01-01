@@ -4,6 +4,7 @@
 import { T, clamp } from './util.js';
 import { makePath, Agent, giveWays, roundabouts } from './drive.js';
 import { signal } from './ride.js';
+import { onFoot } from './react.js';
 import * as MT from './materials.js';
 import { buildBus, buildCarModel, another, carPaint, decal, BUS } from './vehicles.js';
 import { buildPassengers } from './passengers.js';
@@ -13,7 +14,7 @@ export function buildFleet({ data, env, scene, terrain, router, lc, grid, juncti
   const a30 = data.routes.A30, bus = buildBus(), S = env.furniture.bus, stopAt = (name, x) => S.find(s => s[3] === name && Math.abs(s[0] - x) < 6);
   // ---------------------------------------------------------------- the shuttle: from Egham along the A30, in at the main gate, out at Bakeham Lane, back to Egham
   const G = data.routes, E = a30[a30.length - 1], list = [[stopAt('Chestnut Drive', -13), 'Chestnut Drive', 'A30'], [stopAt('Royal Holloway College', -215), 'Royal Holloway College', 'A30, by the main gate'], [stopAt("Founder's Building", -293), "Founder's Building", 'on campus, by car park 12'], [stopAt('Royal Holloway College', -305), 'Royal Holloway College', 'A30'], [stopAt('Chestnut Drive', 48), 'Chestnut Drive', 'A30']];
-  const way = [E, [-13, -317.5], [-251.3, -110.4], [-270, -55.2], [-381.2, 88.3], [-400.8, 53.7], [-300, -87.4], [60.3, -351.2], E], opt = { wb: BUS.axles[0] - BUS.axles[1], grid, half: 1.7, lat: 1.0, cruise: 6.2, fast: 10.5, body: BUS.W / 2, junction };
+  const way = [E, [-13, -317.5], [-251.3, -110.4], [-270, -55.2], [-381.2, 88.3], [-400.8, 53.7], [-300, -87.4], [60.3, -351.2], E], opt = { wb: BUS.axles[0] - BUS.axles[1], grid, half: 1.7, lat: 1.0, cruise: 6.2, fast: 10.5, body: BUS.W / 2, junction, road: (x, z) => lc.at(x, z) === 3 };
   let path = makePath(router, a30, way, opt), scan = 0; // drive it once in the middle of the lane, see how far off the kerb is at each stop, then draw in to 25 cm from it
   const pull = list.map(([o]) => { const s = scan = path.nearest(o[0], o[1], scan), [X, Z] = path.at(s); let m = 9; for (let u = -11; u <= 3; u += 1) { const [x, z, h] = path.at(s + u); let d = 0; while (d < 6 && lc.at(x + Math.cos(h) * d, z - Math.sin(h) * d) === CLS.ROAD) d += 0.1; m = Math.min(m, d); } return [X, Z, clamp(m - BUS.W / 2 - 0.3, -0.5, 2.6), s]; }); path = makePath(router, a30, way, { ...opt, pull });
   let from = 0; const stops = list.map(([o, name, where]) => {
@@ -67,7 +68,7 @@ export function buildFleet({ data, env, scene, terrain, router, lc, grid, juncti
     { name: 'Security 1', where: 'Main entrance, car park 12 and Egham Hill', way: [[-251.3, -110.4], [-270, -55.2], [-381.2, 88.3], [-400.8, 53.7], [-300, -87.4], [-256.6, -118.2], [-251.3, -110.4]], at: [-247, -78], pause: [[-360, 56]] },
     { name: 'Security 2', where: "Central campus: Founder's, the academic roads and The Hub", way: [[-172.8, -100.2], [-12.3, -207], [100, -319], [134.5, -272.1], [193, -201.8], [178.2, -72], [190, -33], [178.2, -72], [193, -201.8], [134.5, -272.1], [100, -319], [-12.3, -207], [-172.8, -100.2], [-213.9, -64.9], [-172.8, -100.2]], at: [-30, -190], pause: [[60, -290], [184, -115]] },
     { name: 'Security 3', where: 'Sports Centre, Prune Hill and Bakeham Lane', way: [[-381.2, 88.3], [-300, 200], [-100, 228], [96, 243], [322, 273], [345, 200], [352, 214], [322, 273], [96, 243], [-100, 228], [-300, 200], [-400.8, 53.7], [-300, -87.4], [-256.6, -118.2], [-251.3, -110.4], [-270, -55.2], [-381.2, 88.3]], at: [60, 240], pause: [[345, 200]] }];
-  let first = null; const cars = patrols.map((q, i) => { const model = first ? another(first, '#1c2733') : first = buildCarModel('patrol', { paint, trim: 'chrome', badge: false, livery, beacon: true, sill: true }); model.root.name = q.name; const p = makePath(router, a30, q.way, { wb: model.axles[0] - model.axles[1], grid, half: 1.25, junction, lat: 1.6, cruise: 6.2, fast: 10.5, loop: true }), a = new Agent(q.name, model, p, terrain, i + 1); a.where = q.where; a.s = p.nearest(...q.at); a.lights = junction.lightsOn(p); a.gives = giveWays(p); a.pauses = q.pause.map(w => ({ s: p.nearest(...w), t: 0 })); a.pose(); scene.add(model.root); return a; });
+  let first = null; const cars = patrols.map((q, i) => { const model = first ? another(first, '#1c2733') : first = buildCarModel('patrol', { paint, trim: 'chrome', badge: false, livery, beacon: true, sill: true }); model.root.name = q.name; const p = makePath(router, a30, q.way, { wb: model.axles[0] - model.axles[1], grid, half: 1.25, junction, road: (x, z) => lc.at(x, z) === 3, lat: 1.6, cruise: 6.2, fast: 10.5, loop: true }), a = new Agent(q.name, model, p, terrain, i + 1); a.where = q.where; a.s = p.nearest(...q.at); a.lights = junction.lightsOn(p); a.gives = giveWays(p); a.pauses = q.pause.map(w => ({ s: p.nearest(...w), t: 0 })); a.pose(); scene.add(model.root); return a; });
   const agents = [B, ...cars];
   // giving way at the mini-roundabouts: one security car at a time, the next waits at the line
   const giveWay = roundabouts(router);
@@ -78,7 +79,7 @@ export function buildFleet({ data, env, scene, terrain, router, lc, grid, juncti
   // ---------------------------------------------------------------- what the rest of the scene needs to know
   const near = [];
   function update(dt, player, camera, traffic = []) {
-    const out = [player, ...traffic.filter(v => v.mode !== 'away')], live = agents.filter(a => a.mode !== 'away'), all = out.concat(live, junction.walkers().map(p => ({ x: p.x, z: p.z, h: p.h, v: 0, len: 0.8, wid: 0.8 }))); let t = Math.min(dt, 0.25);
+    const out = [player, ...traffic.filter(v => v.mode !== 'away')], live = agents.filter(a => a.mode !== 'away'), all = out.concat(live, junction.walkers().map(onFoot)); let t = Math.min(dt, 0.25);
     while (t > 1e-5) { const h = Math.min(t, 0.05); shuttle(h, all); for (const a of cars) patrol(a, h, all); people.update(h, B); t -= h; }
     if (camera) show(camera);
   }

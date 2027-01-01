@@ -4,7 +4,7 @@ import { buildCrowd, looks, placeWalker, stride, hipHeight } from './crowd.js';
 import { T, mulberry32, clamp, distToSegment } from './util.js';
 import { makePath, Agent, giveWays, roundabouts } from './drive.js';
 import { buildTrafficCars } from './vehicles.js';
-import { notice, crossing } from './react.js';
+import { notice, crossing, onFoot } from './react.js';
 import { buildBus8, BUS8 } from './bus8.js';
 
 
@@ -27,10 +27,10 @@ export function buildTraffic(data, scene, terrain, { env, junction, router, lc, 
   IN.E = [...shift(east.slice().reverse(), 2.3), ...J.mid.E_in]; OUT.E = [...J.mid.E_out, ...shift(east, 2.3)];
   IN.W = [...shift(J.far.W.slice().reverse(), 2.3), ...J.mid.W_in]; OUT.W = [...J.mid.W_out, ...shift(J.far.W, 2.3)];
   IN.N = shift(J.far.N.slice().reverse(), 2.2); OUT.N = shift(J.far.N, 2.2); IN.S = [...shift(J.far.S.slice().reverse(), 1.9), ...J.mid.S_in]; OUT.S = [...J.mid.S_out, ...shift(J.far.S, 1.9)];
-  const paths = {}, path = (key, line, big) => { const id = key + (big ? 'B' : ''); if (!paths[id]) { const p = makePath(router, a30, null, { fixed: lift(line), wb: big ? 6.2 : 2.7, lat: big ? 1.1 : 1.9, cruise: 11.2, fast: 13.4, body: big ? 1.25 : 0.92 }); paths[id] = { path: p, lights: junction.lightsOn(p), key }; } return paths[id]; };
+  const paths = {}, path = (key, line, big) => { const id = key + (big ? 'B' : ''); if (!paths[id]) { const p = makePath(router, a30, null, { fixed: lift(line), wb: big ? 6.2 : 2.7, lat: big ? 1.1 : 1.9, cruise: 11.2, fast: 13.4, body: big ? 1.25 : 0.92, junction, road: (x, z) => lc.at(x, z) === 3 }); paths[id] = { path: p, lights: junction.lightsOn(p), key }; } return paths[id]; };
   const move = (key, big) => path(key, [...IN[key[0]], ...junction.through[key].pts, ...OUT[key[1]]], big);
   // some drivers visit the campus: in at the main gate, past car park 12, out at Bakeham Lane, then on from the lights
-  const campus = to => { const id = 'campus' + to; if (!paths[id]) { const r = [[-256.6, -118.2], [-251.3, -110.4], [-270, -55.2], [-381.2, 88.3], [-392, 69]], q = []; for (let i = 0; i + 1 < r.length; i++) q.push(...router.route(...r[i], ...r[i + 1]).pts.slice(i ? 1 : 0)); const k = shift(east.slice().reverse(), 2.3).filter(p => p[0] > -240), line = [...k, ...q, ...junction.through['S' + to].pts, ...OUT[to]]; const p = makePath(router, a30, null, { fixed: line, wb: 2.7, lat: 1.8, cruise: 6.7, fast: 13.4 }); paths[id] = { path: p, lights: junction.lightsOn(p), key: id }; } return paths[id]; };
+  const campus = to => { const id = 'campus' + to; if (!paths[id]) { const r = [[-256.6, -118.2], [-251.3, -110.4], [-270, -55.2], [-381.2, 88.3], [-392, 69]], q = []; for (let i = 0; i + 1 < r.length; i++) q.push(...router.route(...r[i], ...r[i + 1]).pts.slice(i ? 1 : 0)); const k = shift(east.slice().reverse(), 2.3).filter(p => p[0] > -240), line = [...k, ...q, ...junction.through['S' + to].pts, ...OUT[to]]; const p = makePath(router, a30, null, { fixed: line, wb: 2.7, lat: 1.8, cruise: 6.7, fast: 13.4, junction, road: (x, z) => lc.at(x, z) === 3 }); paths[id] = { path: p, lights: junction.lightsOn(p), key: id }; } return paths[id]; };
   const WEIGHT = [['EW', 22], ['WE', 22], ['EN', 6], ['ES', 6], ['WN', 6], ['WS', 6], ['NE', 6], ['NS', 7], ['NW', 5], ['SE', 6], ['SN', 7], ['SW', 5], ['campus', 5]], total = WEIGHT.reduce((s, w) => s + w[1], 0);
   const pick = () => { let r = rnd() * total; for (const [k, w] of WEIGHT) if ((r -= w) < 0) return k === 'campus' ? campus('NEW'[(rnd() * 3) | 0]) : move(k); return move('EW'); };
   // journeys through the streets and the campus: the way comes from the same router as the visitor's own car. Whoever comes out of a side road gives way
@@ -41,7 +41,7 @@ export function buildTraffic(data, scene, terrain, { env, junction, router, lc, 
       { const to = p.at(bs + 10), u = [to[0] - n[0], to[1] - n[1]], out_ = rest.slice().sort((a, b) => (b[0] * u[0] + b[1] * u[1]) - (a[0] * u[0] + a[1] * u[1]))[0], opp = rest.find(a => a !== out_); if (opp[0] * mine[0] + opp[1] * mine[1] < -0.6 && mine[1] * out_[0] - mine[0] * out_[1] < -0.3) { out.push({ s: bs - 3.5, x: n[0], z: n[1], near: 5, far: opp[3] > 7.4 ? 70 : 38, gap: opp[3] > 7.4 ? 5.5 : 4, skip: (x, z) => { let d = 99; for (let i = 0; i + 1 < opp[2].length && i < 12; i++) d = Math.min(d, distToSegment(x, z, ...opp[2][i], ...opp[2][i + 1])); return d > 3.6; } }); return; } }
       if (rest[0][0] * rest[1][0] + rest[0][1] * rest[1][1] > -0.6 || rest.some(a => a[0] * mine[0] + a[1] * mine[1] < -0.8)) return; // only where the other two are one road running past
       const w = Math.max(...rest.map(a => a[3])), at = bs - w / 2 - 0.6, big = w > 7.4; out.push({ s: at, x: n[0], z: n[1], near: 6.5, far: big ? 75 : 40, gap: big ? 6 : 4.5, skip: (x, z) => { let d = 99; for (let i = 0; i + 1 < mine[2].length && i < 12; i++) d = Math.min(d, distToSegment(x, z, ...mine[2][i], ...mine[2][i + 1])); return d < 2.9 && Math.hypot(x - n[0], z - n[1]) > w / 2 + 0.5; } }); }); return out; }
-  const trip = (cat, name) => { const id = cat + ':' + name; if (paths[id] === undefined) { try { const p = makePath(router, a30, TRIPS[cat][name].map(q => router.nodes.find(n => Math.hypot(n[0] - q[0], n[1] - q[1]) < 3) || q), { wb: 2.9, lat: 1.5, cruise: cat === 'campus' ? 6.7 : 8.6, fast: 11.5, grid, half: 1.25, junction, body: 0.95 }); paths[id] = { path: p, lights: junction.lightsOn(p), key: id, gives: giveWays(p).concat(sideRoads(p)) }; } catch (e) { console.warn('traffic:', id, e.message); paths[id] = null; } } return paths[id]; };
+  const trip = (cat, name) => { const id = cat + ':' + name; if (paths[id] === undefined) { try { const p = makePath(router, a30, TRIPS[cat][name].map(q => router.nodes.find(n => Math.hypot(n[0] - q[0], n[1] - q[1]) < 3) || q), { wb: 2.9, lat: 1.5, cruise: cat === 'campus' ? 6.7 : 8.6, fast: 11.5, grid, half: 1.25, junction, road: (x, z) => lc.at(x, z) === 3, body: 0.95 }); paths[id] = { path: p, lights: junction.lightsOn(p), key: id, gives: giveWays(p).concat(sideRoads(p)) }; } catch (e) { console.warn('traffic:', id, e.message); paths[id] = null; } } return paths[id]; };
   const known = cat => Object.keys(TRIPS[cat]).map(n => paths[cat + ':' + n]).filter(Boolean);
   const choose = (cat, van) => { if (cat === 'main') return pick(); const l = known(cat).filter(p => !van || !/Prune Hill/.test(p.key)); // no vans on the narrow lane
     if (cat === 'campus' && (!l.length || rnd() < 0.35)) return campus('NEW'[(rnd() * 3) | 0]); return l.length ? l[(rnd() * l.length) | 0] : null; };
@@ -71,7 +71,7 @@ export function buildTraffic(data, scene, terrain, { env, junction, router, lc, 
   function step(dt, others) {
     if (first) { first = false; for (const a of vehicles) if (a.mode === 'drive' && others.some(o => o.prio !== undefined && Math.hypot(o.x - a.x, o.z - a.z) < 18)) { a.mode = 'away'; a.model.shown = false; a.model.root.visible = false; } }
     prepare.others = others;
-    const all = others.concat(vehicles.filter(a => a.mode !== 'away')), foot = junction.walkers().map(p => ({ x: p.x, z: p.z, h: p.h, v: 0, len: 0.8, wid: 0.8 })), world = all.concat(foot);
+    const all = others.concat(vehicles.filter(a => a.mode !== 'away')), foot = junction.walkers().map(onFoot), world = all.concat(foot);
     for (const a of vehicles) {
       if (a.mode === 'away') { if (a.order >= want[a.cat]) continue; a.wait -= dt; if (a.wait > 0) continue; const r = a.isBus ? a.r : choose(a.cat, a.kind === 'van'); if (!r) { a.wait = 2; continue; } const [x, z] = r.path.at(0); if (clearAt(x, z, all, 26)) { assign(a, r, 0); all.push(a); } else a.wait = 1 + rnd() * 2; continue; }
       const cap = a.path.at(a.s)[3] * a.wants, look = clamp(12 + a.v * 2.2, 16, 42), clear = Math.min(a.clearAhead(world, look), a.cat === 'campus' || a.cat === 'street' ? round(a) + 2 : 99), was = a.s; let v = Math.min(cap, a.atLights(), a.atGiveWays(all), Math.sqrt(2 * 1.9 * Math.max(0, clear - 2.2)));
