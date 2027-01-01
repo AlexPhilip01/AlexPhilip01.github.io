@@ -1,0 +1,21 @@
+{
+  "name": "RHUL Digital Campus",
+  "short_name": "RHUL Campus",
+  "description": "Walk, drive and explore the Egham campus in 3D. Built by Alex Philip. An independent project, not an official university service.",
+  "id": "/rhul.html",
+  "start_url": "../rhul.html",
+  "scope": "../rhul.html",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#fbfaf6",
+  "theme_color": "#11181d",
+  "lang": "en-GB",
+  "categories": ["education", "entertainment"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,11 +1,12 @@
 // Walking and sitting people for the shuttle's stops, the signals and the sports grounds. The bodies come from crowd.js; here are only their poses.
 import { T, mulberry32 } from './util.js';
+import { isPhone } from './device.js';
 import { buildCrowd, looks, placeWalker, stride, hipHeight } from './crowd.js';
 
 export function buildFigures(scene, count, seed, name) {
   const rnd = mulberry32(seed), group = new T.Group(), dress = mulberry32(seed * 7 + 3); group.name = name; scene.add(group);
   const people = Array.from({ length: count }, (_, i) => { for (let k = 0; k < 5; k++) rnd(); return { i, scale: 0.93 + rnd() * 0.12, bag: rnd() < 0.6, ph: rnd() * 6, state: 'wait', x: 0, y: 0, z: 0, h: 0, walk: 0, sit: 0, stop: 0, slot: 0, seat: -1, path: null, k: 0, t: 0, idle: 0, jx: 0, jz: 0, speed: 1.15 + rnd() * 0.3, amount: 0 }; });
-  const crowd = buildCrowd(group, people.map(() => looks(dress)), { name, phone: innerWidth < 760 }), M = crowd.M, O = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(0, 0, 0, 'YXZ'), V = new T.Vector3(), Sc = new T.Vector3(), g = {}, zero = new T.Matrix4().makeScale(0, 0, 0), one = new T.Matrix4();
+  const crowd = buildCrowd(group, people.map(() => looks(dress)), { name, phone: isPhone }), M = crowd.M, O = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(0, 0, 0, 'YXZ'), V = new T.Vector3(), Sc = new T.Vector3(), g = {}, zero = new T.Matrix4().makeScale(0, 0, 0), one = new T.Matrix4();
   function pose(camera, tilt = { rx: 0, rz: 0 }, range = 160) {
     let near = false; for (const p of people) if ((p.x - camera.position.x) ** 2 + (p.z - camera.position.z) ** 2 < range * range) { near = true; break; } group.visible = near; if (!near) return;
     for (const p of people) {

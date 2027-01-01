@@ -1,0 +1,122 @@
+# RHUL Digital Campus: builds the desktop application on real macOS, Windows and Linux machines of GitHub, installs it there, starts it with the connection cut off,
+# and tries the website in the browsers of those machines. Everything is put into a draft release; nothing is published and the website is not touched.
+name: RHUL Digital Campus
+on:
+  workflow_dispatch:
+  push:
+    branches: [rhul-phase6c-cross-device-offline-release]
+    paths: ['rhul.html', 'rhul-sw.js', 'rhul/**', '!rhul/**.md', '!rhul/**.csv', '!rhul/docs/**', '.github/workflows/rhul-release.yml']
+permissions: { contents: read }
+concurrency: { group: rhul-release, cancel-in-progress: true }
+defaults: { run: { shell: bash } }
+jobs:
+  desktop:
+    if: "!contains(github.event.head_commit.message, '[browsers]')"
+    strategy: { fail-fast: false, matrix: { include: [{ os: macos-15, target: mac }, { os: windows-latest, target: win }, { os: ubuntu-latest, target: linux }] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: python3 rhul/tools/make_precache.py --check || python rhul/tools/make_precache.py --check
+      - name: Build
+        working-directory: rhul/desktop
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
+        run: npm ci && node node_modules/electron/install.js && npm run ${{ matrix.target }} && ls -la dist
+      - name: Install it and start it without a connection (macOS)
+        if: matrix.target == 'mac'
+        run: |
+          mkdir -p logs; A=$(ls rhul/desktop/dist/*-arm64.dmg); hdiutil attach "$A" -mountpoint /tmp/rhul -nobrowse -quiet; cp -R "/tmp/rhul/RHUL Digital Campus.app" /Applications/; hdiutil detach /tmp/rhul -quiet
+          { sw_vers; echo "needs macOS $(defaults read "/Applications/RHUL Digital Campus.app/Contents/Info.plist" LSMinimumSystemVersion)"; codesign --verify --deep --strict --verbose=2 "/Applications/RHUL Digital Campus.app" 2>&1; codesign -dv "/Applications/RHUL Digital Campus.app" 2>&1 | grep -i 'signature\|identifier'; spctl -a -vv "/Applications/RHUL Digital Campus.app" 2>&1 || true; } | tee logs/desktop-mac-signature.txt
+          # the connection is cut for one group only, and the test and the application run in that group: the machine itself has to stay in touch with GitHub
+          sudo dseditgroup -o create -i 7777 nonet; sudo dseditgroup -o edit -a "$USER" -t user nonet; echo "block drop out quick on ! lo0 proto { tcp udp } group 7777" | sudo pfctl -ef - || true
+          cut() { sudo -u "$USER" -g '#7777' env PATH="$PATH" HOME="$HOME" "$@"; }
+          (cut curl -sS -m 8 https://example.com >/dev/null 2>&1 && echo "connection: still there" || echo "connection: none") | tee logs/desktop-mac.txt; (curl -sS -m 20 https://example.com >/dev/null && echo "outside the group: there, so it is the rule that cuts it") | tee -a logs/desktop-mac.txt
+          cut node rhul/tools/tests/desktop.js "/Applications/RHUL Digital Campus.app/Contents/MacOS/RHUL Digital Campus" logs/desktop-mac- 2>&1 | tee -a logs/desktop-mac.txt; exit ${PIPESTATUS[0]}
+      - name: Install it and start it without a connection (Windows)
+        if: matrix.target == 'win'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force logs | Out-Null; $s = (Get-ChildItem rhul/desktop/dist/*.exe | Select-Object -First 1).FullName
+          (Get-CimInstance Win32_OperatingSystem).Caption | Tee-Object logs/desktop-win.txt; Start-Process $s -ArgumentList '/S' -Wait; $e = "$env:LOCALAPPDATA\Programs\rhul-digital-campus\RHUL Digital Campus.exe"; if (!(Test-Path $e)) { $e = (Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'RHUL Digital Campus.exe' | Select-Object -First 1).FullName }; "installed: $e; signature: $((Get-AuthenticodeSignature $s).Status)" | Tee-Object -Append logs/desktop-win.txt
+          # the connection is cut for the application, whatever it tries: the machine itself has to stay in touch with GitHub
+          New-NetFirewallRule -DisplayName 'no connection for the campus' -Direction Outbound -Program $e -Action Block | Out-Null; Set-NetFirewallProfile -All -Enabled True; "connection: cut for the application by the Windows firewall" | Tee-Object -Append logs/desktop-win.txt
+          node rhul/tools/tests/desktop.js $e logs/desktop-win- 2>&1 | Tee-Object -Append logs/desktop-win.txt; exit $LASTEXITCODE
+      - name: Install it and start it without a connection (Linux)
+        if: matrix.target == 'linux'
+        run: |
+          mkdir -p logs; (. /etc/os-release; echo "$PRETTY_NAME") | tee logs/desktop-linux.txt; sudo apt-get update -qq; sudo apt-get install -y -qq xvfb ./rhul/desktop/dist/*.deb >/dev/null
+          sudo unshare -n bash -c "ip link set lo up; (curl -sS -m 8 https://example.com >/dev/null 2>&1 && echo 'connection: still there' || echo 'connection: none'); sudo -u $USER env PATH=$PATH HOME=$HOME xvfb-run -a -s '-screen 0 1440x900x24' node $PWD/rhul/tools/tests/desktop.js '/opt/RHUL Digital Campus/rhul-digital-campus' $PWD/logs/desktop-linux-" 2>&1 | tee -a logs/desktop-linux.txt; exit ${PIPESTATUS[0]}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'desktop-${{ matrix.target }}', path: "rhul/desktop/dist/*.dmg\nrhul/desktop/dist/*.zip\nrhul/desktop/dist/*.exe\nrhul/desktop/dist/*.AppImage\nrhul/desktop/dist/*.deb", compression-level: 0 }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'logs-desktop-${{ matrix.target }}', path: logs }
+  browsers:
+    if: "!contains(github.event.head_commit.message, '[desktop]')" # only the desktop builds again
+    strategy: { fail-fast: false, matrix: { include: [{ os: macos-latest, b: safari }, { os: macos-latest, b: chrome }, { os: macos-latest, b: ios }, { os: macos-latest, b: ipad }, { os: windows-latest, b: chrome }, { os: windows-latest, b: edge }, { os: windows-latest, b: firefox }, { os: ubuntu-latest, b: firefox }] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: pip install -q selenium
+      - if: runner.os == 'macOS'
+        run: sudo safaridriver --enable; (xcrun simctl list devices available | grep -i 'iphone\|ipad' | head -12) || true
+      - if: matrix.b == 'ios' || matrix.b == 'ipad'
+        run: U=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];w='${{ matrix.b }}'.replace('ios','iPhone').replace('ipad','iPad');print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith(w)][-1])"); xcrun simctl boot $U; xcrun simctl bootstatus $U -b
+      - run: |
+          mkdir -p logs; P=""; if [ "$RUNNER_OS" = Linux ]; then sudo apt-get install -y -qq xvfb >/dev/null; P="xvfb-run -a -s '-screen 0 1440x900x24'"; fi
+          T=browsers; case ${{ matrix.b }} in ios|ipad) T=simulator;; esac
+          eval "$P python -u rhul/tools/tests/$T.py ${{ matrix.b }} . logs/browser-$RUNNER_OS-" 2>&1 | tee logs/browser-$RUNNER_OS-${{ matrix.b }}.txt; exit ${PIPESTATUS[0]}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'logs-browser-${{ matrix.os }}-${{ matrix.b }}', path: logs }
+  android:
+    if: "!contains(github.event.head_commit.message, '[desktop]')" # only the desktop builds again
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm; mkdir -p logs
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis_playstore
+          arch: x86_64
+          profile: pixel_7
+          ram-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: |
+            adb shell "echo '_ --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line"; adb shell am set-debug-app --persistent com.android.chrome || true; adb shell wm size 540x1200; adb shell wm density 210; adb shell settings put global hide_error_dialogs 1
+            bash -c "python3 -u rhul/tools/tests/simulator.py android . logs/browser-emulator- 2>&1 | tee logs/browser-android-emulator.txt; exit \${PIPESTATUS[0]}"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: logs-browser-android, path: logs }
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p logs; python3 rhul/tools/check_links.py logs/links.csv | tee logs/links.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: logs-links, path: logs }
+  draft:
+    needs: [desktop, browsers, android, links]
+    if: always() && !cancelled() && needs.desktop.result != 'skipped'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: all }
+      - env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+        run: |
+          mkdir -p out logs; find all -path 'all/desktop-*' -type f -exec cp {} out/ \;; cp -r all/logs-*/* logs/ 2>/dev/null || true; (cd logs && zip -qr ../out/test-logs.zip .); python3 rhul/tools/make_packages.py out; rm out/SHA256SUMS-archives.txt; cd out; sha256sum * > SHA256SUMS.txt; cat SHA256SUMS.txt
+          gh release list --limit 50 --json tagName,isDraft -q '.[]|select(.isDraft and (.tagName|startswith("rhul-v6.3.0")))|.tagName' | xargs -r -n1 gh release delete -y || true
+          gh release create "rhul-v6.3.0-build${{ github.run_number }}" --draft --prerelease --target ${{ github.sha }} --title "RHUL Digital Campus 6.3.0, build ${{ github.run_number }}" --notes "Draft made by the workflow from ${{ github.sha }}. Not signed by Apple or Microsoft." *

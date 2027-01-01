@@ -19,7 +19,8 @@ async def page(p, w=960, h=600, gesture=False, still=False, block=None, ctx=None
     b = None
     if not ctx:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=GL + (['--autoplay-policy=user-gesture-required'] if gesture else ['--autoplay-policy=no-user-gesture-required']))
-        ctx = await b.new_context(viewport={'width': w, 'height': h}, reduced_motion='reduce' if still else 'no-preference')
+        # without the offline copy: it would bring back the files that some parts take away on purpose
+        ctx = await b.new_context(service_workers='block', viewport={'width': w, 'height': h}, reduced_motion='reduce' if still else 'no-preference')
     pg = await ctx.new_page(); pg.errs = []; pg.asked = []
     pg.on('console', lambda m: pg.errs.append(m.text[:200]) if m.type == 'error' and 'ERR_FAILED' not in m.text else None); pg.on('pageerror', lambda e: pg.errs.append('PAGEERR ' + str(e)[:300]))
     async def r(route):

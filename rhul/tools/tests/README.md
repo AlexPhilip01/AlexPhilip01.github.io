@@ -36,5 +36,10 @@ Each script is one expression that returns JSON. Open `rhul.html`, wait for it t
 | `soak.js` | Phase 5E: 200 rounds of everything a visitor does, counting shapes, textures, elements and memory |
 | `keyboard.py` | Phase 5E: thirty actions with real keys and mouse |
 | `hit.js` | Names whatever is solid within a car's width of each road |
+| `offline_web.py` | Phase 6C: the installable web app with the server stopped: first visit, installing, starting, reloading, using it, update, broken download, too little room |
+| `desktop.js` | Phase 6C: the installed desktop application without a connection (`node desktop.js <program> <picture prefix>`) |
+| `browsers.py` | Phase 6C: a real Chrome, Edge, Firefox or Safari: loads, drives, walks, search, effects, size of buttons, offline copy |
+| `lost_early.py` | Phase 6C: the graphics processor is taken away while the campus is being built |
+| `simulator.py` | Phase 6C: the page tests itself in the simulated iPhone, iPad and Android of Apple and Google. A simulator is not a device |
 
 `../audit_connectivity.py` checks the data itself. Its results are `audit_phase4c.json` and `audit_phase4d.json`.

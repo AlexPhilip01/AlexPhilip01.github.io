@@ -20,7 +20,7 @@ export const SRC = {
   vt_life: { label: 'Official virtual tour (Life)', url: 'https://virtualexperience.royalholloway.ac.uk/file_hosting/virtual-tour-2025/life.html' },
   vt_study: { label: 'Official virtual tour (Study)', url: 'https://virtualexperience.royalholloway.ac.uk/file_hosting/virtual-tour-2025/study.html' },
   rh_ewd: { label: 'Royal Holloway news: opening of the Emily Wilding Davison Building', url: 'https://www.royalholloway.ac.uk/about-us/news/hrh-the-princess-royal-opens-the-new-emily-wilding-davison-building-at-royal-holloway' },
-  rh_shilling: { label: 'Royal Holloway: the Beatrice Shilling Building', url: 'https://venue.royalholloway.ac.uk/student-life/our-campus/explore-the-campus/campus-investment/the-beatrice-shilling-building' },
+  rh_shilling: { label: 'Royal Holloway: the Beatrice Shilling Building', url: 'https://www.royalholloway.ac.uk/student-life/our-campus/explore-the-campus/campus-investment/the-beatrice-shilling-building' },
   rh_isg: { label: 'Royal Holloway: history of the Information Security Group (PDF)', url: 'https://www.royalholloway.ac.uk/media/2019/historyofisg.pdf' },
   acc_square: { label: "AccessAble: Sports Centre to Founder's Square", url: 'https://www.accessable.co.uk/royal-holloway-university-of-london/access-guides/route-from-sports-centre-via-accommodation-blocks-and-the-hub-to-the-founders-square' },
   acc_ewd: { label: 'AccessAble: Emily Wilding Davison Building', url: 'https://www.accessable.co.uk/royal-holloway-university-of-london/access-guides/emily-wilding-davison-building' },

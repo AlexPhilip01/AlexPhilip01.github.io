@@ -6,7 +6,7 @@
 <title>RHUL DIGITAL CAMPUS</title>
 <meta name="description" content="Drive round Royal Holloway's Egham campus in 3D: Founder's Building reconstructed from its Historic England listing, the campus laid out from the campus map and anchored to surveyed grid references. An unofficial tribute by alumnus Alex Philip.">
 <link rel="icon" type="image/png" href="rhul-icon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="rhul/icons/apple-180.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Alex Philip">
 <meta property="og:title" content="RHUL DIGITAL CAMPUS">
@@ -18,7 +18,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://alexphilip01.github.io/rhul-digital-campus-og.jpg">
 <!-- everything the page needs, asked for at once rather than one after another -->
-<link rel="preload" as="script" crossorigin="anonymous" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu">
+<link rel="preload" as="script" href="rhul/vendor/three/three.min.js">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="rhul/vendor/manrope/manrope-latin-wght-normal.woff2">
+<link rel="manifest" href="rhul/manifest.json">
+<meta name="theme-color" content="#11181d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RHUL Campus">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="modulepreload" href="rhul/js/buildings.js">
 <link rel="modulepreload" href="rhul/js/cameras.js">
 <link rel="modulepreload" href="rhul/js/collision.js">
@@ -71,9 +78,10 @@
 // Start the data downloads at once. Not <link rel="preload">: some preview hosts redirect these files to another address, and a redirected preload may not be usable by the page.
 window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'landcover.png', 'terrain.json', 'terrain_near.bin', 'terrain_far.bin', 'walk.json', 'bear.json'].forEach(function (f) { var p = window.rhulEarly[f] = fetch('rhul/data/' + f); p.catch(function () {}); });
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
+  /* Manrope, SIL Open Font License 1.1: kept here, so that no other server is asked */
+  @font-face { font-family: Manrope; font-style: normal; font-weight: 200 800; font-display: swap; src: url(rhul/vendor/manrope/manrope-latin-ext-wght-normal.woff2) format('woff2'); unicode-range: U+100-113, U+116-12B, U+12E-130, U+134-137, U+139-13E, U+141-148, U+14A-14D, U+150-151, U+154-17E, U+192, U+1A0-1A1, U+1AF-1B0, U+218-21B, U+259, U+2C7, U+2DD, U+1E80-1E85, U+1E9E, U+1EF2-1EF9; }
+  @font-face { font-family: Manrope; font-style: normal; font-weight: 200 800; font-display: swap; src: url(rhul/vendor/manrope/manrope-latin-wght-normal.woff2) format('woff2'); unicode-range: U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2011, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
   /* One system: dark glass over the scene, one accent (Royal Holloway orange) kept for what is chosen or most wanted, one typeface, one icon family. */
   :root {
     --ink: #11181d; --glass: rgba(17, 24, 29, .74); --solid: #161e24; --raise: rgba(255, 255, 255, .07); --raise2: rgba(255, 255, 255, .13); --line: rgba(255, 255, 255, .12); --line2: rgba(255, 255, 255, .24);
@@ -305,6 +313,9 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
   @media (max-width: 359px) and (min-height: 421px) { body:has(#tourBar:not([hidden])) #card { bottom: calc(414px + env(safe-area-inset-bottom)); max-height: 148px; } body:has(#tourBar:not([hidden])):has(#card.on) #minimap, body:has(#enter:not([hidden])):has(#card.on) #minimap, body.on-foot.guiding #minimap, body:has(#busPanel:not([hidden])) #minimap { display: none; } .map-frame:has(#mapGo:not([hidden])) .map-zoom { bottom: 310px; } body.on-foot.guiding #enter { bottom: calc(410px + env(safe-area-inset-bottom)); } }
   @media (max-height: 520px) { .legend, .map-note { display: none; } #tourBar, #guideBar { max-width: calc(100vw - 392px); } body.touch.on-foot #guideBar { left: calc(50% - 42px); } body:has(#card.on) #enter { left: calc(50% + 110px); } body:has(#tourBar:not([hidden])) .dash { display: none !important; } body:has(#tourBar:not([hidden])) #card { max-height: calc(100vh - 226px); } }
   @media (min-width: 1061px) and (pointer: coarse) { #busPanel { right: 98px; } } /* clear of the driving pads */
+  .offline { margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; } .offline:empty { display: none; } .offbar { height: 5px; margin: 8px 0 0; border-radius: 3px; background: var(--raise2); overflow: hidden; } .offbar[hidden] { display: none; } .offbar i { display: block; height: 100%; width: 0; background: var(--orange); transition: width .3s; } .offacts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; } .offacts:not(:has(button:not([hidden]))) { display: none; } #quitBtn { margin-top: 10px; }
+  body.app .site { display: none; } body.installed .brand { pointer-events: none; }
+  #lost[hidden] { display: none; }
 </style>
 <link rel="stylesheet" href="rhul/intro.css">
 </head>
@@ -341,6 +352,13 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
       <div class="line"><span id="lampLab">Headlights</span><div class="seg" id="lampSeg"></div></div>
       <div class="line"><span id="trafLab">Traffic</span><div class="seg" id="trafSeg"></div></div>
       <label class="switch"><span>Free roam <small>paths and lawns at walking pace</small></span><input type="checkbox" role="switch" id="rulesBtn"><i></i></label></div>
+    <div class="grp"><h3>Screen and device</h3>
+      <button class="btn wide" id="fullBtn" type="button" aria-pressed="false">Full screen</button>
+      <div id="offBox"><p class="offline" id="offText" role="status">Use without the internet: looking for a saved copy.</p><div class="offbar" id="offBar" hidden><i></i></div>
+        <div class="offacts"><button class="btn small" id="offSave" type="button" hidden>Save for offline use</button><button class="btn small primary" id="offUpdate" type="button" hidden>Start the new version</button><button class="btn small" id="offInstall" type="button" hidden>Install as an app</button></div>
+        <p class="offline" id="offHow" hidden></p></div>
+      <p class="offline" id="appVersion"></p>
+      <button class="btn wide" id="quitBtn" type="button" hidden>Close the application</button></div>
     <div class="grp last"><button class="btn wide" id="introAgain" type="button">Replay introduction</button></div>
     <div class="grp last"><button class="btn wide" id="helpBtn" type="button">Controls and about</button></div>
   </section>
@@ -427,6 +445,7 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
     <button class="btn" id="pauseGate" type="button">Main entrance</button>
     <button class="btn" id="pauseSet" type="button">Settings</button>
     <button class="btn" id="pauseHelp" type="button">Controls and about</button>
+    <button class="btn ghost" id="pauseQuit" type="button" hidden>Close the application</button>
   </div>
 </div>
 <div id="garage" class="veil" hidden role="dialog" aria-modal="true" aria-labelledby="garageTitle">
@@ -435,6 +454,14 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
     <h2 id="garageTitle">Choose a vehicle</h2>
     <p>All of them already drive on this campus. Each has its own size, turning circle and view.</p>
     <div id="carList" role="radiogroup" aria-labelledby="garageTitle"></div>
+  </div>
+</div>
+
+<div id="lost" class="veil" hidden role="alertdialog" aria-modal="true" aria-labelledby="lostTitle" aria-describedby="lostText">
+  <div class="pause-box">
+    <h2 id="lostTitle">The picture was interrupted</h2>
+    <p id="lostText">The device took the graphics memory away, which can happen after a long time in the background. The campus starts again where you were.</p>
+    <button class="btn primary" id="lostGo" type="button">Start again here</button>
   </div>
 </div>
 
@@ -470,7 +497,7 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
     <h3>About</h3>
     <p>The crest on the opening screen is the university’s own, used unaltered; Alex Philip reports that the university has given permission for this project. The voice of the introduction is synthetic: a British English voice of Kokoro 0.19 (Apache License 2.0), reading Alex’s script. Its photographs: Founder’s Building by <a href="https://commons.wikimedia.org/wiki/File:Founder%27s_Building,_Royal_Holloway,_University_of_London_-_Diliff.jpg" target="_blank" rel="noopener">David Iliff</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>) and the library by <a href="https://commons.wikimedia.org/wiki/File:View_of_Davidson_Building_at_night,_RHUL.jpg" target="_blank" rel="noopener">GeorgeHoneywood</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>), both cropped and made smaller. The simulated character of Professor Chris Mitchell is explained in his panel.</p>
     <p><b>RHUL Digital Campus. Built by Alex Philip.</b> Made with affection by Alex Philip, MSc Information Security 2022–2024. An unofficial tribute, not affiliated with or endorsed by Royal Holloway, University of London. For official information visit <a href="https://www.royalholloway.ac.uk" target="_blank" rel="noopener">royalholloway.ac.uk</a>.</p>
-    <p><a href="index.html">Alex's portfolio</a> · <a href="drive.html">The London drive</a> · <a href="rhul-classic.html">The original pixel edition</a> · <a href="https://www.linkedin.com/in/alexphilip170803/" target="_blank" rel="noopener">LinkedIn</a></p>
+    <p class="site"><a href="index.html">Alex's portfolio</a> · <a href="drive.html">The London drive</a> · <a href="rhul-classic.html">The original pixel edition</a> · <a href="https://www.linkedin.com/in/alexphilip170803/" target="_blank" rel="noopener">LinkedIn</a></p>
   </div>
 </div>
 
@@ -497,7 +524,7 @@ window.rhulEarly = {}; ['campus.json', 'environment.json', 'entrances.json', 'la
   <p class="fine">An unofficial tribute by alumnus Alex Philip (MSc Information Security, 2022–2024). Not affiliated with or endorsed by Royal Holloway, University of London.</p>
 </template>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
+<script src="rhul/vendor/three/three.min.js"></script>
 <script>if (!window.THREE) { document.getElementById('loading').classList.add('failed'); document.getElementById('loadingText').textContent = 'The 3D library (three.js) could not be loaded. Check your connection and reload.'; }</script>
 <script type="module" src="rhul/js/main.js"></script>
 </body>
