@@ -41,6 +41,7 @@ import { WalkRouter } from './walkroute.js';
 import { metres, minutes } from './guide.js';
 import { buildLandmarks } from './landmarks.js';
 import { buildComings } from './comings.js';
+import { buildGathering } from './gathering.js';
 import { Sound, LEVELS as LEVELS_OF } from './audio.js';
 import { segments, faders } from './panel.js';
 import { buildProfessor, TOPICS, TITLE as PROF, ROLE as PROF_ROLE } from './professor.js';
@@ -219,6 +220,7 @@ async function main() {
 
   const students = buildStudents({ env, data, scene, terrain, lc, grid, stairs, founders, square, phone: isPhone });
   const walk = new WalkRouter(walkNet); comings = buildComings({ bridge, fields: [env.american_football && { ...env.american_football, L: 110, W: 49 }, ...(env.football || [])].filter(Boolean), scene, walk, entrances, lc, grid, stairs, under, terrain, phone: isPhone, clear: l => { for (let i = 1; i < l.pts.length; i++) { const [a, b] = [l.pts[i - 1], l.pts[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l.kind[i] === 3) continue; for (let q = 0; q < L; q += 0.5) if (i > 2 && i < l.pts.length - 2 && grid.isSolid(a[0] + (b[0] - a[0]) * q / L, a[1] + (b[1] - a[1]) * q / L, true)) return false; } return true; } }); sky.onChange(n => comings.setShare(n > 0.55 ? 0.35 : 1));
+  const gathering = buildGathering({ scene, terrain, lc, grid, doors: entrances.doors, walk, people: students.people, phone: isPhone }); sky.onChange(n => gathering.setNight(n));
   const wild = buildWildlife({ env, data, scene, terrain, lc, grid, stairs, trees, founders, students, phone: isPhone }); wild.block(grid); sky.onChange(n => wild.setNight(n));
 
   // the shuttle bus and the security cars. The logo is only shown if the owner has added the university's file (assets/README.md)
@@ -230,7 +232,7 @@ async function main() {
   const rig = new CameraRig(camera, canvas, grid, terrain);
   rig.under = under; rig.still = reduceMotion;
   let professor = null;
-  const sound = new Sound(), nearPeople = (x, z, r) => { const o = []; for (const l of [walkers.walkers, students.people, comings.people, professor ? [professor] : []]) for (const q of l) if (!q.away && !q.gone && Math.abs(q.x - x) < r && Math.abs(q.z - z) < r) o.push(q); return o; };
+  const sound = new Sound(), nearPeople = (x, z, r) => { const o = []; for (const l of [walkers.walkers, students.people, comings.people, gathering.people, professor ? [professor] : []]) for (const q of l) if (!q.away && !q.gone && Math.abs(q.x - x) < r && Math.abs(q.z - z) < r) o.push(q); return o; };
   rig.pos.set(driver.x - 260, 270, driver.z + 160); rig.target.set(founders.features.lanternTower[0], founders.y0, founders.features.lanternTower[1]);
   camera.position.copy(rig.pos); camera.lookAt(rig.target);
   rig.setMode('chase', { force: true }); rig.blend = reduceMotion ? 1 : 0;
@@ -651,7 +653,7 @@ async function main() {
   // everything in the campus that moves by itself
   function world(dt) {
     if (!reduceMotion) { junction.update(dt, camera, traffic.vehicles.concat(fleet.agents)); traffic.update(dt, driver, camera, fleet.agents); fleet.update(dt, driver, camera, traffic.vehicles); sky.tick(time); } else { fleet.show(camera); traffic.show(camera); junction.view(camera); }
-    football.update(dt, camera, reduceMotion); if (library) library.update(dt, camera, reduceMotion); tennis.update(dt, camera, reduceMotion); gridiron.update(dt, camera, reduceMotion); onlookers.update(dt, camera, reduceMotion); students.update(dt, camera, reduceMotion, movers()); wild.update(dt, camera, here(), reduceMotion);
+    football.update(dt, camera, reduceMotion); if (library) library.update(dt, camera, reduceMotion); tennis.update(dt, camera, reduceMotion); gridiron.update(dt, camera, reduceMotion); onlookers.update(dt, camera, reduceMotion); students.update(dt, camera, reduceMotion, movers()); gathering.update(dt, camera, reduceMotion); wild.update(dt, camera, here(), reduceMotion);
   }
   // ---- the introduction (intro.js) is played over the finished campus by this same loop. The visitor's car, place and camera wait untouched
   const withIntro = !/[?&](capture|test|nointro)\b/.test(location.search), stageAt = new T.Vector3(), shot = { pos: new T.Vector3(), at: new T.Vector3() };
@@ -733,10 +735,10 @@ async function main() {
     camera.position.set(...pos); camera.lookAt(new T.Vector3(...target));
     const f = new T.Vector3(target[0], terrain.sample(target[0], target[2]), target[2]), texel = (2 * SHR) / SH; f.x = Math.round(f.x / texel) * texel; f.z = Math.round(f.z / texel) * texel;
     sun.position.copy(sunDir).multiplyScalar(300).add(f); sun.target.position.copy(f); sun.target.updateMatrixWorld();
-    sky.sky.position.copy(camera.position); trees.update(camera.position); founders.update(camera.position); blds.trim.update(camera.position); if (detail) detail.update(camera.position, true); camera.updateMatrixWorld(); football.update(0, camera); tennis.update(0, camera); gridiron.update(0, camera); onlookers.update(0, camera); students.update(0.02, camera); wild.update(0.02, camera, driver); fleet.show(camera); traffic.show(camera); junction.view(camera); nearby(); car.root.visible = !hideCar;
+    sky.sky.position.copy(camera.position); trees.update(camera.position); founders.update(camera.position); blds.trim.update(camera.position); if (detail) detail.update(camera.position, true); camera.updateMatrixWorld(); football.update(0, camera); tennis.update(0, camera); gridiron.update(0, camera); onlookers.update(0, camera); students.update(0.02, camera); gathering.update(0.02, camera); wild.update(0.02, camera, driver); fleet.show(camera); traffic.show(camera); junction.view(camera); nearby(); car.root.visible = !hideCar;
     look.groundY = terrain.sample(camera.position.x, camera.position.z); look.render(camera); const url = canvas.toDataURL('image/jpeg', 0.88); car.root.visible = true; return url;
   }
-  window.__rhul = { intro, get professor() { return professor; }, talk, endTalk, bridge, play, comings, walk, walker: play.walker, guide: play.guide, sound, setSound, go, goalOf, driveThere, toGate, carKey, lookAt, act, modeUI, hear, facts: FACTS, wild, square, library, stairs, under, prompt: { check: doorPrompt, start: () => { hasStarted = true; } }, trim: blds.trim, entrances, doorCfg, tennis, gridiron, onlookers, students, walkers, junction, fleet, keepDistance, car, chooseCar, openGarage, pause, get paused() { return paused; }, houseBy, roadSigns, movedSigns, search: q => { searchIn.value = q; runSearch(); return (results._hits || []).map(h => h.name); }, chooseHit: i => choose(results._hits[i]), searchables, traffic, football, env, start: entrance.start, THREE: T, renderer, scene, camera, driver, rig, tour, map, items, grid, lc, terrain, data, founders, keys, select: k => selectItem(itemFor(k)), entries: ENTRIES, frameAvg: () => frameAvg, frameCap: () => cap, pixelRatio: () => pr, trees, view, sun, sky, setTime, setGrade, look, setLook, detail, lights: MT };
+  window.__rhul = { intro, get professor() { return professor; }, talk, endTalk, bridge, play, comings, walk, walker: play.walker, guide: play.guide, sound, setSound, go, goalOf, driveThere, toGate, carKey, lookAt, act, modeUI, hear, facts: FACTS, wild, square, library, stairs, under, prompt: { check: doorPrompt, start: () => { hasStarted = true; } }, trim: blds.trim, entrances, doorCfg, tennis, gridiron, onlookers, students, gathering, walkers, junction, fleet, keepDistance, car, chooseCar, openGarage, pause, get paused() { return paused; }, houseBy, roadSigns, movedSigns, search: q => { searchIn.value = q; runSearch(); return (results._hits || []).map(h => h.name); }, chooseHit: i => choose(results._hits[i]), searchables, traffic, football, env, start: entrance.start, THREE: T, renderer, scene, camera, driver, rig, tour, map, items, grid, lc, terrain, data, founders, keys, select: k => selectItem(itemFor(k)), entries: ENTRIES, frameAvg: () => frameAvg, frameCap: () => cap, pixelRatio: () => pr, trees, view, sun, sky, setTime, setGrade, look, setLook, detail, lights: MT };
   if (/[?&]test\b/.test(location.search)) import('./devicetest.js').then(m => m.deviceTest(window.__rhul, setLook, readyAt)); // self-test for real devices
   void pointInPoly; void near;
 }
