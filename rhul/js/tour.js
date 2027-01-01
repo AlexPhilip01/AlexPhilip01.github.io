@@ -88,11 +88,14 @@ export class Tour {
     }
     set(this.shot);
   }
-  // last resort: if the car has not moved for 15 seconds (a turn that does not fit the road), set it on its route facing the right way
+  // last resort: if the car has not moved for 15 seconds or not got on for 30 (a turn that does not fit the road), set it on its route facing the right way
   unstick(dt) {
-    const d = this.driver, q = this._q || (this._q = { x: d.x, z: d.z, t: 0 }); if (Math.hypot(d.x - q.x, d.z - q.z) > 2.5) { q.x = d.x; q.z = d.z; q.t = 0; return; }
-    q.t += dt; if (q.t < 15 || !this.route) return; q.t = 0;
+    const d = this.driver, f0 = this.autopilot ? this.autopilot.follow : this.follow, q = this._q || (this._q = { x: d.x, z: d.z, t: 0, p: 0 }), rem = f0 ? f0.remaining() : 0;
+    if (q.f !== f0 || rem < q.rem - 3) { q.f = f0; q.rem = rem; q.p = 0; } else q.p += dt; // to and fro without getting on for half a minute counts as stuck too
+    if (Math.hypot(d.x - q.x, d.z - q.z) > 2.5) { q.x = d.x; q.z = d.z; q.t = 0; } else q.t += dt;
+    if ((q.t < 15 && q.p < 30) || !this.route) return; q.p = 0; q.t = 0;
     let bi = 0, bd = 1e9; this.route.forEach((p, i) => { const e = Math.hypot(p[0] - d.x, p[1] - d.z); if (e < bd) { bd = e; bi = i; } });
+    const L = this._last; this._last = { x: d.x, z: d.z, n: L && Math.hypot(d.x - L.x, d.z - L.z) < 25 ? L.n + 1 : 0 }; bi += this._last.n * 3; // stuck in the same place again: a little further along each time
     for (let i = bi; i < Math.min(this.route.length - 2, bi + 40); i++) { const a = this.route[i], b = this.route[i + 2], h = Math.atan2(b[0] - a[0], b[1] - a[1]); if (!d.blockedAt(a[0], a[1], h)) { d.place(a[0], a[1], h); const f = new Follower(this.route.slice(i)); if (this.autopilot) this.autopilot.follow = f; else this.follow = f; return; } }
   }
   cinePause() { /* keep the current camera */ }
