@@ -50,6 +50,8 @@ What the program does not do, does not know, or has not been tried with. Checked
 | O15 | The underpass and Founder's north gate are tight: a large car touches if it is not steered well |
 | B2 | The wheels of traffic still run over the drawn kerb for 182 m of 38.7 km, mostly by 10 to 30 cm. The kerb line comes from a one-metre grid and is ragged itself |
 | B4 | Two cars can still meet so badly that one is let through the other. See the numbers in `PHASE6B_TEST_RESULTS.md` |
+| B9 | The visitor's car that drives itself was touched by another car in 2 of 45 test drives through the junction: once by one that was let through the other, once at the very edge of the map, where cars appear |
+| B10 | On the tight corner of the Sports Centre car park the car that drives itself can get wedged. After half a minute it is set a little further along its route |
 | – | The doors of the Munro Fox Laboratory and Tuke Hall are not reached on foot |
 
 ## Technical limits

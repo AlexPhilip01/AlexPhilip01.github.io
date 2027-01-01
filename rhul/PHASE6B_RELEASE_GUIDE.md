@@ -5,10 +5,10 @@
 | | |
 |---|---|
 | Branch | `rhul-phase6b-final-release` |
-| Preview | `https://raw.githack.com/AlexPhilip01/AlexPhilip01.github.io/@APP@/rhul.html` |
-| Application commit | `@APP@` |
+| Preview | `https://raw.githack.com/AlexPhilip01/AlexPhilip01.github.io/43fa6a4f5cae15822fe9d3c5c568f633f370cd61/rhul.html` |
+| Application commit | `43fa6a4f5cae15822fe9d3c5c568f633f370cd61` |
 
-Commits after that one contain only documents and pictures. `git diff --stat @APP7@ HEAD -- rhul.html rhul/js rhul/data rhul/assets rhul/*.css` shows nothing if that is still so.
+Commits after that one contain only documents and pictures. `git diff --stat 43fa6a4 HEAD -- rhul.html rhul/js rhul/data rhul/assets rhul/*.css` shows nothing if that is still so.
 
 ## For a demonstration
 
@@ -16,7 +16,7 @@ Commits after that one contain only documents and pictures. `git diff --stat @AP
 2. Open the preview once beforehand, so that everything is in the cache. The first visit loaded in about 10 seconds.
 3. The introduction starts by itself only on a first visit, and only if the browser allows sound. For a clean start use a new private window and press **Play introduction**. The voice starts at 60 %. Try the loudspeakers before the guests arrive.
 4. To go straight into the campus add `?nointro` to the address.
-5. A route of five minutes: introduction; main gate; **Tour** (17 stops) or **Search** for a building and *Drive there*; get out with **E** at Founder's Square; walk to the library; the Students' Union plaza.
+5. A route of five minutes: introduction; main gate; **Tour** (17 stops) or **Search** for a building and *Drive there*; get out with **X** at Founder's Square; walk to the library; the Students' Union plaza.
 6. If the picture stutters: Settings, graphics, **Light**.
 7. Close programs that use the graphics processor, and turn off the screen saver.
 
@@ -50,4 +50,4 @@ To go back: revert the merge commit (`git revert -m 1 <commit>`). `main` was `66
 
 ## Running the tests
 
-See `tools/tests/README.md`. New in this phase: `people.js` (people against vehicles), `kerbs.js` (wheels against kerbs), `gathering.js` (groups near doors), `steady.js` (nobody jumps).
+See `tools/tests/README.md`. New in this phase: `people.js` (people against vehicles), `kerbs.js` (vehicles against kerbs), `gathering.js` (groups near doors), `steady.js` (nobody jumps), `tourskip.js` (the car turns round on the road).
