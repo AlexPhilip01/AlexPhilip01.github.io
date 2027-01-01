@@ -1,31 +1,41 @@
-// Shortest routes over the road graph extracted from the campus map (car parks are part of the network).
+// Shortest routes over the mapped road graph (car parks are part of the network).
 import { distToSegment, clamp } from './util.js';
 
 export class Router {
-  constructor(roads) {
-    this.nodes = roads.nodes; this.edges = roads.edges;
+  // access: roads marked 'restricted' are never used for automatic routes
+  // rules.permit: gates that automatic routes use only when the destination lies behind them
+  constructor(roads, access = [], rules = {}) {
+    const shut = access.filter(a => (a.status === 'restricted' || a.status === 'closed') && a.pts.length > 1);
+    const inside = (x, z) => shut.some(a => { for (let i = 0; i < a.pts.length - 1; i++) if (distToSegment(x, z, a.pts[i][0], a.pts[i][1], a.pts[i + 1][0], a.pts[i + 1][1]) < a.w / 2) return true; return false; });
+    this.rounds = roads.rounds || []; // mini-roundabouts: nobody parks on them
+    this.nodes = roads.nodes; this.edges = roads.edges.filter(e => { const p = e[4]; let n = 0, k = 0; for (let i = 0; i < p.length - 1; i++) for (let t = 0; t < 1; t += 0.25) { n++; if (inside(p[i][0] + (p[i + 1][0] - p[i][0]) * t, p[i][1] + (p[i + 1][1] - p[i][1]) * t)) k++; } return k < n * 0.6; });
+    // direction of travel allowed on each road: 1 along its points (roads mapped as one way are stored in their direction of travel), 0 both ways
+    this.dir = this.edges.map(e => e[5] ? 1 : 0);
+    this.extra = this.edges.map(e => (rules.permit || []).some(g => e[4].some((q, i) => i && distToSegment(g.x, g.z, ...e[4][i - 1], ...q) < 5)) ? 400 : 0);
     this.adj = this.nodes.map(() => []);
     this.edges.forEach((e, i) => { this.adj[e[0]].push(i); this.adj[e[1]].push(i); });
+    // connected parts of the network (the Sports Centre road is reached from outside the campus only)
+    this.part = this.nodes.map(() => -1);
+    this.nodes.forEach((_, n) => { if (this.part[n] >= 0) return; const st = [n]; this.part[n] = n; while (st.length) { const u = st.pop(); for (const i of this.adj[u]) for (const v of [this.edges[i][0], this.edges[i][1]]) if (this.part[v] < 0) { this.part[v] = n; st.push(v); } } });
   }
   // closest point on any road edge: { edge, seg, t, x, z, d }
   nearest(x, z) {
-    let best = null;
-    this.edges.forEach((e, i) => {
-      const p = e[4];
-      for (let k = 0; k < p.length - 1; k++) {
-        const d = distToSegment(x, z, p[k][0], p[k][1], p[k + 1][0], p[k + 1][1]);
-        if (!best || d < best.d) {
-          const dx = p[k + 1][0] - p[k][0], dz = p[k + 1][1] - p[k][1], L2 = dx * dx + dz * dz || 1, t = clamp(((x - p[k][0]) * dx + (z - p[k][1]) * dz) / L2, 0, 1);
-          best = { edge: i, seg: k, t, x: p[k][0] + dx * t, z: p[k][1] + dz * t, d };
-        }
-      }
-    });
-    return best;
+    if (!this.flat) { const f = []; this.edges.forEach((e, i) => { const p = e[4]; for (let k = 0; k < p.length - 1; k++) f.push(p[k][0], p[k][1], p[k + 1][0], p[k + 1][1], i, k); }); this.flat = Float64Array.from(f); }
+    const f = this.flat; let D = Infinity, b = -1; // stretches whose surrounding box is already further away than the best one are passed over
+    for (let j = 0; j < f.length; j += 6) {
+      const ax = f[j], az = f[j + 1], bx = f[j + 2], bz = f[j + 3];
+      if ((ax < bx ? ax : bx) - x > D || x - (ax > bx ? ax : bx) > D || (az < bz ? az : bz) - z > D || z - (az > bz ? az : bz) > D) continue;
+      const d = distToSegment(x, z, ax, az, bx, bz); if (d < D) { D = d; b = j; }
+    }
+    if (b < 0) return null;
+    const dx = f[b + 2] - f[b], dz = f[b + 3] - f[b + 1], L2 = dx * dx + dz * dz || 1, t = clamp(((x - f[b]) * dx + (z - f[b + 1]) * dz) / L2, 0, 1);
+    return { edge: f[b + 4], seg: f[b + 5], t, x: f[b] + dx * t, z: f[b + 1] + dz * t, d: D };
   }
   // nearest road point that has `clear` metres of space round it (no hard obstacles), for stopping and parking
-  nearestClear(x, z, grid, clear = 4) {
-    const cand = [];
-    this.edges.forEach(e => { for (const p of e[4]) cand.push([Math.hypot(p[0] - x, p[1] - z), p[0], p[1]]); });
+  // from: only consider roads that can be reached from there
+  nearestClear(x, z, grid, clear = 4, from = null) {
+    const cand = [], at = from && this.nearest(from[0], from[1]), part = at ? this.part[this.edges[at.edge][0]] : null;
+    this.edges.forEach(e => { if (part !== null && this.part[e[0]] !== part) return; for (const p of e[4]) if (!this.rounds.some(r => Math.hypot(p[0] - r.x, p[1] - r.z) < r.r)) cand.push([Math.hypot(p[0] - x, p[1] - z), p[0], p[1]]); });
     cand.sort((a, b) => a[0] - b[0]);
     const hardNear = (px, pz) => { for (let a = 0; a < 12; a++) for (const r of [clear * 0.5, clear]) { const qx = px + Math.cos(a * Math.PI / 6) * r, qz = pz + Math.sin(a * Math.PI / 6) * r; const k = grid.idx(qx, qz); if (k < 0 || grid.solid[k] === 1) return true; } return false; };
     for (let i = 0; i < Math.min(cand.length, 400); i++) if (!hardNear(cand[i][1], cand[i][2])) return [cand[i][1], cand[i][2]];
@@ -43,8 +53,9 @@ export class Router {
   route(ax, az, bx, bz, heading = null) {
     const A = this.nearest(ax, az), B = this.nearest(bx, bz);
     if (!A || !B) return null;
-    if (A.edge === B.edge) { // same edge: walk along it
-      const p = this.edges[A.edge][4], fwd = A.seg < B.seg || (A.seg === B.seg && A.t <= B.t), out = [[A.x, A.z]];
+    const same = A.edge === B.edge, ahead = A.seg < B.seg || (A.seg === B.seg && A.t <= B.t);
+    if (same && (this.dir[A.edge] === 0 || (this.dir[A.edge] > 0) === ahead)) { // same edge: walk along it
+      const p = this.edges[A.edge][4], fwd = ahead, out = [[A.x, A.z]];
       if (fwd) for (let k = A.seg + 1; k <= B.seg; k++) out.push(p[k]); else for (let k = A.seg; k > B.seg; k--) out.push(p[k]);
       out.push([B.x, B.z]); return { pts: out, start: A, end: B };
     }
@@ -59,18 +70,19 @@ export class Router {
       // turning round on a narrow campus road is slow: prefer to drive on, unless the road ahead is a dead end
       if (fwd >= 0) { if (deg(ea[1]) > 1) penA = 60; } else { if (deg(ea[0]) > 1) penB = 60; }
     }
-    dist[ea[1]] = Math.min(dist[ea[1]], len(toB) + penB); dist[ea[0]] = Math.min(dist[ea[0]], len(toA) + penA);
-    const open = new Set([ea[0], ea[1]]);
+    const dA = this.dir[A.edge], dB = this.dir[B.edge];
+    if (dA >= 0) dist[ea[1]] = Math.min(dist[ea[1]], len(toB) + penB); if (dA <= 0) dist[ea[0]] = Math.min(dist[ea[0]], len(toA) + penA);
+    const open = new Set([ea[0], ea[1]].filter(n => isFinite(dist[n])));
     while (open.size) {
       let u = -1, du = Infinity; for (const n of open) if (dist[n] < du) { du = dist[n]; u = n; }
       open.delete(u);
       for (const ei of this.adj[u]) {
-        const e = this.edges[ei], v = e[0] === u ? e[1] : e[0], nd = du + e[2];
+        const e = this.edges[ei]; if (this.dir[ei] && (this.dir[ei] > 0 ? e[0] : e[1]) !== u) continue; const v = e[0] === u ? e[1] : e[0], nd = du + e[2] + this.extra[ei];
         if (nd < dist[v]) { dist[v] = nd; prev[v] = u; prevE[v] = ei; open.add(v); }
       }
     }
     const endA = this.partial(B, 0), endB = this.partial(B, 1); // from B to edge start / end
-    const c0 = dist[eb[0]] + len(endA), c1 = dist[eb[1]] + len(endB);
+    const c0 = dB >= 0 ? dist[eb[0]] + len(endA) : Infinity, c1 = dB <= 0 ? dist[eb[1]] + len(endB) : Infinity;
     if (!isFinite(c0) && !isFinite(c1)) return null;
     const goal = c0 <= c1 ? eb[0] : eb[1], tail = (c0 <= c1 ? endA : endB).slice().reverse();
     // walk back from the goal node
@@ -145,7 +157,7 @@ export class Follower {
     this.i = best;
     if (this.recover > 0) { // a short sequence of escape moves: straight ahead, then reverse on opposite lock, then straight back
       this.recover -= dt; const st = this.recStage % 3;
-      if (st === 0) return { steer: 0, throttle: car.v < 1.5 ? 0.8 : 0, brake: car.v < -0.3 ? 1 : 0 };
+      if (st === 0) return { steer: 0, throttle: car.v < 1.5 ? 0.8 : 0, brake: 0 };
       if (st === 1) return { steer: this.recSteer, throttle: 0, brake: car.v > 0.3 ? 1 : 0.8 };
       return { steer: 0, throttle: 0, brake: car.v > 0.3 ? 1 : 0.8 };
     }
@@ -159,10 +171,12 @@ export class Follower {
       const T = this.turn; T.t += dt; T.still = Math.abs(car.v) < 0.3 ? T.still + dt : 0;
       if (Math.abs(dh) < 0.6) this.turn = null;
       else {
+        // the car turns on the road, not on the lawn beside it: change direction when the end that leads has left the carriageway, and go backwards gently
+        const L = (car.len || 4.9) / 2, off = f => car.surface && car.surface(car.x + Math.sin(car.h) * f, car.z + Math.cos(car.h) * f) !== 3; if (T.t > 0.5 && Math.abs(car.v) > 0.3 && Math.sign(car.v) === T.phase && off(T.phase * (L + 0.3)) && !off(-T.phase * L * 0.5)) { T.phase = -T.phase; T.t = 0; T.still = 0; }
         // each phase runs long enough for the wheels to swing lock to lock; switch early only if properly blocked
         if ((T.phase === 1 && (T.t > 3.4 || (T.t > 1.2 && T.still > 0.9))) || (T.phase === -1 && (T.t > 2.8 || (T.t > 1.2 && T.still > 0.9)))) { T.phase = -T.phase; T.t = 0; T.still = 0; }
-        if (T.phase === 1) return { steer: T.dir, throttle: car.v < 2.4 ? 1 : 0, brake: car.v < -0.3 ? 1 : 0 };
-        return { steer: -T.dir, throttle: 0, brake: car.v > 0.3 ? 1 : 1 };
+        if (T.phase === 1) return { steer: car.v < -0.3 ? 0 : T.dir, throttle: car.v < 2.4 ? 1 : 0, brake: 0 }; // the brake pedal means backwards once the car rolls backwards, so the throttle stops it
+        return { steer: -T.dir, throttle: 0, brake: car.v > -2 ? 1 : 0 };
       }
     }
     const rem = this.remaining();

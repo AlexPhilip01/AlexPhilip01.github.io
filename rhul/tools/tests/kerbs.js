@@ -1,0 +1,6 @@
+// Do the wheels of the traffic stay on the carriageway? Every track that is driven by itself, every half metre: the four corners of the body against the surface under them (3 is road).
+(()=>{const R=__rhul,Tf=R.traffic,F=R.fleet;while(Tf.prepare());const ROAD=(x,z)=>R.lc.at(x,z)===3,out={},spots=[];let tot=0,bad=0,worst=0;
+const run=(name,P,len,wid,fa)=>{let n=0,b=0,w=0;for(let s=1;s<P.L-1;s+=.5){const[x,z,h]=P.at(s),S=Math.sin(h),C=Math.cos(h),X=x-S*fa,Z=z-C*fa;if(!ROAD(x,z))continue;n++;let o=0;for(const f of[-.36,0,.36])for(const q of[-1,1])for(let d=.1;d<1.5;d+=.1){const a=q*(wid/2-d+.1);if(ROAD(X+S*f*len+C*a,Z+C*f*len-S*a)){o=Math.max(o,d-.1);break}}if(o>.15){b++;if(o>w)w=o;if(o>.3)spots.push([name,Math.round(X),Math.round(Z),+o.toFixed(1)])}}out[name]=[Math.round(n/2),Math.round(b/2),+w.toFixed(1)];tot+=n/2;bad+=b/2;worst=Math.max(worst,w)};
+run('shuttle',F.path,8.8,2.44,1.75);for(const c of F.cars)run(c.name,c.path,c.len,c.wid,c.fa);for(const[k,p]of Object.entries(Tf.paths))if(p&&p.path)run(k,p.path,4.4,1.82,1.36);
+const seen={};for(const[n,x,z,o]of spots){const k=Math.round(x/12)+','+Math.round(z/12);if(!seen[k]||seen[k][3]<o)seen[k]=[n,x,z,o]}
+return JSON.stringify({metres:Math.round(tot),over:Math.round(bad),worst:+worst.toFixed(1),paths:out,places:Object.values(seen).sort((a,b)=>b[3]-a[3]).slice(0,40)})})()

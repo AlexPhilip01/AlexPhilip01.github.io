@@ -1,5 +1,5 @@
 // Mini-map and full campus map, drawn from the same data as the 3D scene (no separately placed markers).
-import { clamp, pointInPoly, ringCentroid } from './util.js';
+import { clamp, pointInPoly, ringArea } from './util.js';
 
 const COL = { 0: [235, 233, 226], 1: [214, 230, 192], 2: [170, 201, 150], 3: [128, 133, 143], 5: [226, 220, 207], 7: [221, 204, 166] };
 const CAT = { historic: '#b5523b', academic: '#4f6f94', residential: '#8f8478', social: '#d9762f', feature: '#b5523b', unknown: '#9a9ea6', sport: '#4f8f5a' };
@@ -20,7 +20,7 @@ export class CampusMap {
   }
   baseLayer() {
     const { w, h, cls } = this.lc, c = document.createElement('canvas'); c.width = w; c.height = h;
-    const ctx = c.getContext('2d'), img = ctx.createImageData(w, h), d = img.data;
+    const ctx = c.getContext('2d', { willReadFrequently: true }), img = ctx.createImageData(w, h), d = img.data;
     for (let i = 0; i < w * h; i++) { const col = COL[cls[i]] || COL[1]; d[i * 4] = col[0]; d[i * 4 + 1] = col[1]; d[i * 4 + 2] = col[2]; d[i * 4 + 3] = 255; }
     ctx.putImageData(img, 0, 0); return c;
   }
@@ -72,11 +72,34 @@ export class CampusMap {
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.strokeStyle = 'rgba(150,118,66,0.85)'; ctx.lineWidth = Math.max(0.9, 1.4 / kk * (big ? 1.2 : 1)); ctx.setLineDash([3 / kk, 3 / kk]); ctx.stroke(this.footPath); ctx.setLineDash([]);
     ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1 / kk; ctx.stroke(this.roadPath);
+    // roads with restricted access
+    ctx.strokeStyle = '#d98a2b'; ctx.lineWidth = 3 / kk; ctx.setLineDash([6 / kk, 5 / kk]);
+    for (const a of this.data.access || []) if ((a.status === 'restricted' || a.status === 'closed') && a.pts.length > 1) { ctx.beginPath(); a.pts.forEach(([x, z], i) => i ? ctx.lineTo(x, z) : ctx.moveTo(x, z)); ctx.stroke(); }
+    ctx.setLineDash([]);
+    // ponds
+    ctx.fillStyle = '#8fc3de'; for (const p of this.data.ponds || []) { ctx.beginPath(); p.o.forEach(([x, z], i) => i ? ctx.lineTo(x, z) : ctx.moveTo(x, z)); ctx.closePath(); ctx.fill(); }
     // buildings
     for (const it of this.items) {
       ctx.fillStyle = CAT[it.category] || CAT.unknown; ctx.fill(it.path, 'evenodd');
       ctx.strokeStyle = 'rgba(20,24,28,0.55)'; ctx.lineWidth = 0.8 / kk; ctx.stroke(it.path);
     }
+    // Car Park 9 lies partly under Gowar, so it is outlined on top of the building; grass football pitches
+    const poly = (o, close = true) => { ctx.beginPath(); o.forEach(([x, z], i) => i ? ctx.lineTo(x, z) : ctx.moveTo(x, z)); if (close) ctx.closePath(); };
+    const c9 = this.env && this.env.car_park9;
+    if (c9) for (const o of c9.strips.concat(c9.open)) { poly(o); ctx.fillStyle = '#80858f'; ctx.fill(); ctx.strokeStyle = '#f4f4f1'; ctx.lineWidth = 1.2 / kk; ctx.stroke(); }
+    for (const f of (this.env && this.env.football) || []) {
+      const v = [-f.u[1], f.u[0]], at = (a, b) => [f.c[0] + f.u[0] * a + v[0] * b, f.c[1] + f.u[1] * a + v[1] * b], L = f.L / 2, H = f.W / 2; ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 1.2 / kk;
+      poly([at(-L, -H), at(L, -H), at(L, H), at(-L, H)]); ctx.stroke(); poly([at(0, -H), at(0, H)], false); ctx.stroke(); ctx.beginPath(); ctx.arc(f.c[0], f.c[1], 9.15, 0, 7); ctx.stroke();
+      for (const s of [-1, 1]) { poly([at(s * L, -20.16), at(s * (L - 16.5), -20.16), at(s * (L - 16.5), 20.16), at(s * L, 20.16)], false); ctx.stroke(); }
+    }
+    const af = this.env && this.env.american_football;
+    if (af) { const y = 0.9144, v = [-af.u[1], af.u[0]], at = (a, b) => [af.c[0] + af.u[0] * a + v[0] * b, af.c[1] + af.u[1] * a + v[1] * b], L = 60 * y, H = 80 / 3 * y; ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 1.2 / kk; poly([at(-L, -H), at(L, -H), at(L, H), at(-L, H)]); ctx.stroke(); ctx.lineWidth = 0.7 / kk; for (let i = -50; i <= 50; i += 10) { poly([at(i * y, -H), at(i * y, H)], false); ctx.stroke(); } }
+    // route 8, the way under the road, the bus stops, the entrances and the direction boards
+    const V = this.env || {}, sign = (x, z, r, fill, t, ink = '#fff') => { const q = r / kk; ctx.fillStyle = fill; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2 / kk; ctx.beginPath(); ctx.rect(x - q, z - q, q * 2, q * 2); ctx.fill(); ctx.stroke(); if (t) { ctx.save(); ctx.translate(x, z); ctx.scale(1 / kk, 1 / kk); ctx.fillStyle = ink; ctx.font = `800 ${r * 1.5}px Manrope, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, 0, r * 0.1); ctx.restore(); } };
+    if (big) for (const p of this.bus8 || []) { ctx.beginPath(); p.forEach((q, i) => { if (i % 8 === 0 || i === p.length - 1) i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.strokeStyle = 'rgba(123,63,176,0.75)'; ctx.lineWidth = 2.2 / kk; ctx.stroke(); }
+    if (V.underpass) { const u = V.underpass, [x0, x1] = u.deck, z = 79.6; ctx.strokeStyle = '#5a4426'; ctx.lineWidth = 1.6 / kk; for (const x of [x0, x1]) { const o = x === x0 ? -1 : 1; ctx.beginPath(); ctx.moveTo(x + o * 1.6, z - 3.2); ctx.lineTo(x, z - 1.8); ctx.lineTo(x, z + 1.8); ctx.lineTo(x + o * 1.6, z + 3.2); ctx.stroke(); } }
+    if (big && k > 2.4) { for (const d of this.doors || []) if (d.F) { const [x, , z] = d.F.at(0, 0.35); ctx.fillStyle = '#ff7a1a'; ctx.strokeStyle = '#3a1a05'; ctx.lineWidth = 0.8 / kk; ctx.beginPath(); ctx.arc(x, z, 2.8 * S / kk, 0, 7); ctx.fill(); ctx.stroke(); } const F = V.furniture || {}; for (const q of (F.guideposts || []).concat(F.maps || [])) sign(q[0], q[1], 5 * S, '#2b3136', 'i', '#ff9a4a'); }
+    if (big && k > 0.8) for (const b of (V.furniture || {}).bus || []) sign(b[0], b[1], 6 * S, /Royal|Chestnut/.test(b[3]) ? '#7b3fb0' : '#1f5fd0', 'B');
     const sel = this.selected;
     if (sel && sel.path) { ctx.strokeStyle = '#ff7a1a'; ctx.lineWidth = 3.2 / kk; ctx.stroke(sel.path); ctx.fillStyle = 'rgba(255,122,26,0.25)'; ctx.fill(sel.path, 'evenodd'); }
     if (big && this.hover && this.hover !== sel) { ctx.strokeStyle = '#fff1df'; ctx.lineWidth = 2 / kk; ctx.stroke(this.hover.path); }
@@ -85,7 +108,7 @@ export class CampusMap {
     if (route && route.length > 1) { ctx.strokeStyle = '#ff7a1a'; ctx.lineWidth = 3.5 / kk; ctx.setLineDash([7 / kk, 5 / kk]); ctx.beginPath(); ctx.moveTo(route[0][0], route[0][1]); for (const p of route) ctx.lineTo(p[0], p[1]); ctx.stroke(); ctx.setLineDash([]); }
     // traffic
     const tr = this.getTraffic ? this.getTraffic() : [];
-    ctx.fillStyle = '#e0303f'; for (const p of tr) { ctx.beginPath(); ctx.arc(p.x, p.z, 2.6 / kk * (big ? 1.4 : 1.6), 0, 7); ctx.fill(); }
+    for (const p of tr) { ctx.fillStyle = p.c || '#e0303f'; ctx.beginPath(); ctx.arc(p.x, p.z, 2.6 / kk * (big ? 1.4 : 1.6) * (p.r || 1), 0, 7); ctx.fill(); if (p.c) { ctx.strokeStyle = '#14243f'; ctx.lineWidth = 1.2 / kk; ctx.stroke(); } }
     ctx.restore();
     // labels in screen space
     if (labels) {
@@ -93,7 +116,7 @@ export class CampusMap {
       const fs = Math.round((big ? 12.5 : 10) * S);
       const placed = [];
       const toS = (x, z) => [W / 2 + (x - cx) * kk, H / 2 + (z - cz) * kk];
-      for (const it of this.items.concat(this.points || [])) {
+      for (const it of this.labelOrder || (this.labelOrder = this.items.concat(this.points || []).map(it => [it, it === this.items[0] ? -2 : it.entry && !it.area ? -1 : it.rings ? -Math.min(0.99, Math.abs(ringArea(it.rings[0])) / 1e5) : 0]).sort((p, q) => p[1] - q[1]).map(p => p[0]))) {
         if (!it.label || (it.minK && k < it.minK)) continue;
         const [sx, sy] = toS(it.lx, it.lz); if (sx < -60 || sy < -20 || sx > W + 60 || sy > H + 20) continue;
         ctx.font = `${it.area ? 'italic 600' : '700'} ${fs}px Manrope, system-ui, sans-serif`;
@@ -105,6 +128,12 @@ export class CampusMap {
       }
       ctx.restore();
     }
+  }
+  // where the car stands while the visitor is out of it, and where the visitor is going
+  drawMarks(ctx, S, k, cx, cz) {
+    const W = ctx.canvas.width, H = ctx.canvas.height, at = (x, z) => [W / 2 + (x - cx) * S * k, H / 2 + (z - cz) * S * k], c = this.getParked && this.getParked(), g = this.getGoal && this.getGoal();
+    if (c) { const [x, y] = at(c.x, c.z); ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI - c.h); ctx.fillStyle = '#0c0d10'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6 * S; ctx.beginPath(); ctx.rect(-3.6 * S, -7 * S, 7.2 * S, 14 * S); ctx.fill(); ctx.stroke(); ctx.restore(); }
+    if (g) { const R = Math.min(W, H) / 2 - 12 * S; let [x, y] = at(g[0], g[1]); if (this.mini === ctx.canvas) { const d = Math.hypot(x - W / 2, y - H / 2); if (d > R) { x = W / 2 + (x - W / 2) * R / d; y = H / 2 + (y - H / 2) * R / d; } } ctx.save(); ctx.fillStyle = '#ff7a1a'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2 * S; ctx.beginPath(); ctx.arc(x, y, 6.5 * S, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, 2.2 * S, 0, 7); ctx.fill(); ctx.restore(); }
   }
   drawPlayer(ctx, S, k, cx, cz, car) {
     const W = ctx.canvas.width, H = ctx.canvas.height, x = W / 2 + (car.x - cx) * S * k, y = H / 2 + (car.z - cz) * S * k, L = 9 * S;
@@ -133,7 +162,7 @@ export class CampusMap {
       c.clearRect(0, 0, size, size); c.save(); c.beginPath(); c.arc(R, R, R - 1, 0, 7); c.clip();
       c.fillStyle = '#ebe9e2'; c.fillRect(0, 0, size, size);
       this.layers(c, dpr, k, car.x, car.z, { big: false, labels: size > 150 });
-      this.drawPlayer(c, dpr, k, car.x, car.z, car);
+      this.drawMarks(c, dpr, k, car.x, car.z); this.drawPlayer(c, dpr, k, car.x, car.z, car);
       c.restore();
       c.strokeStyle = '#eb641e'; c.lineWidth = 3 * dpr; c.beginPath(); c.arc(R, R, R - 1.5 * dpr, 0, 7); c.stroke();
       c.fillStyle = '#eb641e'; c.font = `700 ${11 * dpr}px Manrope, sans-serif`; c.textAlign = 'center'; c.fillText('N', R, 13 * dpr);
@@ -142,10 +171,9 @@ export class CampusMap {
       const b = this.big, c = this.bctx, S = this.dpr || 1;
       c.fillStyle = '#ebe9e2'; c.fillRect(0, 0, b.width, b.height);
       this.layers(c, S, this.view.k, this.view.cx, this.view.cz, { big: true, labels: true });
-      this.drawPlayer(c, S, this.view.k, this.view.cx, this.view.cz, car);
+      this.drawMarks(c, S, this.view.k, this.view.cx, this.view.cz); this.drawPlayer(c, S, this.view.k, this.view.cx, this.view.cz, car);
       this.drawNorth(c, S, b.width - 26 * S, 26 * S);
       this.drawScale(c, S, this.view.k, 16 * S, b.height - 16 * S);
     }
   }
 }
-export function labelPoint(rings) { const c = ringCentroid(rings[0]); return c; }

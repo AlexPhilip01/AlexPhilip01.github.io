@@ -1,0 +1,58 @@
+{
+"routes": 180,
+"metres": 84925,
+"clear": 169,
+"faults": 5,
+"list": [
+[
+"solid",
+"Windsor Building, Main entrance, second doors",
+"p",
+[
+-80.5,
+-100.6
+],
+"windsor"
+],
+[
+"height",
+"Bourne Building, East entrance",
+"p",
+[
+124.7,
+-271.4
+],
+-0.57
+],
+[
+"height",
+"Munro Fox Lab, Main entrance",
+"p",
+[
+162.1,
+-215.6
+],
+0.61
+],
+[
+"height",
+"Williams Building, Main entrance",
+"j",
+[
+-81.6,
+-203.5
+],
+0.49
+],
+[
+"height",
+"Woodlands, Main entrance",
+"j",
+[
+-225.2,
+-187.5
+],
+0.76
+]
+]
+}

@@ -6,7 +6,17 @@ export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const smoothstep = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 export const wrapAngle = a => Math.atan2(Math.sin(a), Math.cos(a));
-export const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
+// one of the files in rhul/data: uses the download already started in rhul.html when there is one, and tries again if it fails
+export async function dataFile(base, name) {
+  const early = (window.rhulEarly || {})[name]; let err; if (early) delete window.rhulEarly[name];
+  for (let k = 0; k < 4; k++) {
+    try { const r = await (k === 0 && early ? early : fetch(base + 'data/' + name, k > 1 ? { cache: 'reload' } : undefined)); if (r.ok) return r; err = new Error(name + ' ' + r.status); if (r.status === 404) break; } catch (e) { err = new Error(name + ': ' + e.message); }
+    if (k) await new Promise(res => setTimeout(res, 400 * k));
+  }
+  throw err;
+}
+// the next frame, or a tenth of a second if the window is not being drawn just now (another tab in front, the display asleep): loading must not stop for that
+export const nextFrame = () => new Promise(r => { let done = false; const go = () => { if (!done) { done = true; r(); } }; requestAnimationFrame(go); setTimeout(go, 100); });
 
 export function mulberry32(a) {
   return function () {
@@ -29,7 +39,7 @@ export function ringCentroid(o) {
 export function pointInRing(x, z, o) {
   let inside = false;
   for (let i = 0, j = o.length - 1; i < o.length; j = i++) {
-    const [xi, zi] = o[i], [xj, zj] = o[j];
+    const p = o[i], q = o[j], xi = p[0], zi = p[1], xj = q[0], zj = q[1];
     if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) inside = !inside;
   }
   return inside;
@@ -185,18 +195,9 @@ export function instanced(geo, mat, list, { shadow = true, receive = true, color
 }
 
 // compute a correct bounding sphere for an InstancedMesh (r128 uses the base geometry's sphere, which breaks culling)
-export function fitInstancedBounds(im) {
-  const box = new T.Box3(), b = new T.Box3(), m = new T.Matrix4();
-  if (!im.geometry.boundingBox) im.geometry.computeBoundingBox();
-  for (let i = 0; i < im.count; i++) { im.getMatrixAt(i, m); b.copy(im.geometry.boundingBox).applyMatrix4(m); box.union(b); }
-  const sphere = new T.Sphere(); box.getBoundingSphere(sphere);
-  im.geometry = im.geometry.clone(); im.geometry.boundingSphere = sphere; im.geometry.boundingBox = box;
-  return im;
-}
 
 export function lathe(profile, segs = 16) { return new T.LatheGeometry(profile.map(([r, y]) => new T.Vector2(r, y)), segs); }
 
-export function disposeTree(o) { o.traverse(c => { if (c.geometry) c.geometry.dispose(); const m = c.material; if (m) (Array.isArray(m) ? m : [m]).forEach(x => x.dispose()); }); }
 
 // Merge every static, single-material mesh under `group` into one mesh per material (baked into the group's space).
 // Instanced meshes and anything `keep` returns true for are left alone. Cuts draw calls for detailed static props.
@@ -215,6 +216,6 @@ export function flatten(group, { keep = () => false } = {}) {
     buckets.get(key).list.push(g); remove.push(o);
   });
   for (const o of remove) o.parent.remove(o);
-  for (const b of buckets.values()) { const mesh = new T.Mesh(mergeGeometries(b.list), b.mat); mesh.castShadow = b.cast; mesh.receiveShadow = true; mesh.name = 'flat:' + (b.mat.name || ''); group.add(mesh); }
+  for (const b of buckets.values()) { const mesh = new T.Mesh(mergeGeometries(b.list, { color: b.list.some(g => g.attributes.color) }), b.mat); mesh.castShadow = b.cast; mesh.receiveShadow = true; mesh.name = 'flat:' + (b.mat.name || ''); group.add(mesh); }
   return group;
 }

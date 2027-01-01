@@ -1,0 +1,8 @@
+(()=>{const R=__rhul,T=R.tour,d=R.driver,ro=T.router,G=R.grid,dt=1/30,S=R.start,o={out:0,back:0,fail:[],stuck:[],wrong:[],km:0};
+const near=(x,z)=>{let b=[1e9,0,0];ro.edges.forEach((e,i)=>{if(!ro.dir[i])return;for(let k=1;k<e[4].length;k++){const[a,c]=[e[4][k-1],e[4][k]],dx=c[0]-a[0],dz=c[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1))),D=Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t);if(D<b[0])b=[D,Math.atan2(dx,dz),e[6]]}});return b};
+const go=(x,z,name)=>{let un=0;const pl=d.place.bind(d);if(!T.driveTo(x,z,name))return['no route'];d.place=(...a)=>{un++;(o.at=o.at||[]).push([name,Math.round(d.x),Math.round(d.z)]);pl(...a)};
+const P=T.route,w=[];let c=0;for(let i=4;i<P.length-4;i+=2){const h=Math.atan2(P[i+1][0]-P[i-1][0],P[i+1][1]-P[i-1][1]),n=near(...P[i]);if(n[0]<.4&&Math.cos(h-n[1])<-.7){c++;if(c>2){w.push(n[2]);break}}else c=0}
+let t=0,ins=0;while(T.autopilot&&t<700){d.update(dt,T.update(dt)||{});t+=dt;o.km+=Math.abs(d.v)*dt/1000;if(G.isSolid(d.x,d.z,true))ins++}delete d.place;const ok=!T.autopilot;T.stop();return[ok?'ok':'timeout',un,ins,w,[Math.round(d.x),Math.round(d.z)]]};
+const its=R.items.filter(i=>i.centre);for(const it of its.slice(window.__a||0,window.__b||999)){d.place(S.x,S.z,S.h);const a=go(it.centre[0],it.centre[1],it.key);if(a[0]==='ok')o.out++;else o.fail.push([it.key,'out',...a]);if(a[1]||a[2])o.stuck.push([it.key,'out',a[1],a[2],a[4]]);if(a[3]&&a[3].length)o.wrong.push([it.key,'out',a[3]]);
+const b=go(-404,49,'Bakeham Lane');if(b[0]==='ok')o.back++;else o.fail.push([it.key,'back',...b]);if(b[1]||b[2])o.stuck.push([it.key,'back',b[1],b[2],b[4]]);if(b[3]&&b[3].length)o.wrong.push([it.key,'back',b[3]])}
+o.n=its.length;o.km=Math.round(o.km);return JSON.stringify(o)})()

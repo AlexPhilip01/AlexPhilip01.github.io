@@ -1,0 +1,26 @@
+{
+  "source": "Environment Agency LiDAR Composite DTM 2022 1m; sampled to 4m grid",
+  "crs": "EPSG:27700",
+  "vertical_datum": "Ordnance Datum Newlyn (per supplied DTM metadata)",
+  "bounds_bng_m": {
+    "west": 499350,
+    "east": 500350,
+    "south": 170050,
+    "north": 170850
+  },
+  "origin_scene_m": {
+    "x": -550,
+    "z": -350
+  },
+  "spacing_m": 4,
+  "width": 250,
+  "height": 200,
+  "row_order": "north_to_south",
+  "column_order": "west_to_east",
+  "height_min_m": 16.05500030517578,
+  "height_max_m": 62.736000061035156,
+  "height_mean_m": 44.82807922363281,
+  "height_reference_m": 40,
+  "encoding": "little-endian float32 metres, absolute ODN elevation",
+  "binary_asset": "terrain_4m.f32 (prepared locally; not committed in this metadata-only step)"
+}

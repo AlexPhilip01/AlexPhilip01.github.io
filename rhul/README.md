@@ -1,4 +1,4 @@
-# RHUL Campus Drive: reconstruction notes
+# RHUL Digital Campus: reconstruction notes
 
 `rhul.html` is a drivable 3D model of Royal Holloway's Egham campus. This folder holds its code, data and the
 pipeline that builds the data. The page before this rebuild is kept unchanged as
@@ -23,11 +23,16 @@ GitHub Pages serves the same files. All paths are relative (`rhul/js/main.js` re
 URL). The only external dependency is three.js r128, loaded from cdnjs as before. The original page used the same
 version, so no new library was added. Fonts come from Google Fonts, also as before.
 
-Regenerating the data (only needed after editing the pipeline):
+Regenerating the data (only needed after editing the pipeline; run all of them, in this order):
 
 ```bash
-pip install numpy opencv-python-headless scikit-image shapely pyproj
+pip install numpy scipy opencv-python-headless scikit-image shapely pyproj
 python3 rhul/tools/build_data.py      # writes rhul/data/campus.json and rhul/data/landcover.png
+python3 rhul/tools/build_terrain.py   # writes rhul/data/terrain.json, terrain_near.bin and terrain_far.bin
+python3 rhul/tools/build_environment.py   # writes rhul/data/environment.json (planting, furniture, walls, neighbours)
+python3 rhul/tools/entrances.py       # writes rhul/data/entrances.json
+python3 rhul/tools/walkways.py        # adds the path links; writes the walkway audit
+python3 rhul/tools/direction_boards.py    # works out the finger posts
 ```
 
 The pipeline is deterministic: running it again produces a byte-identical `campus.json`.
@@ -46,24 +51,27 @@ The pipeline is deterministic: running it again produces a byte-identical `campu
 | T, P, N | Start or stop the guided tour, pause, skip to the next stop. Any driving key takes over. |
 | F | Roads only / free roam (footpaths and lawns at walking pace) |
 | R | Move the car back to the nearest road |
+| U | Sound on or off |
 | H or ? | Help |
 | Esc | Close the map, panel or help |
 
-On touch screens the page shows on-screen pedals and steering. The toolbar folds the less-used buttons into a ⋯ menu.
+On touch screens the page shows on-screen pedals and steering. The toolbar shows icons; the rest is in Settings.
 
 ## 3. Code layout
 
 | File | Purpose |
 |---|---|
-| `rhul.html` | Page shell, HUD, map panel, help dialog and loading screen. Keeps the original page's metadata, colours and fonts. |
+| `rhul.html` | Page shell, HUD, map panel, help dialog and loading screen. Style and markup were redesigned in Phase 5E. |
 | `js/main.js` | Start-up, renderer, sky and lighting, scene assembly, collision fill, HUD wiring, picking, keyboard and touch input, frame loop. Exposes `window.__rhul` for automated tests. |
+| `js/terrain.js` | Ground heights: loading, sampling, the terrain mesh, and helpers that seat objects on it. |
 | `js/founders.js` | Parametric Founder's Building (section 6). |
 | `js/buildings.js` | All other buildings, extruded from surveyed footprints and dressed by architectural archetype. |
+| `js/facades.js` | Façades from Phases 3B and 3C, pitched and mansard roofs, buildings made of surveyed parts, chimneys and dormers. |
 | `js/materials.js` | Procedurally painted PBR textures (brick, stone, roof tiles, lead, asphalt, paving, grass and others). Colour, normal and roughness maps. |
 | `js/ground.js` | Land-cover raster, splat-shaded ground, kerbs, road markings. |
 | `js/landscape.js` | Trees (five species, level of detail), lamps, bollards, barriers, benches, boundary walls, entrance gates, lodges, footbridge, tennis courts. |
 | `js/collision.js` | 0.5 m occupancy grid: hard and soft obstacles, building heights and owners. Used for collisions, camera avoidance and picking. |
-| `js/vehicle.js` | Car model and kinematic driving model. |
+| `js/vehicle.js` | The visitor's car and the kinematic driving model. |
 | `js/cameras.js` | Chase, driver, drone, orbit and cinematic cameras with smooth blending and building avoidance. |
 | `js/router.js` | Road-graph routing (Dijkstra) with path smoothing and a path follower (speed profile, multi-point turns, recovery). |
 | `js/tour.js` | Guided tour and *Drive there*. |
@@ -71,12 +79,37 @@ On touch screens the page shows on-screen pedals and steering. The toolbar folds
 | `js/info.js` | Information-panel text with confidence levels and source links. |
 | `js/traffic.js` | A30 buses and cars, and pedestrians on the footpath network. |
 | `tools/build_data.py` | Data pipeline (section 5). |
-| `tools/source/` | The original project's traced map data, extracted unchanged from the original page. |
+| `tools/building_parts.py` | Surveyed outlines, building parts, and the evidence class of each façade. |
+| `tools/build_terrain.py` | Terrain pipeline ([`PHASE3_TERRAIN_DATA.md`](PHASE3_TERRAIN_DATA.md)). |
+| `tools/build_environment.py`, `js/environment.js`, `js/trees.js`, `js/sky.js` | Phase 4 grounds, surroundings, trees and light ([`PHASE4_REPORT.md`](PHASE4_REPORT.md)). |
+| `js/render.js`, `js/detail.js`, `tools/source/osm2026b.json` | Phase 4B rendering pipeline, ground cover, and mapped walls, paths, crossings and access ([`PHASE4B_REPORT.md`](PHASE4B_REPORT.md)). |
+| `tools/source/osm2026c.json`, `js/devicetest.js` | Phase 4C one-way system, gates, signs and signals, and the self-test for real devices: add `?test` to the address ([`PHASE4C_REPORT.md`](PHASE4C_REPORT.md), [`PHASE4C_EVIDENCE.md`](PHASE4C_EVIDENCE.md)). |
+| `tools/road_network.py`, `tools/source/osm2026d.txt.gz`, `tools/audit_connectivity.py`, `tools/tests/` | Phase 4D road, path, wall and gate network from mapped lines, the spatial audit and the route tests ([`PHASE4D_REPORT.md`](PHASE4D_REPORT.md), [`PHASE4D_EVIDENCE.md`](PHASE4D_EVIDENCE.md), [`PHASE4D_DEFECTS.md`](PHASE4D_DEFECTS.md), [`PHASE4D_NETWORK.md`](PHASE4D_NETWORK.md)). |
+| `js/junction.js`, `js/drive.js`, `js/traffic.js`, `js/figures.js`, `tools/junction.py` | Phase 4E crossroads: traced layout, signals, shared driving rules, traffic and people. |
+| `js/entrances.js`, `js/trim.js`, `tools/entrances.py`, `tools/fit_walls.js`, `tools/write_5a_registers.py` | Phase 5A: doors, name signs and raised façade parts ([`PHASE5A_REPORT.md`](PHASE5A_REPORT.md)). Run `fit_walls.js` in the page after changing walls or doors, then `entrances.py` again. |
+| `js/stairs.js`, `js/statue.js`, `tools/stairs.py`, `tools/write_stairs_register.py` | Phase 5A: every staircase ([`PHASE5A_STAIRCASE_AUDIT.md`](PHASE5A_STAIRCASE_AUDIT.md)) and Queen Victoria's statue ([`PHASE5A_FOUNDERS_STATUE.md`](PHASE5A_FOUNDERS_STATUE.md)). |
+| `js/underpass.js`, `js/bear.js`, `js/bus8.js`, `js/students.js`, `tools/build_bear.py`, `tools/walkways.py`, `tools/direction_boards.py`, `tools/write_5b.py` | Phase 5B: underpass, Colossus, route 8, students, walkway graph, direction boards ([`PHASE5B_REPORT.md`](PHASE5B_REPORT.md)) |
+| `js/square.js`, `js/library.js`, `js/wildlife.js`, `tools/founders_square.py`, `tools/pondside.py`, `tools/library_routes.json`, `tools/tests/library.js`, `tools/tests/wildlife.js` | Phase 5C: Founder's Square, library entrances and ramps, animals, dog walkers, pond edge ([`PHASE5C_REPORT.md`](PHASE5C_REPORT.md)) |
+| `js/trees.js`, `js/detail.js`, `js/render.js`, `js/materials.js`, `js/sky.js`, `tools/tests/perf.js` | Phase 5D: leaf-spray trees, ground relief, reflections, light and seven times of day ([`PHASE5D_REPORT.md`](PHASE5D_REPORT.md)) |
+| `js/play.js`, `walk.js`, `walkroute.js`, `guide.js`, `comings.js`, `react.js`, `ride.js`, `landmarks.js`, `footbridge.js`, `audio.js`, `facts.js`, `data/walk.json` | Phase 5E: the visitor on foot, being shown the way, people at doors, car handling, landmarks, sound ([`PHASE5E_GAMEPLAY_REPORT.md`](PHASE5E_GAMEPLAY_REPORT.md)) |
+| `tools/tests/interface.py`, `accuracy.py`, `bench.js` | Phase 5G: the final audit ([`PHASE5G_FINAL_REPORT.md`](PHASE5G_FINAL_REPORT.md)) |
+| `js/gathering.js` | Phase 6B: groups of people near the Students' Union and other busy doors ([`PHASE6B_FINAL_REPORT.md`](PHASE6B_FINAL_REPORT.md)) |
+| `js/intro.js`, `intro.css`, `assets/intro/`, `tools/make_narration.py`, `tools/tests/intro.py` | Phase 6A: the loading screen and the narrated introduction ([`PHASE6A_REPORT.md`](PHASE6A_REPORT.md)) |
+| `js/garage.js`, `parking.js`, `sport.js`, `roadsigns.js` | Phase 5F: six vehicles to choose from, parking, watching the games ([`PHASE5F_GAMEPLAY_REPORT.md`](PHASE5F_GAMEPLAY_REPORT.md)); the faces and places of the road signs, and the defects corrected ([`PHASE5F_REPORT.md`](PHASE5F_REPORT.md)) |
+| `js/carbody.js`, `cars.js`, `professor.js`, `panel.js`, `assets/` | Phase 5E, visual and audio upgrade: car bodies and their assembly, Professor Chris Mitchell as a simulated character, the settings controls, the supplied crest and the contour lines of the opening screen. Report: `PHASE5E_REPORT.md`. |
+| `js/crowd.js`, `js/vehicles.js`, `js/bus8.js`, `js/wildlife.js` | Phase 5D: bodies of people, vehicles and animals ([`PHASE5D_ASSETS.md`](PHASE5D_ASSETS.md)) |
+| `js/tennis.js`, `js/gridiron.js`, `js/onlookers.js`, `js/athletes.js`, `tools/sports.py` | Phase 4E sports: the four tennis courts, American football on Eastfield, and people watching ([`PHASE4E_SPORTS.md`](PHASE4E_SPORTS.md)). |
+| `js/fleet.js`, `js/passengers.js`, `js/vehicles.js`, `assets/` | Phase 4E shuttle bus, passengers, security cars and the visitor's saloon ([`PHASE4E_REPORT.md`](PHASE4E_REPORT.md), [`PHASE4E_EVIDENCE.md`](PHASE4E_EVIDENCE.md)). |
+| `tools/car_park9.py`, `tools/building_names.py`, `tools/write_name_register.py`, `js/football.js` | Phase 4D Car Park 9 behind Gowar, the name of every building ([`BUILDING_NAME_REGISTER.md`](BUILDING_NAME_REGISTER.md)), and the football pitches with their match. |
+| `tools/source/` | The original project's traced map data, the 2026 map tracing, survey control points and the laser-survey crops. |
 
 ## 4. Coordinate system and geographic anchoring
 
 Scene units are metres. `x = Easting − 499900` and `z = 170500 − Northing` on the Ordnance Survey National Grid
-(OSGB36, EPSG:27700), with y up, so grid north is −z. The scene origin is at WGS84 51.424715, −0.564547.
+(OSGB36, EPSG:27700), so grid north is −z. `y` is metres above Ordnance Datum Newlyn, with no offset. The scene origin is at WGS84 51.424715, −0.564547.
+
+**Phase 3 adds a second step.** After the fit below, positions are corrected against 131 points matched on OpenStreetMap and the laser survey,
+because the campus map is a drawing. Typical error is now 1.4 m (it was about 35 m). See [`PHASE3_REPORT.md`](PHASE3_REPORT.md).
 
 The original project's layout was traced from the campus map in an arbitrary pixel frame. The pipeline fits a
 least-squares similarity transform (scale, rotation and translation) from that frame to the National Grid. The
@@ -101,27 +134,29 @@ been resolved.
 
 ## 5. Data pipeline (`tools/build_data.py`)
 
-Input is the original project's traced data (`tools/source/`). Each correction below is applied in code, and each
-one is reported in the pipeline's output.
+Input is the original project's trace of the campus map, plus `tools/source/map2026.json`: buildings, ponds, car parks and
+road links read off the university's June 2026 open-day campus map.
 
-* **Map symbols removed.** Ten small "buildings" in the trace were map symbols (markers, icons) and not structures.
-  The original page turned them into invisible collision discs on the roads. They are now removed. Their positions
-  are listed in `campus.json → removed_map_symbols`.
-* **Footprints regularised.** Each outline is simplified (Douglas–Peucker) and its edges snapped to the building's
-  dominant angle, so walls are straight and corners square: 56 snapped, 10 simplified only, and Founder's replaced
-  by the parametric model.
-* **Founder's Building** is reclassified out of the generic building list. Its footprint becomes the parametric
-  model's footprint, and traced roads that ran under the model's larger, rescaled outline are removed.
-* **Founder's Square is pedestrianised.** The trace marked it as road. 2,098 raster cells are changed to paving
-  (roughly 45 m × 52 m north-east of Founder's), and the road graph no longer crosses it.
-* **Footprints trimmed back from roads.** Wherever a traced footprint overlapped a traced carriageway, the footprint
-  is cut back 0.4 m clear of the road, losing at most 15% of its area. Most buildings lose under 3%. The largest
-  trims are B35 (8.9%), B31 (8.7%), B53 (8.7%) and B38 (5.3%). These four are where the trace is least reliable.
-* **One small structure moved.** B34 (under 60 m²) sat on a carriageway. It was moved 5.5 m to the roadside.
-* **Graphs and edges.** The road and footpath rasters are skeletonised into graphs: 278 road nodes and 297 edges,
-  plus 535 footpath nodes and 269 edges. Kerb lines are traced from the road mask, totalling 19.2 km of edges.
-* **Land cover** is written as a palette PNG with these classes: lawn, woodland, road and car park, paving, and
-  footpath.
+**Correction to earlier versions of this file.** They said road widths came from the trace. That was wrong: the data had
+been taken after the original project tripled its road widths and turned footpaths into lanes for easier driving, which left
+about 2.2 times the traced road area. The pipeline now starts from the first trace (commit
+`f45b8b8`, `landcover_original.png`).
+
+* **Roads.** Original widths restored. Gaps in the trace are closed only where the 2026 map shows a through road
+  (the `roads` list in `map2026.json`, each with its source; their widths are estimates). The boundary wall on Egham Hill is closed
+  to cars except at the gates. The Sports Centre is reached by public road (Bakeham Lane and Prune Hill, from OpenStreetMap); no vehicle road joins it directly to the campus. Two footpaths do (Phase 4B).
+* **Buildings.** 83 outlines traced from the 2026 map replace the older merged or changed ones; 23 older outlines are kept.
+  Six older "buildings" were map symbols and are removed (B22, B24, B34, B51, B53, B65).
+* **Fitting the 2026 map.** A cubic fit to the older footprints plus a smooth local correction, holding the quads and the 1893 pool at their
+  listed grid references. The campus map is a drawing, not a survey: against OpenStreetMap and the Environment Agency laser survey, buildings are about 15 m
+  out near Founder's and up to 69 m out at the far end of the campus (`PHASE2_REPORT.md`). Phase 3 corrects this, using
+  `tools/source/alignment.json`.
+* **By-eye adjustments.** One service building beside Queen's was moved about 14 m to stand clear of the road, and the ends of
+  several links were placed by eye.
+* **Ponds** from the 2026 map: Founder's Pond, Canada Copse Pond, one by Ripley Springs and one at Woodlands.
+* **Founder's Square** is paved over an estimated 45 m x 52 m.
+* **Street furniture** had been placed along the widened roads. Lamps, bollards, barriers and lines that no longer sit beside a
+  road are dropped. 2,790 trees that the widening had removed are restored; trees under buildings and ponds are removed.
 
 ## 6. Founder's Building
 
@@ -153,39 +188,24 @@ list description (entry **1028946**, Grade I) and fitted to the surveyed positio
 | Quad centres (statues) | see section 4 | **Measured** (grid references; 0.3–0.4 m fit residual) |
 | Long-axis bearing (North Quad to South Quad) | 136.2° | **Measured** from the two statues |
 | Quad centre spacing | 67.9 m | **Measured** |
-| Overall length × width | 158 m × 120 m | **Estimated**, constrained by the rescaled trace (traced extents: 66.5 m from the centre line to the south-west edge, 85.5–86.4 m either way along the axis) |
-| Courtyard size | 48 m × 78 m | **Estimated** |
-| Floor heights, eaves 17.6 m, roof pitch | | **Estimated** from typical proportions; no drawings or measured heights were accessible |
-| Clock Tower height 30 m, Lantern Tower, Dragon Tower turrets | | **Estimated** |
-| Window spacing on the long fronts | about 2.4 m | **Approximated**: chosen with the listing's figure of 65 windows per floor in mind, but not matched window for window |
-| Roof colour (grey slate), brick and stone colours | | **Estimated** |
+| Main walls, length × width | 150 m × 105 m | **Measured** on OpenStreetMap, confirmed on the Environment Agency 1 m laser survey; within about 1.5 m |
+| Courtyard size | 51 m × 76 m | **Measured** for the North Quad; the South Quad is assumed to match |
+| Overall size with turrets and bays | 155.4 m × 110.4 m | **Measured** on the built model; target 155.5 m × 110 m |
+| Ridge, pavilion, tower and lantern heights | in `founders.js`, `DIM` | **Measured** on the 2023 surface model |
+| Floor lines, parapets and mouldings | | **Estimated** from photographs between those heights |
+| Windows on the long fronts | 59 per floor | **Counted** where photographs and the listing allow; the listing gives 65, and six are unexplained. Exact spacing is approximated |
+| Roof, brick and stone colours | | **Estimated** from photographs |
 | Interiors (chapel, picture gallery, dining hall) | | **Not modelled**: exterior only |
 
 ## 7. Other buildings
 
-There are 66 more footprints, each extruded at its surveyed position, with its traced shape and holes. Each is
-dressed by an archetype: Victorian red brick, flat or banded brick, panel block, buff-brick hall, clad hall, the
-Shilling Building, the library-type building, and so on. The archetype gives a painted façade bay texture, parapet
-and coping, and a flat, pitched or hipped roof. The archetype assignments, storey counts and heights come from the
-original project, which based them on its campus video. They are **not measurements**.
+Names come from the June 2026 campus map and are shown as "Named on the campus map". Unnamed outlines keep a short id.
+Earlier versions had two wrong names: "Shilling Building" was on the John Bowyer Building, and "Students' Union" was on a
+footprint near car park 3.
 
-### Named buildings and confidence
-
-A building is named only where the name could be tied to a footprint. Everything else is labelled
-"Building Bxx" and described as unidentified.
-
-| Footprint | Name | Confidence | Basis |
-|---|---|---|---|
-| B25 | Founder's Building | **Verified** | Listing grid reference and statues |
-| B28 | Victorian swimming pool (1893) | **Verified position** | Listing grid reference; 0.1 m fit residual |
-| B48 | Emily Wilding Davison Building | Probable | Size, position on Founder's Square, roof terrace described in the official virtual tour |
-| B23 | Windsor Building | Unconfirmed | Described officially as just off Founder's Square; the map panel shows it as "Windsor Building?" |
-| B20 | Shilling Building | From the original project | Not independently verified |
-| B04 | Students' Union | From the original project | Not independently verified |
-| B64, B66 | Gowar & Wedderburn halls | From the original project | Not independently verified |
-
-The guided tour also includes broad areas (academic quarter, the Hub, sports grounds, woodland and meadow). Their
-info panels say they are approximate areas, not buildings.
+Outlines of 59 blocks and heights of 107 come from the 2023 laser survey. Buildings with several roof levels are described part by part in
+`tools/building_parts.py`. Façades rest on photographs for 78 of the 119 buildings, on an aerial photograph or published description for 20, and **are estimated for 21**. The information panel
+says which. Lists, sources and remaining assumptions are in [`EVIDENCE_REGISTER.md`](EVIDENCE_REGISTER.md) and [`PHASE3C_REPORT.md`](PHASE3C_REPORT.md).
 
 ## 8. Driving, collisions, cameras, map, tour and info panels
 
@@ -230,7 +250,10 @@ Consulted and used:
   Holloway College.
 * The original RHUL Campus Drive project (`rhul-classic.html`), for the traced layout and archetypes.
 
-Not accessible from the build environment (stated plainly so nothing is over-claimed):
+Added in Phase 3: Environment Agency LIDAR Composite DTM 2022 and National LIDAR Programme DSM 2023 (Open Government Licence v3.0), OpenStreetMap (ODbL), and
+public photographs viewed on Wikimedia Commons and Geograph as reference only (listed in `PHASE3_REPORT.md`).
+
+Not accessible when the first rebuild was made, and since resolved as above:
 
 * **OpenStreetMap, Overpass and Nominatim.** The fetch tool was refused by these sites' robots rules, and the build
   machine's network does not reach them. No OSM geometry was used.
@@ -241,13 +264,20 @@ Not accessible from the build environment (stated plainly so nothing is over-cla
 
 ## 10. Testing performed
 
+**Current results are in [`PHASE3_REPORT.md`](PHASE3_REPORT.md), sections 8 and 9.** The rest of this section records earlier versions.
+
 Testing used headless Chromium (Playwright) with SwiftShader software WebGL, at 1366×768 desktop and at 390×844
 with touch emulation. The test scripts live outside the repository. They drive the app through `window.__rhul`.
 It was also opened in desktop Chrome on a real GPU (Apple M4 Pro), through the raw.githack.com branch preview. It
 loaded with no console errors, ran at 120 frames per second, and the guided tour drove off from the gates.
 **No testing was done on a real phone**, so phone frame rates are not known.
 
-Latest run on the committed code. There were no console errors, page errors or failed requests.
+**Geography update (December 2026), same software-rendered setup:** no script errors; the tour finished all 17 stops in 11.2
+simulated minutes with no jumps and no time inside a building; *Drive there* arrived for all 104 map items. Full results are in
+[`PHASE2_REPORT.md`](PHASE2_REPORT.md); views use 219 to 309 draw calls
+and 1.2M to 1.9M triangles. Mobile layout was not re-tested.
+
+The table below is the run from before the geography update. There were no console errors, page errors or failed requests.
 
 | Test | Result |
 |---|---|
@@ -289,35 +319,16 @@ Two bugs found during testing have been fixed:
 * **Geographic:** the whole layout was about 11% too small (section 4). Founder's Square was drawn as road.
 * **Architectural:** most buildings, including Founder's, were extruded outlines with painted façades.
 
-## 12. Discrepancy report (known differences from the real campus)
+## 12. Known differences from the real campus
 
-1. **Building identities.** Only 3 buildings are verified or probable (Founder's, the swimming pool, EWD). The
-   Windsor Building is a candidate, 4 names come from the original project, and the rest are unidentified.
-2. **Heights and façades** of buildings other than Founder's are archetype estimates, not measurements or photo
-   matches. EWD and the Shilling Building are recognisable in massing but generic in detail.
-3. **Founder's Building** overall dimensions, tower heights and window counts are estimates (section 6). Statues are
-   simplified, and interiors are not modelled.
-4. **Terrain is flat.** The real campus stands on rising ground above Egham Hill.
-5. **Campus outline** is 143.9 acres against the official 135 acres. Footprints B31, B35, B38 and B53 were trimmed
-   5–9% where they met traced roads, and B34 was moved 5.5 m.
-6. **Gate check point** differs by 13.9 m from the listing point (probably the lodge; see section 4).
-7. **Trees.** 9,302 trees are planted from the original map's tree symbols (21 skipped where they would stand on
-   roads or Founder's). Species are assigned by heuristic, not surveyed.
-8. **Roads.** Widths come from the trace. Speed limits and the positions of markings, lamps and bollards follow the
-   original project and are illustrative.
-9. **Sports Centre** is not modelled as a building. The sports grounds are an area marker.
-10. **Founder's Square** paving extent is estimated (about 45 m × 52 m).
-11. **Traffic and pedestrians** are decorative.
+1. 21 façades are estimates (section 7), and the photo-based ones are simplified.
+2. Positions are typically within 1–3 m; a few small buildings may be further out.
+3. Road widths are estimates. About 940 m of the eastern boundary is unresolved (`PHASE4D_REPORT.md`, section 6).
+4. Eight buildings have no mapped footpath.
+5. The last 26 m of the Estates yard is shown as hard standing, behind a locked gate.
+6. Tree species, lamps, bollards, traffic and pedestrians are illustrative. Tree heights are surveyed where a canopy was found.
+7. Every building record in `campus.json` has an `evidence` block saying what its position, name, height and façade rest on.
 
 ## 13. Next implementation task
 
-**Name the unidentified buildings.** This needs someone who can look at the official campus map image, or a
-building-number overlay supplied by the owner:
-
-1. Match each map number to a footprint `Bxx`.
-2. Add the name, confidence and evidence to `NAMED` in `tools/build_data.py`.
-3. Add an info entry with sources to `ENTRIES` in `js/info.js`.
-4. Re-run the pipeline and the tests.
-
-After that, the next improvements would be ground elevation from OS Terrain 50 (open data) as a heightmap in the
-pipeline, and photo-referenced façades for EWD, the Shilling Building and the Students' Union.
+Photographs for the 21 estimated façades, and a test on a real phone. The full list is in `PHASE3C_REPORT.md`, section 7.
