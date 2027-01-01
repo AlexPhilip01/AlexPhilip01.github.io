@@ -48,10 +48,10 @@ import { buildProfessor, TOPICS, TITLE as PROF, ROLE as PROF_ROLE } from './prof
 import { buildPlay } from './play.js';
 import { FACTS, FACT_SRC } from './facts.js';
 import { Intro } from './intro.js';
+import { isPhone, coarse, gpuName, profileFor, kept as remembered, place } from './device.js';
+import { setUpOffline, offlineState } from './offline.js';
 
 const $ = id => document.getElementById(id);
-const isPhone = matchMedia('(max-width: 760px)').matches;
-const coarse = matchMedia('(pointer: coarse)').matches;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const BASE = new URL('../', import.meta.url).href; // rhul/
 
@@ -90,8 +90,9 @@ async function main() {
   let renderer;
   try { renderer = new T.WebGLRenderer({ canvas, antialias: isPhone, powerPreference: 'high-performance', preserveDrawingBuffer: /[?&]capture/.test(location.search) }); }
   catch (e) { document.body.classList.add('no-webgl'); fail('Your browser could not start WebGL, which this 3D campus needs.'); return; }
-  const maxPR = Math.min(devicePixelRatio || 1, 2);
-  let pr = isPhone ? Math.min(maxPR, 1.5) : maxPR;
+  const device = profileFor({ gpu: gpuName(renderer.getContext()) }); if (/[?&]capture/.test(location.search)) Object.assign(device, { maxPR: isPhone ? 1.5 : 2, shadow: isPhone ? 1024 : 2048, look: isPhone ? 'off' : coarse ? 'light' : 'full' }); // pictures for the tests are always made the same way
+  const maxPR = Math.min(devicePixelRatio || 1, device.maxPR);
+  let pr = maxPR;
   renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false);
   renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; 
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
@@ -101,7 +102,7 @@ async function main() {
 
   // ---------------------------------------------------------------- sky, sun and environment (sky.js)
   const sky = buildSky(renderer, scene, { phone: isPhone }), sun = sky.sun, sunDir = sky.sunDir; sky.set('day');
-  const SH = isPhone ? 1024 : 2048, SHR = isPhone ? 60 : 95;
+  const SH = device.shadow, SHR = isPhone ? 60 : 95;
   sun.shadow.mapSize.set(SH, SH); Object.assign(sun.shadow.camera, { left: -SHR, right: SHR, top: SHR, bottom: -SHR, near: 1, far: 700 });
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
 
@@ -142,7 +143,7 @@ async function main() {
     const fine = []; founders.group.traverse(o => { if (o.isInstancedMesh && /baluster|urn|finial|bullseye|column/.test(o.name)) fine.push(o); });
     look.mirrors.push(new WallMirror([...blds.trim.planes, ...founders.planes, ...wide, ...(library ? [library.plane] : [])], [detail.group, blds.trim.group, furniture, ...fine], { lo: trees.simple, clear: (p, w) => [0.2, 0.5, 0.8].some(t => { const x = w.x + w.ux * w.L * t + w.nx * 0.8, z = w.z + w.uz * w.L * t + w.nz * 0.8; return grid.rayHeight(p.x, p.y, p.z, x, (w.y0 + w.y1) / 2, z, 1) > 0.9; }) }));
   }
-  look.setLevel(isPhone ? 'off' : coarse ? 'light' : 'full');
+  const chosen = remembered.get('rhul-view'), resume = place.take(); look.setLevel(['full', 'light', 'off'].includes(chosen.look) ? chosen.look : chosen.less ? (device.look === 'full' ? 'light' : 'off') : device.look); // less: the graphics processor gave up once with more
 
   // ---------------------------------------------------------------- map items (shared by the map, picking, search and the info panel)
   const entryByRef = {}; ENTRIES.forEach(e => { if (e.ref.building) entryByRef[e.ref.building] = e; });
@@ -210,7 +211,7 @@ async function main() {
   };
   const driver = new Driver({ grid, lc, a30: data.routes.A30, roadEdges: data.roads.edges, terrain, noEntry, noEntryLines: env.no_entry });
   driver.under = under;
-  driver.place(entrance.start.x, entrance.start.z, entrance.start.h);
+  driver.place(entrance.start.x, entrance.start.z, entrance.start.h); if (resume && resume.h !== undefined) { const q = [driver.x, driver.z, driver.h]; driver.place(resume.x, resume.z, +resume.h || 0); if (grid.isSolid(driver.x, driver.z)) driver.place(...q); }
   progress(5); await nextFrame();
   let play = null, comings = null; const movers = () => play && play.foot ? [play.mover] : [driver]; // what people on the paths have to look out for: the visitor, in the car or on foot
   const junction = buildJunction(env, scene, terrain, grid, { phone: isPhone }), traffic = buildTraffic(data, scene, terrain, { env, junction, router, lc, grid, phone: isPhone });
@@ -536,14 +537,14 @@ async function main() {
   const pickTime = n => { setTime(n, 3); toast(TIME_LABEL[timeNow] + (timeNow === 'dusk' || timeNow === 'night' ? ': lamps on; which windows are lit is illustrative.' : '.')); }, nextTime = () => pickTime(TIMES[(TIMES.indexOf(timeNow) + 1) % TIMES.length]);
   // effects: full, light or off; stepped down by itself on slow devices until the visitor chooses
   // colour profiles, on top of the light of the hour
-  const GRADES = Object.keys(PROFILES), GRADE_LABEL = { natural: 'Natural', cinematic: 'Cinematic', evening: 'Evening' }, LOOK_LABEL = { full: 'Full', light: 'Light', off: 'Off' }; let autoLook = true;
-  const pickGrade = k => { setGrade(k); toast(look.level === 'off' ? 'Colour profiles need effects set to full or light.' : 'Colour: ' + GRADE_LABEL[k].toLowerCase() + '.'); }, nextGrade = () => pickGrade(GRADES[(GRADES.indexOf(look.profile) + 1) % GRADES.length]), gradeSeg = segments($('gradeSeg'), GRADES.map(k => [k, GRADE_LABEL[k]]), pickGrade, 'gradeLab');
+  const GRADES = Object.keys(PROFILES), GRADE_LABEL = { natural: 'Natural', cinematic: 'Cinematic', evening: 'Evening' }, LOOK_LABEL = { full: 'Full', light: 'Light', off: 'Off' }; let autoLook = !chosen.look;
+  const pickGrade = k => { setGrade(k); remembered.put('rhul-view', { colour: k }); toast(look.level === 'off' ? 'Colour profiles need effects set to full or light.' : 'Colour: ' + GRADE_LABEL[k].toLowerCase() + '.'); }, nextGrade = () => pickGrade(GRADES[(GRADES.indexOf(look.profile) + 1) % GRADES.length]), gradeSeg = segments($('gradeSeg'), GRADES.map(k => [k, GRADE_LABEL[k]]), pickGrade, 'gradeLab');
   function setGrade(k) { look.profile = k; gradeSeg.set(k); }
   // blurred glass costs a little on every frame, so it goes with the effects: with them off, or on a phone, panels are plain and nearly solid
   const showLook = () => { lookSeg.set(look.level); gradeSeg.disable(!look.ok || look.level === 'off'); document.body.classList.toggle('no-blur', isPhone || look.level === 'off'); };
-  const pickLook = l => { setLook(l); toast('Effects: ' + LOOK_LABEL[look.level].toLowerCase() + (look.level === 'off' ? ' (fastest).' : look.level === 'light' ? ': smaller reflections and softer shafts.' : ': reflections, light shafts, glow and colour.')); }, nextLook = () => pickLook(LEVELS[(LEVELS.indexOf(look.level) + 1) % LEVELS.length]), lookSeg = segments($('lookSeg'), LEVELS.map(k => [k, LOOK_LABEL[k]]), pickLook, 'lookLab'); if (!look.ok) lookSeg.disable(true);
+  const pickLook = l => { setLook(l); remembered.put('rhul-view', { look: look.level }); toast('Effects: ' + LOOK_LABEL[look.level].toLowerCase() + (look.level === 'off' ? ' (fastest).' : look.level === 'light' ? ': smaller reflections and softer shafts.' : ': reflections, light shafts, glow and colour.')); }, nextLook = () => pickLook(LEVELS[(LEVELS.indexOf(look.level) + 1) % LEVELS.length]), lookSeg = segments($('lookSeg'), LEVELS.map(k => [k, LOOK_LABEL[k]]), pickLook, 'lookLab'); if (!look.ok) lookSeg.disable(true);
   function setLook(l, auto = false) { if (!auto) autoLook = false; look.setLevel(l); if (detail) detail.set(look.level !== 'off'); showLook(); }
-  setGrade('natural'); showLook();
+  setGrade(GRADES.includes(chosen.colour) ? chosen.colour : 'natural'); showLook(); if (detail) detail.set(look.level !== 'off');
   // how much traffic
   const trafSeg = segments($('trafSeg'), [['low', 'Low'], ['normal', 'Normal'], ['high', 'High']], n => { setTraffic(n); toast('Traffic: ' + n + '. Cars already on the road finish their journeys.'); }, 'trafLab'), setTraffic = n => { traffic.density(n); junction.density(n); trafSeg.set(n); };
   setTraffic('normal');
@@ -656,7 +657,7 @@ async function main() {
     football.update(dt, camera, reduceMotion); if (library) library.update(dt, camera, reduceMotion); tennis.update(dt, camera, reduceMotion); gridiron.update(dt, camera, reduceMotion); onlookers.update(dt, camera, reduceMotion); students.update(dt, camera, reduceMotion, movers()); gathering.update(dt, camera, reduceMotion); wild.update(dt, camera, here(), reduceMotion);
   }
   // ---- the introduction (intro.js) is played over the finished campus by this same loop. The visitor's car, place and camera wait untouched
-  const withIntro = !/[?&](capture|test|nointro)\b/.test(location.search), stageAt = new T.Vector3(), shot = { pos: new T.Vector3(), at: new T.Vector3() };
+  const withIntro = !resume && !/[?&](capture|test|nointro)\b/.test(location.search), stageAt = new T.Vector3(), shot = { pos: new T.Vector3(), at: new T.Vector3() };
   const intro = new Intro({ base: BASE, still: reduceMotion, hold: v => sound.rest(v), shots: introShot, onEnter: first => { if (first && rig.blend === 0) { rig.fromPos.copy(camera.position); rig.fromTarget.copy(shot.at); } for (const k in keys) keys[k] = false; for (const k in touch) touch[k] = false; } });
   function introShot(id, u, o) { // where the camera is, u from 0 to 1. Heights are above the ground
     const F = founders.features, G = entrance.gate, S = entrance.start, L = itemFor('davison').centre, Q = F.foundersSquare, e = u * u * (3 - 2 * u), put = (v, x, z, h) => v.set(x, terrain.sample(x, z) + h, z);
@@ -713,7 +714,14 @@ async function main() {
     if (detail) detail.update(camera.position); look.groundY = terrain.sample(camera.position.x, camera.position.z); look.render(camera);
     requestAnimationFrame(frame);
   }
-  addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); if (map.open) map.resizeBig(); });
+  const fit = () => { if (!innerWidth || !innerHeight) return; /* a window that is being minimised */ renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); if (map.open) map.resizeBig(); };
+  addEventListener('resize', fit); addEventListener('orientationchange', () => { fit(); setTimeout(fit, 350); }); // some phones report the new size a little late
+  // in the background: no sound, no key or finger still held down; and the place is noted, in case the device throws the page away meanwhile
+  const noteWhere = () => { const d = driver; place.save({ x: d.x, z: d.z, h: d.h }); };
+  document.addEventListener('visibilitychange', () => { for (const k in keys) keys[k] = false; for (const k in touch) touch[k] = false; if (document.hidden) { sound.rest(true); } else { if (!paused && !intro.active) sound.rest(false); fit(); lastAdapt = performance.now(); frameAvg = 16; } });
+  // the graphics processor was reset, or a phone has taken its memory away: say so, and start again at the same place
+  let lostAt = 0; canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (lostAt) return; lostAt = performance.now(); noteWhere(); sound.rest(true); if (!document.hidden && autoLook && look.level !== 'off') remembered.put('rhul-view', { less: true }); $('lost').hidden = false; $('lostGo').focus({ preventScroll: true }); });
+  canvas.addEventListener('webglcontextrestored', () => { if (lostAt) { noteWhere(); location.reload(); } }); $('lostGo').onclick = () => { noteWhere(); location.reload(); };
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   await nextFrame(); for (let t0 = performance.now(); traffic.prepare();) if (performance.now() - t0 > 60) { await nextFrame(); t0 = performance.now(); } // every route is worked out now, so that no frame waits for one later
   progress(6); await nextFrame();
@@ -725,7 +733,7 @@ async function main() {
   if (withIntro) await Promise.race([intro.begin(), new Promise(ok => setTimeout(ok, 2500))]); // the narration is fetched and the browser is asked whether it may speak; the welcome waits if either takes long
   progress(7);
   $('loading').classList.add('done'); setTimeout(() => { $('loading').hidden = true; }, 1150);
-  const readyAt = performance.now();
+  const readyAt = performance.now(); setUpOffline({ toast, closeMore }); if (resume) toast('The campus has started again where you were.');
   requestAnimationFrame(frame);
   if (coarse) document.body.classList.add('touch');
 
@@ -738,7 +746,7 @@ async function main() {
     sky.sky.position.copy(camera.position); trees.update(camera.position); founders.update(camera.position); blds.trim.update(camera.position); if (detail) detail.update(camera.position, true); camera.updateMatrixWorld(); football.update(0, camera); tennis.update(0, camera); gridiron.update(0, camera); onlookers.update(0, camera); students.update(0.02, camera); gathering.update(0.02, camera); wild.update(0.02, camera, driver); fleet.show(camera); traffic.show(camera); junction.view(camera); nearby(); car.root.visible = !hideCar;
     look.groundY = terrain.sample(camera.position.x, camera.position.z); look.render(camera); const url = canvas.toDataURL('image/jpeg', 0.88); car.root.visible = true; return url;
   }
-  window.__rhul = { intro, get professor() { return professor; }, talk, endTalk, bridge, play, comings, walk, walker: play.walker, guide: play.guide, sound, setSound, go, goalOf, driveThere, toGate, carKey, lookAt, act, modeUI, hear, facts: FACTS, wild, square, library, stairs, under, prompt: { check: doorPrompt, start: () => { hasStarted = true; } }, trim: blds.trim, entrances, doorCfg, tennis, gridiron, onlookers, students, gathering, walkers, junction, fleet, keepDistance, car, chooseCar, openGarage, pause, get paused() { return paused; }, houseBy, roadSigns, movedSigns, search: q => { searchIn.value = q; runSearch(); return (results._hits || []).map(h => h.name); }, chooseHit: i => choose(results._hits[i]), searchables, traffic, football, env, start: entrance.start, THREE: T, renderer, scene, camera, driver, rig, tour, map, items, grid, lc, terrain, data, founders, keys, select: k => selectItem(itemFor(k)), entries: ENTRIES, frameAvg: () => frameAvg, frameCap: () => cap, pixelRatio: () => pr, trees, view, sun, sky, setTime, setGrade, look, setLook, detail, lights: MT };
+  window.__rhul = { device, offline: offlineState, intro, get professor() { return professor; }, talk, endTalk, bridge, play, comings, walk, walker: play.walker, guide: play.guide, sound, setSound, go, goalOf, driveThere, toGate, carKey, lookAt, act, modeUI, hear, facts: FACTS, wild, square, library, stairs, under, prompt: { check: doorPrompt, start: () => { hasStarted = true; } }, trim: blds.trim, entrances, doorCfg, tennis, gridiron, onlookers, students, gathering, walkers, junction, fleet, keepDistance, car, chooseCar, openGarage, pause, get paused() { return paused; }, houseBy, roadSigns, movedSigns, search: q => { searchIn.value = q; runSearch(); return (results._hits || []).map(h => h.name); }, chooseHit: i => choose(results._hits[i]), searchables, traffic, football, env, start: entrance.start, THREE: T, renderer, scene, camera, driver, rig, tour, map, items, grid, lc, terrain, data, founders, keys, select: k => selectItem(itemFor(k)), entries: ENTRIES, frameAvg: () => frameAvg, frameCap: () => cap, pixelRatio: () => pr, trees, view, sun, sky, setTime, setGrade, look, setLook, detail, lights: MT };
   if (/[?&]test\b/.test(location.search)) import('./devicetest.js').then(m => m.deviceTest(window.__rhul, setLook, readyAt)); // self-test for real devices
   void pointInPoly; void near;
 }

@@ -1,0 +1,33 @@
+{
+  "name": "rhul-digital-campus",
+  "productName": "RHUL Digital Campus",
+  "version": "6.3.0",
+  "description": "Walk, drive and explore the Egham campus in 3D. Built by Alex Philip. An independent project, not an official university service.",
+  "author": { "name": "Alex Philip", "email": "175594949+AlexPhilip01@users.noreply.github.com", "url": "https://alexphilip01.github.io" },
+  "homepage": "https://alexphilip01.github.io/rhul.html",
+  "license": "SEE LICENSE IN LICENCES.md",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "prepare-app": "node prepare.js",
+    "start": "node prepare.js && electron .",
+    "mac": "node prepare.js && electron-builder --mac --publish never",
+    "win": "node prepare.js && electron-builder --win --publish never",
+    "linux": "node prepare.js && electron-builder --linux --publish never"
+  },
+  "devDependencies": { "electron": "45.8.3", "electron-builder": "26.18.0", "playwright-core": "1.63.0" },
+  "build": {
+    "appId": "io.github.alexphilip01.rhul",
+    "copyright": "Built by Alex Philip",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "preload.js", "package.json", "app/**/*"],
+    "asar": true,
+    "electronLanguages": ["en", "en-GB", "en-US"],
+    "artifactName": "RHUL_Digital_Campus_Offline_Desktop-${version}-${os}-${arch}.${ext}",
+    "mac": { "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }, { "target": "zip", "arch": ["arm64", "x64"] }], "category": "public.app-category.education", "icon": "build/icon.png", "identity": "-", "hardenedRuntime": false, "gatekeeperAssess": false },
+    "dmg": { "title": "RHUL Digital Campus", "sign": false },
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "build/icon.ico" },
+    "nsis": { "oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "shortcutName": "RHUL Digital Campus" },
+    "linux": { "target": [{ "target": "AppImage", "arch": ["x64"] }, { "target": "deb", "arch": ["x64"] }], "category": "Education", "icon": "build/icon.png", "executableName": "rhul-digital-campus", "synopsis": "The Egham campus in 3D" }
+  }
+}

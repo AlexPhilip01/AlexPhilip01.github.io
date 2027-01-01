@@ -1,0 +1,526 @@
+{
+"name": "6.3.0",
+"version": "71882f335e57",
+"files": [
+{
+"path": "rhul.html",
+"size": 79239,
+"sha256": "c26b6356727e8598c0632e02d84e799d56a7099716cf22701415c0a995e1d022"
+},
+{
+"path": "rhul-icon.png",
+"size": 2571,
+"sha256": "0792fb66d0dc306b7937674370f17022273be63cc7d6ce260beb576684217782"
+},
+{
+"path": "rhul/intro.css",
+"size": 8530,
+"sha256": "995a9f71b89de830c623843d252779692a06bdc101d5c643a63d9665a6cdf9b0"
+},
+{
+"path": "rhul/manifest.json",
+"size": 947,
+"sha256": "aa8e4868cefd00396831a3012761a230f46495e0e235e7eb34db2f8cc73203cf"
+},
+{
+"path": "rhul/offline.html",
+"size": 1172,
+"sha256": "9b0b47aedf6a1d0550d86b71f1063611e2ddcb6262f9a5cf0b4bef9a2d1a2bae"
+},
+{
+"path": "rhul/version.json",
+"size": 60,
+"sha256": "66d09bef6119f07e76a080cc365bd50974c2de7c4c1a093c8947910868618199"
+},
+{
+"path": "rhul/js/athletes.js",
+"size": 6547,
+"sha256": "108136104e2a2df8eaee5eb460203404a58a97a63da62b07518e7d9e64e31a39"
+},
+{
+"path": "rhul/js/audio.js",
+"size": 10395,
+"sha256": "a3685f79e392c142de316d7b130168c1d57f80abd8a086d33e6d0aea75724093"
+},
+{
+"path": "rhul/js/bear.js",
+"size": 3693,
+"sha256": "8969066de48b7fee81a8dac760b11db268d77a9944029aecb77691648981c47c"
+},
+{
+"path": "rhul/js/buildings.js",
+"size": 48243,
+"sha256": "2a4141c1d9f215640f796a6e5657a261ccb9beaba84627a63790a3f18fb17eae"
+},
+{
+"path": "rhul/js/bus8.js",
+"size": 10980,
+"sha256": "3a453ce1d61ca5b885f920ea4047c0f1813808b08e43d571cd6ff50646c1fb34"
+},
+{
+"path": "rhul/js/cameras.js",
+"size": 14610,
+"sha256": "1553a20f91ca056ad3f041791ea66fd1fc376d4d52caa8553df4b48465941122"
+},
+{
+"path": "rhul/js/carbody.js",
+"size": 22337,
+"sha256": "6744ad070104960d41b5aef8c2ff57998e9076a76b0bd2777e00a3e041071421"
+},
+{
+"path": "rhul/js/cars.js",
+"size": 39563,
+"sha256": "27e8a39930fdbd6a1f6ed055639206abc522a9927032e1ccae90c65ea968579e"
+},
+{
+"path": "rhul/js/collision.js",
+"size": 6802,
+"sha256": "07a05b818d270fdca03836a3b1ffecaa4ed095f1ba63474a244d1074d4ba7e81"
+},
+{
+"path": "rhul/js/comings.js",
+"size": 12341,
+"sha256": "663c3418e7bbd5514974e6913ad0b114a919fe06c4e727c8d198a0b56cd5d9c3"
+},
+{
+"path": "rhul/js/crowd.js",
+"size": 52158,
+"sha256": "2fd731426525cd22133cf55320c09720958d7d2b9d7f0d87da6b3a8e19e67470"
+},
+{
+"path": "rhul/js/detail.js",
+"size": 10508,
+"sha256": "76bab14141c0a07228d41a0596a9eed300ac55d3fa006bec7042c6c2fa1550da"
+},
+{
+"path": "rhul/js/device.js",
+"size": 2811,
+"sha256": "2600ec28c332d698f5bb27fca102d63094de0161362904e7fd728b2a7a23e7d3"
+},
+{
+"path": "rhul/js/devicetest.js",
+"size": 5189,
+"sha256": "f06a69fac6801f4358285991389ab1971d7f25070a0fad88c4e67060b23d4fe8"
+},
+{
+"path": "rhul/js/drive.js",
+"size": 16787,
+"sha256": "bf2bb6f5e5a4e58aaa8df31ddaedcfcc5831b3b432abc2b13f198b9014c957c5"
+},
+{
+"path": "rhul/js/entrances.js",
+"size": 38466,
+"sha256": "55df50aa1333df914dd4e810009044a6e1452782565874f241e071a92caf738e"
+},
+{
+"path": "rhul/js/environment.js",
+"size": 55957,
+"sha256": "35fef9fe0ccb8dc1ac5915ab65b580eeed18dd9b315ae7928d9ef4fbb0ad5624"
+},
+{
+"path": "rhul/js/facades.js",
+"size": 51739,
+"sha256": "8dd2963dbc8d375f8116024d61800ed7cf0d23b089a004d3d0bfbe9de77a8f27"
+},
+{
+"path": "rhul/js/facts.js",
+"size": 6342,
+"sha256": "2137c27124618e6437771ff79469a0d7e73f2356ff3432fe89ef3e5b165d50d9"
+},
+{
+"path": "rhul/js/figures.js",
+"size": 3363,
+"sha256": "b337f890ef810320d5f316becdfedcfcd8dafdaca043c4df60fe2aff60a7e71b"
+},
+{
+"path": "rhul/js/fleet.js",
+"size": 17446,
+"sha256": "9933d587c3a6f68a26137f2c003871af547e85a41c4ba795c8672aa1ca1da023"
+},
+{
+"path": "rhul/js/football.js",
+"size": 19749,
+"sha256": "4d9cc704377e8fd1220424f3439d10e1dea83b29254a67b90a49fbe7f2738230"
+},
+{
+"path": "rhul/js/footbridge.js",
+"size": 3696,
+"sha256": "47647f2741dbdd9abc547c0f8b5986524129752576ee705bc38cbb577289b935"
+},
+{
+"path": "rhul/js/founders.js",
+"size": 63900,
+"sha256": "93f2f0bf6ba8490890839f77798c09ee8a90bbe7808cebd5b94abd0bf53bc161"
+},
+{
+"path": "rhul/js/garage.js",
+"size": 7773,
+"sha256": "765261deb5b88e5d7087feda6c31e4d88bcf31da1da95e2b2433b27345d3d518"
+},
+{
+"path": "rhul/js/gathering.js",
+"size": 4062,
+"sha256": "9a45a6e61b9836493a9bf684419f3fe06f27119efb2507ecd45b3ea3045e3579"
+},
+{
+"path": "rhul/js/gridiron.js",
+"size": 27227,
+"sha256": "a9c951641dd1855d694a57217b3d89cc985a3d7931d4802e9c6adcb2bda472ce"
+},
+{
+"path": "rhul/js/ground.js",
+"size": 36932,
+"sha256": "6a86f8a848808294fbc14c6dda3a9919cd6cb758b4070bc7d4aa2530b9ddb749"
+},
+{
+"path": "rhul/js/guide.js",
+"size": 8313,
+"sha256": "e39fde5d59044ca748ca4c4cb4f775eb159baff1edc7abac769f5b063188b61b"
+},
+{
+"path": "rhul/js/info.js",
+"size": 23890,
+"sha256": "b07c1634fd0e4816ebbcfb1c7de269455cdaa6b0cf3830f433380ea4b87c625e"
+},
+{
+"path": "rhul/js/intro.js",
+"size": 21445,
+"sha256": "42f93b2d9c9060886d2c12df5ab24728f296d1c869ddedb25cf1d7e8eed5482b"
+},
+{
+"path": "rhul/js/junction.js",
+"size": 23288,
+"sha256": "01016667edaf7d12986c7c4093b1fa78553c7b9c4d4e645e2571586a97fc5e99"
+},
+{
+"path": "rhul/js/landmarks.js",
+"size": 6557,
+"sha256": "a60274cc2c5de2f6a72eba26a75a8ddcabb948da16330de709d5f4acd52eb553"
+},
+{
+"path": "rhul/js/landscape.js",
+"size": 13062,
+"sha256": "41b89d1629c19e63616ae98471707934de1f4748a67689ca1c820d244b64b908"
+},
+{
+"path": "rhul/js/library.js",
+"size": 12731,
+"sha256": "091df778733707ea346d01a8b23c711e6bd35d59bc8db0ddd1855b3bc59be022"
+},
+{
+"path": "rhul/js/main.js",
+"size": 111154,
+"sha256": "874152d1979d0839027da77ce1c146c613ca0a032d379c6850b0dd10c53f5d96"
+},
+{
+"path": "rhul/js/map.js",
+"size": 16905,
+"sha256": "61ef9573fd5d71522396072a0ccf5f559a3f1197872eed0801e9ee196bd56618"
+},
+{
+"path": "rhul/js/materials.js",
+"size": 31427,
+"sha256": "6598065a79436abc086953b4dda86695ddc20e57ae3964f84b5c53f0a694a08b"
+},
+{
+"path": "rhul/js/offline.js",
+"size": 5718,
+"sha256": "85c137db8cbe020843e02587b2ed69db2d907812e5e347ff91bea870fa6d6b85"
+},
+{
+"path": "rhul/js/offlinestore.js",
+"size": 6172,
+"sha256": "92481d24fbf99a9b6190c719e8814d5ad892462a9159818435830042e49d2fa5"
+},
+{
+"path": "rhul/js/onlookers.js",
+"size": 5807,
+"sha256": "d2caffdfc11bc08bd72465baf9c88c4b1d53ac5ad48d159c2cc2a17a36d44716"
+},
+{
+"path": "rhul/js/panel.js",
+"size": 2322,
+"sha256": "0439a1ea875a700c2491b67049d21600478fcacce838499aebb4a5285844a44e"
+},
+{
+"path": "rhul/js/parking.js",
+"size": 5605,
+"sha256": "2ed5244b38f57edf3a6031abe79a7548fdf2b0a98db692de23788d92ba2970ff"
+},
+{
+"path": "rhul/js/passengers.js",
+"size": 5076,
+"sha256": "ece5f811e9dd684ef6caee8061b4b94339913e4c31358c140b241f3ecb615379"
+},
+{
+"path": "rhul/js/play.js",
+"size": 21654,
+"sha256": "1d39f7574c10ff9e36c0e754fb396c912b59c682f5108731f7a9b84591f63356"
+},
+{
+"path": "rhul/js/professor.js",
+"size": 35877,
+"sha256": "6054b7fa534fd7901fea8db1d5ca008c292c58b2099da141dc113cce20d6883c"
+},
+{
+"path": "rhul/js/react.js",
+"size": 3296,
+"sha256": "94d0a825b9319b928151ff471bf28d09a5f99ae4d6d3c5744f11cb84749521fe"
+},
+{
+"path": "rhul/js/render.js",
+"size": 32392,
+"sha256": "363c1cf0bb50ddf980e41a925077d542799d55c8dfa248615c4cc7025fada164"
+},
+{
+"path": "rhul/js/ride.js",
+"size": 3728,
+"sha256": "5f29ef35954c787a95838fc9ae8ae10613d76f51e4ebb872b3ae0568fc3ebaf8"
+},
+{
+"path": "rhul/js/roadsigns.js",
+"size": 13433,
+"sha256": "9b995968759890eb2743dfb804a3d29883e2ef7c120bcac9972ccbcf5b409b73"
+},
+{
+"path": "rhul/js/router.js",
+"size": 14291,
+"sha256": "6d1ea5f4db80696d5f3bfc9fac186e99f109fa00420975308ae9042c5f747129"
+},
+{
+"path": "rhul/js/sky.js",
+"size": 13853,
+"sha256": "1e0018ee3209e4cec734ab8611c1a74700890b150d0561536a32f2f29f2a84a7"
+},
+{
+"path": "rhul/js/sport.js",
+"size": 3891,
+"sha256": "d55950dff591639a7a2e54804639ed180e1f6a307e2eb814d46ab272da414c45"
+},
+{
+"path": "rhul/js/square.js",
+"size": 23149,
+"sha256": "5b0bfa1b07ba0a748953b0f540eb48af30c879358519a6679932e982a7d67150"
+},
+{
+"path": "rhul/js/stairs.js",
+"size": 24345,
+"sha256": "4e69c2498a290868fd7fc109c298a6e7a242928f51d8d93a0ec8d33f44d59aa3"
+},
+{
+"path": "rhul/js/statue.js",
+"size": 36044,
+"sha256": "4c5cb6fb1ed2182ab24e531d3b61ca493481852ddeaeb0060d9fcce2eda19e6d"
+},
+{
+"path": "rhul/js/students.js",
+"size": 21541,
+"sha256": "e8c079521850dab64e42b661bd68fed7df0cfaaddf78e6a991da566be2d811ee"
+},
+{
+"path": "rhul/js/tennis.js",
+"size": 22999,
+"sha256": "ba608bfacaa1570630ee7f6209bd022574d9acfc2efacd91ef69fd75a59a99c3"
+},
+{
+"path": "rhul/js/terrain.js",
+"size": 10724,
+"sha256": "8fda22b5eb43aa795cf2cad436fdf932cf38082293d44874663b20756f18cee1"
+},
+{
+"path": "rhul/js/tour.js",
+"size": 8925,
+"sha256": "a09baaa3c3f176a1dbddc152b137c2b67465b5a516b785b32549ba9cb9c7127a"
+},
+{
+"path": "rhul/js/traffic.js",
+"size": 25221,
+"sha256": "9ed30389eb3d2440bfd2eb3c09b35114c08b95a87a5f6c998a58c6a25ac9b41d"
+},
+{
+"path": "rhul/js/trees.js",
+"size": 35122,
+"sha256": "2c9fef20b80403b0fbea94a3883285c9dd7427abc63d0cedc10b4fd5c67f9f61"
+},
+{
+"path": "rhul/js/trim.js",
+"size": 8793,
+"sha256": "455a3f862bd9095d77ad5b82721bc09aa5eccbb190ec42640ec1f3395a79c7e3"
+},
+{
+"path": "rhul/js/underpass.js",
+"size": 14992,
+"sha256": "34bcb36a5a59bc9ad45a728e9c6cb32f16cdf6b1c4a228e40d3417ad56edebef"
+},
+{
+"path": "rhul/js/util.js",
+"size": 13951,
+"sha256": "51007305c6a885f8f8250c584ad3de8a0a0ff86783c1e33adb8c75e021426bd8"
+},
+{
+"path": "rhul/js/vehicle.js",
+"size": 12352,
+"sha256": "dbc77d0f890138140d014dce9d558f715b78b969aa26119ec054787cda013237"
+},
+{
+"path": "rhul/js/vehicles.js",
+"size": 33345,
+"sha256": "ec9a1e4a6bf92e2e601bb0303d4f422c97c5e28df9636b63051c2f43c3cb5817"
+},
+{
+"path": "rhul/js/walk.js",
+"size": 9586,
+"sha256": "dfaa0f2edd091d61586dbfa26a53223947679baeccc7f7b282a45f687d7d4065"
+},
+{
+"path": "rhul/js/walkroute.js",
+"size": 6608,
+"sha256": "57e28ac6287dadc4f3c1a7476617046224b5eb1d337d6c5d6bf3f597a7cb9a3f"
+},
+{
+"path": "rhul/js/wildlife.js",
+"size": 62920,
+"sha256": "1b28c4ef5376d110f0f886253ee5c67d19bfee0adecbdfa7b5c4e63b82a7ed17"
+},
+{
+"path": "rhul/vendor/three/three.min.js",
+"size": 603445,
+"sha256": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2"
+},
+{
+"path": "rhul/vendor/manrope/manrope-latin-ext-wght-normal.woff2",
+"size": 14432,
+"sha256": "e6764cc24e3edebb21b0d01d20bde9687fa1724c07be27c43f242645dce5b11c"
+},
+{
+"path": "rhul/vendor/manrope/manrope-latin-wght-normal.woff2",
+"size": 23628,
+"sha256": "9287eb2e466fa0005bc4a974f6fd83cb357031e7684d877371e2afd7e3773750"
+},
+{
+"path": "rhul/data/bear.json",
+"size": 155902,
+"sha256": "7a92e943ac28f29c52d3430d961a252215aa2d200a8e7a58643d68a72076aca0"
+},
+{
+"path": "rhul/data/campus.json",
+"size": 613931,
+"sha256": "b5962b36ecabbaba77d7445f48810f5eee2352f61fecd4da67b4dbd6fef99704"
+},
+{
+"path": "rhul/data/entrances.json",
+"size": 100793,
+"sha256": "3030baff4d9f8fa71ae54fcaaacc9ad8f9be5f7be1e2e38bd7df6f0ce1c3c20a"
+},
+{
+"path": "rhul/data/environment.json",
+"size": 271642,
+"sha256": "945a1570c0934f0e9c828285da242f8d756ce659227f1ba67022ec7fe284d5c2"
+},
+{
+"path": "rhul/data/landcover.png",
+"size": 124915,
+"sha256": "e07940b4900bb5bb3579adf2cb435684a817aaa21561a449ade5634ad252791e"
+},
+{
+"path": "rhul/data/terrain.json",
+"size": 3181,
+"sha256": "54d2e5e9374f61b6ab770612af880d55811889ff98f09a80c5167bce35eefd74"
+},
+{
+"path": "rhul/data/terrain_far.bin",
+"size": 38962,
+"sha256": "3094df6a16679e71a84c25918f05ebf5463d67c61a8bce796ce1bea968d8eaa5"
+},
+{
+"path": "rhul/data/terrain_near.bin",
+"size": 381762,
+"sha256": "eb359de7af6e9af43be222b6a872207a94303f50778de7218c3c9830d074c71d"
+},
+{
+"path": "rhul/data/walk.json",
+"size": 135532,
+"sha256": "4625c1c74797729ed5c2f5f5b0c42c6344bc0e2bd33755272ee1fb40eb2fe252"
+},
+{
+"path": "rhul/assets/Royal-Holloway-RHUL-logo.png",
+"size": 50734,
+"sha256": "a4aef1b076e078883d0d95bea8c89b2780b39c9b74e126b776ec30d1ea9e2969"
+},
+{
+"path": "rhul/assets/contours.svg",
+"size": 24428,
+"sha256": "8c508fe6f61b5b555367db914df15f7e6d090c8b874a1d712c1d99966cb361ab"
+},
+{
+"path": "rhul/assets/contours-orange.svg",
+"size": 24428,
+"sha256": "385e77f31606ce69b309233f7d8c44bce6f1e63fe81794e70ac37ed6977f02ae"
+},
+{
+"path": "rhul/assets/vehicles.json",
+"size": 51,
+"sha256": "986d410bbd09b411070e900fc1d1b961184e67b2b6c805282572359ffff7f69b"
+},
+{
+"path": "rhul/assets/intro/founders-building-1280.webp",
+"size": 104994,
+"sha256": "e82479479dac63a21e802e283c5dea01220de6c16e5262a2c750315a24cb290d"
+},
+{
+"path": "rhul/assets/intro/founders-building-2240.webp",
+"size": 300186,
+"sha256": "996da8d39f7122e66d78aee2786d52d6c16253d2a3f706e1e24644754da0c9a5"
+},
+{
+"path": "rhul/assets/intro/library-night-1280.webp",
+"size": 102700,
+"sha256": "91a5e70c903554302840773cd4cb4bd1cf0521816b6aeef3e54dcd1459195f8f"
+},
+{
+"path": "rhul/assets/intro/library-night-2240.webp",
+"size": 228048,
+"sha256": "ef9dd453b8fed3da7b33939b1afa0c2596700c675db259f05ef04fccc4103aa4"
+},
+{
+"path": "rhul/assets/intro/narration.json",
+"size": 1327,
+"sha256": "3d111ac6004b3e03b78a74edbc98cad8e72edcc463637db70461372d11339073"
+},
+{
+"path": "rhul/assets/intro/narration.mp3",
+"size": 401163,
+"sha256": "8b8cce99bd131a23f9832273f630936862a87e723daa263ea151201e6579bb3d"
+},
+{
+"path": "rhul/icons/apple-180.png",
+"size": 7517,
+"sha256": "c0301d4ae26e4667e0bef3c8d17049b53092b5884e3ae0597d7e833054798019"
+},
+{
+"path": "rhul/icons/favicon-32.png",
+"size": 1722,
+"sha256": "397234fb8d7dd52027a44115c283199081104843cc118cdbc38f251e71aad27e"
+},
+{
+"path": "rhul/icons/icon-192.png",
+"size": 12698,
+"sha256": "7cb8bc69116eba0eba177bdbad7d493bae8c701620efbb3765fa7251891c85b3"
+},
+{
+"path": "rhul/icons/icon-512.png",
+"size": 38089,
+"sha256": "b10a15a9688aa537c0d85a0e4178301deef29e3035bc963acaf9a20d35387f62"
+},
+{
+"path": "rhul/icons/maskable-192.png",
+"size": 7091,
+"sha256": "dc466f8f17eac3e1a97a714413e1aefaa43f96c087e82d147ff2c1553f536192"
+},
+{
+"path": "rhul/icons/maskable-512.png",
+"size": 21444,
+"sha256": "3bcabc21d4b001ccfa3858a07eac6f0ca73ce046567d21bde20f3a818f3e543a"
+}
+]
+}
