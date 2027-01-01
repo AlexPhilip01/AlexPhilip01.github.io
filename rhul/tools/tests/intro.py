@@ -34,8 +34,11 @@ async def page(p, w=960, h=600, gesture=False, still=False, block=None, ctx=None
         elif 'f.x/m.woff2' in u: await route.fulfill(body=open(FONT, 'rb').read(), content_type='font/woff2', headers=H)
         elif 'localhost' in u or u[:5] in ('blob:', 'data:'): await route.continue_()
         else: await route.abort()
+    ready = asyncio.Event(); pg.on('console', lambda m: ready.set() if m.text == 'test: asked' else None)
+    if gesture: await pg.add_init_script("const t=setInterval(()=>{const l=document.getElementById('loading'),I=window.__rhul&&__rhul.intro;if(l&&l.classList.contains('done')&&I.audio&&(I.blocked||I.state==='playing')){clearInterval(t);console.log('test: asked')}},200)")
     await pg.route('**/*', r); await pg.goto('http://localhost:8151/rhul.html', wait_until='commit')
-    if wait == 'done': await pg.wait_for_function('window.__rhul && document.getElementById("loading").classList.contains("done")', timeout=240000); await pg.wait_for_timeout(5000 if gesture else 0); await pg.evaluate(LIGHT) # evaluate() counts as a press of the visitor, so the page is left alone until it has asked the browser
+    if gesture: await asyncio.wait_for(ready.wait(), 240) # a question from the test counts as a press of the visitor, so nothing is asked until the browser has answered the page
+    if wait == 'done': await pg.wait_for_function('window.__rhul && document.getElementById("loading").classList.contains("done")', timeout=240000); await pg.evaluate(LIGHT)
     return b, ctx, pg
 async def until(pg, js, s=120): await pg.wait_for_function(js, timeout=s * 1000)
 async def snap(pg, name): await pg.evaluate("()=>{const L=__rhul&&__rhul.look;if(L&&L.__draw)L.__draw(__rhul.camera)}") if name[:4] != 'load' else None; await pg.screenshot(path=PRE + name + '.jpg', type='jpeg', quality=86, timeout=180000)

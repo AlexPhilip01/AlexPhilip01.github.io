@@ -21,11 +21,11 @@ Four British voices were compared by measurement and with a speech recogniser: t
 
 | | |
 |---|---|
-| Length | 41.96 s |
-| File | MP3, 80 kbit/s, mono, 420 KB |
+| Length | 40.03 s |
+| File | MP3, 80 kbit/s, mono, 401 KB |
 | Loudness | −21.2 LUFS |
-| True peak | −3.6 dBFS, no clipped samples |
-| Between the words | below −60 dB for 35 % of the time; the pauses are digital silence, so there is no hiss to hear |
+| True peak | −3.5 dBFS, no clipped samples |
+| Between the words | below −60 dB for 31 % of the time; the pauses are digital silence, so there is no hiss to hear |
 | Above 8 kHz | 3.2 % of the energy (the s sounds) |
 | Heard by a speech recogniser (Whisper base.en) from the finished file | every word of the script |
 

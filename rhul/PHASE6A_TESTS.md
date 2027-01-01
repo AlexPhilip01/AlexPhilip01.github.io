@@ -13,12 +13,12 @@ Three places were used:
 | 1 | First-time loading | H, D | Six stages in order, 7 to 8 seconds on the Mac; then the introduction starts by itself, because that browser allowed it. Where the browser does not allow it (D), the welcome waits |
 | 2 | Returning visitor | H, D | “Welcome back”, nothing starts by itself, no photograph and no sound is downloaded |
 | 3 | Loading completion | H, D | A stage is marked done only when its work is; the narration begins after the last |
-| 4 | Voice playback | H, D | Runs to its end, 41.96 s. Every word was understood by a speech recogniser. **Not listened to by a person** |
+| 4 | Voice playback | H, D | Runs to its end, 40.03 s. Every word was understood by a speech recogniser. **Not listened to by a person** |
 | 5 | Volume | H, D | 60 % at first; the slider works and is remembered |
 | 6 | Mute | H, D | Works; the words are then written on the screen |
 | 7 | Replay | H, D | From the last screen, the welcome, and Settings; from the bar (D) |
 | 8 | Skip | H, D | Voice stops, last screen appears. Replay and skip pressed three times in a row: still right |
-| 9 | Three photographs | H, D | Fully shown at 6.7–13.9 s, 14.8–17.7 s and 18.6–21.5 s, with fades; every phrase falls inside its scene; none is left when the narration ends |
+| 9 | Two photographs and the Students’ Union | D | Founder's 6.7–15.4 s, library 16.3–19.3 s, Students’ Union 22.1–26.2 s, with fades; every phrase falls inside its scene |
 | 10 | Into the campus | H, D | Camera flies to its place behind the car; the car has not moved, then drives; no reload |
 | 11 | Browser refresh | H, D | As 2 |
 | 12 | Missing or late files | D | No narration: written words, same timing. No photograph: the 3D campus. A photograph 12 s late: 3D view, then it fades in. Narration 9 s late: the campus is not held up |
@@ -27,6 +27,10 @@ Three places were used:
 Also: reduced motion (nothing moves), driving keys do not reach the car during the introduction, `Esc` and Continue, replay from Settings while on foot returns to the same spot still on foot, each file is requested once.
 
 **Score of `intro.py` on the final code: every check passed**, but not in one run. The full run gave 171 of 175. Two of its parts broke off for reasons in the test, not in the page: Chrome ran out of memory in one, and in the other the test itself counted as the visitor's press before the page had asked the browser. With that corrected, both parts were run again: 7 of 7. An earlier full run, before the last two small changes, gave 178 of 178.
+
+## After the correction (Students' Union scene, commit `81f82ea`)
+
+`intro.py` again, with two new checks: the Students' Union scene, and that nobody but the creator is named in the introduction. 175 of 177 in the full run. The two that failed are the same fault of the test as before (its own question counted as the visitor's press); corrected, that part gave 5 of 5. Largest difference between picture and voice: 0.02 s. The scores above, the entries marked H and the regression below belong to the version before this correction; nothing outside the introduction was changed.
 
 ## Found and corrected on the way
 

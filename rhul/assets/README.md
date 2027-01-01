@@ -9,4 +9,4 @@ A larger original, or an SVG, would be sharper on high-density screens. Replace 
 
 `contours.svg` and `contours-orange.svg` are the real contour lines of the campus, three metres apart, drawn by `tools/build_contours.py` from Environment Agency laser survey data (Open Government Licence v3.0).
 
-`intro/` holds the photographs and the narration of the introduction. Their sources and licences are in [`../PHASE6A_ASSETS.md`](../PHASE6A_ASSETS.md): two photographs are CC BY-SA and must keep their credits, and the portrait of Professor Mitchell needs his consent before the public site.
+`intro/` holds the photographs and the narration of the introduction. Their sources and licences are in [`../PHASE6A_ASSETS.md`](../PHASE6A_ASSETS.md): two photographs are CC BY-SA and must keep their credits.

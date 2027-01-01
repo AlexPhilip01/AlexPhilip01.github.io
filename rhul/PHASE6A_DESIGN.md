@@ -2,7 +2,7 @@
 
 ## The idea
 
-One paper-white screen while the campus is built, then a film of forty-two seconds over the finished campus, then a door into it. The same crest, the same name and the same orange line run through all three. There is no separate slideshow page: the introduction is a layer inside the application, drawn by the application's own frame loop, with the real 3D campus behind it.
+One paper-white screen while the campus is built, then a film of forty seconds over the finished campus, then a door into it. The same crest, the same name and the same orange line run through all three. There is no separate slideshow page: the introduction is a layer inside the application, drawn by the application's own frame loop, with the real 3D campus behind it.
 
 ## Loading screen
 
@@ -33,22 +33,21 @@ The pictures are timed from the narration itself (`rhul/assets/intro/narration.j
 | Time | Spoken | Seen |
 |---|---|---|
 | 0.0–6.3 | Welcome to RHUL Digital Campus. Explore a detailed interactive representation of | Crest and name over the 3D campus, Founder's Building from the air |
-| 6.3–14.4 | Royal Holloway, University of London. Discover its iconic architecture, campus landmarks, | Photograph: FOUNDER’S BUILDING, An iconic landmark of Royal Holloway. |
-| 14.4–18.2 | academic buildings, | Supplied photograph: PROFESSOR CHRIS MITCHELL, Information Security Professor |
-| 18.2–21.9 | library and surrounding environment. | Photograph: ROYAL HOLLOWAY LIBRARY, A place for learning, research and discovery. |
-| 21.9–24.0 | Drive through the campus, | 3D campus: the visitor's car at the main gate |
-| 24.0–28.5 | explore on foot and discover the places that make this university distinctive. | 3D campus: Founder's Square at eye level |
-| 28.5–35.0 | This independent digital campus experience was designed and developed by Alex Philip. | Built by Alex Philip |
-| 35.0–end | Welcome to RHUL Digital Campus. Your exploration begins here. | Crest, name, and the button ENTER RHUL DIGITAL CAMPUS |
+| 6.3–15.9 | Royal Holloway, University of London. Discover its iconic architecture, campus landmarks, academic buildings, | Photograph: FOUNDER’S BUILDING, An iconic landmark of Royal Holloway. |
+| 15.9–19.8 | library and surrounding environment. | Photograph: ROYAL HOLLOWAY LIBRARY, A place for learning, research and discovery. |
+| 19.8–21.7 | Drive through the campus, | 3D campus: the visitor's car at the main gate |
+| 21.7–26.7 | explore on foot and discover the places that make this university distinctive. | 3D campus: STUDENTS’ UNION, Campus life, community and connection. |
+| 26.7–33.1 | This independent digital campus experience was designed and developed by Alex Philip. | Built by Alex Philip |
+| 33.1–end | Welcome to RHUL Digital Campus. Your exploration begins here. | Crest, name, and the button ENTER RHUL DIGITAL CAMPUS |
 
-The script does not mention Professor Mitchell. His picture therefore stands on the words “academic buildings”, with a pause on either side, so that it is on screen for about four seconds and neither the Founder's nor the library words are spoken over it.
+The Students' Union stands on “explore on foot and discover the places that make this university distinctive”, because those are the words that describe it. Shown at “academic buildings” it would have been the wrong picture for the words.
 
 ## Movement
 
 * Crossfades take 0.9 seconds. Each photograph fades in over the one before, so there is never a flash of the background.
-* Founder's Building: a zoom from 103 % to 110 % with a slight drift. Library: the opposite, 111 % to 103 %. Professor: a zoom of 4.5 %. The camera in the 3D shots moves slowly.
+* Founder's Building: a zoom from 103 % to 110 % with a slight drift. Library: the opposite, 111 % to 103 %. The camera in the 3D shots moves slowly.
 * A title is an orange line that draws itself and words that rise 16 pixels.
-* One soft dip to dark separates the drive from the walk, because the same 3D camera cannot crossfade with itself.
+* A soft dip to dark separates the drive, the Students' Union and the attribution, because the same 3D camera cannot crossfade with itself.
 * With “reduce motion” switched on in the system, nothing moves; pictures only fade.
 
 ## Type

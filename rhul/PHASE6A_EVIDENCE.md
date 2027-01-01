@@ -1,6 +1,6 @@
 # Phase 6A: evidence
 
-The first eight pictures are photographs of the **hosted preview**, taken on 1 January 2027 on the owner's Mac (Apple M4 Pro, the browser of the Claude desktop app, Chrome 156, window 1440 by 900) while the introduction played.
+Pictures 1 to 3 and 5 to 8 are photographs of the **hosted preview**, taken on 1 January 2027 on the owner's Mac (Apple M4 Pro, the browser of the Claude desktop app, Chrome 156, window 1440 by 900) while the introduction played.
 
 ## 1. Loading screen
 ![Loading screen](docs/phase6a-loading.jpg)
@@ -12,9 +12,9 @@ The first eight pictures are photographs of the **hosted preview**, taken on 1 J
 ![Founder's Building](docs/phase6a-founders.jpg)
 Photograph: [David Iliff](https://commons.wikimedia.org/wiki/File:Founder%27s_Building,_Royal_Holloway,_University_of_London_-_Diliff.jpg), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), cropped.
 
-## 4. Professor Chris Mitchell
-![Professor Chris Mitchell](docs/phase6a-professor.jpg)
-The supplied photograph, whole and unaltered.
+## 4. Students' Union
+![Students' Union](docs/phase6a-students-union.jpg)
+The live 3D campus. Photographed on the development computer, see `PHASE6A_TESTS.md`.
 
 ## 5. Library
 ![Library](docs/phase6a-library.jpg)
@@ -35,6 +35,3 @@ No graphics card, the same files.
 
 The welcome when the browser wants a press before it lets a page speak:
 ![Welcome](docs/phase6a-welcome.jpg)
-
-“Explore on foot”, with captions on:
-![Founder's Square on foot](docs/phase6a-on-foot.jpg)
