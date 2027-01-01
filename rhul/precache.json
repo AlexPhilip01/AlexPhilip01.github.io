@@ -1,6 +1,6 @@
 {
 "name": "6.3.0",
-"version": "d393d92eb8e2",
+"version": "e6106b01c350",
 "files": [
 {
 "path": "rhul.html",
@@ -259,8 +259,8 @@
 },
 {
 "path": "rhul/js/professor.js",
-"size": 35877,
-"sha256": "6054b7fa534fd7901fea8db1d5ca008c292c58b2099da141dc113cce20d6883c"
+"size": 36070,
+"sha256": "2984928f56be63d7fef7fae9db5719a5590e566be13fb3dd1654ba2ade47d1aa"
 },
 {
 "path": "rhul/js/react.js",

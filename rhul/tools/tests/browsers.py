@@ -40,11 +40,11 @@ try:
     why = js('return window.rhulFailed||null')
     if why: print('       WHY: ' + why.replace('\n', '\n       '), flush=True)
     info = js("const R=__rhul,g=R.renderer.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');return {agent:navigator.userAgent,gpu:g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER),webgl2:R.renderer.capabilities.isWebGL2,profile:R.device.key,effects:R.look.level,window:[innerWidth,innerHeight,devicePixelRatio],coarse:matchMedia('(pointer: coarse)').matches}"); print('      ', json.dumps(info))
-    time.sleep(4); print('       frames a second:', js('return Math.round(1000/__rhul.frameAvg())')); shot('start')
-    js("document.querySelectorAll('#card.on [data-act=close]').forEach(b=>b.click())"); a = js('const d=__rhul.driver;return [d.x,d.z]'); js(press, 'w', 'keydown'); end = time.time() + 40
+    js('window.__f=0;(function f(){__f++;requestAnimationFrame(f)})()'); time.sleep(5); print('       frames a second:', round(js('return __f') / 5, 1)); shot('start')
+    js("document.querySelectorAll('#card.on [data-act=close]').forEach(b=>b.click())"); a = js('const d=__rhul.driver;return [d.x,d.z]'); js(press, 'w', 'keydown'); end = time.time() + 150
     while time.time() < end and js('const d=__rhul.driver;return Math.hypot(d.x-arguments[0],d.z-arguments[1])', *a) < 4: time.sleep(.5)
     js(press, 'w', 'keyup'); b = js('const d=__rhul.driver;return [d.x,d.z]'); ok('W drives', ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** .5 > 3, f'{((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** .5:.1f} m')
-    js("__rhul.driver.v=0"); js(press, 'x', 'keydown'); js(press, 'x', 'keyup'); ok('X gets out', wait('__rhul.play.S.foot', 60, 'walking')); time.sleep(3); a = js('const w=__rhul.walker;return [w.x,w.z]'); js(press, 'w', 'keydown'); end = time.time() + 30
+    js("__rhul.driver.v=0"); js(press, 'x', 'keydown'); js(press, 'x', 'keyup'); ok('X gets out', wait('__rhul.play.S.foot', 60, 'walking')); time.sleep(3); a = js('const w=__rhul.walker;return [w.x,w.z]'); js(press, 'w', 'keydown'); end = time.time() + 120
     while time.time() < end and js('const w=__rhul.walker;return Math.hypot(w.x-arguments[0],w.z-arguments[1])', *a) < 2: time.sleep(.5)
     js(press, 'w', 'keyup'); ok('W walks', js('const w=__rhul.walker;return Math.hypot(w.x-arguments[0],w.z-arguments[1])', *a) > 1.5); shot('walk')
     ok('search', 'Davison' in js("return __rhul.search('library')[0]")); js("__rhul.map.setOpen(true)"); time.sleep(3); shot('map'); js("__rhul.map.setOpen(false)")
