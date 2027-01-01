@@ -70,10 +70,32 @@ jobs:
         run: U=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];w='${{ matrix.b }}'.replace('ios','iPhone').replace('ipad','iPad');print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith(w)][-1])"); xcrun simctl boot $U; xcrun simctl bootstatus $U -b
       - run: |
           mkdir -p logs; P=""; if [ "$RUNNER_OS" = Linux ]; then sudo apt-get install -y -qq xvfb >/dev/null; P="xvfb-run -a -s '-screen 0 1440x900x24'"; fi
-          eval "$P python -u rhul/tools/tests/browsers.py ${{ matrix.b }} . logs/browser-$RUNNER_OS-" 2>&1 | tee logs/browser-$RUNNER_OS-${{ matrix.b }}.txt; exit ${PIPESTATUS[0]}
+          T=browsers; case ${{ matrix.b }} in ios|ipad) T=simulator;; esac
+          eval "$P python -u rhul/tools/tests/$T.py ${{ matrix.b }} . logs/browser-$RUNNER_OS-" 2>&1 | tee logs/browser-$RUNNER_OS-${{ matrix.b }}.txt; exit ${PIPESTATUS[0]}
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: 'logs-browser-${{ matrix.os }}-${{ matrix.b }}', path: logs }
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm; mkdir -p logs
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis_playstore
+          arch: x86_64
+          profile: pixel_7
+          ram-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: |
+            adb shell "echo '_ --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line"; adb shell am set-debug-app --persistent com.android.chrome || true
+            bash -c "python3 -u rhul/tools/tests/simulator.py android . logs/browser-emulator- 2>&1 | tee logs/browser-android-emulator.txt; exit \${PIPESTATUS[0]}"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: logs-browser-android, path: logs }
   links:
     runs-on: ubuntu-latest
     steps:
@@ -82,7 +104,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: logs-links, path: logs }
   draft:
-    needs: [desktop, browsers, links]
+    needs: [desktop, browsers, android, links]
     if: always() && !cancelled() && needs.desktop.result != 'skipped'
     runs-on: ubuntu-latest
     permissions: { contents: write }
