@@ -11,7 +11,7 @@ What does not work, is not known, or has not been tried. The limits of the campu
 | Mac with Safari | Real Safari on a GitHub Mac (a virtual machine with an Apple graphics processor). Not on a desk, and not for longer than a few minutes |
 | Windows with a graphics card | Real Chrome, Edge and Firefox on Windows Server 2025 at GitHub, **without a graphics processor**. Whether it runs fast on an ordinary Windows computer is not known |
 | Windows 10 and 11 | Windows Server 2025 has the same core as Windows 11. Windows 10 was not tried |
-| Mac with Intel chip | The package is built, not started |
+| Mac with Intel chip | The package is built, not started. The package for Apple chips was installed and tested on a GitHub Mac |
 | AppImage | Built, not started by the workflow. The .deb was installed and tested |
 | Installing the web app on a phone's home screen | The conditions for installing are met (checked by Chrome itself). The step on a phone was not done |
 | Hours of use, heat, battery | Only automated runs on a computer |
@@ -27,7 +27,7 @@ Neither Apple nor Microsoft has checked them, and both systems warn before the f
 
 - iPhones and iPads may delete the files of a page that has not been opened for some weeks, and an app on the home screen has its own storage: it has to be opened once with a connection.
 - An update needs room for the changed files beside the old ones, a few hundred kilobytes to 5 MB.
-- Full screen is not possible in Safari on iPhones, which allows it for videos only; the button says so. The app on the home screen has no browser bars.
+- Full screen is not possible in Safari on iPhones, so the button is not shown there. The app on the home screen has no browser bars.
 - Links to sources need a connection. Nothing else does.
 - The desktop application does not look for new versions.
 

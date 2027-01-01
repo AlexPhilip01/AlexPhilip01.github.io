@@ -56,6 +56,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with: { name: 'logs-desktop-${{ matrix.target }}', path: logs }
   browsers:
+    if: "!contains(github.event.head_commit.message, '[desktop]')" # only the desktop builds again
     strategy: { fail-fast: false, matrix: { include: [{ os: macos-latest, b: safari }, { os: macos-latest, b: chrome }, { os: macos-latest, b: ios }, { os: macos-latest, b: ipad }, { os: windows-latest, b: chrome }, { os: windows-latest, b: edge }, { os: windows-latest, b: firefox }, { os: ubuntu-latest, b: firefox }] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
@@ -77,6 +78,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with: { name: 'logs-browser-${{ matrix.os }}-${{ matrix.b }}', path: logs }
   android:
+    if: "!contains(github.event.head_commit.message, '[desktop]')" # only the desktop builds again
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:

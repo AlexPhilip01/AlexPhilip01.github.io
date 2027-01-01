@@ -27,7 +27,7 @@ const fromPage = e => win && e.senderFrame && e.senderFrame === win.webContents.
 const handle = (name, f) => ipcMain.handle(name, (e, v) => { if (!fromPage(e)) throw new Error('not allowed'); return f(v); });
 
 function open() {
-  win = new BrowserWindow({ width: 1280, height: 800, minWidth: 800, minHeight: 500, show: false, fullscreen: !TEST, autoHideMenuBar: true, backgroundColor: '#fbfaf6', title: 'RHUL Digital Campus', icon: process.platform === 'linux' ? path.join(ROOT, 'rhul', 'icons', 'icon-512.png') : undefined,
+  win = new BrowserWindow({ width: 1280, height: 800, minWidth: 800, minHeight: 500, show: false, fullscreen: !TEST || process.argv.includes('--rhul-full'), autoHideMenuBar: true, backgroundColor: '#fbfaf6', title: 'RHUL Digital Campus', icon: process.platform === 'linux' ? path.join(ROOT, 'rhul', 'icons', 'icon-512.png') : undefined,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, nodeIntegrationInWorker: false, sandbox: true, webSecurity: true, webviewTag: false, spellcheck: false, devTools: TEST, backgroundThrottling: true, additionalArguments: ['--rhul-version=' + app.getVersion()] } });
   const w = win.webContents; win.once('ready-to-show', () => win.show()); win.on('closed', () => { win = null; }); for (const e of ['enter-full-screen', 'leave-full-screen']) win.on(e, () => { if (win) w.send('rhul:full', win.isFullScreen()); });
   w.setWindowOpenHandler(({ url }) => { outside(url); return { action: 'deny' }; }); w.on('will-navigate', (e, url) => { if (url.split(/[?#]/)[0] !== HOME) { e.preventDefault(); outside(url); } }); w.on('will-attach-webview', e => e.preventDefault());

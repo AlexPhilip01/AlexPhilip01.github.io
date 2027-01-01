@@ -42,7 +42,7 @@ Download from the release page: <https://github.com/AlexPhilip01/AlexPhilip01.gi
 
 | System | File |
 |---|---|
-| Mac with Apple chip (M1 or later), macOS 12 or later | `RHUL_Digital_Campus_Offline_Desktop-6.3.0-mac-arm64.dmg` |
+| Mac with Apple chip (M1 or later), macOS 13 or later | `RHUL_Digital_Campus_Offline_Desktop-6.3.0-mac-arm64.dmg` |
 | Mac with Intel chip | `…-mac-x64.dmg` |
 | Windows 10 and 11, 64 bit | `…-win-x64.exe` |
 | Ubuntu, Debian | `…-linux-amd64.deb` |
