@@ -61,7 +61,7 @@ It makes no connection at all: no account, no login, no updates by itself. For a
 
 ## 4. Controls
 
-Keyboard and mouse: W A S D or arrows, X to get in and out, M for the map, H for all keys. On a touch screen: steering and pedals, or a stick for walking, at the bottom; one finger looks round, two fingers zoom.
+Keyboard and mouse: W A S D or arrows, X to get in and out, M for the map, H for all keys. On a touch screen: the arrow buttons at the bottom drive and walk; one finger looks round, two fingers zoom.
 
 ## 5. If the picture is slow
 

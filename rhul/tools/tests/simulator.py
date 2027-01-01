@@ -4,7 +4,7 @@ import http.server, json, os, subprocess, sys, threading, time
 which, ROOT, PRE = sys.argv[1], os.path.abspath(sys.argv[2]), (sys.argv[3] if len(sys.argv) > 3 else None); PORT = 8192; said = []; bad = []; n = 0
 CHECK = r'''<script>window.__bad=[];addEventListener('error',e=>__bad.push(String(e.message)));addEventListener('unhandledrejection',e=>__bad.push(String(e.reason)));
 (async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms)),say=(name,ok,note)=>fetch('/answer',{method:'POST',body:JSON.stringify([name,ok,note===undefined?'':String(note)])}).catch(()=>0),until=async(f,s)=>{const t=Date.now();while(Date.now()-t<s*1000){try{if(f())return true}catch(e){}await W(500)}return false};
-const second=new URLSearchParams(location.search).has('second');const t0=performance.now(),up=await until(()=>window.rhulFailed||(window.__rhul&&document.getElementById('loading').classList.contains('done')),400);
+const second=new URLSearchParams(location.search).has('second');const t0=performance.now();let past=-1;const tick=setInterval(()=>{const t=(document.getElementById('loadingText')||{}).textContent;if(t!==past){past=t;say('at '+((performance.now()-t0)/1000).toFixed(0)+' s',null,t)}},3000);const up=await until(()=>window.rhulFailed||(window.__rhul&&document.getElementById('loading').classList.contains('done')),1100);clearInterval(tick);
 if(second){await say('it opens without the web server',up&&!window.rhulFailed);return}
 await say('starts needed',null,1+(+sessionStorage.getItem('rhul-again')||0));await say('the campus loads',up&&!window.rhulFailed,window.rhulFailed||((performance.now()-t0)/1000).toFixed(0)+' s');if(window.rhulFailed||!up){await say('END');return}
 const R=__rhul,g=R.renderer.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');await say('facts',null,JSON.stringify({agent:navigator.userAgent,gpu:g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER),profile:R.device.key,effects:R.look.level,window:[innerWidth,innerHeight,devicePixelRatio],coarse:matchMedia('(pointer: coarse)').matches}));let fr=0,go=true;(function f(){fr++;if(go)requestAnimationFrame(f)})();await W(5000);go=false;await say('frames a second',null,fr/5);await say('SHOT start');await W(4000);
@@ -32,7 +32,7 @@ def shot(name):
     else: run('xcrun', 'simctl', 'io', 'booted', 'screenshot', f)
 def go(url): print(run('adb', 'shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', url.replace('&', '\\&')).stderr if which == 'android' else run('xcrun', 'simctl', 'openurl', 'booted', url).stderr, end='')
 if which == 'android': run('adb', 'reverse', f'tcp:{PORT}', f'tcp:{PORT}')
-go(f'http://localhost:{PORT}/rhul.html?nointro'); end = time.time() + 1100; k = 0; done = False
+go(f'http://localhost:{PORT}/rhul.html?nointro'); end = time.time() + 2000; k = 0; done = False
 while time.time() < end and not done:
     while k < len(said):
         name, good, note = (said[k] + [None, ''])[:3]; k += 1

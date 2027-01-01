@@ -41,9 +41,9 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force logs | Out-Null; $s = (Get-ChildItem rhul/desktop/dist/*.exe | Select-Object -First 1).FullName
           (Get-CimInstance Win32_OperatingSystem).Caption | Tee-Object logs/desktop-win.txt; Start-Process $s -ArgumentList '/S' -Wait; $e = "$env:LOCALAPPDATA\Programs\rhul-digital-campus\RHUL Digital Campus.exe"; if (!(Test-Path $e)) { $e = (Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'RHUL Digital Campus.exe' | Select-Object -First 1).FullName }; "installed: $e; signature: $((Get-AuthenticodeSignature $s).Status)" | Tee-Object -Append logs/desktop-win.txt
-          Get-NetFirewallRule -Direction Outbound -Action Allow -Enabled True | Disable-NetFirewallRule; Set-NetFirewallProfile -All -Enabled True -DefaultOutboundAction Block
-          $c = try { Invoke-WebRequest https://example.com -TimeoutSec 8 -UseBasicParsing | Out-Null; 'connection: still there' } catch { 'connection: none' }; $c | Tee-Object -Append logs/desktop-win.txt
-          node rhul/tools/tests/desktop.js $e logs/desktop-win- 2>&1 | Tee-Object -Append logs/desktop-win.txt; $r = $LASTEXITCODE; Set-NetFirewallProfile -All -DefaultOutboundAction Allow; Start-Sleep 5; exit $r
+          # the connection is cut for the application, whatever it tries: the machine itself has to stay in touch with GitHub
+          New-NetFirewallRule -DisplayName 'no connection for the campus' -Direction Outbound -Program $e -Action Block | Out-Null; Set-NetFirewallProfile -All -Enabled True; "connection: cut for the application by the Windows firewall" | Tee-Object -Append logs/desktop-win.txt
+          node rhul/tools/tests/desktop.js $e logs/desktop-win- 2>&1 | Tee-Object -Append logs/desktop-win.txt; exit $LASTEXITCODE
       - name: Install it and start it without a connection (Linux)
         if: matrix.target == 'linux'
         run: |
