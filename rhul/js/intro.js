@@ -12,18 +12,16 @@ const KEY = 'rhul-introduction';
 // When each part is on, in seconds of narration. The phrases are in assets/intro/narration.json; the test intro.js checks one against the other.
 export const SCENES = [
   { id: 'welcome', from: 0, to: 6.3 },         // "Welcome to ... Explore a detailed interactive representation of"
-  { id: 'founders', from: 6.3, to: 14.35 },    // "Royal Holloway, University of London. Discover its iconic architecture, campus landmarks,"
-  { id: 'professor', from: 14.35, to: 18.15 }, // "academic buildings,"
-  { id: 'library', from: 18.15, to: 21.9 },    // "library and surrounding environment."
-  { id: 'drive', from: 21.9, to: 23.95 },      // "Drive through the campus,"
-  { id: 'foot', from: 23.95, to: 28.5 },       // "explore on foot and discover the places ..."
-  { id: 'creator', from: 28.5, to: 35.0 },     // "This independent digital campus experience was designed and developed by Alex Philip."
-  { id: 'enter', from: 35.0, to: 1e9 }         // "Welcome to RHUL Digital Campus. Your exploration begins here."
+  { id: 'founders', from: 6.3, to: 15.85 },    // "Royal Holloway, University of London. Discover its iconic architecture, campus landmarks, academic buildings,"
+  { id: 'library', from: 15.85, to: 19.75 },   // "library and surrounding environment."
+  { id: 'drive', from: 19.75, to: 21.65 },     // "Drive through the campus,"
+  { id: 'union', from: 21.65, to: 26.65 },     // "explore on foot and discover the places that make this university distinctive."
+  { id: 'creator', from: 26.65, to: 33.1 },    // "This independent digital campus experience was designed and developed by Alex Philip."
+  { id: 'enter', from: 33.1, to: 1e9 }         // "Welcome to RHUL Digital Campus. Your exploration begins here."
 ];
-const FADE = 0.9, DOOR = 38.4; // a crossfade; when the way in is offered
+const FADE = 0.9, DOOR = 36.5, start = id => SCENES.find(s => s.id === id).from; // a crossfade; when the way in is offered
 export const PHOTOS = {
   founders: { file: 'founders-building', sizes: [1280, 2240], ratio: 2673 / 1766, alt: "The South Quadrangle of Founder's Building, red brick and white stone under a blue sky, with the statue of Thomas and Jane Holloway", by: 'David Iliff', licence: 'CC BY-SA 3.0', url: 'https://creativecommons.org/licenses/by-sa/3.0/', page: 'https://commons.wikimedia.org/wiki/File:Founder%27s_Building,_Royal_Holloway,_University_of_London_-_Diliff.jpg' },
-  professor: { file: 'professor-chris-mitchell.jpg', alt: 'Professor Chris Mitchell in front of shelves of books' },
   library: { file: 'library-night', sizes: [1280, 2240], ratio: 2353 / 1766, alt: 'The library in the Emily Wilding Davison Building at night, its lit windows reflected in the wet paving of the square', by: 'GeorgeHoneywood', licence: 'CC BY-SA 4.0', url: 'https://creativecommons.org/licenses/by-sa/4.0/', page: 'https://commons.wikimedia.org/wiki/File:View_of_Davidson_Building_at_night,_RHUL.jpg' }
 };
 
@@ -35,8 +33,8 @@ const mark = `<span class="i-crest"><img src="rhul/assets/Royal-Holloway-RHUL-lo
 const HTML = `
   <div class="i-shade" aria-hidden="true"></div>
   <figure class="i-scene" data-scene="founders"><div class="i-pic"></div><figcaption class="i-title"><h2>Founder’s Building</h2><i></i><p>An iconic landmark of Royal Holloway.</p></figcaption>${credit(PHOTOS.founders)}</figure>
-  <figure class="i-scene" data-scene="professor"><div class="i-lines" aria-hidden="true"></div><div class="i-panel"><div class="i-pic"></div><figcaption class="i-title"><h2>Professor<br>Chris Mitchell</h2><i></i><p>Information Security Professor</p><small>Shown as a tribute. No endorsement of this project, or part in it, is implied.</small></figcaption></div></figure>
   <figure class="i-scene" data-scene="library"><div class="i-pic"></div><figcaption class="i-title"><h2>Royal Holloway Library</h2><i></i><p>A place for learning, research and discovery.</p></figcaption>${credit(PHOTOS.library)}</figure>
+  <figure class="i-scene live" data-scene="union"><figcaption class="i-title"><h2>Students’ Union</h2><i></i><p>Campus life, community and connection.</p></figcaption></figure>
   <div class="i-dip" aria-hidden="true"></div>
   <div class="i-plate" data-part="welcome">${mark}<p class="i-uni"><b>Royal Holloway</b><span>University of London</span></p><p class="i-name">RHUL Digital Campus</p></div>
   <div class="i-plate" data-part="creator"><p class="i-by">Built by</p><p class="i-name big">Alex Philip</p><i></i><p class="i-own">An independent project. Not an official university service.</p></div>
@@ -71,7 +69,7 @@ export class Intro {
     if (this.el) return; const el = this.el = document.createElement('section'); el.id = 'intro'; el.tabIndex = -1; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Introduction to RHUL Digital Campus'); el.innerHTML = HTML; document.body.appendChild(el);
     const $ = this.$ = id => el.querySelector('#' + id), q = s => el.querySelector(s);
     this.part = { shade: q('.i-shade'), dip: q('.i-dip'), welcome: q('[data-part=welcome]'), creator: q('[data-part=creator]'), door: q('[data-part=door]'), bar: q('.i-bar'), sign: q('.i-sign'), cap: $('introCap') };
-    this.scene = {}; for (const f of el.querySelectorAll('.i-scene')) this.scene[f.dataset.scene] = { el: f, pic: f.querySelector('.i-pic'), title: f.querySelector('.i-title'), panel: f.querySelector('.i-panel'), credit: f.querySelector('.i-credit') };
+    this.scene = {}; for (const f of el.querySelectorAll('.i-scene')) this.scene[f.dataset.scene] = { el: f, pic: f.querySelector('.i-pic'), title: f.querySelector('.i-title'), credit: f.querySelector('.i-credit') };
     $('introEnter').onclick = () => this.enter(); $('introLeave').onclick = () => this.enter(); $('introPlay').onclick = () => this.play(); $('introReplay').onclick = () => this.play(); $('introSkip').onclick = () => this.skip();
     $('introMute').onclick = () => { this.muted = !this.muted; if (!this.muted && this.volume === 0) this.volume = 0.6; this.level(true); };
     $('introVol').oninput = e => { this.volume = +e.target.value / 100; this.muted = this.volume === 0; this.level(true); };
@@ -153,8 +151,8 @@ export class Intro {
       if (this.waiting) { this.waiting = false; if (this.voice && !document.hidden) this.audio.play().catch(() => this.silent()); }
       if (this.voice) { this.t = this.audio.currentTime; if (this.audio.ended) this.t = Math.max(this.t, this.length); }
       else { if (this.clock == null) this.clock = now - this.t * 1000; this.t = (now - this.clock) / 1000; } // no voice: the same timing by the page's clock, with the words written
-      if (this.t > 4) this.photo('professor'); if (this.t > 8.5) this.photo('library');
-      if (this.t >= (this.length || 42) - 0.2 && (!this.voice || this.audio.ended)) { this.door('end'); return; }
+      if (this.t > 7.5) this.photo('library');
+      if (this.t >= (this.length || 40) - 0.2 && (!this.voice || this.audio.ended)) { this.door('end'); return; }
     }
     this.draw();
   }
@@ -164,18 +162,17 @@ export class Intro {
     const P = this.part, t = this.t, on = this.state === 'playing', set = (e, o) => { const v = o < 0.002 ? '0' : o > 0.998 ? '1' : o.toFixed(3); if (e._o === v) return; e._o = v; e.style.opacity = v; e.style.visibility = v === '0' ? 'hidden' : 'visible'; };
     let cover = 0;
     for (const id in this.scene) {
-      const S = this.scene[id], s = SCENES.find(q => q.id === id), i = SCENES.indexOf(s), o = on ? ease((t - s.from + FADE / 2) / FADE) * (t > s.to + FADE / 2 ? 0 : 1) * (id === 'library' ? 1 - ease((t - s.to + FADE / 2) / FADE) : 1) : 0, ph = this.photos[id]; set(S.el, o); if (!o) continue; // each photograph fades in over the one before, which leaves only when it is hidden
-      const u = clamp((t - s.from) / (s.to - s.from)), k = this.still ? 0 : u, pic = ph && ph.ok ? ease((this.now - ph.at) / 700) : 0; set(S.pic, pic); if (S.credit) set(S.credit, pic);
-      if (id !== 'professor') { const [a, b, x, y] = id === 'founders' ? [1.03, 1.10, -1.1, 0.8] : [1.11, 1.03, 0.9, -0.6]; S.pic.style.transform = `translate3d(${(k * x).toFixed(3)}%, ${(k * y).toFixed(3)}%, 0) scale(${(a + (b - a) * k).toFixed(5)})`; cover = Math.max(cover, Math.min(o, pic)); }
-      else { S.pic.style.transform = `scale(${(1 + 0.045 * k).toFixed(5)})`; S.panel.style.transform = this.still ? '' : `translate3d(0, ${((1 - ease((t - s.from + 0.3) / 1.6)) * 18).toFixed(2)}px, 0)`; cover = Math.max(cover, o); }
+      const S = this.scene[id], s = SCENES.find(q => q.id === id), i = SCENES.indexOf(s), o = on ? ease((t - s.from + FADE / 2) / FADE) * (t > s.to + FADE / 2 ? 0 : 1) * (id === 'founders' ? 1 : 1 - ease((t - s.to + FADE / 2) / FADE)) : 0, ph = this.photos[id]; set(S.el, o); if (!o) continue; // each photograph fades in over the one before, which leaves only when it is hidden
+      const u = clamp((t - s.from) / (s.to - s.from)); if (S.pic) { const k = this.still ? 0 : u, pic = ph && ph.ok ? ease((this.now - ph.at) / 700) : 0; set(S.pic, pic); if (S.credit) set(S.credit, pic);
+        const [a, b, x, y] = id === 'founders' ? [1.03, 1.10, -1.1, 0.8] : [1.11, 1.03, 0.9, -0.6]; S.pic.style.transform = `translate3d(${(k * x).toFixed(3)}%, ${(k * y).toFixed(3)}%, 0) scale(${(a + (b - a) * k).toFixed(5)})`; cover = Math.max(cover, Math.min(o, pic)); } // the Students' Union has no picture of its own: behind its title is the campus itself
       const g = ease((t - s.from - 0.05) / 1.1), out = i < 0 ? 1 : 1 - ease((t - s.to + 0.55) / 0.5); S.title.style.setProperty('--g', this.still ? 1 : g.toFixed(3)); set(S.title, Math.min(g, out));
     }
     this.covered = cover >= 0.998;
-    const door = this.state === 'welcome' || this.state === 'end' || this.state === 'loading' ? 1 : 0, w = on ? 1 - ease((t - 5.7) / 0.7) : 0, c = on ? this.at('creator') * ease((t - 29) / 1) : 0, d = Math.max(door, on ? ease((t - 35.3) / 1) : 0);
-    set(P.welcome, w); set(P.creator, c); set(P.door, d); P.door.classList.toggle('wait', on && t < DOOR); P.creator.style.setProperty('--g', this.still ? 1 : ease((t - 30.6) / 1.2).toFixed(3));
+    const door = this.state === 'welcome' || this.state === 'end' || this.state === 'loading' ? 1 : 0, w = on ? 1 - ease((t - 5.7) / 0.7) : 0, c = on ? this.at('creator') * ease((t - start('creator') - 0.5) / 1) : 0, d = Math.max(door, on ? ease((t - start('enter') - 0.3) / 1) : 0);
+    set(P.welcome, w); set(P.creator, c); set(P.door, d); P.door.classList.toggle('wait', on && t < DOOR); P.creator.style.setProperty('--g', this.still ? 1 : ease((t - start('creator') - 2.1) / 1.2).toFixed(3));
     set(P.shade, Math.max(0.12, w, c, d)); set(P.sign, 1 - c);
     if (!this.still) { const z = `scale(${(1.02 - 0.02 * ease(t / 3)).toFixed(4)})`; if (w) P.welcome.style.transform = z; }
-    let dip = on && !this.still ? 1 - clamp(Math.abs(t - 23.95) / 0.32) : 0; if (this.dipIn) { const u = (this.now - this.dipIn) / 700; if (u >= 1 || this.still) this.dipIn = 0; else dip = Math.max(dip, 1 - ease(u)); } set(P.dip, dip);
+    let dip = on && !this.still ? 1 - clamp(Math.min(Math.abs(t - start('union')), Math.abs(t - start('creator'))) / 0.32) : 0; if (this.dipIn) { const u = (this.now - this.dipIn) / 700; if (u >= 1 || this.still) this.dipIn = 0; else dip = Math.max(dip, 1 - ease(u)); } set(P.dip, dip);
     const ph = on && this.showing() && this.phrases ? this.phrases.filter(q => t >= q.t - 0.1).pop() : null, line = ph && t < ph.end + 0.9 ? this.phrases.filter(q => q.sentence === ph.sentence).map(q => q.text).join(' ') : ''; if (P.cap.textContent !== line) P.cap.textContent = line; set(P.cap, line ? 1 : 0); if (this._cc !== (this._cc = on && this.showing())) this.el.classList.toggle('cc', this._cc); // the titles make room for the written words
   }
   // the camera in the campus, for the parts of the picture where the campus itself is seen

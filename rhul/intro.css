@@ -4,11 +4,11 @@
 body.intro-on > :not(#intro):not(#scene):not(#loading) { visibility: hidden !important; }
 #intro p, #intro h1, #intro h2, #intro figure { margin: 0; } #intro a { color: inherit; text-underline-offset: 3px; text-decoration-color: rgba(255, 255, 255, .4); } #intro a:hover { text-decoration-color: currentColor; }
 
-.i-shade, .i-dip, .i-scene, .i-pic, .i-lines { position: absolute; inset: 0; }
+.i-shade, .i-dip, .i-scene, .i-pic { position: absolute; inset: 0; }
 .i-shade { background: radial-gradient(ellipse 70% 75% at 50% 46%, rgba(14, 18, 21, .74), rgba(14, 18, 21, .46)); } .i-dip { background: #0e1215; opacity: 0; visibility: hidden; pointer-events: none; }
 .i-scene { opacity: 0; visibility: hidden; overflow: hidden; } .i-pic { will-change: transform; opacity: 0; } .i-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
 [data-scene=founders] .i-pic img { object-position: 60% 62%; } [data-scene=library] .i-pic img { object-position: 46% 34%; }
-[data-scene=founders]::after, [data-scene=library]::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10, 13, 16, .86), rgba(10, 13, 16, .5) 24%, rgba(10, 13, 16, .04) 52%, rgba(10, 13, 16, .04) 78%, rgba(10, 13, 16, .42)); }
+.i-scene::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10, 13, 16, .86), rgba(10, 13, 16, .5) 24%, rgba(10, 13, 16, .04) 52%, rgba(10, 13, 16, .04) 78%, rgba(10, 13, 16, .42)); }
 
 /* titles: the rule draws itself, then the words rise into place */
 .i-title { position: absolute; z-index: 1; left: var(--edge); bottom: calc(var(--bar) + clamp(30px, 6.5vh, 74px)); max-width: min(900px, calc(100vw - 2 * var(--edge))); }
@@ -17,13 +17,6 @@ body.intro-on > :not(#intro):not(#scene):not(#loading) { visibility: hidden !imp
 .i-title p { font-size: clamp(15px, 1.35vw, 20px); font-weight: 500; color: rgba(255, 255, 255, .9); transform: translateY(calc((1 - var(--g, 1)) * 10px)); }
 .cc .i-title { bottom: calc(var(--bar) + clamp(84px, 12vh, 118px)); }
 .i-credit { position: absolute; z-index: 1; left: var(--edge); top: clamp(20px, 3.4vh, 34px); font-size: 12.5px; line-height: 20px; color: rgba(255, 255, 255, .92); text-shadow: 0 1px 10px rgba(0, 0, 0, .6); }
-
-/* the photograph of Professor Mitchell is small (240 by 320), so it is shown small and whole */
-[data-scene=professor] { background: radial-gradient(ellipse 80% 90% at 50% 44%, #242c31, #12171a); }
-.i-lines { background: url(assets/contours-orange.svg) center / cover; opacity: .13; }
-.i-panel { position: absolute; left: 50%; top: calc(50% - var(--bar) / 2); display: flex; align-items: center; gap: clamp(28px, 4.6vw, 72px); width: max-content; max-width: calc(100vw - 2 * var(--edge)); translate: -50% -50%; }
-.i-panel .i-pic { position: relative; inset: auto; flex: none; width: 270px; height: 360px; border: 1px solid rgba(255, 255, 255, .2); box-shadow: 0 26px 70px rgba(0, 0, 0, .5); background: #1a2024; } .i-panel .i-pic img { object-fit: contain; }
-.i-panel .i-title { position: static; max-width: none; } .i-panel .i-title h2 { font-size: clamp(25px, 3.1vw, 44px); } .i-title small { display: block; margin-top: 26px; font-size: 13px; line-height: 1.5; color: rgba(255, 255, 255, .72); max-width: 330px; }
 
 /* the welcome, the attribution and the way in */
 .i-plate { position: absolute; left: 0; right: 0; top: 0; bottom: var(--bar); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px var(--edge); opacity: 0; visibility: hidden; }
@@ -50,7 +43,7 @@ body.intro-on > :not(#intro):not(#scene):not(#loading) { visibility: hidden !imp
 #intro[data-state=welcome] #introReplay, #intro[data-state=welcome] #introSkip, #intro[data-state=welcome] #introLeave, #intro[data-state=end] #introReplay, #intro[data-state=end] #introSkip, #intro[data-state=end] #introLeave { display: none; } /* the same choices are the two large buttons there */
 
 @media (max-width: 900px) { #introReplay { display: none; } #introVol { width: 84px; } }
-@media (max-width: 720px) { #intro { --bar: 64px; } #introCC { display: none; } #intro .i-txt { padding: 0 9px; font-size: 13px; } .i-panel { flex-direction: column; align-items: flex-start; gap: 22px; } .i-panel .i-pic { width: 180px; height: 240px; } .i-title small { margin-top: 14px; } .i-btn { width: 100%; } .i-credit { left: auto; right: var(--edge); top: calc(clamp(20px, 3.4vh, 34px) + 26px); } }
+@media (max-width: 720px) { #intro { --bar: 64px; } #introCC { display: none; } #intro .i-txt { padding: 0 9px; font-size: 13px; } .i-btn { width: 100%; } .i-credit { left: auto; right: var(--edge); top: calc(clamp(20px, 3.4vh, 34px) + 26px); } }
 @media (max-width: 480px) { #introVol { display: none; } } /* a phone has its own volume keys */
-@media (max-height: 620px) { .i-crest { padding: 10px 8px 8px; } .i-crest img { width: 118px; } .i-panel .i-pic { width: 198px; height: 264px; } #intro { --bar: 60px; } }
+@media (max-height: 620px) { .i-crest { padding: 10px 8px 8px; } .i-crest img { width: 118px; } #intro { --bar: 60px; } }
 @media (max-height: 430px) { .i-plate .i-crest, .i-uni { display: none; } }

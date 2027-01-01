@@ -25,10 +25,10 @@ SCRIPT = [
 # phrases that get a mark of their own, and the pause after each (seconds). The pictures change in these pauses.
 PHRASES = {
     1: [('Explore a detailed interactive representation of', 0), ('Royal Holloway, University of London.', 0.9)],
-    2: [('Discover its iconic architecture, campus landmarks,', 1.8), ('academic buildings,', 2.1), ('library and surrounding environment.', 1.5)],
-    3: [('Drive through the campus,', 0), ('explore on foot and discover the places that make this university distinctive.', 1.0)],
+    2: [('Discover its iconic architecture, campus landmarks, academic buildings,', 1.1), ('library and surrounding environment.', 1.8)],
+    3: [('Drive through the campus,', 0.45), ('explore on foot and discover the places that make this university distinctive.', 1.2)],
 }
-CUT = {1: [2.95], 2: [3.53, 4.76], 3: [1.49]}   # about where the model falls silent between those phrases
+CUT = {1: [2.95], 2: [4.76], 3: [1.49]}   # about where the model falls silent between those phrases
 PAUSE = {0: 0.9, 4: 1.1, 5: 0.45, 6: 1.3}
 LEAD = 0.8
 

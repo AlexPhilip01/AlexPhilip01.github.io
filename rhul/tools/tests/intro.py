@@ -10,7 +10,7 @@ def ok(name, v, note=''):
     global n; n += 1; print(('  ok   ' if v else '  FAIL ') + name, note, flush=True)
     if not v: bad.append(name)
 # what is on the screen, frame by frame, against the narration's own time
-WATCH = """()=>{const I=__rhul.intro,L=window.__log=[];const f=()=>{if(I.state==='playing'){const o={t:I.audio?I.audio.currentTime:I.t,T:I.t,v:{}};for(const k in I.scene)o.v[k]=+(I.scene[k].el._o||0);for(const k of ['welcome','creator','door'])o.v[k]=+(I.part[k]._o||0);o.pic={};for(const k in I.scene)o.pic[k]=+(I.scene[k].pic._o||0);o.cam=__rhul.camera.position.toArray().map(q=>Math.round(q));L.push(o)}requestAnimationFrame(f)};requestAnimationFrame(f)}"""
+WATCH = """()=>{const I=__rhul.intro,L=window.__log=[];const f=()=>{if(I.state==='playing'){const o={t:I.audio?I.audio.currentTime:I.t,T:I.t,v:{}};for(const k in I.scene)o.v[k]=+(I.scene[k].el._o||0);for(const k of ['welcome','creator','door'])o.v[k]=+(I.part[k]._o||0);o.pic={};o.cov=I.covered;for(const k in I.scene)o.pic[k]=+((I.scene[k].pic||{})._o||0);o.cam=__rhul.camera.position.toArray().map(q=>Math.round(q));L.push(o)}requestAnimationFrame(f)};requestAnimationFrame(f)}"""
 # This computer has no graphics card and needs seconds for one 3D picture, so the 3D drawing is left out while the timing is measured (everything else runs). With pictures, only what a slow machine shows would be measured.
 LIGHT = "()=>{const L=__rhul.look;if(!L||!L.render)throw new Error('no look');L.__draw=L.render;L.render=()=>{}}"
 STATE = "()=>{const R=__rhul,I=R.intro;return{state:I.state,active:I.active,t:I.t,voice:I.voice,at:I.audio?I.audio.currentTime:null,vol:I.audio?I.audio.volume:null,muted:I.audio?I.audio.muted:null,paused:I.audio?I.audio.paused:null,x:R.driver.x,z:R.driver.z,h:R.driver.h,mode:R.rig.mode,foot:R.play.foot,hud:getComputedStyle(document.querySelector('.hud-top')).visibility,audios:document.querySelectorAll('audio').length,again:document.body.classList.contains('intro-on')}}"
@@ -45,7 +45,7 @@ PH = json.load(open(ROOT + '/rhul/assets/intro/narration.json'))['phrases']
 def scene(t): return next(s['id'] for s in SCENES if t < s['to'])
 def timing():
     print('timing: the pictures against the words')
-    for text, want in (('Royal Holloway, University', 'founders'), ('Discover its iconic', 'founders'), ('academic buildings', 'professor'), ('library and', 'library'), ('Drive through', 'drive'), ('explore on foot', 'foot'), ('This independent', 'creator'), ('Your exploration', 'enter')):
+    for text, want in (('Royal Holloway, University', 'founders'), ('Discover its iconic', 'founders'), ('library and', 'library'), ('Drive through', 'drive'), ('explore on foot', 'union'), ('This independent', 'creator'), ('Your exploration', 'enter')):
         q = next(k for k in PH if k['text'].startswith(text)); ok(f'“{q["text"][:44]}” is spoken while “{want}” is shown', scene(q['t'] + .02) == want and scene(q['end'] - .02) == want, f'{q["t"]}–{q["end"]} s')
 
 async def first(p):
@@ -54,13 +54,15 @@ async def first(p):
     x0 = (s['x'], s['z'], s['h'])
     await pg.keyboard.down('ArrowUp'); await pg.wait_for_timeout(1500); await pg.keyboard.up('ArrowUp')
     await until(pg, "__rhul.intro.state==='end'", 90); L = await pg.evaluate('__log'); s = await pg.evaluate(STATE)
-    ok('plays to the end', s['at'] > 41 and L[-1]['t'] > 40.5, f"{s['at']:.1f} s, {len(L)} pictures seen"); ok('driving keys did not reach the car', abs(s['x'] - x0[0]) + abs(s['z'] - x0[1]) < .3)
+    ok('plays to the end', s['at'] > 39 and L[-1]['t'] > 38.5, f"{s['at']:.1f} s, {len(L)} pictures seen"); ok('driving keys did not reach the car', abs(s['x'] - x0[0]) + abs(s['z'] - x0[1]) < .3)
     ok('the picture follows the voice', max(abs(q['t'] - q['T']) for q in L) < .35, f"largest difference {max(abs(q['t'] - q['T']) for q in L):.2f} s")
-    for a in ('founders', 'professor', 'library'):
-        full = [q['T'] for q in L if q['v'][a] > .99 and q['pic'][a] > .99 and all(q['v'][o] == 0 for o in ('founders', 'professor', 'library') if o != a and list(q['v']).index(o) > list(q['v']).index(a))]; w = next(z for z in SCENES if z['id'] == a)
+    for a in ('founders', 'library'):
+        full = [q['T'] for q in L if q['v'][a] > .99 and q['pic'][a] > .99 and all(q['v'][o] == 0 for o in ('founders', 'library') if o != a and list(q['v']).index(o) > list(q['v']).index(a))]; w = next(z for z in SCENES if z['id'] == a)
         ok(f'photograph “{a}” fully shown', full and min(full) < w['from'] + 1.6 and max(full) > w['to'] - 1.2, f'{min(full):.1f}–{max(full):.1f} s' if full else ''); ok(f'“{a}” gone afterwards', all(q['v'][a] == 0 for q in L if q['T'] > w['to'] + 1)); mid = [q['v'][a] for q in L if .05 < q['v'][a] < .95]; ok(f'“{a}” fades', len(mid) >= 1, f'{len(mid)} steps')
-    ok('attribution shown while it is spoken', any(q['v']['creator'] > .95 for q in L if 30 < q['T'] < 34)); ok('no photograph while the narration ends', all(q['v'][a] == 0 for q in L if q['T'] > 30 for a in ('founders', 'professor', 'library')))
-    ask = [q[1] for q in pg.asked]; ok('each file asked for once, photographs one step ahead', len(ask) == len(set(ask)) and ask.index('professor-chris-mitchell.jpg') > next(i for i, a in enumerate(ask) if 'founders' in a), ask)
+    ok('attribution shown while it is spoken', any(q['v']['creator'] > .95 for q in L if 28 < q['T'] < 32)); ok('no photograph while the narration ends', all(q['v'][a] == 0 for q in L if q['T'] > 28 for a in ('founders', 'library')))
+    union = [q for q in L if q['v']['union'] > .99]; ok('the Students’ Union scene, on the live campus', union and min(q['T'] for q in union) < 22.6 and max(q['T'] for q in union) > 25.5 and not any(q['cov'] for q in union), f"{min(q['T'] for q in union):.1f}–{max(q['T'] for q in union):.1f} s" if union else ''); ok('and gone afterwards', all(q['v']['union'] == 0 for q in L if q['T'] > 27.7))
+    page_text = await pg.evaluate("document.getElementById('intro').innerHTML+JSON.stringify(__rhul.intro.phrases)"); ok('nobody but the creator is named in the introduction', not any(w in page_text.lower() for w in ('mitchell', 'professor', 'information security', 'endors')) and 'Students’ Union' in page_text and 'Campus life, community and connection.' in page_text)
+    ask = [q[1] for q in pg.asked]; ok('each file asked for once, photographs one step ahead', len(ask) == len(set(ask)) and next(i for i, a in enumerate(ask) if 'library' in a) > next(i for i, a in enumerate(ask) if 'founders' in a), ask)
     print('controls'); await pg.click('#introPlay'); await until(pg, "__rhul.intro.state==='playing'"); s = await pg.evaluate(STATE); ok('replay begins at the beginning', s['t'] < 6 and not s['paused'], round(s['t'], 2))
     await pg.click('#introMute'); s = await pg.evaluate(STATE); ok('mute', s['muted']); await pg.wait_for_timeout(600); await until(pg, "document.getElementById('introCap').textContent.length>5", 30); ok('the words are written while it is muted', True); await pg.click('#introMute'); s = await pg.evaluate(STATE); ok('unmute', not s['muted'])
     await pg.evaluate("()=>{const v=document.getElementById('introVol');v.value=30;v.dispatchEvent(new Event('input'))}"); s = await pg.evaluate(STATE); ok('volume', abs(s['vol'] - .3) < .01, s['vol'])
@@ -88,7 +90,7 @@ async def missing(p):
     ok('plays with the words written instead', not (await pg.evaluate(STATE))['voice'] and len(await pg.inner_text('#introCap')) > 5); ok('the 3D campus is drawn where the photograph is missing', not await pg.evaluate('__rhul.intro.covered')); await snap(pg, 'missing'); await until(pg, "__rhul.intro.state==='end'", 90); ok('still reaches the end', True); await pg.click('#introEnter'); await until(pg, "__rhul.intro.state==='off'"); ok('and the campus', (await pg.evaluate(STATE))['hud'] == 'visible'); print('   ', pg.errs[:4]); await b.close()
 
 async def slow(p):
-    print('files late'); b, c, pg = await page(p, block=lambda u: 12 if 'founders-building' in u else 9 if 'narration.mp3' in u else None); s = await pg.evaluate(STATE); ok('the campus does not wait for the narration', s['state'] == 'welcome'); await until(pg, "__rhul.intro.state==='playing'", 60); await pg.evaluate(WATCH); await until(pg, '__rhul.intro.t>16'); L = await pg.evaluate('__log'); late = [q for q in L if 7.5 < q['T'] < 11]; ok('the 3D view stands in until the photograph arrives', late and all(q['pic']['founders'] == 0 for q in late)); ok('which then fades in', any(q['pic']['founders'] > .5 for q in L if q['T'] < 14.3)); await b.close()
+    print('files late'); b, c, pg = await page(p, block=lambda u: 12 if 'founders-building' in u else 9 if 'narration.mp3' in u else None); s = await pg.evaluate(STATE); ok('the campus does not wait for the narration', s['state'] == 'welcome'); await until(pg, "__rhul.intro.state==='playing'", 60); await pg.evaluate(WATCH); await until(pg, '__rhul.intro.t>17'); L = await pg.evaluate('__log'); late = [q for q in L if 7.5 < q['T'] < 11]; ok('the 3D view stands in until the photograph arrives', late and all(q['pic']['founders'] == 0 for q in late)); ok('which then fades in', any(q['pic']['founders'] > .5 for q in L if q['T'] < 15.6)); await b.close()
 
 async def still(p):
     print('reduced motion'); b, c, pg = await page(p, still=True); await until(pg, '__rhul.intro.t>8.5'); a = await pg.evaluate("__rhul.intro.scene.founders.pic.style.transform"); await pg.wait_for_timeout(2500); ok('photographs do not move', a == await pg.evaluate("__rhul.intro.scene.founders.pic.style.transform"), a); await pg.click('#introLeave'); await until(pg, "__rhul.intro.state==='off'"); ok('enters', True); await b.close()
@@ -100,7 +102,7 @@ async def sizes(p):
     for w, h in ((1280, 720), (1440, 900), (1920, 1080), (1024, 700), (2560, 1080), (820, 1100), (390, 844)):
         print(f'window {w} by {h}'); b, c, pg = await page(p, w, h, gesture=True); await pg.wait_for_timeout(1500); r = await pg.evaluate(FIT); ok('welcome fits', not r, r); await snap(pg, f'{w}_welcome')
         await pg.evaluate("()=>{const i=__rhul.intro;i.voice=false;i.sound=()=>Promise.resolve(false);i.captions=true;fetch(i.base+'narration.json').then(r=>r.json()).then(j=>{i.phrases=j.phrases;window.__t=3;Object.defineProperty(i,'clock',{get:()=>i.now-window.__t*1000,set:()=>{},configurable:true});i.play()})}")
-        for name, t in (('title', 3), ('founders', 12), ('professor', 16.6), ('library', 20.4), ('foot', 26), ('creator', 33), ('door', 39.6)):
+        for name, t in (('title', 3), ('founders', 12), ('library', 18), ('drive', 20.7), ('union', 24.5), ('creator', 31), ('door', 37.5)):
             await pg.evaluate(f'()=>{{window.__t={t};window.__f=0;const f=()=>{{if(++window.__f<6)requestAnimationFrame(f)}};requestAnimationFrame(f)}}'); await until(pg, '__f>=5', 200); await pg.wait_for_timeout(900); a = await pg.evaluate('__rhul.intro.current'); ok('it is ' + name, a == {'title': 'welcome', 'door': 'enter'}.get(name, name), a); r = await pg.evaluate(FIT); ok(name + ' fits', not r, r)
             if w in (1440, 390, 2560): await snap(pg, f'{w}_{name}')
         ok('no errors', not pg.errs, pg.errs); await b.close()

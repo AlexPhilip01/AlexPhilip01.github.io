@@ -660,8 +660,9 @@ async function main() {
     const F = founders.features, G = entrance.gate, S = entrance.start, L = itemFor('davison').centre, Q = F.foundersSquare, e = u * u * (3 - 2 * u), put = (v, x, z, h) => v.set(x, terrain.sample(x, z) + h, z);
     const round = (c, a, d, h, ty) => { put(o.at, c[0], c[1], ty); o.pos.set(c[0] + Math.sin(a) * d, o.at.y - ty + h, c[1] + Math.cos(a) * d); };
     if (id === 'drive') { const s = Math.sin(S.h), c = Math.cos(S.h), b = 15 - 5 * u; put(o.pos, S.x - s * b + c * 3.4, S.z - c * b - s * 3.4, 2.5 + 0.5 * u); put(o.at, S.x + s * 14, S.z + c * 14, 2.2); }
-    else if (id === 'foot' || id === 'library') { const dx = L[0] - Q[0], dz = L[1] - Q[1], d = Math.hypot(dx, dz), k = -14 + 9 * u; put(o.pos, Q[0] + dx / d * k + dz / d * 6, Q[1] + dz / d * k - dx / d * 6, 1.75); put(o.at, L[0], L[1], 6); }
-    else if (id === 'founders' || id === 'professor') round(F.clockTower, Math.PI + 0.35 - 0.12 * u, 112 - 8 * u, 30, 16);
+    else if (id === 'union') { put(o.pos, 56 + 5 * u, -303 + 2.5 * u, 5 - 0.8 * u); put(o.at, 90, -293, 3.4); } // the main entrance, from the plaza
+    else if (id === 'library') { const dx = L[0] - Q[0], dz = L[1] - Q[1], d = Math.hypot(dx, dz), k = -14 + 9 * u; put(o.pos, Q[0] + dx / d * k + dz / d * 6, Q[1] + dz / d * k - dx / d * 6, 1.75); put(o.at, L[0], L[1], 6); }
+    else if (id === 'founders') round(F.clockTower, Math.PI + 0.35 - 0.12 * u, 112 - 8 * u, 30, 16);
     else if (id === 'creator') round(F.lanternTower, Math.PI + 0.75 - 0.1 * u, 205 - 10 * u, 92, 8);
     else if (id === 'enter') round(F.lanternTower, Math.PI + 0.62 - 0.2 * e, 190 - 20 * e, 84 - 6 * e, 10);
     else round(F.lanternTower, Math.PI - 0.5 + 0.12 * u, 185 - 12 * u, 62, 14);
@@ -718,7 +719,7 @@ async function main() {
     trees.update(camera.position); founders.update(camera.position); blds.trim.update(camera.position); look.warm(camera); { const off = []; scene.traverse(o => { if (o.isMesh && o.frustumCulled) { o.frustumCulled = false; off.push(o); } }); const shy = [], open = o => { for (; o; o = o.parent) if (!o.visible) { o.visible = true; shy.push(o); } }; scene.traverse(o => { if (o.isMesh && (/:(near|middle|far)$/.test(o.name) || o.parent && /^traffic:/.test(o.parent.name))) open(o); }); PREP.on = true; /* people, players and traffic of every level of detail too, although nobody of that kind is in view */ look.render(camera); PREP.on = false; for (const o of shy) o.visible = false; for (const o of off) o.frustumCulled = true; } /* and send every shape to the graphics card */ const seen = new Set(); scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'normalMap', 'roughnessMap']) if (m[k] && m[k].image && !seen.has(m[k])) { seen.add(m[k]); renderer.initTexture(m[k]); } });
   }
   { const a = []; let was = 0; await Promise.race([new Promise(ok => { const f = n => { if (was) a.push(n - was); was = n; if (a.length < 9) requestAnimationFrame(f); else ok(); }; requestAnimationFrame(f); }), new Promise(ok => setTimeout(ok, 700))]); if (a.length > 6) { cap = clamp(middle(a.slice(2)), 4, 50); capAt = performance.now(); } }
-  if (withIntro) for (const id of intro.seen ? ['welcome'] : ['foot', 'drive', 'creator', 'welcome']) { await nextFrame(); stage(performance.now(), 0, id); } // a rehearsal: the first picture of a new place takes up to a second to prepare, and must not hold up the film
+  if (withIntro) for (const id of intro.seen ? ['welcome'] : ['union', 'drive', 'creator', 'welcome']) { await nextFrame(); stage(performance.now(), 0, id); } // a rehearsal: the first picture of a new place takes up to a second to prepare, and must not hold up the film
   if (withIntro) await Promise.race([intro.begin(), new Promise(ok => setTimeout(ok, 2500))]); // the narration is fetched and the browser is asked whether it may speak; the welcome waits if either takes long
   progress(7);
   $('loading').classList.add('done'); setTimeout(() => { $('loading').hidden = true; }, 1150);
